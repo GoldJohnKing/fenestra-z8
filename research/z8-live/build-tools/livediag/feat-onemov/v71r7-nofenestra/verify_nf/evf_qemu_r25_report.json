@@ -1,0 +1,1620 @@
+{
+  "schema": "v71r7r22-nofenestra.evf-qemu-e2e/v1",
+  "main_sha256": "6bf348f22b6242e208047367c528f5af514c3e9167f04ff3940bba4c800e31b3",
+  "build_id": "0xd5be0a7a",
+  "qemu_binary": "/home/ycx/fxfix/v53-evf/model4/qemu-system-aarch64-eye",
+  "wall_seconds": 284.82,
+  "virtual_seconds_final": 29.0462,
+  "passed": true,
+  "checks_passed": 9,
+  "checks_total": 9,
+  "checks": {
+    "r25_identity_and_zero_fenestra_active": {
+      "ok": true,
+      "build_id": "0xd5be0a7a",
+      "nf_ctrl": {
+        "magic_ok": true,
+        "boot_phase": 2,
+        "safe_bypass": 0,
+        "bypass_reason": 0,
+        "enabled_mask": 63,
+        "active_drive": 1,
+        "c64_limit": 64,
+        "portrait_on": 1,
+        "boot_cfg_loaded": 19
+      }
+    },
+    "lcd_pre_live_badge_attached_and_presenting": {
+      "ok": true,
+      "samples": 9,
+      "presents_range": [
+        0,
+        22
+      ],
+      "last_status": 1
+    },
+    "authentic_eye_gpio_edges_and_acks": {
+      "ok": true,
+      "final_eye": {
+        "enabled": true,
+        "level": 1,
+        "edges": 2,
+        "acks": 2,
+        "mask": 4294967244,
+        "polarity": 1,
+        "type": 51,
+        "pending": 0,
+        "physical_timing_verified": false
+      },
+      "eye_inputs": [
+        {
+          "requested_at": 2.0,
+          "actual_at": 2.024784323,
+          "level": 1,
+          "tag": "boot_lcd"
+        },
+        {
+          "requested_at": 12.0,
+          "actual_at": 12.032457687,
+          "level": 0,
+          "tag": "switch_to_evf"
+        },
+        {
+          "requested_at": 22.0,
+          "actual_at": 22.056342531,
+          "level": 1,
+          "tag": "return_to_lcd"
+        }
+      ],
+      "eye_peer_writes": 14
+    },
+    "evf_switch_0xa03229eb0_and_root_rebind_1_4_4": {
+      "ok": true,
+      "evf_rows": 10,
+      "evf_attached_rows": 10,
+      "sample_evf_root": {
+        "address": "0xa0322a340",
+        "id": 32735,
+        "bounds": [
+          0,
+          0,
+          720,
+          480
+        ],
+        "tuple": [
+          1,
+          4,
+          4
+        ],
+        "children": 1,
+        "callback": "0x40325a80",
+        "ext_callback": "0x4032987c"
+      },
+      "sample_evf_desc": {
+        "address": "0xa02f39ad8",
+        "width": 720,
+        "height": 480,
+        "backing": "0xa1c17da00",
+        "format": 0,
+        "enabled": 1,
+        "rect": [
+          0,
+          0,
+          720,
+          480
+        ]
+      }
+    },
+    "evf_live_badge_attached_presenting_zero_errors": {
+      "ok": true,
+      "presents_range": [
+        26,
+        50
+      ],
+      "present_fail_lcd_pre_vs_evf": [
+        12,
+        12
+      ],
+      "evf_icon_backing": "0xa1c17da00",
+      "evf_desc_backing": "0xa1c17da00"
+    },
+    "evf_diag_draws_result_submits_and_samples": {
+      "ok": true,
+      "evf_diag": {
+        "next_tick": 561991836,
+        "draws": 69,
+        "result": 1,
+        "submits": 69,
+        "published": 2147483652,
+        "published_final": true,
+        "published_count": 4,
+        "used": 4,
+        "drained": 1,
+        "samples": [
+          {
+            "index": 0,
+            "timestamp_us": 12233332,
+            "output": 4,
+            "live_status": 1,
+            "flags": 299,
+            "attached": 1,
+            "global_overlay": 1,
+            "desc_enabled": 1,
+            "view_id": 3,
+            "view_state": 1,
+            "surface": "0xa0322a340",
+            "root_id": 32735,
+            "root_tuple": [
+              1,
+              1,
+              4
+            ],
+            "desc_backing": "0xa1c17da00",
+            "desc_wh": [
+              720,
+              480
+            ],
+            "draws": 24,
+            "result": 1,
+            "submits": 24,
+            "callbacks": 24,
+            "error": 0,
+            "display_status": 1,
+            "presents": 24,
+            "present_fail": 12,
+            "not_current": 0,
+            "target_lost": 1
+          },
+          {
+            "index": 1,
+            "timestamp_us": 13237337,
+            "output": 4,
+            "live_status": 1,
+            "flags": 299,
+            "attached": 1,
+            "global_overlay": 1,
+            "desc_enabled": 1,
+            "view_id": 3,
+            "view_state": 1,
+            "surface": "0xa0322a340",
+            "root_id": 32735,
+            "root_tuple": [
+              1,
+              4,
+              4
+            ],
+            "desc_backing": "0xa1c17da00",
+            "desc_wh": [
+              720,
+              480
+            ],
+            "draws": 28,
+            "result": 1,
+            "submits": 28,
+            "callbacks": 28,
+            "error": 0,
+            "display_status": 1,
+            "presents": 28,
+            "present_fail": 12,
+            "not_current": 1,
+            "target_lost": 2
+          },
+          {
+            "index": 2,
+            "timestamp_us": 14241340,
+            "output": 4,
+            "live_status": 1,
+            "flags": 299,
+            "attached": 1,
+            "global_overlay": 1,
+            "desc_enabled": 1,
+            "view_id": 3,
+            "view_state": 1,
+            "surface": "0xa0322a340",
+            "root_id": 32735,
+            "root_tuple": [
+              1,
+              4,
+              4
+            ],
+            "desc_backing": "0xa1c17da00",
+            "desc_wh": [
+              720,
+              480
+            ],
+            "draws": 30,
+            "result": 1,
+            "submits": 30,
+            "callbacks": 30,
+            "error": 0,
+            "display_status": 1,
+            "presents": 30,
+            "present_fail": 12,
+            "not_current": 1,
+            "target_lost": 2
+          },
+          {
+            "index": 3,
+            "timestamp_us": 22416326,
+            "output": 1,
+            "live_status": 1,
+            "flags": 299,
+            "attached": 1,
+            "global_overlay": 1,
+            "desc_enabled": 1,
+            "view_id": 3,
+            "view_state": 1,
+            "surface": "0xa0322a340",
+            "root_id": 32735,
+            "root_tuple": [
+              1,
+              4,
+              4
+            ],
+            "desc_backing": "0xa1c17da00",
+            "desc_wh": [
+              720,
+              480
+            ],
+            "draws": 51,
+            "result": 1,
+            "submits": 51,
+            "callbacks": 51,
+            "error": 0,
+            "display_status": 1,
+            "presents": 51,
+            "present_fail": 12,
+            "not_current": 1,
+            "target_lost": 2
+          }
+        ]
+      }
+    },
+    "evf_backing_rgba_pixels_present": {
+      "ok": true,
+      "o4_t4_dumps": [
+        {
+          "tag": "lcd_pre",
+          "output": 4,
+          "group": 1,
+          "target": 4,
+          "width": 720,
+          "height": 480,
+          "backing": "0xa1c17da00",
+          "format": 0,
+          "enabled": 0,
+          "png": "plane_lcd_pre_o4_g1_t4.png",
+          "nonzero_alpha_px": 3172,
+          "alpha_bbox": [
+            1,
+            101,
+            108,
+            139
+          ]
+        },
+        {
+          "tag": "evf_mid",
+          "output": 4,
+          "group": 1,
+          "target": 4,
+          "width": 720,
+          "height": 480,
+          "backing": "0xa1c17da00",
+          "format": 0,
+          "enabled": 1,
+          "png": "plane_evf_mid_o4_g1_t4.png",
+          "nonzero_alpha_px": 3172,
+          "alpha_bbox": [
+            1,
+            101,
+            108,
+            139
+          ]
+        },
+        {
+          "tag": "evf_late",
+          "output": 4,
+          "group": 1,
+          "target": 4,
+          "width": 720,
+          "height": 480,
+          "backing": "0xa1c17da00",
+          "format": 0,
+          "enabled": 1,
+          "png": "plane_evf_late_o4_g1_t4.png",
+          "nonzero_alpha_px": 3172,
+          "alpha_bbox": [
+            1,
+            101,
+            108,
+            139
+          ]
+        },
+        {
+          "tag": "lcd_post",
+          "output": 4,
+          "group": 1,
+          "target": 4,
+          "width": 720,
+          "height": 480,
+          "backing": "0xa1c17da00",
+          "format": 0,
+          "enabled": 1,
+          "png": "plane_lcd_post_o4_g1_t4.png",
+          "nonzero_alpha_px": 3172,
+          "alpha_bbox": [
+            1,
+            101,
+            108,
+            139
+          ]
+        }
+      ],
+      "o4_t2_dumps": [
+        {
+          "tag": "lcd_pre",
+          "output": 4,
+          "group": 1,
+          "target": 2,
+          "width": 1280,
+          "height": 960,
+          "backing": "0xa1b441800",
+          "format": 0,
+          "enabled": 1,
+          "png": "plane_lcd_pre_o4_g1_t2.png",
+          "nonzero_alpha_px": 34014,
+          "alpha_bbox": [
+            0,
+            3,
+            1280,
+            268
+          ]
+        },
+        {
+          "tag": "evf_mid",
+          "output": 4,
+          "group": 1,
+          "target": 2,
+          "width": 1280,
+          "height": 960,
+          "backing": "0xa1b441800",
+          "format": 0,
+          "enabled": 1,
+          "png": "plane_evf_mid_o4_g1_t2.png",
+          "nonzero_alpha_px": 23996,
+          "alpha_bbox": [
+            54,
+            8,
+            1226,
+            955
+          ]
+        },
+        {
+          "tag": "evf_late",
+          "output": 4,
+          "group": 1,
+          "target": 2,
+          "width": 1280,
+          "height": 960,
+          "backing": "0xa1b441800",
+          "format": 0,
+          "enabled": 1,
+          "png": "plane_evf_late_o4_g1_t2.png",
+          "nonzero_alpha_px": 23996,
+          "alpha_bbox": [
+            54,
+            8,
+            1226,
+            955
+          ]
+        },
+        {
+          "tag": "lcd_post",
+          "output": 4,
+          "group": 1,
+          "target": 2,
+          "width": 1280,
+          "height": 960,
+          "backing": "0xa1b441800",
+          "format": 0,
+          "enabled": 1,
+          "png": "plane_lcd_post_o4_g1_t2.png",
+          "nonzero_alpha_px": 23996,
+          "alpha_bbox": [
+            54,
+            8,
+            1226,
+            955
+          ]
+        }
+      ],
+      "o1_t4_dumps": [
+        {
+          "tag": "lcd_pre",
+          "output": 1,
+          "group": 1,
+          "target": 4,
+          "width": 720,
+          "height": 480,
+          "backing": "0xa1c17da00",
+          "format": 0,
+          "enabled": 1,
+          "png": "plane_lcd_pre_o1_g1_t4.png",
+          "nonzero_alpha_px": 3172,
+          "alpha_bbox": [
+            1,
+            101,
+            108,
+            139
+          ]
+        },
+        {
+          "tag": "evf_mid",
+          "output": 1,
+          "group": 1,
+          "target": 4,
+          "width": 720,
+          "height": 480,
+          "backing": "0xa1c17da00",
+          "format": 0,
+          "enabled": 0,
+          "png": "plane_evf_mid_o1_g1_t4.png",
+          "nonzero_alpha_px": 3172,
+          "alpha_bbox": [
+            1,
+            101,
+            108,
+            139
+          ]
+        },
+        {
+          "tag": "evf_late",
+          "output": 1,
+          "group": 1,
+          "target": 4,
+          "width": 720,
+          "height": 480,
+          "backing": "0xa1c17da00",
+          "format": 0,
+          "enabled": 0,
+          "png": "plane_evf_late_o1_g1_t4.png",
+          "nonzero_alpha_px": 3172,
+          "alpha_bbox": [
+            1,
+            101,
+            108,
+            139
+          ]
+        },
+        {
+          "tag": "lcd_post",
+          "output": 1,
+          "group": 1,
+          "target": 4,
+          "width": 720,
+          "height": 480,
+          "backing": "0xa1c17da00",
+          "format": 0,
+          "enabled": 1,
+          "png": "plane_lcd_post_o1_g1_t4.png",
+          "nonzero_alpha_px": 3172,
+          "alpha_bbox": [
+            1,
+            101,
+            108,
+            139
+          ]
+        }
+      ]
+    },
+    "return_evf_to_lcd_clean_rebind_and_present": {
+      "ok": true,
+      "samples": 7,
+      "presents_range": [
+        53,
+        69
+      ],
+      "present_fail_after_return": 12,
+      "not_current_final": 2,
+      "target_lost_final": 2
+    },
+    "zero_unknown_zero_panics_zero_stock_errors": {
+      "ok": true,
+      "z8_unknown": 0,
+      "z9_unknown": 0,
+      "panics": 0,
+      "stock_error_nz": false,
+      "tolerated_15431000_count": 400
+    }
+  },
+  "layer0_summary": {
+    "lcd_pre_last": {
+      "anchor_flags": "0x4",
+      "lut_active": true,
+      "disp_calls": 0,
+      "disp_substituted": 0,
+      "vsync_ticks": 70,
+      "grades": 0,
+      "online": 1,
+      "enabled": 0,
+      "mode_ok": 0,
+      "surface_bytes": 0,
+      "vsync_seq": 70,
+      "active_route": 4294967295,
+      "lcd_substituted": 0,
+      "evf_substituted": 0,
+      "evf_vsync_seq": 0,
+      "cross_route_retires": 0,
+      "evf_ema_frame_us": 0,
+      "evf_pace_30": 0,
+      "evf_is_120hz": false,
+      "evf_pace_pad": 0,
+      "evf_pace_skips": 0,
+      "evf_pace_switches": 0,
+      "evf_live_indep": 0,
+      "evf_indep_skips": 0
+    },
+    "evf_last": {
+      "anchor_flags": "0x4",
+      "lut_active": true,
+      "disp_calls": 0,
+      "disp_substituted": 0,
+      "vsync_ticks": 89,
+      "grades": 0,
+      "online": 1,
+      "enabled": 0,
+      "mode_ok": 0,
+      "surface_bytes": 0,
+      "vsync_seq": 89,
+      "active_route": 4294967295,
+      "lcd_substituted": 0,
+      "evf_substituted": 0,
+      "evf_vsync_seq": 0,
+      "cross_route_retires": 0,
+      "evf_ema_frame_us": 0,
+      "evf_pace_30": 0,
+      "evf_is_120hz": false,
+      "evf_pace_pad": 0,
+      "evf_pace_skips": 0,
+      "evf_pace_switches": 0,
+      "evf_live_indep": 0,
+      "evf_indep_skips": 0
+    },
+    "lcd_post_last": {
+      "anchor_flags": "0x4",
+      "lut_active": true,
+      "disp_calls": 0,
+      "disp_substituted": 0,
+      "vsync_ticks": 89,
+      "grades": 0,
+      "online": 1,
+      "enabled": 0,
+      "mode_ok": 0,
+      "surface_bytes": 0,
+      "vsync_seq": 89,
+      "active_route": 4294967295,
+      "lcd_substituted": 0,
+      "evf_substituted": 0,
+      "evf_vsync_seq": 0,
+      "cross_route_retires": 0,
+      "evf_ema_frame_us": 0,
+      "evf_pace_30": 0,
+      "evf_is_120hz": false,
+      "evf_pace_pad": 0,
+      "evf_pace_skips": 0,
+      "evf_pace_switches": 0,
+      "evf_live_indep": 0,
+      "evf_indep_skips": 0
+    },
+    "evf_panel_banks_seen": [
+      1
+    ],
+    "evf_gui_lv_seen": [
+      {
+        "canvas_w": 0,
+        "canvas_h": 0,
+        "bounds": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "canvas_w": 0,
+        "canvas_h": 0,
+        "bounds": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "canvas_w": 0,
+        "canvas_h": 0,
+        "bounds": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "spi9_summary": {
+    "total_words": 349,
+    "native16_rx_discard_site": "402d926c->40ca4a1c->402d9300"
+  },
+  "pngs": [
+    "evf_composite_evf_late.png",
+    "evf_composite_evf_mid.png",
+    "evf_composite_lcd_post.png",
+    "evf_composite_lcd_pre.png",
+    "final.png",
+    "plane_evf_late_o1_g1_t2.png",
+    "plane_evf_late_o1_g1_t4.png",
+    "plane_evf_late_o4_g1_t2.png",
+    "plane_evf_late_o4_g1_t4.png",
+    "plane_evf_mid_o1_g1_t2.png",
+    "plane_evf_mid_o1_g1_t4.png",
+    "plane_evf_mid_o4_g1_t2.png",
+    "plane_evf_mid_o4_g1_t4.png",
+    "plane_lcd_post_o1_g1_t2.png",
+    "plane_lcd_post_o1_g1_t4.png",
+    "plane_lcd_post_o4_g1_t2.png",
+    "plane_lcd_post_o4_g1_t4.png",
+    "plane_lcd_pre_o1_g1_t2.png",
+    "plane_lcd_pre_o1_g1_t4.png",
+    "plane_lcd_pre_o4_g1_t2.png",
+    "plane_lcd_pre_o4_g1_t4.png",
+    "scanout_evf_late.png",
+    "scanout_evf_mid.png",
+    "scanout_lcd_post.png",
+    "scanout_lcd_pre.png"
+  ],
+  "tolerated_samples": [
+    "Z8_TOLERATED pc=0x40c269ec write addr=0x1543101c value=0x1",
+    "Z8_TOLERATED pc=0x40c269f0 read addr=0x15431018 value=0x0",
+    "Z8_TOLERATED pc=0x40c26ac4 read addr=0x15431084 value=0x0",
+    "Z8_TOLERATED pc=0x40c26ac8 read addr=0x15431080 value=0x0",
+    "Z8_TOLERATED pc=0x40c26ac4 read addr=0x1543108c value=0x0",
+    "Z8_TOLERATED pc=0x40c26ac8 read addr=0x15431088 value=0x0",
+    "Z8_TOLERATED pc=0x40c26ac4 read addr=0x15431094 value=0x0",
+    "Z8_TOLERATED pc=0x40c26ac8 read addr=0x15431090 value=0x0",
+    "Z8_TOLERATED pc=0x40c26ac4 read addr=0x1543109c value=0x0",
+    "Z8_TOLERATED pc=0x40c26ac8 read addr=0x15431098 value=0x0"
+  ],
+  "eye_input_logs": [
+    "Z8_EYE_INPUT ns=2024939001 old=0 level=1 matched=0 mask=ffffffdc polarity=1 type=23 pending=0; external candidate only",
+    "Z8_EYE_INPUT ns=12032664268 old=1 level=0 matched=1 mask=ffffffcc polarity=1 type=33 pending=10; external candidate only",
+    "Z8_EYE_INPUT ns=22056500947 old=0 level=1 matched=2 mask=ffffffcc polarity=11 type=33 pending=10; external candidate only"
+  ],
+  "timeline": [
+    {
+      "vt": 0.0004,
+      "output": 1,
+      "output_active": 0,
+      "panel_bank": 2,
+      "eye_lvl": 0,
+      "edges": 0,
+      "acks": 0,
+      "root_tuple": [
+        0,
+        0,
+        0
+      ],
+      "ui_attached": null,
+      "ui_target": null,
+      "presents": null,
+      "present_fail": null,
+      "not_current": null,
+      "target_lost": null,
+      "error": null,
+      "diag_draws": null,
+      "diag_result": null,
+      "diag_submits": null,
+      "l0_grades": null,
+      "l0_lcd_sub": null,
+      "l0_evf_sub": null,
+      "l0_evf_vsync": null
+    },
+    {
+      "vt": 1.0067,
+      "output": 1,
+      "output_active": 0,
+      "panel_bank": 2,
+      "eye_lvl": 0,
+      "edges": 0,
+      "acks": 0,
+      "root_tuple": [
+        0,
+        0,
+        0
+      ],
+      "ui_attached": 0,
+      "ui_target": [
+        0,
+        0,
+        0
+      ],
+      "presents": 0,
+      "present_fail": 0,
+      "not_current": 0,
+      "target_lost": 0,
+      "error": 0,
+      "diag_draws": 0,
+      "diag_result": 0,
+      "diag_submits": 0,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 2.0248,
+      "output": 1,
+      "output_active": 0,
+      "panel_bank": 2,
+      "eye_lvl": 1,
+      "edges": 0,
+      "acks": 0,
+      "root_tuple": [
+        0,
+        0,
+        0
+      ],
+      "ui_attached": 0,
+      "ui_target": [
+        0,
+        0,
+        0
+      ],
+      "presents": 0,
+      "present_fail": 6,
+      "not_current": 0,
+      "target_lost": 0,
+      "error": 0,
+      "diag_draws": 0,
+      "diag_result": 0,
+      "diag_submits": 0,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 3.0419,
+      "output": 1,
+      "output_active": 1,
+      "panel_bank": 0,
+      "eye_lvl": 1,
+      "edges": 0,
+      "acks": 0,
+      "root_tuple": [
+        1,
+        1,
+        4
+      ],
+      "ui_attached": 1,
+      "ui_target": [
+        1,
+        1,
+        4
+      ],
+      "presents": 0,
+      "present_fail": 12,
+      "not_current": 0,
+      "target_lost": 0,
+      "error": 0,
+      "diag_draws": 1,
+      "diag_result": 4294967295,
+      "diag_submits": 0,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 4.0951,
+      "output": 1,
+      "output_active": 1,
+      "panel_bank": 0,
+      "eye_lvl": 1,
+      "edges": 0,
+      "acks": 0,
+      "root_tuple": [
+        1,
+        1,
+        4
+      ],
+      "ui_attached": 1,
+      "ui_target": [
+        1,
+        1,
+        4
+      ],
+      "presents": 3,
+      "present_fail": 12,
+      "not_current": 0,
+      "target_lost": 0,
+      "error": 0,
+      "diag_draws": 3,
+      "diag_result": 1,
+      "diag_submits": 3,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 5.147,
+      "output": 1,
+      "output_active": 1,
+      "panel_bank": 0,
+      "eye_lvl": 1,
+      "edges": 0,
+      "acks": 0,
+      "root_tuple": [
+        1,
+        1,
+        4
+      ],
+      "ui_attached": 1,
+      "ui_target": [
+        1,
+        1,
+        4
+      ],
+      "presents": 6,
+      "present_fail": 12,
+      "not_current": 0,
+      "target_lost": 0,
+      "error": 0,
+      "diag_draws": 6,
+      "diag_result": 1,
+      "diag_submits": 6,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 6.1919,
+      "output": 1,
+      "output_active": 1,
+      "panel_bank": 0,
+      "eye_lvl": 1,
+      "edges": 0,
+      "acks": 0,
+      "root_tuple": [
+        1,
+        1,
+        4
+      ],
+      "ui_attached": 1,
+      "ui_target": [
+        1,
+        1,
+        4
+      ],
+      "presents": 8,
+      "present_fail": 12,
+      "not_current": 0,
+      "target_lost": 0,
+      "error": 0,
+      "diag_draws": 8,
+      "diag_result": 1,
+      "diag_submits": 8,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 7.2487,
+      "output": 1,
+      "output_active": 1,
+      "panel_bank": 0,
+      "eye_lvl": 1,
+      "edges": 0,
+      "acks": 0,
+      "root_tuple": [
+        1,
+        1,
+        4
+      ],
+      "ui_attached": 1,
+      "ui_target": [
+        1,
+        1,
+        4
+      ],
+      "presents": 11,
+      "present_fail": 12,
+      "not_current": 0,
+      "target_lost": 0,
+      "error": 0,
+      "diag_draws": 11,
+      "diag_result": 1,
+      "diag_submits": 11,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 8.2596,
+      "output": 1,
+      "output_active": 1,
+      "panel_bank": 0,
+      "eye_lvl": 1,
+      "edges": 0,
+      "acks": 0,
+      "root_tuple": [
+        1,
+        1,
+        4
+      ],
+      "ui_attached": 1,
+      "ui_target": [
+        1,
+        1,
+        4
+      ],
+      "presents": 14,
+      "present_fail": 12,
+      "not_current": 0,
+      "target_lost": 0,
+      "error": 0,
+      "diag_draws": 14,
+      "diag_result": 1,
+      "diag_submits": 14,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 9.3017,
+      "output": 1,
+      "output_active": 1,
+      "panel_bank": 0,
+      "eye_lvl": 1,
+      "edges": 0,
+      "acks": 0,
+      "root_tuple": [
+        1,
+        1,
+        4
+      ],
+      "ui_attached": 1,
+      "ui_target": [
+        1,
+        1,
+        4
+      ],
+      "presents": 17,
+      "present_fail": 12,
+      "not_current": 0,
+      "target_lost": 1,
+      "error": 0,
+      "diag_draws": 17,
+      "diag_result": 1,
+      "diag_submits": 17,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 10.3481,
+      "output": 1,
+      "output_active": 1,
+      "panel_bank": 0,
+      "eye_lvl": 1,
+      "edges": 0,
+      "acks": 0,
+      "root_tuple": [
+        1,
+        1,
+        4
+      ],
+      "ui_attached": 1,
+      "ui_target": [
+        1,
+        1,
+        4
+      ],
+      "presents": 20,
+      "present_fail": 12,
+      "not_current": 0,
+      "target_lost": 1,
+      "error": 0,
+      "diag_draws": 20,
+      "diag_result": 1,
+      "diag_submits": 20,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 11.3975,
+      "output": 1,
+      "output_active": 1,
+      "panel_bank": 0,
+      "eye_lvl": 1,
+      "edges": 0,
+      "acks": 0,
+      "root_tuple": [
+        1,
+        1,
+        4
+      ],
+      "ui_attached": 1,
+      "ui_target": [
+        1,
+        1,
+        4
+      ],
+      "presents": 22,
+      "present_fail": 12,
+      "not_current": 0,
+      "target_lost": 1,
+      "error": 0,
+      "diag_draws": 22,
+      "diag_result": 1,
+      "diag_submits": 22,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 12.413,
+      "output": 4,
+      "output_active": 4,
+      "panel_bank": 1,
+      "eye_lvl": 0,
+      "edges": 1,
+      "acks": 1,
+      "root_tuple": [
+        1,
+        4,
+        4
+      ],
+      "ui_attached": 1,
+      "ui_target": [
+        1,
+        4,
+        4
+      ],
+      "presents": 26,
+      "present_fail": 12,
+      "not_current": 1,
+      "target_lost": 2,
+      "error": 0,
+      "diag_draws": 26,
+      "diag_result": 1,
+      "diag_submits": 26,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 13.4549,
+      "output": 4,
+      "output_active": 4,
+      "panel_bank": 1,
+      "eye_lvl": 0,
+      "edges": 1,
+      "acks": 1,
+      "root_tuple": [
+        1,
+        4,
+        4
+      ],
+      "ui_attached": 1,
+      "ui_target": [
+        1,
+        4,
+        4
+      ],
+      "presents": 29,
+      "present_fail": 12,
+      "not_current": 1,
+      "target_lost": 2,
+      "error": 0,
+      "diag_draws": 29,
+      "diag_result": 1,
+      "diag_submits": 29,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 14.4678,
+      "output": 4,
+      "output_active": 4,
+      "panel_bank": 1,
+      "eye_lvl": 0,
+      "edges": 1,
+      "acks": 1,
+      "root_tuple": [
+        1,
+        4,
+        4
+      ],
+      "ui_attached": 1,
+      "ui_target": [
+        1,
+        4,
+        4
+      ],
+      "presents": 32,
+      "present_fail": 12,
+      "not_current": 1,
+      "target_lost": 2,
+      "error": 0,
+      "diag_draws": 32,
+      "diag_result": 1,
+      "diag_submits": 32,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 15.5153,
+      "output": 4,
+      "output_active": 4,
+      "panel_bank": 1,
+      "eye_lvl": 0,
+      "edges": 1,
+      "acks": 1,
+      "root_tuple": [
+        1,
+        4,
+        4
+      ],
+      "ui_attached": 1,
+      "ui_target": [
+        1,
+        4,
+        4
+      ],
+      "presents": 34,
+      "present_fail": 12,
+      "not_current": 1,
+      "target_lost": 2,
+      "error": 0,
+      "diag_draws": 34,
+      "diag_result": 1,
+      "diag_submits": 34,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 16.5622,
+      "output": 4,
+      "output_active": 4,
+      "panel_bank": 1,
+      "eye_lvl": 0,
+      "edges": 1,
+      "acks": 1,
+      "root_tuple": [
+        1,
+        4,
+        4
+      ],
+      "ui_attached": 1,
+      "ui_target": [
+        1,
+        4,
+        4
+      ],
+      "presents": 37,
+      "present_fail": 12,
+      "not_current": 1,
+      "target_lost": 2,
+      "error": 0,
+      "diag_draws": 37,
+      "diag_result": 1,
+      "diag_submits": 37,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 17.6147,
+      "output": 4,
+      "output_active": 4,
+      "panel_bank": 1,
+      "eye_lvl": 0,
+      "edges": 1,
+      "acks": 1,
+      "root_tuple": [
+        1,
+        4,
+        4
+      ],
+      "ui_attached": 1,
+      "ui_target": [
+        1,
+        4,
+        4
+      ],
+      "presents": 40,
+      "present_fail": 12,
+      "not_current": 1,
+      "target_lost": 2,
+      "error": 0,
+      "diag_draws": 40,
+      "diag_result": 1,
+      "diag_submits": 40,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 18.6447,
+      "output": 4,
+      "output_active": 4,
+      "panel_bank": 1,
+      "eye_lvl": 0,
+      "edges": 1,
+      "acks": 1,
+      "root_tuple": [
+        1,
+        4,
+        4
+      ],
+      "ui_attached": 1,
+      "ui_target": [
+        1,
+        4,
+        4
+      ],
+      "presents": 42,
+      "present_fail": 12,
+      "not_current": 1,
+      "target_lost": 2,
+      "error": 0,
+      "diag_draws": 42,
+      "diag_result": 1,
+      "diag_submits": 42,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 19.6786,
+      "output": 4,
+      "output_active": 4,
+      "panel_bank": 1,
+      "eye_lvl": 0,
+      "edges": 1,
+      "acks": 1,
+      "root_tuple": [
+        1,
+        4,
+        4
+      ],
+      "ui_attached": 1,
+      "ui_target": [
+        1,
+        4,
+        4
+      ],
+      "presents": 45,
+      "present_fail": 12,
+      "not_current": 1,
+      "target_lost": 2,
+      "error": 0,
+      "diag_draws": 45,
+      "diag_result": 1,
+      "diag_submits": 45,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 20.7159,
+      "output": 4,
+      "output_active": 4,
+      "panel_bank": 1,
+      "eye_lvl": 0,
+      "edges": 1,
+      "acks": 1,
+      "root_tuple": [
+        1,
+        4,
+        4
+      ],
+      "ui_attached": 1,
+      "ui_target": [
+        1,
+        4,
+        4
+      ],
+      "presents": 47,
+      "present_fail": 12,
+      "not_current": 1,
+      "target_lost": 2,
+      "error": 0,
+      "diag_draws": 47,
+      "diag_result": 1,
+      "diag_submits": 47,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 21.7333,
+      "output": 4,
+      "output_active": 4,
+      "panel_bank": 1,
+      "eye_lvl": 0,
+      "edges": 1,
+      "acks": 1,
+      "root_tuple": [
+        1,
+        4,
+        4
+      ],
+      "ui_attached": 1,
+      "ui_target": [
+        1,
+        4,
+        4
+      ],
+      "presents": 50,
+      "present_fail": 12,
+      "not_current": 1,
+      "target_lost": 2,
+      "error": 0,
+      "diag_draws": 50,
+      "diag_result": 1,
+      "diag_submits": 50,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 22.775,
+      "output": 1,
+      "output_active": 4,
+      "panel_bank": 0,
+      "eye_lvl": 1,
+      "edges": 2,
+      "acks": 2,
+      "root_tuple": [
+        1,
+        1,
+        4
+      ],
+      "ui_attached": 1,
+      "ui_target": [
+        1,
+        1,
+        4
+      ],
+      "presents": 53,
+      "present_fail": 12,
+      "not_current": 2,
+      "target_lost": 2,
+      "error": 0,
+      "diag_draws": 53,
+      "diag_result": 1,
+      "diag_submits": 53,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 23.8303,
+      "output": 1,
+      "output_active": 4,
+      "panel_bank": 0,
+      "eye_lvl": 1,
+      "edges": 2,
+      "acks": 2,
+      "root_tuple": [
+        1,
+        1,
+        4
+      ],
+      "ui_attached": 1,
+      "ui_target": [
+        1,
+        1,
+        4
+      ],
+      "presents": 56,
+      "present_fail": 12,
+      "not_current": 2,
+      "target_lost": 2,
+      "error": 0,
+      "diag_draws": 56,
+      "diag_result": 1,
+      "diag_submits": 56,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 24.8343,
+      "output": 1,
+      "output_active": 4,
+      "panel_bank": 0,
+      "eye_lvl": 1,
+      "edges": 2,
+      "acks": 2,
+      "root_tuple": [
+        1,
+        1,
+        4
+      ],
+      "ui_attached": 1,
+      "ui_target": [
+        1,
+        1,
+        4
+      ],
+      "presents": 59,
+      "present_fail": 12,
+      "not_current": 2,
+      "target_lost": 2,
+      "error": 0,
+      "diag_draws": 59,
+      "diag_result": 1,
+      "diag_submits": 59,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 25.9042,
+      "output": 1,
+      "output_active": 4,
+      "panel_bank": 0,
+      "eye_lvl": 1,
+      "edges": 2,
+      "acks": 2,
+      "root_tuple": [
+        1,
+        1,
+        4
+      ],
+      "ui_attached": 1,
+      "ui_target": [
+        1,
+        1,
+        4
+      ],
+      "presents": 61,
+      "present_fail": 12,
+      "not_current": 2,
+      "target_lost": 2,
+      "error": 0,
+      "diag_draws": 61,
+      "diag_result": 1,
+      "diag_submits": 61,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 26.9555,
+      "output": 1,
+      "output_active": 4,
+      "panel_bank": 0,
+      "eye_lvl": 1,
+      "edges": 2,
+      "acks": 2,
+      "root_tuple": [
+        1,
+        1,
+        4
+      ],
+      "ui_attached": 1,
+      "ui_target": [
+        1,
+        1,
+        4
+      ],
+      "presents": 64,
+      "present_fail": 12,
+      "not_current": 2,
+      "target_lost": 2,
+      "error": 0,
+      "diag_draws": 64,
+      "diag_result": 1,
+      "diag_submits": 64,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 27.9898,
+      "output": 1,
+      "output_active": 4,
+      "panel_bank": 0,
+      "eye_lvl": 1,
+      "edges": 2,
+      "acks": 2,
+      "root_tuple": [
+        1,
+        1,
+        4
+      ],
+      "ui_attached": 1,
+      "ui_target": [
+        1,
+        1,
+        4
+      ],
+      "presents": 66,
+      "present_fail": 12,
+      "not_current": 2,
+      "target_lost": 2,
+      "error": 0,
+      "diag_draws": 66,
+      "diag_result": 1,
+      "diag_submits": 66,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    },
+    {
+      "vt": 29.0462,
+      "output": 1,
+      "output_active": 4,
+      "panel_bank": 0,
+      "eye_lvl": 1,
+      "edges": 2,
+      "acks": 2,
+      "root_tuple": [
+        1,
+        1,
+        4
+      ],
+      "ui_attached": 1,
+      "ui_target": [
+        1,
+        1,
+        4
+      ],
+      "presents": 69,
+      "present_fail": 12,
+      "not_current": 2,
+      "target_lost": 2,
+      "error": 0,
+      "diag_draws": 69,
+      "diag_result": 1,
+      "diag_submits": 69,
+      "l0_grades": 0,
+      "l0_lcd_sub": 0,
+      "l0_evf_sub": 0,
+      "l0_evf_vsync": 0
+    }
+  ],
+  "physical_camera_verified": false
+}

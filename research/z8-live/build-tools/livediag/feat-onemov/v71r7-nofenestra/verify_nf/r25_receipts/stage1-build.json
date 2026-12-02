@@ -1,0 +1,33 @@
+{
+  "stage1_sha256": "719785ac90eaba7661a8781ab95b68de2fb5119242155b673759bd2fa801e9be",
+  "build_id": "0xcf5b5237",
+  "lut_core_bytes": 54988,
+  "lut_core_free": 14644,
+  "ext_menu_bytes": 116904,
+  "ext_menu_free": 87896,
+  "live_primary_bytes": 107784,
+  "live_extra_bytes": 3448,
+  "filmsim_bytes": 158304,
+  "lut_menu_bytes": 53256,
+  "elf_simd_audit": {
+    "q_spill_instructions": 0,
+    "total_fp_instructions": 0,
+    "non_kernel_simd_instructions": 0
+  },
+  "raw_stage1_summary": {
+    "stage1_sha256": "719785ac90eaba7661a8781ab95b68de2fb5119242155b673759bd2fa801e9be",
+    "build_id": "0xcf5b5237",
+    "shutter": "3864 B (free 8 B)",
+    "ext_menu": "116904 B (free 87896 B)",
+    "live_primary": "107784 B (free before PortraitPB 2040 B)",
+    "live_extra": "3448 B (free 112 B)",
+    "filmsim": "158304 B (free 5536 B)",
+    "lut_core": "54988 B (free 14644 B)",
+    "lut_menu": "53256 B (free 8184 B)",
+    "total_stage1_hooks": 70,
+    "ram_init_patches": 4,
+    "q_spills": 0,
+    "split_llsc": 0,
+    "unexplained_bytes": 0
+  }
+}

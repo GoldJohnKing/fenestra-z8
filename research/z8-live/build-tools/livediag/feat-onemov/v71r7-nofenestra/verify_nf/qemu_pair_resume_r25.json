@@ -1,0 +1,46 @@
+{
+  "schema": "v71r7r25.qemu-pair-powerloss-resume/v1",
+  "main_sha256": "6bf348f22b6242e208047367c528f5af514c3e9167f04ff3940bba4c800e31b3",
+  "build_id": "0xd5be0a7a",
+  "passed": true,
+  "checks_passed": 9,
+  "checks_total": 9,
+  "checks": {
+    "build_id_matches_r25": true,
+    "boot_active_and_live_photo_off": true,
+    "pair_q_recovered_1_copy_zero_err": true,
+    "corrupted_50k_orphan_replaced_with_full_384k_jpg": true,
+    "apple_ios_makernote_and_uuid_injected": true,
+    "original_src_jpg_byte_identical_untouched": true,
+    "stale_deleted_src_entry_pruned_no_dst2": true,
+    "journal_bin_and_bak_deleted_when_empty": true,
+    "zero_unknown_mmio_and_zero_panics": true
+  },
+  "pair_q": {
+    "magic": "0x5152504c",
+    "seq_next": 0,
+    "copies": 1,
+    "errors": 0,
+    "timeouts": 0,
+    "pauses": 0,
+    "last_rc": 0,
+    "active": 0
+  },
+  "dst1_bytes": 393216,
+  "card_files_after": [
+    "DCIM/100LIVE_/DSC_0001.JPG",
+    "DCIM/100LIVE_/DSC_0001.MOV",
+    "DCIM/100LIVE_/DSC_0002.MOV",
+    "DCIM/108NCZ_8/DSC_0001.JPG",
+    "DCIM/108NCZ_8/NC_FLLST.DAT",
+    "FENESTRA/SCSEL1.CFG",
+    "FENESTRA/ZF_GRAIN.BIN",
+    "NIKON001.DSC"
+  ],
+  "stderr_audit": {
+    "z8_unknown_count": 0,
+    "z9_unknown_count": 0,
+    "panic_count": 0
+  },
+  "run_err": null
+}

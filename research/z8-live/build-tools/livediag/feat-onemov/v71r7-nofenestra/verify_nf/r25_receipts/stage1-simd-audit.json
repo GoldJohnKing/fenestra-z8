@@ -1,0 +1,5 @@
+{
+  "q_spill_instructions": 0,
+  "total_fp_instructions": 0,
+  "non_kernel_simd_instructions": 0
+}
