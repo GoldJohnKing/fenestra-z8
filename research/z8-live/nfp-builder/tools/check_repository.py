@@ -73,9 +73,10 @@ SCREENSHOTS.update({
 PUBLIC_LUT = "luts/RWG_Log3G10_F_v1_65.cube"
 PUBLIC_LUT_SHA = "2862a0c6ee17f73d9e83fcee04a706413742b00d53bc538d224a6a70bb3f93da"
 
-# Reviewed V71.7-r17 overlay and companion FENESTRA SD assets (exact SHA-256 pinned).
+# Reviewed V71.7 overlays (Fenestra r17 & No-Fenestra Pure EL1 r25) and companion FENESTRA SD assets (exact SHA-256 pinned).
 REVIEWED_LIVEFILMSIM_ASSETS = {
     'z8livefilmsim/overlay.zlib': 'a9cab78a715f8eeb548fa406eb334dabd1d5747a2bfc14d6fdb64dd5bc72e19a',
+    'z8livefilmsim/nofenestra_overlay.zlib': '04c34bb535f066800bd8dd89ed464698a355d65bde71d1be75155bbe5aa06239',
     'z8livefilmsim/FENESTRA/STARTUP-Z8.0': '2ec2832aba51a344eda779c13c4bbab56dde6ac82e270df276de7990cd477636',
     'z8livefilmsim/FENESTRA/filmsim.wlm': '259f58db7f859e808829214675a76a37320e43b0b91706202abfe0eb1dd3817e',
     'z8livefilmsim/FENESTRA/livephoto.wlm': '65a92348b4a963641c21e6674f42347646595ee294007e05d2160f670ba855f8',
@@ -130,8 +131,11 @@ EXECUTABLE_MAGIC = (b'\x7fELF', b'\xcf\xfa\xed\xfe', b'\xce\xfa\xed\xfe',
                     b'\xfe\xed\xfa\xcf', b'\xfe\xed\xfa\xce', b'\xca\xfe\xba\xbe')
 
 
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+
 def git(*args, data=None):
-    return subprocess.run(['git', *args], input=data, stdout=subprocess.PIPE,
+    return subprocess.run(['git', '-C', str(ROOT), *args], input=data, stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE, check=True).stdout
 
 
@@ -141,17 +145,21 @@ def main():
     group.add_argument('--staged', action='store_true')
     group.add_argument('--all', action='store_true')
     args = parser.parse_args()
-    command = ('ls-files', '-z', '--cached') if args.all else (
-        'diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z')
-    names = sorted(set(filter(None, git(*command).split(b'\0'))))
-    if any(b'\n' in name or b'\r' in name for name in names):
+    prefix = git('rev-parse', '--show-prefix').strip()
+    if args.all:
+        raw_names = sorted(set(filter(None, git('ls-files', '-z', '--cached', '--', '.').split(b'\0'))))
+        entries = [(n, prefix + n) for n in raw_names]
+    else:
+        raw_names = sorted(set(filter(None, git('diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z', '--', '.').split(b'\0'))))
+        entries = [(n[len(prefix):] if prefix and n.startswith(prefix) else n, n) for n in raw_names]
+    if any(b'\n' in rel or b'\r' in rel for rel, _ in entries):
         raise ValueError('Newline-containing filenames are not supported')
-    raw = git('cat-file', '--batch', data=b''.join(b':'+name+b'\n' for name in names)) if names else b''
+    raw = git('cat-file', '--batch', data=b''.join(b':'+full+b'\n' for _, full in entries)) if entries else b''
     position = 0
     total = 0
     issues = []
     largest = ('', 0)
-    for name in names:
+    for name, _ in entries:
         end = raw.index(b'\n', position)
         header = raw[position:end].rsplit(b' ', 2)
         if len(header) != 3 or header[1] != b'blob':
@@ -201,7 +209,7 @@ def main():
         raise ValueError('Unconsumed Git object data')
     for path, reason in issues:
         print(f'{path}: {reason}', file=sys.stderr)
-    print(f'Checked {len(names)} indexed files, {total/1024**2:.2f} MiB; issues: {len(issues)}.')
+    print(f'Checked {len(entries)} indexed files, {total/1024**2:.2f} MiB; issues: {len(issues)}.')
     if largest[0]:
         print(f'Largest: {largest[0]} ({largest[1]/1024**2:.2f} MiB).')
     return 1 if issues else 0

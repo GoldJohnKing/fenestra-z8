@@ -108,6 +108,8 @@ SOURCE_FILES=(
     'z8livefilmsim/FENESTRA/slotcard.wlm',
     'z8livefilmsim/__init__.py',
     'z8livefilmsim/contract.py',
+    'z8livefilmsim/nofenestra_overlay.json',
+    'z8livefilmsim/nofenestra_overlay.zlib',
     'z8livefilmsim/overlay.json',
     'z8livefilmsim/overlay.py',
     'z8livefilmsim/overlay.zlib',

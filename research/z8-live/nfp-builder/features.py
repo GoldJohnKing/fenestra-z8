@@ -9,25 +9,40 @@ from z8prores.menu import Image
 from z8patch.compiled import load
 from z8patch.shared import Strings, VideoMenu, loader
 
-FEATURES = ('video-recording','log-colour','still-photo-tools','raw-precapture','live-filmsim')
+FEATURES = ('video-recording','log-colour','still-photo-tools','raw-precapture','live-filmsim','live-filmsim-nofenestra')
+NFP_FEATURES = ('video-recording','log-colour','still-photo-tools','raw-precapture')
+LIVE_FEATURES = ('live-filmsim','live-filmsim-nofenestra')
 ROOT = Path(__file__).resolve().parent
 STOCK_SHA = 'f85e0138e2f5e660ece8560de62e0d12cb795e0e14983e50f20b61dce906c46c'
+
+
+def live_variant(features):
+    if 'live-filmsim-nofenestra' in features:
+        return 'live-filmsim-nofenestra'
+    if 'live-filmsim' in features:
+        return 'live-filmsim'
+    return None
 
 
 def selected_features(features):
     require(features and len(features)==len(set(features)) and set(features)<=set(FEATURES),
             'Select one or more supported features, without duplicates')
+    require(not ('live-filmsim' in features and 'live-filmsim-nofenestra' in features),
+            'live-filmsim (Fenestra V71.7-r17) and live-filmsim-nofenestra (No-Fenestra Pure EL1 V71.7-r25) are mutually exclusive; select only one')
     return [f for f in FEATURES if f in features]
 
 
 def compatibility(eg, features):
     chosen = selected_features(features)
     require(len(eg)==81807711 and sha(eg)==STOCK_SHA, 'Incompatible input: exact original C3.11 EG required')
-    if 'live-filmsim' in chosen:
-        from z8livefilmsim.overlay import PROFILE_ID, load_meta, verify_fenestra_assets
-        meta = load_meta()
-        fenestra = verify_fenestra_assets(meta)
-        profile = dict(id=PROFILE_ID, version=meta['version'], includes_relocated_nfp_v051=True,
+    variant = live_variant(chosen)
+    if variant is not None:
+        from z8livefilmsim.overlay import load_meta, verify_fenestra_assets
+        meta = load_meta(variant)
+        fenestra = verify_fenestra_assets(meta) if variant == 'live-filmsim' else {}
+        profile = dict(id=meta['id'], feature_id=variant, version=meta['version'],
+                       includes_relocated_nfp_v051=True,
+                       fenestra_free=(variant == 'live-filmsim-nofenestra'),
                        span_count=meta['span_count'], fenestra_files=sorted(fenestra))
         return {'composition': profile}, eg[0x14EAA90:0x14EAA98].decode()
     recipes=json.loads((ROOT/'resources/combinations.json').read_text())
@@ -173,15 +188,18 @@ def build(eg, version, tag, features, compiler='clang', code_source='prebuilt'):
     profiles, old_identity = compatibility(eg,chosen)
     public_words(version)
     require(re.fullmatch(r'[a-z][0-9]',tag), 'Tag must be a lowercase letter and digit')
-    if 'live-filmsim' in chosen:
+    variant = live_variant(chosen)
+    if variant is not None:
         from z8livefilmsim.overlay import apply_overlay
-        result, info = apply_overlay(eg, version, tag)
+        result, info = apply_overlay(eg, version, tag, variant=variant)
         text = f'{version}.{tag}'
         return result, dict(features=chosen, input_identity=old_identity, output_identity=text,
                             profiles={k: v['id'] for k, v in profiles.items()},
-                            includes_relocated_nfp_v051=True, build_id=info['build_id'],
+                            includes_relocated_nfp_v051=True,
+                            fenestra_free=(variant == 'live-filmsim-nofenestra'),
+                            build_id=info['build_id'],
                             fenestra_files=info['fenestra_files'],
-                            all_bytes_outside_edits_preserved=True, details={'live-filmsim': info})
+                            all_bytes_outside_edits_preserved=True, details={variant: info})
     img, detail, _ = compose(eg,chosen,compiler,code_source)
     text = f'{version}.{tag}'.encode()
     for at, raw, why in [(0xEB29FC,public_words(version),'public version'),

@@ -9,7 +9,7 @@ import subprocess
 
 sys.dont_write_bytecode = True
 from z8prores.package import Package, PACKAGE_BYTES, RESOURCES, require, require_official_input, sha
-from features import build, compatibility, FEATURES
+from features import build, compatibility, FEATURES, NFP_FEATURES
 
 
 def main():
@@ -33,13 +33,23 @@ def main():
     if a.check and (a.output or a.version or a.tag != 'p0' or a.interactive or a.compiler or a.code_source != 'prebuilt'):
         ap.error('--check cannot be combined with output options')
     if a.interactive:
-        print('1: Video recording / 视频录制\n2: Log colour / Log 色彩\n3: Still photo tools / SDR HEIF＋照片裁切＋像素位移\n4: RAW pre-capture / RAW 预拍摄\n5: Live Photo & FilmSim Suite (V71.7-r17) / 实况照片与胶片模拟套件\n6: All / 全选')
-        choice=input('Select numbers separated by commas / 用逗号分隔 [1,2,3,4,5 or 6]: ').strip()
+        print(
+            '1: Video recording / 视频录制\n'
+            '2: Log colour / Log 色彩\n'
+            '3: Still photo tools / SDR HEIF＋照片裁切＋像素位移\n'
+            '4: RAW pre-capture / RAW 预拍摄\n'
+            '5: Live Photo & FilmSim (Fenestra V71.7-r17, requires FENESTRA/ .wlm) / 实况照片与胶片模拟（Fenestra 5插件版）\n'
+            '6: Live Photo & FilmSim — No-Fenestra Pure EL1 (V71.7-r25 / C 4.10, recommended, zero .wlm) / 实况照片与胶片模拟（无 Fenestra 纯净 EL1 版，推荐）\n'
+            '7: All (4 NFP groups + No-Fenestra Pure EL1) / 全选（四组 NFP + 无 Fenestra 纯净版）'
+        )
+        choice=input('Select numbers separated by commas / 用逗号分隔 [1..6 or 7 for all; 5 and 6 are mutually exclusive]: ').strip()
         parts=[v.strip() for v in choice.split(',')]
-        require(parts and len(parts)==len(set(parts)) and (parts==['6'] or all(p in ('1','2','3','4','5') for p in parts)), 'Select 1,2,3,4,5 or 6 for all')
-        a.features=list(FEATURES) if parts==['6'] else [FEATURES[int(p)-1] for p in parts]
+        require(parts and len(parts)==len(set(parts)) and (parts==['7'] or all(p in ('1','2','3','4','5','6') for p in parts)),
+                'Select 1..6 (5 and 6 are mutually exclusive) or 7 for all')
+        require(not ('5' in parts and '6' in parts),
+                'live-filmsim (5, Fenestra) and live-filmsim-nofenestra (6, No-Fenestra Pure EL1) are mutually exclusive; select only one')
+        a.features=[*NFP_FEATURES, 'live-filmsim-nofenestra'] if parts==['7'] else [FEATURES[int(p)-1] for p in parts]
     require(a.check or a.features, 'Choose --features or --interactive explicitly')
-    selected = a.features or list(FEATURES)
     require(a.firmware.is_file(), 'Input must be a regular firmware file')
     require(a.firmware.stat().st_size == PACKAGE_BYTES, 'Unsupported firmware length')
     if not a.check:
@@ -47,6 +57,24 @@ def main():
     data = a.firmware.read_bytes()
     require_official_input(data)
     package = Package(data)
+    if a.check and not a.features:
+        nfp_profiles, identity = compatibility(package.eg, list(NFP_FEATURES))
+        fe_profiles, _ = compatibility(package.eg, ['live-filmsim'])
+        nf_profiles, _ = compatibility(package.eg, ['live-filmsim-nofenestra'])
+        print(json.dumps(dict(
+            status='COMPATIBLE',
+            input_sha256=package.sha256,
+            identity=identity,
+            features=[*NFP_FEATURES, 'live-filmsim-nofenestra'],
+            profiles={
+                'composition': nfp_profiles['composition']['id'],
+                'live-filmsim': fe_profiles['composition']['id'],
+                'live-filmsim-nofenestra': nf_profiles['composition']['id'],
+            },
+            modules=package.modules,
+        ), indent=2))
+        return
+    selected = a.features
     profiles, identity = compatibility(package.eg, selected)
     if a.check:
         print(json.dumps(dict(status='COMPATIBLE', input_sha256=package.sha256,

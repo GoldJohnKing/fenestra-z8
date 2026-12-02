@@ -87,7 +87,7 @@ enum Snapshotter {
             MainPageContent(model: model).frame(width: 900).background(Color.pageBackground)
         }
 
-        await ready(model, FeatureID.allCases, focus: .rawPrecapture, stock: stock)
+        await ready(model, BuilderModel.selectAllFeatures, focus: .rawPrecapture, stock: stock)
         model.showAdvanced = true
         model.codeSource = .source
         for _ in 0..<50 where model.checkingCompiler { await pause(0.1) }
@@ -120,8 +120,8 @@ enum Snapshotter {
         await shot("07-risk-expanded", width: 1300) { WindowMock(model: model, height: 1000, sheet: AnyView(RiskConfirmView(model: model))) }
 
         if stock != nil {
-            // A real build of all four groups as 04.08.p0 (the README example), into the temporary folder.
-            await ready(model, FeatureID.allCases, focus: .videoRecording, stock: stock)
+            // A real build of the default all-in-one selection as 04.10.p0 (the README example), into the temporary folder.
+            await ready(model, BuilderModel.selectAllFeatures, focus: .videoRecording, stock: stock)
             model.beginBuild()
             model.showFlow = false
             model.acknowledged = true
@@ -153,6 +153,7 @@ enum Snapshotter {
             .stillPhotoTools: [1.0, 3.5, 4.6, 6.8, 8.8, 11.5, 13.0, 15.5, 16.8, 19.0, 21.0, 23.4],
             .rawPrecapture: [1.2, 3.6, 5.5, 7.6, 9.0, 11.5],
             .liveFilmsim: [1.5, 5.5, 9.5, 13.5],
+            .liveFilmsimNoFenestra: [2.8, 5.2, 11.2, 14.2],
         ]
         for f in FeatureID.allCases {
             await shot("guide-\(f.rawValue)", width: 1300) { GuideStrip(id: f, times: times[f]!) }
@@ -211,7 +212,7 @@ enum SheetProbe {
             var record: [String: Any] = [:]
             for _ in 0..<100 where !model.toolkitInspected { try? await Task.sleep(for: .seconds(0.1)) }
             model.mockValidInput()
-            model.selected = Set(FeatureID.allCases)
+            model.selected = Set(BuilderModel.selectAllFeatures)
             model.version = BuilderModel.defaultVersion
             model.tag = "p0"
             model.outputParent = FileManager.default.temporaryDirectory

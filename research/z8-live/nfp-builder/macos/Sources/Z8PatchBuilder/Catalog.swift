@@ -11,6 +11,7 @@ enum FeatureID: String, CaseIterable, Identifiable, Codable {
     case stillPhotoTools = "still-photo-tools"
     case rawPrecapture = "raw-precapture"
     case liveFilmsim = "live-filmsim"
+    case liveFilmsimNoFenestra = "live-filmsim-nofenestra"
 
     var id: String { rawValue }
 
@@ -22,6 +23,7 @@ enum FeatureID: String, CaseIterable, Identifiable, Codable {
         case .stillPhotoTools: return "photo"
         case .rawPrecapture: return "precapture"
         case .liveFilmsim: return "filmsim"
+        case .liveFilmsimNoFenestra: return "nofenestra"
         }
     }
 
@@ -32,6 +34,7 @@ enum FeatureID: String, CaseIterable, Identifiable, Codable {
         case .stillPhotoTools: return "photo.stack"
         case .rawPrecapture: return "clock.arrow.circlepath"
         case .liveFilmsim: return "sparkles.rectangle.stack"
+        case .liveFilmsimNoFenestra: return "bolt.shield"
         }
     }
 
@@ -42,7 +45,22 @@ enum FeatureID: String, CaseIterable, Identifiable, Codable {
         case .stillPhotoTools: return .teal
         case .rawPrecapture: return .purple
         case .liveFilmsim: return .pink
+        case .liveFilmsimNoFenestra: return .indigo
         }
+    }
+
+    /// Feature groups that cannot be combined with this one.
+    var mutuallyExclusiveWith: Set<FeatureID> {
+        switch self {
+        case .liveFilmsim: return [.liveFilmsimNoFenestra]
+        case .liveFilmsimNoFenestra: return [.liveFilmsim]
+        default: return []
+        }
+    }
+
+    /// True for either all-in-one Live Photo + FilmSim suite (both include all 4 relocated NFP v0.5.1 groups).
+    var isLiveSuite: Bool {
+        self == .liveFilmsim || self == .liveFilmsimNoFenestra
     }
 }
 

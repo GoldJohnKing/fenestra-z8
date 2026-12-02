@@ -517,13 +517,23 @@ struct CombinationFooter: View {
     @Environment(\.lang) private var lang
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
             if model.selected.isEmpty {
                 Image(systemName: "circle.dashed").foregroundStyle(.secondary)
                 Text(lang.t("No feature group selected")).foregroundStyle(.secondary)
+            } else if model.selected.contains(.liveFilmsimNoFenestra) {
+                Image(systemName: "checkmark.seal.fill").foregroundStyle(.green)
+                Text(lang.t("\(model.selected.count) of \(BuilderModel.selectAllFeatures.count) selected · No-Fenestra Pure EL1 (includes all 4 NFP v0.5.1 groups; mutually exclusive with Fenestra edition)"))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if model.selected.contains(.liveFilmsim) {
+                Image(systemName: "checkmark.seal.fill").foregroundStyle(.green)
+                Text(lang.t("\(model.selected.count) of \(BuilderModel.selectAllFeatures.count) selected · Fenestra 5-plugin edition (includes all 4 NFP v0.5.1 groups; mutually exclusive with No-Fenestra edition)"))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
                 Image(systemName: "checkmark.seal.fill").foregroundStyle(.green)
-                Text(lang.t("\(model.selected.count) of \(FeatureID.allCases.count) selected"))
+                Text(lang.t("\(model.selected.count) of \(BuilderModel.selectAllFeatures.count) selected"))
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
@@ -552,11 +562,11 @@ struct ExportSection: View {
                                 .font(.system(.body, design: .monospaced))
                                 .frame(width: 84)
                             if model.version.isEmpty {
-                                hint(lang.t("Enter NN.NN, e.g. 04.08. Give different selections different versions so they are distinguishable on the camera."))
+                                hint(lang.t("Enter NN.NN, e.g. 04.10. Give different selections different versions so they are distinguishable on the camera."))
                             } else {
                                 validation(ok: model.versionValid,
                                            good: lang.t("Format NN.NN. Give different selections different versions so they are distinguishable on the camera."),
-                                           bad: lang.t("Use two digits, a dot and two digits, e.g. 04.08"))
+                                           bad: lang.t("Use two digits, a dot and two digits, e.g. 04.10"))
                             }
                         }
                     }
@@ -619,6 +629,17 @@ struct ExportSection: View {
                                 if model.selected.contains(.liveFilmsim) {
                                     FileChip(name: "FENESTRA/", symbol: "folder")
                                 }
+                            }
+                            if model.selected.contains(.liveFilmsimNoFenestra) {
+                                Text(lang.t("No-Fenestra Pure EL1 exports no .wlm plugins or STARTUP-Z8.0. Create an empty FENESTRA/ folder on your card (or use Setup Menu → Z8 Extensions) to activate."))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            } else if model.selected.contains(.liveFilmsim) {
+                                Text(lang.t("Copy both the .bin (for updating) and the exported FENESTRA/ folder (STARTUP-Z8.0 + 5 .wlm plugins) to the memory card root."))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
                         }
                     }

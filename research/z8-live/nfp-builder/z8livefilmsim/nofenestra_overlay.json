@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "z8-c311-v71r7-nofenestra",
+  "version": "v71.7-r25",
+  "stock_eg_sha256": "f85e0138e2f5e660ece8560de62e0d12cb795e0e14983e50f20b61dce906c46c",
+  "reference_identity": "04.10.p0",
+  "reference_build_id": "0xd5be0a7a",
+  "reference_eg_sha256": "92d3ebd3617942fe2b81b68f65bd3ea537322c12d8172c4a8b4972d59a345952",
+  "reference_main_sha256": "6bf348f22b6242e208047367c528f5af514c3e9167f04ff3940bba4c800e31b3",
+  "reference_package_sha256": "ba27c84407c6a924e570aee7e95064380f338d3d5a528b8a527d8e975486bf91",
+  "overlay_file": "nofenestra_overlay.zlib",
+  "overlay_bytes": 1659993,
+  "overlay_sha256": "04c34bb535f066800bd8dd89ed464698a355d65bde71d1be75155bbe5aa06239",
+  "raw_bytes": 3112569,
+  "raw_sha256": "16d2326177252adad61d121fcc10d211c375c2901ef2edf91c39317a46e07ba3",
+  "span_count": 1171,
+  "total_patch_bytes": 3103189,
+  "fenestra_free": true,
+  "physical_camera_verified": true,
+  "dynamic_sites": [
+    [
+      "0x9e060",
+      "0x9e064"
+    ],
+    [
+      "0xeb29fc",
+      "0xeb2a08"
+    ],
+    [
+      "0x14eaa90",
+      "0x14eaa98"
+    ],
+    [
+      "0x4e04954",
+      "0x4e0495c"
+    ],
+    [
+      "0x4e0495d",
+      "0x4e0495f"
+    ]
+  ],
+  "fenestra": {}
+}

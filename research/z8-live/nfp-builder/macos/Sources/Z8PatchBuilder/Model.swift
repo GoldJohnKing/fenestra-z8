@@ -139,8 +139,19 @@ final class BuilderModel {
         return false
     }
 
-    /// The README example identity of this release.
-    static let defaultVersion = "04.08"
+    /// The README example identity of this release (C 4.10 No-Fenestra Pure EL1).
+    static let defaultVersion = "04.10"
+
+    /// Default "Select All" set: all 4 NFP v0.5.1 groups plus the recommended No-Fenestra Pure EL1
+    /// edition (never selects `.liveFilmsim` and `.liveFilmsimNoFenestra` together).
+    static let selectAllFeatures: [FeatureID] = [
+        .videoRecording, .logColour, .stillPhotoTools, .rawPrecapture, .liveFilmsimNoFenestra,
+    ]
+
+    /// True if both mutually exclusive Live Photo & FilmSim editions are somehow selected together.
+    var hasConflictingSelection: Bool {
+        selected.contains(.liveFilmsim) && selected.contains(.liveFilmsimNoFenestra)
+    }
 
     var versionValid: Bool { version.range(of: #"^[0-9]{2}\.[0-9]{2}$"#, options: .regularExpression) != nil }
     var tagValid: Bool { tag.range(of: #"^[a-z][0-9]$"#, options: .regularExpression) != nil }
@@ -163,7 +174,7 @@ final class BuilderModel {
         return "Z8-\(versionValid ? version : "NN.NN").\(tag)" + (parts.isEmpty ? "" : "-" + parts.joined(separator: "+"))
     }
 
-    /// First free name: `Z8-04.08.p0-video`, then `… 2`, `… 3`; never an existing folder.
+    /// First free name: `Z8-04.10.p0-video`, then `… 2`, `… 3`; never an existing folder.
     func refreshOutputName() {
         let base = baseFolderName
         guard let parent = outputParent else { outputFolderName = base; return }
@@ -179,7 +190,8 @@ final class BuilderModel {
     var outputFolder: URL? { outputParent?.appendingPathComponent(outputFolderName, isDirectory: true) }
 
     var canBuild: Bool {
-        toolkit.ok && toolkitInspected && inputValid && !selected.isEmpty && versionValid && tagValid && outputParent != nil
+        toolkit.ok && toolkitInspected && inputValid && !selected.isEmpty && !hasConflictingSelection
+            && versionValid && tagValid && outputParent != nil
             && (codeSource == .prebuilt || !compiler.trimmingCharacters(in: .whitespaces).isEmpty)
     }
 
@@ -187,6 +199,7 @@ final class BuilderModel {
         if toolkitInspected && !toolkit.ok { return lang.t("The bundled toolkit failed its self-check") }
         if !inputValid { return lang.t("Add the original C 3.11 firmware to begin") }
         if selected.isEmpty { return lang.t("Select at least one feature group") }
+        if hasConflictingSelection { return lang.t("Choose either the No-Fenestra or Fenestra edition, not both") }
         if !versionValid || !tagValid { return lang.t("Enter the version and internal tag") }
         if outputParent == nil { return lang.t("Choose an export location") }
         return lang.t("Ready: \(selected.count) groups → \(outputFileName)")
@@ -196,13 +209,22 @@ final class BuilderModel {
 
     // MARK: Actions
 
-    func toggle(_ id: FeatureID) {
-        if selected.contains(id) { selected.remove(id) } else { selected.insert(id) }
+    func setSelected(_ id: FeatureID, _ on: Bool) {
+        if on {
+            selected.subtract(id.mutuallyExclusiveWith)
+            selected.insert(id)
+        } else {
+            selected.remove(id)
+        }
         focused = id
         refreshOutputName()
     }
 
-    func selectAll() { selected = Set(FeatureID.allCases); refreshOutputName() }
+    func toggle(_ id: FeatureID) {
+        setSelected(id, !selected.contains(id))
+    }
+
+    func selectAll() { selected = Set(Self.selectAllFeatures); refreshOutputName() }
     func clearSelection() { selected.removeAll(); refreshOutputName() }
 
     func chooseOutput(_ url: URL) {

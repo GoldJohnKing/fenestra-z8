@@ -52,6 +52,7 @@ struct FeatureGuide {
         .stillPhotoTools: (24, [(0, 4), (4, 8), (8, 12), (12, 16), (16, 20), (20, 24)]),
         .rawPrecapture: (12, [(0, 4), (4, 8), (8, 12)]),
         .liveFilmsim: (16, [(0, 4), (4, 8), (8, 12), (12, 16)]),
+        .liveFilmsimNoFenestra: (16, [(0, 4), (4, 8), (8, 12), (12, 16)]),
     ]
 
     static func of(_ id: FeatureID) -> FeatureGuide {
@@ -417,6 +418,41 @@ enum CamStr {
     static let zhUI = CamText("Chinese UI", "中文界面", "中文介面")
     static let allInOne = CamText("All-in-One · NFP v0.5.1", "全功能整合 · NFP v0.5.1", "全功能整合 · NFP v0.5.1")
     static let fenestraReady = CamText("FENESTRA/ Ready", "FENESTRA/ 就绪", "FENESTRA/ 就緒")
+    // No-Fenestra Pure EL1 (V71.7-r25 / C 4.10) native Setup Menu Page 0x5D5 & Photo Menu Row 47 strings.
+    static let setupMenu = CamText("SETUP MENU", "设定菜单", "設定選單")
+    static let z8Extensions = CamText("Z8 Extensions", "Z8 扩展设置", "Z8 擴展設定")
+    static let formatCard = CamText("Format memory card", "格式化存储卡", "格式化記憶卡")
+    static let saveUserSettings = CamText("Save user settings", "保存用户设定", "儲存使用者設定")
+    static let languageMenu = CamText("Language", "语言(Language)", "語言(Language)")
+    static let firmwareVersion = CamText("Firmware version", "固件版本", "韌體版本")
+    static let pureEL1CardA = CamText("Pure EL1 (A:)", "纯净模式 (A卡)", "純淨模式 (A卡)")
+    static let extLivePhoto = CamText("Live Photo", "实况照片", "實況照片")
+    static let extFilmSim = CamText("Film Sim / HDF", "胶片模拟 / HDF", "膠片模擬 / HDF")
+    static let extLut = CamText("3D LUT Grading", "3D LUT 调色", "3D LUT 調色")
+    static let extC64 = CamText("C64 Slots", "C64 滤镜槽", "C64 濾鏡槽")
+    static let extPortrait = CamText("Portrait Video", "竖屏录像", "直拍錄影")
+    static let extSQ = CamText("Slow & Quick (S&Q)", "慢与快动作 (S&Q)", "慢與快動作 (S&Q)")
+    static let extOn = CamText("On", "开启", "開啟")
+    static let lpCapture = CamText("Live Capture", "实况开关", "實況開關")
+    static let lpMute = CamText("Shutter Mute", "快门静音", "快門靜音")
+    static let lpKey = CamText("Playback Key", "回放按键", "重播按鍵")
+    static let lpFolder = CamText("Live Folder", "实况存储位置", "實況儲存位置")
+    static let lpPrimary100 = CamText("Primary 100LIVE_", "主卡 100LIVE_", "主卡 100LIVE_")
+    static let lpStats = CamText("Stats", "统计", "統計")
+    static let fsGrain = CamText("Film Grain", "胶片颗粒", "膠片顆粒")
+    static let fsZfGrain = CamText("Zf Grain", "Zf 颗粒", "Zf 顆粒")
+    static let fsStrength = CamText("Grain Strength", "颗粒强度", "顆粒強度")
+    static let fsHdf = CamText("Optical HDF", "光学黑柔 HDF", "光學黑柔 HDF")
+    static let fsMedium = CamText("Medium", "中", "中")
+    static let fsXm6 = CamText("XM6 Engine", "XM6 加速", "XM6 加速")
+    static let fsAuto = CamText("Auto", "自动", "自動")
+    static let fsXm6Test = CamText("XM6 Self-Test", "XM6 硬件自检", "XM6 硬體自檢")
+    static let fsPass = CamText("PASS 4/4", "通过 4/4", "通過 4/4")
+    static let selectLut = CamText("Select LUT", "选择 LUT", "選擇 LUT")
+    static let lutLoaded = CamText("Loaded", "已载入", "已載入")
+    static let pureEL1Title = CamText("Pure EL1 · C 4.10 · NFP v0.5.1", "纯净模式 EL1 · C 4.10 · NFP v0.5.1", "純淨模式 EL1 · C 4.10 · NFP v0.5.1")
+    static let singleBinZeroWlm = CamText("Single .bin · Zero .wlm", "单 .bin 部署 · 零 .wlm 插件", "單 .bin 部署 · 零 .wlm 外掛")
+    static let emptyFenestraHint = CamText("Empty FENESTRA/ · SAFE.FLAG Bypass", "空 FENESTRA/ 激活 · SAFE.FLAG 安全旁路", "空 FENESTRA/ 啟用 · SAFE.FLAG 安全旁路")
 }
 
 /// Frame size labels: English "×" with three spaces before a two-digit rate, Chinese "x" with two.
@@ -496,6 +532,7 @@ struct GuideScene: View {
         case .stillPhotoTools: photo
         case .rawPrecapture: precapture
         case .liveFilmsim: liveFilmsim
+        case .liveFilmsimNoFenestra: liveFilmsimNoFenestra
         }
     }
 
@@ -916,6 +953,136 @@ struct GuideScene: View {
                     }
                     HStack(spacing: 6) {
                         ForEach(Array(badges.suffix(4).enumerated()), id: \.offset) { _, b in
+                            Chip(text: b)
+                        }
+                    }
+                }
+                .opacity(appear)
+            }
+            .frame(width: Cam.w, height: Cam.h)
+        }
+    }
+
+    // No-Fenestra Pure EL1 (V71.7-r25 / C 4.10): Setup Menu Row 0 (Z8 Extensions) → native Page 0x5D5
+    // → native sub-views (Live Photo 100LIVE_, FilmSim/XM6 HDF & Zf Grain, 3D LUT, C64, Portrait, S&Q)
+    // → Photo Menu Row 47 Select LUT & Live View with steady ◎ LIVE badge → Single .bin + empty FENESTRA/.
+    @ViewBuilder private var liveFilmsimNoFenestra: some View {
+        if t < 4 {
+            Pages(t: t, at: 1.6) {
+                CamMenu(title: CamStr.setupMenu(lang), centeredTitle: true,
+                        rows: [
+                            CamRow(text: CamStr.z8Extensions(lang), value: "EL1"),
+                            CamRow(text: CamStr.formatCard(lang), value: ""),
+                            CamRow(text: CamStr.saveUserSettings(lang), value: ""),
+                            CamRow(text: CamStr.languageMenu(lang), value: ""),
+                            CamRow(text: CamStr.firmwareVersion(lang), value: "C 4.10"),
+                        ],
+                        cursor: 0, press: flash(t, 1.25), rail: 4, back: false)
+            } second: {
+                CamMenu(title: CamStr.z8Extensions(lang), counter: CamStr.pureEL1CardA(lang),
+                        rows: [
+                            CamRow(text: CamStr.extLivePhoto(lang), value: CamStr.extOn(lang)),
+                            CamRow(text: CamStr.extFilmSim(lang), value: "XM6"),
+                            CamRow(text: CamStr.extLut(lang), value: CamStr.extOn(lang)),
+                            CamRow(text: CamStr.extC64(lang), value: "64 (A:)"),
+                            CamRow(text: CamStr.extPortrait(lang), value: CamStr.extOn(lang)),
+                            CamRow(text: CamStr.extSQ(lang), value: "24p"),
+                        ],
+                        cursor: stepped(t, [(0, 0), (2.2, 1), (3.1, 2)], glide: 0.35),
+                        press: flash(t, 3.6), rail: 4)
+            }
+        } else if t < 8 {
+            Pages(t: t, at: 6.0) {
+                CamMenu(title: CamStr.extLivePhoto(lang), counter: CamStr.pureEL1CardA(lang),
+                        rows: [
+                            CamRow(text: CamStr.lpCapture(lang), value: CamStr.extOn(lang)),
+                            CamRow(text: CamStr.lpMute(lang), value: CamStr.extOn(lang)),
+                            CamRow(text: CamStr.lpKey(lang), value: "REC"),
+                            CamRow(text: CamStr.lpFolder(lang), value: CamStr.lpPrimary100(lang)),
+                            CamRow(text: CamStr.lpStats(lang), value: "RDY TX 1", chevron: false),
+                        ],
+                        cursor: stepped(t, [(0, 0), (4.6, 3)], glide: 0.45),
+                        press: flash(t, 5.4), rail: 4)
+            } second: {
+                CamMenu(title: CamStr.extFilmSim(lang), counter: "XM6",
+                        rows: [
+                            CamRow(text: CamStr.fsGrain(lang), value: CamStr.fsZfGrain(lang)),
+                            CamRow(text: CamStr.fsStrength(lang), value: "3"),
+                            CamRow(text: CamStr.fsHdf(lang), value: CamStr.fsMedium(lang)),
+                            CamRow(text: CamStr.fsXm6(lang), value: CamStr.fsAuto(lang)),
+                            CamRow(text: CamStr.fsXm6Test(lang), value: CamStr.fsPass(lang), chevron: false),
+                        ],
+                        cursor: stepped(t, [(0, 2), (6.8, 4)], glide: 0.45),
+                        press: flash(t, 7.5), rail: 4)
+            }
+        } else if t < 12 {
+            Pages(t: t, at: 9.8) {
+                CamMenu(title: CamStr.photoMenu(lang), centeredTitle: true,
+                        rows: [
+                            CamRow(text: CamStr.toneMode(lang), value: "SDR-J"),
+                            CamRow(text: CamStr.qualitySettings(lang), value: "RAW+J"),
+                            CamRow(text: CamStr.rawRecording(lang), value: "ON"),
+                            CamRow(text: CamStr.selectLut(lang), value: CamStr.lutLoaded(lang)),
+                        ],
+                        cursor: stepped(t, [(0, 1), (8.5, 3)], glide: 0.45),
+                        press: flash(t, 9.4), rail: 0, back: false)
+            } second: {
+                let lut = prog(t, 10.1, 11.0)
+                ZStack(alignment: .topLeading) {
+                    Landscape(trueAspect: 1.5, flat: 1 - lut)
+                    VStack {
+                        HStack(spacing: 6) {
+                            HStack(spacing: 4) {
+                                Image(systemName: "livephoto")
+                                    .font(.system(size: 13, weight: .bold))
+                                Text(verbatim: "LIVE")
+                                    .font(Cam.font(16, .bold))
+                            }
+                            .foregroundStyle(.black)
+                            .padding(.horizontal, 7).padding(.vertical, 2)
+                            .background(RoundedRectangle(cornerRadius: 3).fill(Cam.yellow))
+                            Chip(text: "LUT", accent: lut > 0.5)
+                            Chip(text: "HDF", on: t >= 10.4)
+                            Chip(text: "XM6", on: t >= 10.7)
+                            Spacer()
+                            Chip(text: "C64")
+                        }
+                        Spacer()
+                        HStack {
+                            Text(CamStr.selectLut(lang) + " · WarmFilm.cube")
+                                .font(Cam.font(17, .semibold))
+                                .foregroundStyle(Cam.yellow)
+                                .padding(.horizontal, 8).padding(.vertical, 3)
+                                .background(RoundedRectangle(cornerRadius: 4).fill(Color.black.opacity(0.65)))
+                            Spacer()
+                            Chip(text: "100LIVE_")
+                        }
+                    }
+                    .padding(10)
+                }
+                .frame(width: Cam.w, height: Cam.h)
+            }
+        } else {
+            let appear = prog(t, 12.2, 13.0)
+            let row1 = ["Page 0x5D5", "◎ LIVE 100LIVE_", "XM6 HDF / Grain", "3D LUT"]
+            let row2 = ["C64", "S&Q", "Portrait", "NFP v0.5.1 ×4"]
+            ZStack {
+                Color.black
+                VStack(spacing: 12) {
+                    Text(CamStr.pureEL1Title(lang))
+                        .font(Cam.font(23, .bold))
+                        .foregroundStyle(Cam.text)
+                    Chip(text: CamStr.singleBinZeroWlm(lang), accent: true)
+                    Text(CamStr.emptyFenestraHint(lang))
+                        .font(Cam.font(16, .medium))
+                        .foregroundStyle(Color(white: 0.78))
+                    HStack(spacing: 6) {
+                        ForEach(Array(row1.enumerated()), id: \.offset) { _, b in
+                            Chip(text: b)
+                        }
+                    }
+                    HStack(spacing: 6) {
+                        ForEach(Array(row2.enumerated()), id: \.offset) { _, b in
                             Chip(text: b)
                         }
                     }

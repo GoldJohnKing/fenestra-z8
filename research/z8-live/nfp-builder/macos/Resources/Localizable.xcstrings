@@ -143,6 +143,50 @@
         }
       }
     },
+    "%lld of %lld selected · Fenestra 5-plugin edition (includes all 4 NFP v0.5.1 groups; mutually exclusive with No-Fenestra edition)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld selected · Fenestra 5-plugin edition (includes all 4 NFP v0.5.1 groups; mutually exclusive with No-Fenestra edition)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已选 %1$lld／%2$lld 组 · Fenestra 5 插件版（已含全部 4 组 NFP v0.5.1 功能；与无 Fenestra 纯净版互斥）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已選 %1$lld／%2$lld 組 · Fenestra 5 外掛版（已含全部 4 組 NFP v0.5.1 功能；與無 Fenestra 純淨版互斥）"
+          }
+        }
+      }
+    },
+    "%lld of %lld selected · No-Fenestra Pure EL1 (includes all 4 NFP v0.5.1 groups; mutually exclusive with Fenestra edition)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld selected · No-Fenestra Pure EL1 (includes all 4 NFP v0.5.1 groups; mutually exclusive with Fenestra edition)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已选 %1$lld／%2$lld 组 · 无 Fenestra 纯净 EL1 版（已含全部 4 组 NFP v0.5.1 功能；与 Fenestra 插件版互斥）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已選 %1$lld／%2$lld 組 · 無 Fenestra 純淨 EL1 版（已含全部 4 組 NFP v0.5.1 功能；與 Fenestra 外掛版互斥）"
+          }
+        }
+      }
+    },
     "%lld problems; building disabled" : {
       "localizations" : {
         "en" : {
@@ -556,6 +600,44 @@
         }
       }
     },
+    "Card deployment (Fenestra edition): copy %@ and the exported FENESTRA/ folder (6 files) to the card root; delete %@ after updating while keeping FENESTRA/. Supply your own ZF_GRAIN.BIN inside FENESTRA/ if using Zf grain." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Card deployment (Fenestra edition): copy %1$@ and the exported FENESTRA/ folder (6 files) to the card root; delete %2$@ after updating while keeping FENESTRA/. Supply your own ZF_GRAIN.BIN inside FENESTRA/ if using Zf grain."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存储卡部署（Fenestra 版）：将 %1$@ 与导出的 FENESTRA/ 文件夹（6 个文件）复制到存储卡根目录；升级完成后删除 %2$@，保留 FENESTRA/。如需使用 Zf 颗粒，请在 FENESTRA/ 内放入自备的 ZF_GRAIN.BIN。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記憶卡部署（Fenestra 版）：將 %1$@ 與匯出的 FENESTRA/ 資料夾（6 個檔案）複製到記憶卡根目錄；更新完成後刪除 %2$@，保留 FENESTRA/。如需使用 Zf 顆粒，請在 FENESTRA/ 內放入自備的 ZF_GRAIN.BIN。"
+          }
+        }
+      }
+    },
+    "Card deployment (No-Fenestra Pure EL1): copy only %@ to the card root to update, then delete it after updating. Create an empty FENESTRA/ folder on the card (or use Setup Menu → Z8 Extensions) to activate; add your own ZF_GRAIN.BIN inside FENESTRA/ if using Zf grain, or place SAFE.FLAG for 0 B Safe Bypass." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存储卡部署（无 Fenestra 纯净 EL1 版）：仅将 %@ 复制到存储卡根目录升级，完成后删除该文件。在卡上新建空的 FENESTRA/ 文件夹（或在设定菜单 → Z8 扩展设置中一键创建）即可激活扩展；如需 Zf 颗粒，请在 FENESTRA/ 内放入自备的 ZF_GRAIN.BIN；放入 SAFE.FLAG 可进入 0 占用安全旁路。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記憶卡部署（無 Fenestra 純淨 EL1 版）：僅將 %@ 複製到記憶卡根目錄更新，完成後刪除該檔案。在卡上新建空的 FENESTRA/ 資料夾（或在設定選單 → Z8 擴展設定中一鍵建立）即可啟用擴充功能；如需 Zf 顆粒，請在 FENESTRA/ 內放入自備的 ZF_GRAIN.BIN；放入 SAFE.FLAG 可進入 0 佔用安全旁路。"
+          }
+        }
+      }
+    },
     "Check" : {
       "localizations" : {
         "zh-Hans" : {
@@ -664,6 +746,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "選擇匯出位置"
+          }
+        }
+      }
+    },
+    "Choose either the No-Fenestra or Fenestra edition, not both" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在无 Fenestra 纯净版与 Fenestra 插件版中二选一，不可同时勾选"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在無 Fenestra 純淨版與 Fenestra 外掛版中二選一，不可同時勾選"
           }
         }
       }
@@ -892,6 +990,22 @@
         }
       }
     },
+    "Copy both the .bin (for updating) and the exported FENESTRA/ folder (STARTUP-Z8.0 + 5 .wlm plugins) to the memory card root." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请同时将 .bin（用于升级）和导出的 FENESTRA/ 文件夹（STARTUP-Z8.0 与 5 个 .wlm 插件）复制到存储卡根目录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請同時將 .bin（用於更新）與匯出的 FENESTRA/ 資料夾（STARTUP-Z8.0 與 5 個 .wlm 外掛）複製到記憶卡根目錄。"
+          }
+        }
+      }
+    },
     "Copyright" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1052,18 +1166,18 @@
         }
       }
     },
-    "Enter NN.NN, e.g. 04.08. Give different selections different versions so they are distinguishable on the camera." : {
+    "Enter NN.NN, e.g. 04.10. Give different selections different versions so they are distinguishable on the camera." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "填写 NN.NN，例如 04.08。不同的功能组合请使用不同的版本号，便于在相机菜单中区分。"
+            "value" : "填写 NN.NN，例如 04.10。不同的功能组合请使用不同的版本号，便于在相机菜单中区分。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "輸入 NN.NN，例如 04.08。不同的功能組合請使用不同的版本號碼，方便在相機選單中區分。"
+            "value" : "輸入 NN.NN，例如 04.10。不同的功能組合請使用不同的版本號碼，方便在相機選單中區分。"
           }
         }
       }
@@ -1192,6 +1306,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "選擇功能"
+          }
+        }
+      }
+    },
+    "Fenestra 5-plugin edition: copy the exported FENESTRA/ folder (STARTUP-Z8.0 + 5 .wlm plugins) to the card root. Real-time 3D LUT and heavy HDF/Grain loads can drop frames; wait for ◎LIVE to finish saving." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenestra 5 插件版：须将导出的 FENESTRA/ 文件夹（STARTUP-Z8.0 与 5 个 .wlm 插件）复制到存储卡根目录。实时 3D LUT 与重负载 HDF／颗粒可能导致掉帧；拍摄实况后请等待 ◎LIVE 保存结束再操作。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenestra 5 外掛版：須將匯出的 FENESTRA/ 資料夾（STARTUP-Z8.0 與 5 個 .wlm 外掛）複製到記憶卡根目錄。即時 3D LUT 與重負載 HDF／顆粒可能導致掉格；拍攝實況後請等待 ◎LIVE 儲存結束再操作。"
           }
         }
       }
@@ -1468,6 +1598,22 @@
         }
       }
     },
+    "Includes all four relocated NFP v0.5.1 groups; mutually exclusive with the other Live Photo & FilmSim edition." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动包含重定位后的全部四组 NFP v0.5.1 功能；与另一款实况照片与胶片模拟版本互斥。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動包含重定位後的全部四組 NFP v0.5.1 功能；與另一款實況相片與底片模擬版本互斥。"
+          }
+        }
+      }
+    },
     "Independent verification failed; the result must not be installed." : {
       "localizations" : {
         "zh-Hans" : {
@@ -1708,6 +1854,22 @@
         }
       }
     },
+    "Mutually exclusive with the other Live Photo & FilmSim edition; enabling this switches automatically." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与另一款实况照片与胶片模拟版本互斥；勾选本项将自动切换。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "與另一款實況相片與底片模擬版本互斥；勾選本項將自動切換。"
+          }
+        }
+      }
+    },
     "No feature group selected" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1752,6 +1914,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不提供任何擔保"
+          }
+        }
+      }
+    },
+    "No-Fenestra Pure EL1 exports no .wlm plugins or STARTUP-Z8.0. Create an empty FENESTRA/ folder on your card (or use Setup Menu → Z8 Extensions) to activate." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无 Fenestra 纯净 EL1 版无需 .wlm 插件或 STARTUP-Z8.0。在存储卡新建空的 FENESTRA/ 文件夹（或进入设定菜单 → Z8 扩展设置）即可激活。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無 Fenestra 純淨 EL1 版不需 .wlm 外掛或 STARTUP-Z8.0。在記憶卡新建空的 FENESTRA/ 資料夾（或進入設定選單 → Z8 擴展設定）即可啟用。"
+          }
+        }
+      }
+    },
+    "No-Fenestra Pure EL1: no .wlm files needed; create an empty FENESTRA/ folder on the card to activate (SAFE.FLAG or no FENESTRA/ enters 0 B Safe Bypass). Real-time 3D LUT can cause unstable frame rates; wait for ◎LIVE to finish saving." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无 Fenestra 纯净 EL1 版：无需 .wlm 文件，在存储卡建空 FENESTRA/ 文件夹即可激活（放入 SAFE.FLAG 或无该目录进入 0 占用安全旁路）。实时 3D LUT 会导致帧率不稳定；拍摄实况后请等待 ◎LIVE 保存结束。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無 Fenestra 純淨 EL1 版：不需 .wlm 檔案，在記憶卡建空 FENESTRA/ 資料夾即可啟用（放入 SAFE.FLAG 或無該目錄進入 0 佔用安全旁路）。即時 3D LUT 會導致影格率不穩定；拍攝實況後請等待 ◎LIVE 儲存結束。"
           }
         }
       }
@@ -2954,18 +3148,18 @@
         }
       }
     },
-    "Use two digits, a dot and two digits, e.g. 04.08" : {
+    "Use two digits, a dot and two digits, e.g. 04.10" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "应为两位数字、点、两位数字，例如 04.08"
+            "value" : "应为两位数字、点、两位数字，例如 04.10"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "應為兩位數字、點、兩位數字，例如 04.08"
+            "value" : "應為兩位數字、點、兩位數字，例如 04.10"
           }
         }
       }

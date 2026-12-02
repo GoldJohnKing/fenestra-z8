@@ -38,8 +38,10 @@ final class BuildIntegrationTests: XCTestCase {
         return dir
     }
 
-    func request(_ env: Env, _ features: [FeatureID], input: URL? = nil, folder: URL) -> BuildRequest {
-        BuildRequest(input: input ?? env.stock, features: features, version: "00.00", tag: "t0", outputFolder: folder,
+    static let nfpGroups: [FeatureID] = [.videoRecording, .logColour, .stillPhotoTools, .rawPrecapture]
+
+    func request(_ env: Env, _ features: [FeatureID], version: String = "00.00", tag: String = "t0", input: URL? = nil, folder: URL) -> BuildRequest {
+        BuildRequest(input: input ?? env.stock, features: features, version: version, tag: tag, outputFolder: folder,
                      codeSource: .prebuilt, compiler: "clang", expected: env.facts)
     }
 
@@ -86,6 +88,14 @@ final class BuildIntegrationTests: XCTestCase {
                     if sha256Hex(a) != sha256Hex(b) { problems.append("\(label) FENESTRA/\(name)") }
                 }
             }
+        } else {
+            let fm = FileManager.default
+            if fm.fileExists(atPath: appFolder.appendingPathComponent("FENESTRA").path) {
+                problems.append("\(label) app unexpectedly exported FENESTRA/")
+            }
+            if fm.fileExists(atPath: cliFolder.appendingPathComponent("FENESTRA").path) {
+                problems.append("\(label) cli unexpectedly exported FENESTRA/")
+            }
         }
         // manifest.json differs only in source_hashes, which lists the files present beside patch.py:
         // the app bundles the runtime subset, the ZIP has everything. Shared entries must agree.
@@ -105,6 +115,39 @@ final class BuildIntegrationTests: XCTestCase {
         let dir = try scratch("live-filmsim")
         let (_, problems) = try await checkFeatures(env, dir, features: [.liveFilmsim])
         for problem in problems { XCTFail(problem) }
+    }
+
+    func testLiveFilmsimNoFenestraMatchesCommandLine() async throws {
+        let env = try env()
+        let dir = try scratch("live-filmsim-nofenestra")
+
+        // 1. Standalone No-Fenestra Pure EL1 matches CLI and exports zero FENESTRA/ directory.
+        let (_, soloProblems) = try await checkFeatures(env, dir, features: [.liveFilmsimNoFenestra])
+        for problem in soloProblems { XCTFail(problem) }
+
+        // 2. "Select All" (4 NFP v0.5.1 groups + No-Fenestra Pure EL1) matches CLI and exports zero FENESTRA/.
+        let (_, allProblems) = try await checkFeatures(env, dir, features: BuilderModel.selectAllFeatures)
+        for problem in allProblems { XCTFail(problem) }
+
+        // 3. Verified V71.7-r25 C 4.10 reference build matches the exact published Z_8_0410.bin SHA-256.
+        let c410Folder = dir.appendingPathComponent("app-c410-ref")
+        let outcome = try await BuildPipeline(runner: ToolRunner(layout: env.layout))
+            .run(request(env, [.liveFilmsimNoFenestra], version: "04.10", tag: "p0", folder: c410Folder)) { _ in }
+        XCTAssertEqual(outcome.fileName, "Z_8_0410.bin")
+        XCTAssertEqual(outcome.identity, "04.10.p0")
+        XCTAssertEqual(outcome.sha256, "ba27c84407c6a924e570aee7e95064380f338d3d5a528b8a527d8e975486bf91")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: c410Folder.appendingPathComponent("FENESTRA").path))
+
+        // 4. Selecting both mutually exclusive live editions together is rejected cleanly and writes nothing.
+        let conflictFolder = dir.appendingPathComponent("conflict")
+        do {
+            _ = try await BuildPipeline(runner: ToolRunner(layout: env.layout))
+                .run(request(env, [.liveFilmsim, .liveFilmsimNoFenestra], folder: conflictFolder)) { _ in }
+            XCTFail("Accepted mutually exclusive live-filmsim + live-filmsim-nofenestra selection")
+        } catch let f as BuildFailure {
+            XCTAssertEqual(f.step, 2)
+        }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: conflictFolder.path))
     }
 
     func testAllFifteenSelectionsMatchCommandLine() async throws {
@@ -188,7 +231,7 @@ final class BuildIntegrationTests: XCTestCase {
         let dir = try scratch("cancel")
         let folder = dir.appendingPathComponent("out")
         let runner = ToolRunner(layout: env.layout)
-        let task = Task { try await BuildPipeline(runner: runner).run(request(env, FeatureID.allCases, folder: folder)) { _ in } }
+        let task = Task { try await BuildPipeline(runner: runner).run(request(env, Self.nfpGroups, folder: folder)) { _ in } }
         // Step 1 (hash + --check) takes about a second; cancel while patch.py is composing.
         try await Task.sleep(for: .seconds(3))
         runner.cancel()
@@ -229,12 +272,12 @@ final class BuildIntegrationTests: XCTestCase {
     func testSourceModeMatchesPrebuilt() async throws {
         let env = try env()
         let dir = try scratch("source")
-        var r = request(env, FeatureID.allCases, folder: dir.appendingPathComponent("source"))
+        var r = request(env, Self.nfpGroups, folder: dir.appendingPathComponent("source"))
         r.codeSource = .source
         r.compiler = "/usr/bin/clang"
         let source = try await BuildPipeline(runner: ToolRunner(layout: env.layout)).run(r) { _ in }
         let prebuilt = try await BuildPipeline(runner: ToolRunner(layout: env.layout))
-            .run(request(env, FeatureID.allCases, folder: dir.appendingPathComponent("prebuilt"))) { _ in }
+            .run(request(env, Self.nfpGroups, folder: dir.appendingPathComponent("prebuilt"))) { _ in }
         XCTAssertEqual(source.sha256, prebuilt.sha256)
         let check = await CompilerCheck.run("/usr/bin/clang", reviewed: Toolkit.inspect(env.layout).0.reviewedCompiler)
         XCTAssertEqual(check.verdict, .reviewed, check.versionLine)

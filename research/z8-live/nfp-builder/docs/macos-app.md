@@ -27,18 +27,18 @@ Z8 补丁构建器是本项目命令行工具的 macOS 图形界面，不另写�
 
 <img src="images/macos-app-main-zh.png" width="820" alt="主窗口：已添加原厂固件，四组功能全选，右侧检查器显示视频录制" />
 
-1. **添加原厂固件。** 把 `Z_8_0311.bin` 拖进窗口，或点“选择文件…”。应用先核对文件长度和 SHA-256，再运行工具包的兼容检查。只接受完整的原厂 Z8 C 3.11；C 3.12、下载不完整或已经打过补丁的文件会被拒绝。官方下载地址见 [README](../README.md)。
-2. **选择功能。** 左侧四张功能卡片可以单独勾选，也可以任意组合，也可以全选。点按卡片，右侧检查器显示所选功能的：
+1. **添加原厂固件。** 把 `Z_8_0311.bin` 拖进窗口，或点“选择文件…”。应用先核对文件长度和 SHA-256，再运行工具包的兼容检查。只接受完整的原厂 Z8 C 3.11；C 3.12、下载不完整或已经打过补丁的文件会被拒绝。取得方式见 [README](../README.md)。
+2. **选择功能。** 左侧列出六张功能卡片：四组 NFP v0.5.1 功能可自由组合，另有两组**互斥**的实况照片与胶片模拟套件——**无 Fenestra 纯净 EL1 版（`V71.7-r25` / C 4.10，推荐，零 `.wlm`）** 与 **Fenestra 5 插件版（`V71.7-r17`）**。勾选任一实况套件都会自动取消另一版，并自动包含重定位后的全部四组 NFP v0.5.1 功能；点“全选”默认勾选四组 NFP + 无 Fenestra 纯净版。点按卡片，右侧检查器显示所选功能的：
    - 功能介绍；
    - 相机中的入口；
    - 操作演示动画；
    - 已知限制。
 3. **填写导出设置。**
-   - 版本号格式为 NN.NN（如 04.08），内部标记为一个小写字母加一位数字（如 p0），两者组成相机中显示的固件身份 `04.08.p0`。
+   - 版本号格式为 NN.NN（默认 `04.10`），内部标记为一个小写字母加一位数字（如 `p0`），两者组成相机中显示的固件身份 `04.10.p0`。
    - 不同的功能组合请使用不同的版本号，以便在相机菜单中区分。若这台 Mac 曾用同一身份构建过另一组功能，应用会提示换号。
    - 00.xx 只用于离线测试，不能作为上机包。
    - 最后选择导出位置。
-4. **构建。** 点“构建固件…”。阅读风险说明并勾选确认后，点“开始构建”。应用依次显示四步：检查输入、构建固件、独立核验、读回校验。构建本身约 5–10 秒。
+4. **构建。** 点“构建固件…”。阅读风险说明（含 3D LUT 帧率波动、无 LUT 下 HDF + 颗粒 + 实况表现、空 `FENESTRA/` 激活与 Safe Bypass 等注意事项）并勾选确认后，点“开始构建”。应用依次显示四步：检查输入、构建固件、独立核验、读回校验。构建本身约 5–10 秒。
 
    <img src="images/macos-app-risk-zh.png" width="560" alt="构建前的风险确认" />
 5. **查看结果。** 完成后可以在 Finder 中显示输出、查看 manifest、拷贝 SHA-256。
@@ -47,11 +47,12 @@ Z8 补丁构建器是本项目命令行工具的 macOS 图形界面，不另写�
 
 ### 输出
 
-每次构建都在导出位置新建一个文件夹，名称由身份和所选功能组成，如 `Z8-04.08.p0-video+photo`。同名文件夹已存在时自动加序号，不会覆盖输入或此前的输出。文件夹内有：
+每次构建都在导出位置新建一个文件夹，名称由身份和所选功能组成，如 `Z8-04.10.p0-nofenestra` 或 `Z8-04.08.p0-video+photo`。同名文件夹已存在时自动加序号，不会覆盖输入或此前的输出。文件夹内有：
 
-- 修改后的固件，按版本号命名，如 `Z_8_0407.bin`；
+- 修改后的固件，按版本号命名，如 `Z_8_0410.bin`；
 - `manifest.json`：输入、所选功能、固件身份、修改范围和各文件的哈希；
-- `SHA256SUMS.txt`。
+- `SHA256SUMS.txt`；
+- 仅当选择 **Fenestra 5 插件版（`live-filmsim`）** 时，才会额外导出 `FENESTRA/` 目录（含 `STARTUP-Z8.0` 与 5 个 `.wlm` 插件）。选择 **无 Fenestra 纯净 EL1 版（`live-filmsim-nofenestra`）** 时**不导出 `FENESTRA/` 目录**，只需在存储卡根目录建立空 `FENESTRA/` 文件夹（或在机身「设定菜单 → Z8 扩展设置 → 在存储卡创建 FENESTRA 目录」一键创建）即可激活，颗粒需自备 `ZF_GRAIN.BIN`。
 
 与命令行的输出相比，`manifest.json` 只有 `source_hashes` 一项不同。这一项列出构建时所用的工具文件，而应用只内置运行所需的部分。
 
@@ -98,18 +99,18 @@ With the same input, groups and identity, the `.bin` is byte-identical to the co
 
 <img src="images/macos-app-main-en.png" width="820" alt="Main window with the original firmware added, all four groups selected and Video Recording in the inspector" />
 
-1. **Add the original firmware.** Drop `Z_8_0311.bin` on the window or click Choose File…. The app checks the length and SHA-256, then runs the toolkit's compatibility check. Only the complete original Z8 C 3.11 is accepted; C 3.12, incomplete downloads and patched files are refused. See the [README](../README.md#english) for the official download.
-2. **Choose feature groups.** Tick any of the four cards on the left, in any combination, or select all. Selecting a card shows its details in the inspector on the right:
+1. **Add the original firmware.** Drop `Z_8_0311.bin` on the window or click Choose File…. The app checks the length and SHA-256, then runs the toolkit's compatibility check. Only the complete original Z8 C 3.11 is accepted; C 3.12, incomplete downloads and patched files are refused. See the [README](../README.md#english) for where to get it.
+2. **Choose feature groups.** The left column lists six cards: the four composable NFP v0.5.1 groups plus two **mutually exclusive** Live Photo & FilmSim suites — **No-Fenestra Pure EL1 (`V71.7-r25` / C 4.10, recommended, zero `.wlm`)** and **Fenestra 5-Plugin Edition (`V71.7-r17`)**. Ticking either live suite automatically unticks the other and automatically includes all four relocated NFP v0.5.1 groups; **Select All** selects the four NFP groups plus No-Fenestra Pure EL1. Selecting a card shows its details in the inspector on the right:
    - description;
    - camera controls;
    - operation guide animation;
    - known limits.
 3. **Fill in the export settings.**
-   - The version uses the format NN.NN (for example 04.08). The internal tag is one lowercase letter and one digit (for example p0). Together they form the identity shown on the camera, `04.08.p0`.
+   - The version uses the format NN.NN (default `04.10`). The internal tag is one lowercase letter and one digit (for example `p0`). Together they form the identity shown on the camera, `04.10.p0`.
    - Give different selections different versions so they can be told apart in the camera menu. If this Mac has already built a different selection with the same identity, the app suggests another version.
    - 00.xx is reserved for offline tests and must not be installed.
    - Finally, choose the export location.
-4. **Build.** Click Build Firmware…. Read the risk notice, tick the acknowledgement and click Start Build. The app shows four steps: Check input, Build firmware, Verify independently and Read back. The build itself takes about 5–10 seconds.
+4. **Build.** Click Build Firmware…. Read the risk notice (including 3D LUT frame-rate instability, HDF + Grain + Live Photo performance without LUT, empty `FENESTRA/` activation and Safe Bypass precautions), tick the acknowledgement and click Start Build. The app shows four steps: Check input, Build firmware, Verify independently and Read back. The build itself takes about 5–10 seconds.
 
    <img src="images/macos-app-risk-en.png" width="560" alt="Risk confirmation before building" />
 5. **Review the result.** When it finishes, you can show the output in Finder, view the manifest or copy the SHA-256.
@@ -118,11 +119,12 @@ With the same input, groups and identity, the `.bin` is byte-identical to the co
 
 ### Output
 
-Each build creates a new folder at the export location. The folder name combines the identity and the selected groups, for example `Z8-04.08.p0-video+photo`. A number is appended when that name exists; the input and earlier outputs are never overwritten. The folder holds:
+Each build creates a new folder at the export location. The folder name combines the identity and the selected groups, for example `Z8-04.10.p0-nofenestra` or `Z8-04.08.p0-video+photo`. A number is appended when that name exists; the input and earlier outputs are never overwritten. The folder holds:
 
-- the modified firmware, named after the version, such as `Z_8_0407.bin`;
+- the modified firmware, named after the version, such as `Z_8_0410.bin`;
 - `manifest.json`, with the input, selected groups, identity, edited ranges and file hashes;
-- `SHA256SUMS.txt`.
+- `SHA256SUMS.txt`;
+- `FENESTRA/` (with `STARTUP-Z8.0` and the 5 `.wlm` plugins) **only** when **Fenestra 5-Plugin Edition (`live-filmsim`)** is selected. **No-Fenestra Pure EL1 (`live-filmsim-nofenestra`)** exports **no `FENESTRA/` directory** — create an empty `FENESTRA/` folder on the memory card (or use `Setup Menu → Z8 Extensions → Create FENESTRA/ on Card`) to activate, and supply your own `ZF_GRAIN.BIN` if using Zf grain.
 
 Compared with the command line's output, only the `source_hashes` entry of `manifest.json` differs. It lists the tool files used for the build, and the app bundles only the files needed to run.
 

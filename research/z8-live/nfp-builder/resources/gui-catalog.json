@@ -859,19 +859,19 @@
     {
       "id": "live-filmsim",
       "name": {
-        "en": "Live Photo & FilmSim",
-        "zh-Hans": "实况照片与胶片模拟",
-        "zh-Hant": "實況相片與底片模擬"
+        "en": "Live Photo & FilmSim (Fenestra)",
+        "zh-Hans": "实况与胶片模拟（Fenestra 版）",
+        "zh-Hant": "實況與底片模擬（Fenestra 版）"
       },
       "summary": {
-        "en": "V71.7-r17 Live Photo, FilmSim, real-time 3D LUT preview, XM6 Grain/HDF and relocated NFP v0.5.1",
-        "zh-Hans": "V71.7-r17 实况照片、胶片模拟、实时 3D LUT 预览、XM6 颗粒／HDF 与重定位 NFP v0.5.1",
-        "zh-Hant": "V71.7-r17 實況相片、底片模擬、即時 3D LUT 預覽、XM6 顆粒／HDF 與重定位 NFP v0.5.1"
+        "en": "V71.7-r17 Fenestra 5-plugin suite: Live Photo, FilmSim, 3D LUT, XM6 Grain/HDF & relocated NFP v0.5.1",
+        "zh-Hans": "V71.7-r17 Fenestra 5 插件版：实况照片、胶片模拟、3D LUT、XM6 颗粒／HDF 与重定位 NFP v0.5.1",
+        "zh-Hant": "V71.7-r17 Fenestra 5 外掛版：實況相片、底片模擬、3D LUT、XM6 顆粒／HDF 與重定位 NFP v0.5.1"
       },
       "intro": {
-        "en": "Adds the V71.7-r17 Live Photo, FilmSim and real-time 3D LUT preview suite with CEVA-XM6 hardware Film Grain and optical HDF, portrait toning, dual-slot routing and CJK extended fonts. Automatically includes all four relocated NFP v0.5.1 feature groups and exports the 6 open-source FENESTRA runtime files alongside the firmware.",
-        "zh-Hans": "集成 V71.7-r17 实况照片、胶片模拟与实时 3D LUT 预览套件，配备 CEVA-XM6 硬件胶片颗粒与光学柔焦 HDF、人像调色、双卡槽路由及中文扩展字库。自动包含重定位后的全部四组 NFP v0.5.1 功能，并在输出目录同步导出 6 个开源 FENESTRA 运行时文件。",
-        "zh-Hant": "整合 V71.7-r17 實況相片、底片模擬與即時 3D LUT 預覽套件，配備 CEVA-XM6 硬體底片顆粒與光學柔焦 HDF、人像調色、雙卡槽路由與中文擴充字庫。自動包含重定位後的全部四組 NFP v0.5.1 功能，並在輸出目錄同步匯出 6 個開源 FENESTRA 執行期檔案。"
+        "en": "Adds the V71.7-r17 Fenestra 5-plugin Live Photo, FilmSim and real-time 3D LUT preview suite with CEVA-XM6 hardware Film Grain and optical HDF, portrait toning, dual-slot routing and CJK extended fonts. Automatically includes all four relocated NFP v0.5.1 feature groups and exports the 6 open-source FENESTRA runtime files alongside the firmware. Mutually exclusive with the No-Fenestra Pure EL1 edition.",
+        "zh-Hans": "集成 V71.7-r17 Fenestra 5 插件版实况照片、胶片模拟与实时 3D LUT 预览套件，配备 CEVA-XM6 硬件胶片颗粒与光学柔焦 HDF、人像调色、双卡槽路由及中文扩展字库。自动包含重定位后的全部四组 NFP v0.5.1 功能，并在输出目录同步导出 6 个开源 FENESTRA 运行时文件。与无 Fenestra 纯净 EL1 版互斥。",
+        "zh-Hant": "整合 V71.7-r17 Fenestra 5 外掛版實況相片、底片模擬與即時 3D LUT 預覽套件，配備 CEVA-XM6 硬體底片顆粒與光學柔焦 HDF、人像調色、雙卡槽路由與中文擴充字庫。自動包含重定位後的全部四組 NFP v0.5.1 功能，並在輸出目錄同步匯出 6 個開源 FENESTRA 執行期檔案。與無 Fenestra 純淨 EL1 版互斥。"
       },
       "includes": [
         {
@@ -901,6 +901,23 @@
         "zh-Hant": "Fenestra 選單 › 實況相片 · 底片模擬 · 3D LUT · 人像 · 雙卡管理"
       },
       "limits": [
+        {
+          "level": "caution",
+          "title": {
+            "en": "Enabling 3D LUT causes unstable frame rates",
+            "zh-Hans": "开启 3D LUT 会导致取景帧率不稳定",
+            "zh-Hant": "開啟 3D LUT 會導致取景影格率不穩定"
+          },
+          "detail": {
+            "en": "Real Z8 telemetry shows 3D LUT adds ~5.7 ms median (up to ~11.7 ms under AF contention), pushing EVF + HDF + Grain from ~16.6 ms to 22.5–24.0 ms. Disable 3D LUT or LUT Live View Preview for smooth shooting.",
+            "zh-Hans": "真机遥测显示 3D LUT 会额外增加约 5.7 ms（中位数）至 11.7 ms（AF 抢占）耗时，将 EVF + HDF + 颗粒从约 16.6 ms 推高至 22.5–24.0 ms。关闭 3D LUT 或取景实时预览即可恢复流畅。",
+            "zh-Hant": "實機遙測顯示 3D LUT 會額外增加約 5.7 ms（中位數）至 11.7 ms（AF 搶佔）耗時，將 EVF + HDF + 顆粒從約 16.6 ms 推高至 22.5–24.0 ms。關閉 3D LUT 或取景即時預覽即可恢復流暢。"
+          },
+          "source": {
+            "path": "docs/known-issues.md",
+            "quote": "开启 3D LUT 会导致取景帧率不稳定（Fenestra 版同受影响）"
+          }
+        },
         {
           "level": "caution",
           "title": {
@@ -1076,6 +1093,195 @@
           "en": "All four relocated NFP v0.5.1 groups remain active simultaneously and can be configured in their standard Nikon camera menus.",
           "zh-Hans": "重定位后的全部四组 NFP v0.5.1 功能同时生效，可直接在对应的尼康原厂菜单中进行设置。",
           "zh-Hant": "重定位後的全部四組 NFP v0.5.1 功能同時生效，可直接在對應的 Nikon 原廠選單中進行設定。"
+        }
+      ]
+    },
+    {
+      "id": "live-filmsim-nofenestra",
+      "name": {
+        "en": "Pure EL1 Suite (No Fenestra)",
+        "zh-Hans": "纯净 EL1 套件（无 Fenestra）",
+        "zh-Hant": "純淨 EL1 套件（無 Fenestra）"
+      },
+      "summary": {
+        "en": "Recommended V71.7-r25 (C 4.10) Pure EL1: zero .wlm, native Z8 Extensions menu, XM6 Grain/HDF, Live Photo, LUT, S&Q & NFP v0.5.1",
+        "zh-Hans": "推荐 V71.7-r25（C 4.10）纯净 EL1：零 .wlm、原生扩展菜单、XM6 颗粒／HDF、实况、LUT、S&Q 与重定位 NFP v0.5.1",
+        "zh-Hant": "推薦 V71.7-r25（C 4.10）純淨 EL1：零 .wlm、原生擴充選單、XM6 顆粒／HDF、實況、LUT、S&Q 與重定位 NFP v0.5.1"
+      },
+      "intro": {
+        "en": "Recommended V71.7-r25 (C 4.10) No-Fenestra Pure EL1 edition with zero .wlm plugins and zero STARTUP-Z8.0. Integrates Live Photo (Primary 100LIVE_ with PAIRQ power-loss resume), CEVA-XM6 hardware Film Grain and optical HDF, real-time 3D LUT grading, C64 slots, Portrait Video, Slow & Quick Motion (S&Q) and read-only WinLab USB PTP diagnostics natively in Setup Menu Row 0 (Z8 Extensions, Page 0x5D5) and Photo Menu Row 47 (Select LUT, Page 0x5D6). Automatically includes all four relocated NFP v0.5.1 groups and exports only Z_8_NNNN.bin. Mutually exclusive with the Fenestra edition.",
+        "zh-Hans": "推荐的 V71.7-r25（C 4.10）无 Fenestra 纯净 EL1 版，无需任何 .wlm 插件与 STARTUP-Z8.0。将实况照片（主卡 100LIVE_ 与 PAIRQ 断电续传）、CEVA-XM6 硬件胶片颗粒与光学黑柔 HDF、实时 3D LUT 调色、C64 滤镜槽、竖屏录像、慢与快动作（S&Q）及只读 WinLab USB PTP 诊断全部原生集成至「设定菜单 第 0 项 › Z8 扩展设置」（Page 0x5D5）与「照片菜单 第 47 项 › 选择 LUT」（Page 0x5D6）。自动包含重定位后的全部四组 NFP v0.5.1 功能，仅导出单固件 .bin。与 Fenestra 版互斥。",
+        "zh-Hant": "推薦的 V71.7-r25（C 4.10）無 Fenestra 純淨 EL1 版，無須任何 .wlm 外掛與 STARTUP-Z8.0。將實況相片（主卡 100LIVE_ 與 PAIRQ 斷電續傳）、CEVA-XM6 硬體底片顆粒與光學黑柔 HDF、即時 3D LUT 調色、C64 濾鏡槽、直式錄影、慢與快動作（S&Q）及唯讀 WinLab USB PTP 診斷全數原生整合至「設定選單 第 0 項 › Z8 擴展設定」（Page 0x5D5）與「相片選單 第 47 項 › 選擇 LUT」（Page 0x5D6）。自動包含重定位後的全部四組 NFP v0.5.1 功能，僅匯出單一韌體 .bin。與 Fenestra 版互斥。"
+      },
+      "includes": [
+        {
+          "en": "Zero Fenestra / zero .wlm: native Setup Menu Row 0 (Z8 Extensions, Page 0x5D5) & Safe Bypass",
+          "zh-Hans": "零 Fenestra／零 .wlm：原生设定菜单第 0 项（Z8 扩展设置，Page 0x5D5）与安全旁路",
+          "zh-Hant": "零 Fenestra／零 .wlm：原生設定選單第 0 項（Z8 擴展設定，Page 0x5D5）與安全旁路"
+        },
+        {
+          "en": "Live Photo (100LIVE_ + PAIRQ power-loss resume) & r25 EVF hold_60hz + pre-encoded NCDT",
+          "zh-Hans": "实况照片（100LIVE_ 与 PAIRQ 断电续传）、r25 EVF hold_60hz 与预编码 NCDT",
+          "zh-Hant": "實況相片（100LIVE_ 與 PAIRQ 斷電續傳）、r25 EVF hold_60hz 與預編碼 NCDT"
+        },
+        {
+          "en": "CEVA-XM6 Film Grain & HDF (~8.43 ms avg), 3D LUT (Photo Menu Row 47), C64, Portrait Video & S&Q",
+          "zh-Hans": "CEVA-XM6 胶片颗粒与 HDF（平均约 8.43 ms）、3D LUT（照片菜单第 47 项）、C64、竖屏录像与 S&Q",
+          "zh-Hant": "CEVA-XM6 底片顆粒與 HDF（平均約 8.43 ms）、3D LUT（相片選單第 47 項）、C64、直式錄影與 S&Q"
+        },
+        {
+          "en": "All four relocated NFP v0.5.1 groups + single .bin export (no FENESTRA/ directory exported)",
+          "zh-Hans": "自动包含重定位后的全部四组 NFP v0.5.1 功能，仅导出单固件 .bin（不导出 FENESTRA/ 目录）",
+          "zh-Hant": "自動包含重定位後的全部四組 NFP v0.5.1 功能，僅匯出單一韌體 .bin（不匯出 FENESTRA/ 目錄）"
+        }
+      ],
+      "camera_entry": {
+        "en": "Setup Menu Row 0 › Z8 Extensions (Page 0x5D5) · Photo Menu Row 47 › Select LUT (Page 0x5D6)",
+        "zh-Hans": "设定菜单 第 0 项 › Z8 扩展设置（Page 0x5D5） · 照片菜单 第 47 项 › 选择 LUT（Page 0x5D6）",
+        "zh-Hant": "設定選單 第 0 項 › Z8 擴展設定（Page 0x5D5） · 相片選單 第 47 項 › 選擇 LUT（Page 0x5D6）"
+      },
+      "limits": [
+        {
+          "level": "caution",
+          "title": {
+            "en": "Enabling 3D LUT causes unstable frame rates",
+            "zh-Hans": "开启 3D LUT 会导致取景帧率不稳定",
+            "zh-Hant": "開啟 3D LUT 會導致取景影格率不穩定"
+          },
+          "detail": {
+            "en": "Real Z8 telemetry shows 3D LUT adds ~5.7 ms median (up to ~11.7 ms under AF-C contention), pushing EVF + HDF + Grain from ~16.6 ms to 22.5–24.0 ms. Disable 3D LUT or LUT Live View Preview for smooth framing; 14-bit .NEF stays untouched, .cube is capped at 2 MiB, and Movie mode suspends the LUT pool to 0 B.",
+            "zh-Hans": "真机遥测显示 3D LUT 会额外增加约 5.7 ms（中位数）至 11.7 ms（AF-C 抢占）耗时，将 EVF + HDF + 颗粒从约 16.6 ms 推高至 22.5–24.0 ms。关闭 3D LUT 或取景实时预览即可恢复流畅；14-bit .NEF 严格 0 改动，.cube 上限 2 MiB，录像模式自动释放 LUT 池为 0 B。",
+            "zh-Hant": "實機遙測顯示 3D LUT 會額外增加約 5.7 ms（中位數）至 11.7 ms（AF-C 搶佔）耗時，將 EVF + HDF + 顆粒從約 16.6 ms 推高至 22.5–24.0 ms。關閉 3D LUT 或取景即時預覽即可恢復流暢；14-bit .NEF 嚴格 0 改動，.cube 上限 2 MiB，錄影模式自動釋放 LUT 池為 0 B。"
+          },
+          "source": {
+            "path": "docs/known-issues.md",
+            "quote": "开启 3D LUT 会导致取景帧率不稳定。"
+          }
+        },
+        {
+          "level": "note",
+          "title": {
+            "en": "HDF + Film Grain + Live Photo stays smooth without 3D LUT",
+            "zh-Hans": "不含 3D LUT 时 HDF + 颗粒 + 实况保持流畅",
+            "zh-Hant": "不含 3D LUT 時 HDF + 顆粒 + 實況保持流暢"
+          },
+          "detail": {
+            "en": "Without 3D LUT, CEVA-XM6 hardware DSP averages ~8.43 ms (inside the 16.67 ms 60 Hz budget) for smooth ~60 fps LCD/EVF framing. Adding Live Photo uses reverse single-pass Layer 0 → Live sharing, r25 EVF hold_60hz, pre-encoded NCDT and PAIRQ background copy for ~29.97 fps Live .MOV clips.",
+            "zh-Hans": "关闭 3D LUT 时，CEVA-XM6 硬件 DSP 平均仅约 8.43 ms（低于 60 Hz 16.67 ms 预算），HDF／颗粒在 LCD 与 EVF 均保持约 60 fps 流畅；叠加实况采用反向单次 Layer 0 → Live 共享、r25 hold_60hz、预编码 NCDT 与 PAIRQ 后台复制，输出约 29.97 fps 实况 .MOV。",
+            "zh-Hant": "關閉 3D LUT 時，CEVA-XM6 硬體 DSP 平均僅約 8.43 ms（低於 60 Hz 16.67 ms 預算），HDF／顆粒在 LCD 與 EVF 皆保持約 60 fps 流暢；疊加實況採用反向單次 Layer 0 → Live 共用、r25 hold_60hz、預編碼 NCDT 與 PAIRQ 背景複製，輸出約 29.97 fps 實況 .MOV。"
+          },
+          "source": {
+            "path": "docs/known-issues.md",
+            "quote": "HDF + 胶片颗粒 + 实况照片组合表现（不含 3D LUT）"
+          }
+        },
+        {
+          "level": "caution",
+          "title": {
+            "en": "Live Photo needs JPEG and waiting for ◎LIVE (PAIRQ resumes copies)",
+            "zh-Hans": "拍实况须含 JPEG 并等 ◎LIVE 结束（PAIRQ 支持续传）",
+            "zh-Hant": "拍實況須含 JPEG 並等 ◎LIVE 結束（PAIRQ 支援續傳）"
+          },
+          "detail": {
+            "en": "Use JPEG or RAW+JPEG (RAW-only .NEF or .HIF cannot pair) and wait for ◎LIVE post-roll (~1.5 s) and saving to finish before switching to Movie or powering off. Interrupted Apple 100LIVE_ secondary-card JPG copies resume safely on next boot via PAIRQ.BIN/.BAK.",
+            "zh-Hans": "实况画质须为 JPEG 或 RAW+JPEG（纯 .NEF 或 .HIF 无法配对）；拍完请等 ◎LIVE 后录（约 1.5 秒）与保存完成再切视频或关机。若在 Apple 100LIVE_ 副卡拷贝期间断电，PAIRQ.BIN/.BAK 会在下次开机安全续传。",
+            "zh-Hant": "實況畫質須為 JPEG 或 RAW+JPEG（純 .NEF 或 .HIF 無法配對）；拍完請等 ◎LIVE 後錄（約 1.5 秒）與儲存完成再切短片或關機。若在 Apple 100LIVE_ 副卡複製期間斷電，PAIRQ.BIN/.BAK 會在下次開機安全續傳。"
+          },
+          "source": {
+            "path": "docs/known-issues.md",
+            "quote": "拍摄实况仍需含 JPEG 并等待 `◎LIVE` 保存结束（支持 `PAIRQ` 断电续传）"
+          }
+        },
+        {
+          "level": "caution",
+          "title": {
+            "en": "Zero .wlm needed: empty FENESTRA/ activates, SAFE.FLAG bypasses",
+            "zh-Hans": "零 .wlm 部署：空 FENESTRA/ 激活，SAFE.FLAG 安全旁路",
+            "zh-Hant": "零 .wlm 部署：空 FENESTRA/ 啟用，SAFE.FLAG 安全旁路"
+          },
+          "detail": {
+            "en": "No .wlm or STARTUP-Z8.0 files are exported or needed. Create an empty FENESTRA/ folder on the card (or use Setup Menu › Z8 Extensions › Create FENESTRA/ on Card) to activate. No card, no FENESTRA/ or a root SAFE.FLAG keeps extensions 0 B dormant. Supply your own ZF_GRAIN.BIN inside FENESTRA/ for Zf grain.",
+            "zh-Hans": "无需任何 .wlm 与 STARTUP-Z8.0；只需在存储卡根目录建立空 FENESTRA/ 文件夹（或机内「设定菜单 › Z8 扩展设置 › 在存储卡创建 FENESTRA 目录」一键创建）即可激活。无卡、缺少 FENESTRA/ 或放置 SAFE.FLAG 自动 0 B 休眠；Zf 颗粒需自备 ZF_GRAIN.BIN 放入 FENESTRA/。",
+            "zh-Hant": "無須任何 .wlm 與 STARTUP-Z8.0；只需在記憶卡根目錄建立空 FENESTRA/ 資料夾（或機內「設定選單 › Z8 擴展設定 › 在記憶卡建立 FENESTRA 目錄」一鍵建立）即可啟用。無卡、缺少 FENESTRA/ 或放置 SAFE.FLAG 自動 0 B 休眠；Zf 顆粒需自備 ZF_GRAIN.BIN 放入 FENESTRA/。"
+          },
+          "source": {
+            "path": "docs/known-issues.md",
+            "quote": "零 `.wlm` / 零 `STARTUP-Z8.0` 纯净部署与安全旁路（Safe Bypass）"
+          }
+        },
+        {
+          "level": "note",
+          "title": {
+            "en": "Diagnostics shows cosmetic C 4.09 text; USB PTP is read-only",
+            "zh-Hans": "诊断页 C 4.09 为外观标签；USB PTP 严格只读",
+            "zh-Hant": "診斷頁 C 4.09 為外觀標籤；USB PTP 嚴格唯讀"
+          },
+          "detail": {
+            "en": "Diagnostics & Reset still displays cosmetic 'C 4.09 Pure EL1 +USB' on C 4.10; the authoritative version is Setup Menu › Firmware Version (C 4.10, Build ID 0xd5be0a7a). The WinLab USB PTP diagnostic boundary is strictly read-only.",
+            "zh-Hans": "在 C 4.10 上「诊断与恢复默认」仍显示外观字串 C 4.09 Pure EL1 +USB，权威版本请以「设定菜单 › 固件版本」C 4.10 与构建 ID 0xd5be0a7a 为准；内置 WinLab USB PTP 诊断接口严格只读。",
+            "zh-Hant": "在 C 4.10 上「診斷與恢復預設」仍顯示外觀字串 C 4.09 Pure EL1 +USB，權威版本請以「設定選單 › 韌體版本」C 4.10 與建置 ID 0xd5be0a7a 為準；內建 WinLab USB PTP 診斷介面嚴格唯讀。"
+          },
+          "source": {
+            "path": "docs/known-issues.md",
+            "quote": "诊断页显示 `C 4.09 Pure EL1 +USB` 为外观文字标签，且 USB 诊断接口严格只读"
+          }
+        },
+        {
+          "level": "note",
+          "title": {
+            "en": "Mutually exclusive with Fenestra; includes NFP v0.5.1; reset crop before rollback",
+            "zh-Hans": "与 Fenestra 互斥、自动含 NFP v0.5.1、回退前改回 FX",
+            "zh-Hant": "與 Fenestra 互斥、自動含 NFP v0.5.1、退回前改回 FX"
+          },
+          "detail": {
+            "en": "Cannot be combined with the Fenestra edition; automatically includes all four relocated NFP v0.5.1 groups. Physical-camera tested on C 4.10 (Z_8_0410.bin), yet still experimental unofficial firmware — do not use for irreplaceable work, and return Image Area to FX before flashing stock firmware.",
+            "zh-Hans": "与 Fenestra 版互斥，自动整合重定位后的全部四组 NFP v0.5.1 功能。C 4.10（Z_8_0410.bin）已完成真机验证，但仍属非官方实验固件，请勿用于不可替代的工作；刷回原厂固件前请先把图像区域改回 FX。",
+            "zh-Hant": "與 Fenestra 版互斥，自動整合重定位後的全部四組 NFP v0.5.1 功能。C 4.10（Z_8_0410.bin）已完成實機驗證，但仍屬非官方實驗韌體，請勿用於不可取代的工作；退回原廠韌體前請先將影像區域改回 FX。"
+          },
+          "source": {
+            "path": "docs/known-issues.md",
+            "quote": "与 Fenestra 版互斥、自动包含重定位 NFP v0.5.1 及回退注意"
+          }
+        }
+      ],
+      "docs": [
+        {
+          "title": {
+            "en": "Pure EL1 & Live Photo guide",
+            "zh-Hans": "纯净 EL1 与实况套件指南",
+            "zh-Hant": "純淨 EL1 與實況套件指南"
+          },
+          "path": "docs/live-filmsim.md"
+        },
+        {
+          "title": {
+            "en": "Known issues",
+            "zh-Hans": "已知问题",
+            "zh-Hant": "已知問題"
+          },
+          "path": "docs/known-issues.md"
+        }
+      ],
+      "guide": [
+        {
+          "en": "Open Setup Menu Row 0 › Z8 Extensions (native Page 0x5D5) — zero Fenestra and zero .wlm files needed.",
+          "zh-Hans": "打开「设定菜单 第 0 项 › Z8 扩展设置」（原生 Page 0x5D5），无需 Fenestra 与任何 .wlm 文件。",
+          "zh-Hant": "開啟「設定選單 第 0 項 › Z8 擴展設定」（原生 Page 0x5D5），無須 Fenestra 與任何 .wlm 檔案。"
+        },
+        {
+          "en": "Configure native sub-views: Live Photo (Primary 100LIVE_), FilmSim / XM6 HDF & Zf Grain, 3D LUT, C64, Portrait Video and S&Q.",
+          "zh-Hans": "在原生子页面设置实况照片（主卡 100LIVE_）、胶片模拟／XM6 HDF 与 Zf 颗粒、3D LUT、C64、竖屏录像与慢快动作 S&Q。",
+          "zh-Hant": "在原生子頁面設定實況相片（主卡 100LIVE_）、底片模擬／XM6 HDF 與 Zf 顆粒、3D LUT、C64、直式錄影與慢快動作 S&Q。"
+        },
+        {
+          "en": "Shoot in Live View with the steady ◎ LIVE badge and pick .cube grades from Photo Menu Row 47 › Select LUT (Page 0x5D6).",
+          "zh-Hans": "取景栏显示常亮 ◎ LIVE 即可拍实况；在「照片拍摄菜单 第 47 项 › 选择 LUT」（Page 0x5D6）快速切换 .cube 调色。",
+          "zh-Hant": "實時顯示呈現常亮 ◎ LIVE 即可拍實況；在「相片拍攝選單 第 47 項 › 選擇 LUT」（Page 0x5D6）快速切換 .cube 調色。"
+        },
+        {
+          "en": "Deploy only Z_8_NNNN.bin plus an empty FENESTRA/ folder (zero .wlm; SAFE.FLAG enables Safe Bypass) — all four relocated NFP v0.5.1 groups stay active.",
+          "zh-Hans": "仅刷入单固件 Z_8_NNNN.bin 并在卡根目录建空 FENESTRA/ 目录即可激活（零 .wlm，SAFE.FLAG 安全旁路），全部四组重定位 NFP v0.5.1 功能同时生效。",
+          "zh-Hant": "僅更新單一韌體 Z_8_NNNN.bin 並在記憶卡根目錄建立空 FENESTRA/ 資料夾即可啟用（零 .wlm，SAFE.FLAG 安全旁路），全部四組重定位 NFP v0.5.1 功能同時生效。"
         }
       ]
     }

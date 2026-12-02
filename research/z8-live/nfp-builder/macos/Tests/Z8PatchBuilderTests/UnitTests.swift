@@ -44,6 +44,8 @@ final class UnitTests: XCTestCase {
         XCTAssertTrue(Toolkit.isRuntimeMember("z8pixelshift/src/nefx.c"))
         XCTAssertTrue(Toolkit.isRuntimeMember("z8livefilmsim/FENESTRA/STARTUP-Z8.0"))
         XCTAssertTrue(Toolkit.isRuntimeMember("z8livefilmsim/overlay.zlib"))
+        XCTAssertTrue(Toolkit.isRuntimeMember("z8livefilmsim/nofenestra_overlay.zlib"))
+        XCTAssertTrue(Toolkit.isRuntimeMember("z8livefilmsim/nofenestra_overlay.json"))
         XCTAssertFalse(Toolkit.isRuntimeMember("docs/known-issues.md"))
         XCTAssertFalse(Toolkit.isRuntimeMember("luts/RWG_Log3G10_F_v1_65.cube"))
         XCTAssertFalse(Toolkit.isRuntimeMember("macos/Package.swift"))
@@ -97,23 +99,76 @@ final class UnitTests: XCTestCase {
         let parent = fm.temporaryDirectory.appendingPathComponent("z8gui-names-\(UUID())", isDirectory: true)
         try fm.createDirectory(at: parent, withIntermediateDirectories: true)
         defer { try? fm.removeItem(at: parent) }
+        XCTAssertEqual(BuilderModel.defaultVersion, "04.10")
         let model = BuilderModel(layout: nil)
         model.outputParent = parent
-        model.version = "04.08"
+        model.version = "04.10"
         model.tag = "p0"
         model.selected = [.stillPhotoTools, .videoRecording]
         model.refreshOutputName()
-        XCTAssertEqual(model.outputFolderName, "Z8-04.08.p0-video+photo")
-        XCTAssertEqual(model.outputFileName, "Z_8_0408.bin")
-        try fm.createDirectory(at: parent.appendingPathComponent("Z8-04.08.p0-video+photo"), withIntermediateDirectories: false)
+        XCTAssertEqual(model.outputFolderName, "Z8-04.10.p0-video+photo")
+        XCTAssertEqual(model.outputFileName, "Z_8_0410.bin")
+        try fm.createDirectory(at: parent.appendingPathComponent("Z8-04.10.p0-video+photo"), withIntermediateDirectories: false)
         model.refreshOutputName()
-        XCTAssertEqual(model.outputFolderName, "Z8-04.08.p0-video+photo 2")
+        XCTAssertEqual(model.outputFolderName, "Z8-04.10.p0-video+photo 2")
+        model.selected = [.liveFilmsimNoFenestra]
+        model.refreshOutputName()
+        XCTAssertEqual(model.outputFolderName, "Z8-04.10.p0-nofenestra")
         model.version = "4.6"
         XCTAssertFalse(model.versionValid)
         model.version = "00.01"
         XCTAssertTrue(model.offlineOnlyVersion)
         model.tag = "P0"
         XCTAssertFalse(model.tagValid)
+    }
+
+    @MainActor func testLiveSuiteMutualExclusionAndSelectAll() {
+        let model = BuilderModel(layout: nil)
+        model.version = "04.10"
+        model.tag = "p0"
+
+        model.toggle(.liveFilmsim)
+        XCTAssertEqual(model.selected, [.liveFilmsim])
+        XCTAssertEqual(model.outputFolderName, "Z8-04.10.p0-filmsim")
+
+        // Turning on No-Fenestra automatically removes Fenestra edition.
+        model.toggle(.liveFilmsimNoFenestra)
+        XCTAssertEqual(model.selected, [.liveFilmsimNoFenestra])
+        XCTAssertEqual(model.outputFolderName, "Z8-04.10.p0-nofenestra")
+        XCTAssertFalse(model.hasConflictingSelection)
+
+        // Turning on Fenestra automatically removes No-Fenestra edition.
+        model.toggle(.liveFilmsim)
+        XCTAssertEqual(model.selected, [.liveFilmsim])
+
+        // Inspector checkbox path (`setSelected`) enforces the same mutual exclusion and refreshes name.
+        model.setSelected(.liveFilmsimNoFenestra, true)
+        XCTAssertEqual(model.selected, [.liveFilmsimNoFenestra])
+        XCTAssertEqual(model.outputFolderName, "Z8-04.10.p0-nofenestra")
+
+        // Select All selects the 4 NFP v0.5.1 groups + No-Fenestra Pure EL1 (never both live suites).
+        model.selectAll()
+        XCTAssertEqual(model.orderedSelection, BuilderModel.selectAllFeatures)
+        XCTAssertTrue(model.selected.contains(.liveFilmsimNoFenestra))
+        XCTAssertFalse(model.selected.contains(.liveFilmsim))
+        XCTAssertFalse(model.hasConflictingSelection)
+
+        let dummyURL = URL(fileURLWithPath: "/tmp/dummy")
+        let facts = InputFacts(bytes: 99_051_117, sha256: "")
+        let nfReq = BuildRequest(input: dummyURL, features: model.orderedSelection, version: "04.10", tag: "p0",
+                                 outputFolder: dummyURL, codeSource: .prebuilt, compiler: "clang", expected: facts)
+        XCTAssertFalse(nfReq.expectsFenestra)
+        XCTAssertEqual(nfReq.expectedOutputEntries, ["Z_8_0410.bin", "manifest.json", "SHA256SUMS.txt"])
+
+        let fenReq = BuildRequest(input: dummyURL, features: [.liveFilmsim], version: "04.06", tag: "p0",
+                                  outputFolder: dummyURL, codeSource: .prebuilt, compiler: "clang", expected: facts)
+        XCTAssertTrue(fenReq.expectsFenestra)
+        XCTAssertEqual(fenReq.expectedOutputEntries, ["Z_8_0406.bin", "manifest.json", "SHA256SUMS.txt", "FENESTRA"])
+
+        // Defensive guard if both suites are ever forced programmatically.
+        model.selected = [.liveFilmsim, .liveFilmsimNoFenestra]
+        XCTAssertTrue(model.hasConflictingSelection)
+        XCTAssertFalse(model.canBuild)
     }
 
     /// "System" follows macOS's localization rule over the preferred-language list, not only its first entry.

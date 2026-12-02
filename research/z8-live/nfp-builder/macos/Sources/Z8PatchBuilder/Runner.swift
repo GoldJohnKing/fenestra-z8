@@ -162,6 +162,8 @@ struct BuildRequest: Sendable {
 
     var fileName: String { "Z_8_" + version.replacingOccurrences(of: ".", with: "") + ".bin" }
     var featureArgs: [String] { features.map(\.rawValue) }
+    /// Only the Fenestra 5-plugin edition (`live-filmsim`) exports a `FENESTRA/` directory;
+    /// No-Fenestra Pure EL1 (`live-filmsim-nofenestra`) needs zero `.wlm` files and exports only `.bin` + checksums.
     var expectsFenestra: Bool { features.contains(.liveFilmsim) }
     var expectedOutputEntries: Set<String> {
         var entries: Set<String> = [fileName, "manifest.json", "SHA256SUMS.txt"]

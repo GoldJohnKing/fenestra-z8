@@ -50,6 +50,13 @@ struct RiskConfirmView: View {
                           text: lang.t("Avoid irreplaceable work. If something goes wrong, reinstall a complete package that previously worked."))
                 RiskPoint(symbol: "doc.plaintext",
                           text: lang.t("This project is not affiliated with Nikon and is provided under GPL-3.0 without warranty."))
+                if model.selected.contains(.liveFilmsimNoFenestra) {
+                    RiskPoint(symbol: "bolt.shield",
+                              text: lang.t("No-Fenestra Pure EL1: no .wlm files needed; create an empty FENESTRA/ folder on the card to activate (SAFE.FLAG or no FENESTRA/ enters 0 B Safe Bypass). Real-time 3D LUT can cause unstable frame rates; wait for ◎LIVE to finish saving."))
+                } else if model.selected.contains(.liveFilmsim) {
+                    RiskPoint(symbol: "folder.badge.gearshape",
+                              text: lang.t("Fenestra 5-plugin edition: copy the exported FENESTRA/ folder (STARTUP-Z8.0 + 5 .wlm plugins) to the card root. Real-time 3D LUT and heavy HDF/Grain loads can drop frames; wait for ◎LIVE to finish saving."))
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(16)
@@ -407,6 +414,35 @@ struct ResultView: View {
                     .padding(16)
                 }
                 .card()
+                if r.features.contains(.liveFilmsimNoFenestra) {
+                    HStack(alignment: .top, spacing: 10) {
+                        Image(systemName: "bolt.shield.fill")
+                            .foregroundStyle(.indigo)
+                            .frame(width: 20)
+                            .padding(.top, 1)
+                        Text(lang.t("Card deployment (No-Fenestra Pure EL1): copy only \(r.fileName) to the card root to update, then delete it after updating. Create an empty FENESTRA/ folder on the card (or use Setup Menu → Z8 Extensions) to activate; add your own ZF_GRAIN.BIN inside FENESTRA/ if using Zf grain, or place SAFE.FLAG for 0 B Safe Bypass."))
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.indigo.opacity(0.08)))
+                } else if r.features.contains(.liveFilmsim) {
+                    HStack(alignment: .top, spacing: 10) {
+                        Image(systemName: "folder.fill")
+                            .foregroundStyle(.pink)
+                            .frame(width: 20)
+                            .padding(.top, 1)
+                        Text(lang.t("Card deployment (Fenestra edition): copy \(r.fileName) and the exported FENESTRA/ folder (6 files) to the card root; delete \(r.fileName) after updating while keeping FENESTRA/. Supply your own ZF_GRAIN.BIN inside FENESTRA/ if using Zf grain."))
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.pink.opacity(0.08)))
+                }
             }
 
             HStack(spacing: 8) {

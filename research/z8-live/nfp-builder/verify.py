@@ -78,15 +78,20 @@ def verify_pair(original, candidate, features=None, *, expected_version=None, ex
     need(a[:112] == b[:112] and a[128:581844] == b[128:581844] and
          a[82389555:-16] == b[82389555:-16], 'Non-EG module or header changed')
     old, new = a[581844:82389555], b[581844:82389555]
-    order=('video-recording','log-colour','still-photo-tools','raw-precapture','live-filmsim')
+    order=('video-recording','log-colour','still-photo-tools','raw-precapture','live-filmsim','live-filmsim-nofenestra')
     if features is None:
         features=[]
         if old[0x9E060:0x9E064] != new[0x9E060:0x9E064]:
-            features.append('live-filmsim')
+            if new.find(b'FXBOOT1') != -1 or old[0x9E000:0x9E004] != new[0x9E000:0x9E004]:
+                features.append('live-filmsim')
+            else:
+                features.append('live-filmsim-nofenestra')
         else:
             for name,offset in [('video-recording',0x62E150),('log-colour',0xFBA508),('still-photo-tools',0x40EC8D24-0x40160000),('raw-precapture',0xE0FE90)]:
                 if old[offset:offset+4]!=new[offset:offset+4]:features.append(name)
     need(features and len(features)==len(set(features)) and set(features)<=set(order),'Invalid feature selection')
+    need(not ('live-filmsim' in features and 'live-filmsim-nofenestra' in features),
+         'live-filmsim and live-filmsim-nofenestra are mutually exclusive; select only one')
     features=[f for f in order if f in features]
     identity=new[0x14EAA90:0x14EAA98]
     old_identity=old[0x14EAA90:0x14EAA98]
@@ -100,25 +105,28 @@ def verify_pair(original, candidate, features=None, *, expected_version=None, ex
         need(value == text[:5] + b'\0', 'Public identity mismatch')
     module = b'eg2070_' + identity[:5].replace(b'.',b'') + identity[6:] + b'.bi'
     need(b[112:128] == module.ljust(16,b'\0'), 'Output directory EG name mismatch')
-    if 'live-filmsim' in features:
-        from z8livefilmsim.overlay import DYNAMIC_SITES, load_meta, load_spans
+    if 'live-filmsim' in features or 'live-filmsim-nofenestra' in features:
+        variant = 'live-filmsim-nofenestra' if 'live-filmsim-nofenestra' in features else 'live-filmsim'
+        from z8livefilmsim.overlay import dynamic_sites_for, load_meta, load_spans
         from z8livefilmsim.contract import verify_contract as verify_v71_contract
-        meta = load_meta()
-        overlay_spans = load_spans(meta)
+        meta = load_meta(variant)
+        overlay_spans = load_spans(meta, variant=variant)
         spans = []
         for off, chunk in overlay_spans:
             hi = off + len(chunk)
-            need(new[off:hi] == chunk, f'V71.7-r17 overlay bytes mismatch at {off:#x}')
+            need(new[off:hi] == chunk, f'{meta["version"]} overlay bytes mismatch at {off:#x}')
             spans.append((off, hi))
-        spans.extend(DYNAMIC_SITES)
+        spans.extend(dynamic_sites_for(variant))
         end = 0
         for lo, hi in sorted(spans):
-            need(end <= lo and old[end:lo] == new[end:lo], 'Overlapping edits or change outside declared V71.7-r17 windows')
+            need(end <= lo and old[end:lo] == new[end:lo],
+                 f'Overlapping edits or change outside declared {meta["version"]} windows')
             end = hi
         need(old[end:] == new[end:], 'Unlisted final change')
-        contract = verify_v71_contract(old, new)
+        contract = verify_v71_contract(old, new, variant=variant)
         return dict(status='PASS', composition_contract=contract, input_sha256=sha(original), output_sha256=sha(candidate),
                     output_identity=identity.decode(), features=sorted(features), includes_relocated_nfp_v051=True,
+                    fenestra_free=(variant == 'live-filmsim-nofenestra'),
                     build_id=contract['build_id'], patch_matches_reviewed_profile=True,
                     official_input_verified=True, requested_identity_checked=expected_version is not None,
                     requested_features_checked=requested_features,
@@ -160,7 +168,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('original',type=Path)
     ap.add_argument('candidate',type=Path)
-    ap.add_argument('--features', nargs='+', choices=('video-recording','log-colour','still-photo-tools','raw-precapture','live-filmsim'), help='Expected new features; otherwise detect changed entry hooks')
+    ap.add_argument('--features', nargs='+', choices=('video-recording','log-colour','still-photo-tools','raw-precapture','live-filmsim','live-filmsim-nofenestra'), help='Expected new features; otherwise detect changed entry hooks')
     ap.add_argument('--version', help='Expected output version NN.NN; otherwise check identity consistency only')
     ap.add_argument('--tag', help='Expected output tag; requires --version; default p0 when --version is set')
     a = ap.parse_args()

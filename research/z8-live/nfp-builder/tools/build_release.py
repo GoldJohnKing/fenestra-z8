@@ -16,14 +16,16 @@ def write_zip(target,prefix,files):
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--tag',required=True)
     ap.add_argument('--compiler',default='clang');ap.add_argument('--output',type=Path,required=True);a=ap.parse_args()
+    a.output=a.output.resolve()
     need(re.fullmatch(TAG,a.tag),'Invalid release tag');need(not a.output.exists(),'Output directory already exists')
-    need(not git('status','--porcelain','--untracked-files=normal').strip(),'Commit source changes before packaging')
+    need(not git('status','--porcelain','--untracked-files=normal','--','.').strip(),'Commit source changes before packaging')
     commit=git('rev-parse','HEAD').decode().strip()
-    # Every tracked file is reviewed into exactly one list: shipped in the ZIP or kept in the repository.
+    prefix_git=git('rev-parse','--show-prefix').decode().strip()
+    # Every tracked file is reviewed into exactly one list: shipped in the toolkit ZIP or kept in the repository.
     need(not set(SOURCE_FILES)&set(REPOSITORY_FILES),'A file is listed both for the toolkit and the repository only')
     need(set(git('ls-tree','-r','--name-only','HEAD').decode().splitlines())==set(SOURCE_FILES)|set(REPOSITORY_FILES),'Tracked source differs from release allowlist')
     subprocess.run([sys.executable,'-B',str(ROOT/'tools/check_repository.py'),'--all'],cwd=ROOT,check=True)
-    files={n:git('show','HEAD:'+n) for n in SOURCE_FILES}
+    files={n:git('show','HEAD:'+prefix_git+n) for n in SOURCE_FILES}
     need(all(raw==(ROOT/n).read_bytes() for n,raw in files.items()),'Working tree differs from committed source')
     units=json.loads(files['resources/compiled.json'])['units']
     for name,profile in units.items():
@@ -37,7 +39,7 @@ def main():
     write_zip(target,prefix,files)
     verified=check_release(target,commit)
     lut=a.output/(prefix+LUT_SUFFIX+'.zip')
-    write_zip(lut,prefix+LUT_SUFFIX,{n:git('show','HEAD:'+source) for n,source in LUT_FILES.items()})
+    write_zip(lut,prefix+LUT_SUFFIX,{n:git('show','HEAD:'+prefix_git+source) for n,source in LUT_FILES.items()})
     lut_verified=check_lut(lut)
     with (a.output/'SHA256SUMS.txt').open('x') as f:
         for path,result in ((target,verified),(lut,lut_verified)):f.write(result['archive_sha256']+'  '+path.name+'\n')

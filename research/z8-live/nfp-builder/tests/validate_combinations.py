@@ -4,7 +4,7 @@ import argparse,binascii,concurrent.futures,itertools,json,os,subprocess,sys,tem
 from pathlib import Path
 sys.dont_write_bytecode=True
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from features import FEATURES,build,compatibility,selected_features
+from features import FEATURES,NFP_FEATURES,build,compatibility,selected_features
 from z8prores.package import Package,require_official_input,sha
 from verify import verify_pair
 
@@ -26,11 +26,11 @@ def check_selection(names):
     need(set(auto['features'])==set(names) and not auto['requested_features_checked'],'Automatic detection')
     need(meta['features']==names and verified['status']=='PASS','Selection mismatch')
     rows=[dict(test='+'.join(names),result='PASS',payload_sha256=sha(eg),package_sha256=sha(packet))]
-    wrong=[f for f in FEATURES if f not in names] or ['video-recording']
+    wrong=[f for f in NFP_FEATURES if f not in names] or ['video-recording']
     try:verify_pair(original,packet,wrong)
     except (ValueError,KeyError):rows.append(dict(test='+'.join(names)+' wrong feature claim',result='REJECTED'))
     else:raise RuntimeError('Accepted negative control: '+'+'.join(names)+' wrong feature claim')
-    return rows,((eg,packet) if names==list(FEATURES) else None)
+    return rows,((eg,packet) if names==list(NFP_FEATURES) else None)
 
 def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--stock',type=Path,required=True)
@@ -45,7 +45,7 @@ def main():
         except (ValueError,KeyError):rows.append(dict(test=name,result='REJECTED'))
         else:raise RuntimeError('Accepted negative control: '+name)
     try:
-        selections=[[f for f,on in zip(FEATURES,bits) if on] for bits in itertools.product((False,True),repeat=4)][1:]
+        selections=[[f for f,on in zip(NFP_FEATURES,bits) if on] for bits in itertools.product((False,True),repeat=4)][1:]
         pool=concurrent.futures.ProcessPoolExecutor(a.jobs,initializer=load_stock,initargs=(str(a.stock),)) if a.jobs>1 else None
         try:
             if pool is None:WORK.update(original=original,pkg=pkg);results=map(check_selection,selections)
@@ -56,24 +56,36 @@ def main():
                 if full:eg,packet=full
         finally:
             if pool is not None:pool.shutdown(cancel_futures=True)
-        # The last selection is all features. Source mode must give the same bytes.
-        source,_=build(pkg.eg,'00.00','t0',list(FEATURES),a.compiler,'source')
+        # The last selection is all four NFP features. Source mode must give the same bytes.
+        source,_=build(pkg.eg,'00.00','t0',list(NFP_FEATURES),a.compiler,'source')
         need(source==eg,'Source/prebuilt mismatch')
-        rows.append(dict(test='all features source/prebuilt equivalence',result='PASS',payload_sha256=sha(source)))
+        rows.append(dict(test='all NFP features source/prebuilt equivalence',result='PASS',payload_sha256=sha(source)))
+        # Verify both V71.7 live suites (Fenestra r17 and No-Fenestra Pure EL1 r25) and mutual exclusion.
+        for variant,ver,ref_sha in (
+                ('live-filmsim','04.06','e9f84e16b3778e806f2b8f6a376ad0e876cbfce5ca02565a58c6273ca426e27a'),
+                ('live-filmsim-nofenestra','04.10','ba27c84407c6a924e570aee7e95064380f338d3d5a528b8a527d8e975486bf91')):
+            v_eg,v_meta=build(pkg.eg,ver,'p0',[variant])
+            v_pkt,_=pkg.replace_eg(v_eg,'eg2070_'+ver.replace('.','')+'p0.bi')
+            need(sha(v_pkt)==ref_sha,f'{variant} reference SHA-256 mismatch')
+            v_ok=verify_pair(original,v_pkt,[variant],expected_version=ver,expected_tag='p0')
+            v_auto=verify_pair(original,v_pkt)
+            need(v_ok['status']=='PASS' and v_auto['features']==[variant],f'{variant} verification mismatch')
+            rows.append(dict(test=variant+' reference build+auto-verify',result='PASS',package_sha256=sha(v_pkt),build_id=v_meta['build_id']))
+        reject('mutually exclusive live variants',lambda:selected_features(['live-filmsim','live-filmsim-nofenestra']))
         reject('empty selection',lambda:selected_features([]))
         reject('duplicate selection',lambda:selected_features(['raw-precapture','raw-precapture']))
         reject('unknown selection',lambda:selected_features(['unknown']))
-        reject('patched input',lambda:compatibility(eg,list(FEATURES)))
-        reject('wrong version',lambda:verify_pair(original,packet,list(FEATURES),expected_version='00.01',expected_tag='t0'))
-        reject('wrong tag',lambda:verify_pair(original,packet,list(FEATURES),expected_version='00.00',expected_tag='t1'))
-        reject('tag without version',lambda:verify_pair(original,packet,list(FEATURES),expected_tag='t0'))
+        reject('patched input',lambda:compatibility(eg,list(NFP_FEATURES)))
+        reject('wrong version',lambda:verify_pair(original,packet,list(NFP_FEATURES),expected_version='00.01',expected_tag='t0'))
+        reject('wrong tag',lambda:verify_pair(original,packet,list(NFP_FEATURES),expected_version='00.00',expected_tag='t1'))
+        reject('tag without version',lambda:verify_pair(original,packet,list(NFP_FEATURES),expected_tag='t0'))
         for name,at in [('unrelated data',0x2400000),('pre-capture code',0x890010),('shared strings',0x8F0010),('shared bank',0x820000),('D10 hook',0x62E150),('PS11 callback',0x4BF1670)]:
             bad=bytearray(eg);bad[at]^=1;bad[-2:]=binascii.crc_hqx(bad[:-2],0).to_bytes(2,'big')
             damaged,_=pkg.replace_eg(bytes(bad),'eg2070_0000t0.bi')
-            reject('valid checksums with '+name+' changed',lambda:verify_pair(original,damaged,list(FEATURES)))
+            reject('valid checksums with '+name+' changed',lambda:verify_pair(original,damaged,list(NFP_FEATURES)))
         with tempfile.TemporaryDirectory(prefix='nikon-combinations-') as folder:
             temp=Path(folder);out=temp/'cli'
-            cmd=[sys.executable,'-B',str(ROOT/'patch.py'),str(a.stock.resolve()),'--features',*FEATURES,'--version','00.00','--tag','t0','--output',str(out)]
+            cmd=[sys.executable,'-B',str(ROOT/'patch.py'),str(a.stock.resolve()),'--features',*NFP_FEATURES,'--version','00.00','--tag','t0','--output',str(out)]
             r=subprocess.run(cmd,capture_output=True,text=True,env=dict(os.environ,PATH=''))
             need(r.returncode==0,r.stderr)
             got=(out/'Z_8_0000.bin').read_bytes();need(got==packet,'CLI output differs')

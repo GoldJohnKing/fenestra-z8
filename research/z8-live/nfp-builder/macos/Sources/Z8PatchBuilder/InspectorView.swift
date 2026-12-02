@@ -44,9 +44,20 @@ struct FeatureDetail: View {
                 Toggle(lang.t("Include in this build"),
                        isOn: Binding(get: { model.selected.contains(feature.id) },
                                      set: { on in
-                                         if on { model.selected.insert(feature.id) } else { model.selected.remove(feature.id) }
+                                         withAnimation(.snappy(duration: 0.18)) {
+                                             model.setSelected(feature.id, on)
+                                         }
                                      }))
                     .toggleStyle(.checkbox)
+                if feature.id.isLiveSuite {
+                    let otherSelected = !feature.id.mutuallyExclusiveWith.isDisjoint(with: model.selected)
+                    Text(otherSelected
+                         ? lang.t("Mutually exclusive with the other Live Photo & FilmSim edition; enabling this switches automatically.")
+                         : lang.t("Includes all four relocated NFP v0.5.1 groups; mutually exclusive with the other Live Photo & FilmSim edition."))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
 
             DetailSection(title: lang.t("Operation Guide")) {
