@@ -1,251 +1,284 @@
 # Fenestra for Nikon Z8 (`C3.11`)
 
-[English](README.md) | **简体中文** · [V71.7-r7 详细功能与全菜单设置手册（中文）](docs/features-and-usage.zh-CN.md) | [Detailed V71.7-r7 Feature & Menu Reference (EN)](docs/features-and-usage.md)
+[English](README.md) | **简体中文** · [详细使用教程与全菜单选项/文本详解（中文）](docs/features-and-usage.zh-CN.md) | [Complete Feature & Menu Reference (EN)](docs/features-and-usage.md) · [AI 一键打包提示词](docs/ai-build-prompt.md)
 
-`fenestra-z8` 是面向 **Nikon Z8（原厂固件 C3.11）** 移植与扩展的 [WonderLantern/Fenestra](https://github.com/WonderLantern/Fenestra) 仓库（默认分支：`z8-c311`）。使用与构建前，请先区分仓库及集成演进线中的三条路线：
+`fenestra-z8` 是面向 **Nikon Z8（原厂固件 C3.11）** 移植与扩展的开源固件与开发仓库（默认分支：`z8-c311`，上游基础：[WonderLantern/Fenestra](https://github.com/WonderLantern/Fenestra) 与 [XinmiaoZhao/NikonFirmwarePatch](https://github.com/XinmiaoZhao/NikonFirmwarePatch) `v0.5.1`）。
 
-1. **基础核心框架与 `.wlm` 插件开发 SDK（根目录 `src/`、`host/`、`examples/`、`modules/`）**
-   在 Z8 原厂设定菜单中注入纯净 7 行 **Fenestra** 与顶层 **插件管理**（`Plugin Manager`）入口，提供异常关机防变砖保护、存储卡 `.wlm` 模块动态加载、C 语言 UI / OpenVG 绘图 SDK，以及受限的 `INFO` 主机调试桥。
-2. **集成固件研究与公开构建归档（`research/z8-live/`，含 `from-stock` `v36`、`feat-onemov/` `V62` 与 `v71r7-lut-preview`）**
-   归档从原厂 `Z_8_0311.bin` 一键重现 `v36` 集成固件基线的完整脚本、演进至 `V62` 的公开补丁，以及最新 **`V71.7-r17`** 原厂照片拍摄菜单 LUT 浏览器与 5 款内置 `.wlm` 插件源码。
-3. **`V71.7-r17` 全功能演进线（`Z8-v71.7r17-LutPreview-9be010ef`，内部标识 `04.06.p0`，Bootguard Build ID `0x03492697`）**
-   基于同一 Z8 `C3.11` 底座，集成 `r8`–`r17` 全部真机驱动升级与稳定性根修：
-   - **实时 3D LUT 预览与 60 fps EVF 均匀节拍**：原生接入 **照片拍摄菜单第 47 项（`选择 LUT`）** + **`lut.wlm`**，采用 **528 KiB L2 常驻预烘焙 `64×64×33` YCbCr 3D LUT**（零堆增长）、FIFO 有序双就绪送显、自旋锁防闪原厂帧、后台静图渲染期间保持 LUT/HDF/颗粒预览不消失、录像模式 `0 B` 挂起，**14-bit `.NEF` RAW 严格 0 改动**。
-   - **融合 EXPEED 7 CEVA-XM6 硬件 DSP（`Slot 39/40/41`）**：融合 Zf 颗粒 + LBUF 双 DMA（`.text.z8fx = 147,424 / 158,336 B`，`.rodata.z8fx = 1,952 / 2,048 B`，**`57/57` `dcli.exe` 通过**），原地共存于原厂 `z8_xm6_elf0.elf`，具备零风险自动回退 ARM NEON 与锁前排队去竞争。
-   - **连续实况照片（Model 2A 4 并发重叠连拍）与稳定 EVF/LCD 顶栏图标**：24 MiB L1 环形缓冲（三级自动内存回退）支持 4 并发重叠实况连拍，修复 JPG 配对票据去重、EVF/LCD 顶栏 `◎LIVE` 图标挂载与 `LIVE_BUSY` 加载态显示，以及快门后 45.4MP 静图顺延。
-   - **息屏唤醒、NVRAM 参数保活与连拍回放排空加固（`r17`）**：根除息屏半按唤醒异常关机与开机参数回退、安全停放 `BOOT-Z8.FLAG` 避免息屏中途写卡、以及连拍切回放（Pool-Switch）时的缓冲安全排空。
-   - **纯净 7 行 `Fenestra` 主菜单 + 5 款内置三语 `.wlm` 插件**：`filmsim.wlm`、`livephoto.wlm`、`lut.wlm`、`slotcard.wlm`、`portrait.wlm` 统一配备 `调试设置` 子页与简/繁/英热切换，并完整保留 **C64 原生云创图标（`[FC]C-10..C-64`）** 与 **上游 NFP `v0.5.1`（`25fefa1`）**。
+本仓库包含三条清晰区分的路线——**日常装机首选已通过实体真机验证的 `V71.7-r25` 无 Fenestra 纯净 EL1 版（`C 4.10`）**：
+
+1. **【日常推荐 · 已真机验证】`V71.7-r25` 无 Fenestra 纯净 EL1 固件（`Z_8_0410.bin`，显示 `C 4.10`，内部 `04.10.p0`，Build ID `0xd5be0a7a`，MAIN `6bf348f2`）**
+   - **100% 零 Fenestra / 零 `.wlm` / 零 `STARTUP-Z8.0` / 零 `BOOT-Z8.FLAG`**：不再加载任何 EL0 插件或 Fenestra Core，所有功能原生常驻 EL1，通过原厂 **「设定菜单第 0 项 → `Z8 扩展设置`（Page `0x5D5`）」** 统一配置，支持简/繁/英/日四语原生排版与 0 字节安全旁路。
+   - **全功能开箱即用**：连续实况照片（**默认主卡 `DCIM/100LIVE_` 苹果 iPhone/Mac 直扫识别 Live Photo** + 后录 NCDT 预编码 + `LIVEDATA/PAIRQ.BIN/.BAK` 双缓冲 CRC32 断电续传）、**尼康 Zf 18 档银盐颗粒 + 理光光学黑柔 HDF（EXPEED 7 CEVA-XM6 硬件 DSP 加速）**、原厂照片菜单第 47 项 **3D LUT 调色**、**C64 双卡滤镜槽（`[FC]C-10..C-64` 原生云创图标）**、**竖屏录像**、**慢与快动作（S&Q 12 档升格/降格 + `Fn2` 快捷切换键与原生 OSD 徽标）**、**独立纯 EL1 只读 WinLab USB PTP 诊断**，并完整内置重定位后的 **上游 NFP `v0.5.1` 全部 4 组功能**（N-RAW 3:2 8.3K/4.1K 120p、S-Log3/Log3G10、SDR HEIF、4:3/2.39:1/65:24 裁切、像素位移机内合成、C15/C30 RAW 预拍）。
+   - **`r24` + `r25` 真机底层流畅度大升级**：针对实机 120 Hz ISP 驱动 60 Hz EVF VSync 与持续半按对焦（AF-C）场景，实现 **VSync 锚定 60 Hz 节拍锁（`hold_60hz`）**、**2-Bank 异步 XM6 重叠流水线**、**16 行细粒度 SMP 条带**、**45MP 静照 XM6 避让** 与 **无锁 `.MOV` 写盘**，并将实况 `LIVE_BUSY` 耗时从 `~4.0 s` 压缩至 `~1.7–2.0 s`。
+2. **Fenestra 5 插件 SDK 版（`V71.7-r17`，`Z_8_0406.bin`，显示 `C 4.06`，Build ID `0x03492697`，MAIN `9be010ef`）**
+   - 保留纯净 7 行 **Fenestra** 主菜单、**插件管理** 与 5 款开源三语 `.wlm` 插件（`filmsim.wlm`、`livephoto.wlm`、`lut.wlm`、`slotcard.wlm`、`portrait.wlm`），适合需要热加载自定义 `.wlm` 插件或在 `filmsim.wlm` 中执行单槽 NP3 配方绑定的用户。
+3. **基础核心框架与 `.wlm` 插件开发 SDK（根目录 `src/`、`host/`、`examples/`、`modules/`）**
+   - 面向开发者编译自定义 AArch64 C `.wlm` 插件模块与 [`z8-qemu`](https://github.com/YCX81/z8-qemu) 仿真镜像。
 
 > [!IMPORTANT]
-> **编译、升级与验收边界必读**
-> - **不分发专有文件**：本仓库**不分发**任何预编译固件二进制（`.bin` / `.main`）、Nikon 密钥或提取出的 `ZF_GRAIN.BIN` / `.cube` 素材，你必须自行准备官方 Nikon Z8 `C3.11` 原厂固件（`Z_8_0311.bin` 或提取的 `MAIN`）。
-> - **分清公开构建范围**：根目录 `host/build_z8_core.py` 生成的是**仅供 [`z8-qemu`](https://github.com/YCX81/z8-qemu) 模拟器运行的裸 `MAIN` 镜像**，**严禁**当作升级包刷机；`research/z8-live/from-stock/build.py` 仅凭原厂 `Z_8_0311.bin` 即可重现 `v36`；**[`research/z8-live/from-stock-v71r7/build.py`](research/z8-live/from-stock-v71r7/README.md)** 现已支持**在单机 Linux/WSL 下仅凭原厂 `Z_8_0311.bin` 逐字节从零重建完整 `V71.7-r17`**（`main.main` `9be010ef...` 与 `Z_8_0406.bin` `e9f84e16...`，零私有中间固件依赖，并支持 `--no-xm6` 纯 `clang` 构建与 `--skip-fontzh`）。
-> - **真机 vs 仿真验证诚实状态（`V71.7-r17`：`physical_camera_verified = false`）**：
->   - `V71.1–V71.7-r16` 在实体 Nikon Z8 上的实拍与 USB 只读探针取证直接驱动了 `r8`–`r17` 全部根修。
->   - **`V71.7-r17`（`9be010ef`，Bootguard `0x03492697`）** 已通过全部自动化验证——**CEVA-XM6 `dcli.exe` 57/57 PASS**、**0-Q-Spill 静态审计（1,549 函数，0 spill）**、**Host ASan+UBSan 72/72 PASS**、**11 套 ARM64/Unicorn 套件全通过**（含 `r17_fixes_arm` 36/36 与 5 插件 0 缺字审计）以及 **三套整机 QEMU 验收 72/72 PASS（`#19-r17` 14/14、`#20-r17` 17/17、`#21-r17` 41/41）**；当前明确标记为 **`physical_camera_verified = false`**，待最终真机实测签收。
+> **合规与安全红线必读**
+> - **不分发专有文件**：本仓库**不分发**任何预编译固件二进制（`.bin` / `.main`）、Nikon 密钥、提取出的 `ZF_GRAIN.BIN` 或 `.cube` 文件。你必须自行准备官方 Nikon Z8 `C 3.11` 原厂固件 `Z_8_0311.bin`（`99,051,117` 字节，SHA-256 `d67413c2ede6b9ce8887175f20700bd9fbad2a973a4820968c45503d15d80d96`）来本地离线打包。
+> - **严禁把裸 `.main` 当升级包刷机**：根目录 `host/build_z8_core.py` 或 `--main-only` 输出的裸 `.main` 仅供 [`z8-qemu`](https://github.com/YCX81/z8-qemu) 仿真，只有经完整封装与 `verify.py` 校验的 `Z_8_NNNN.bin` 才能用于机身升级。
+> - **真机验证状态**：**`V71.7-r25` 无 Fenestra 纯净版（`Z_8_0410.bin`，`C 4.10`，`0xd5be0a7a`）已在作者实体 Nikon Z8 上完成刷机与实机验证（`physical_camera_verified = true`）**，并同步通过 81.8 MB 静态硬审计、Host ASan/UBSan、CEVA-XM6 仿真、ARM64 Unicorn 31/31 与 5 套全系统 QEMU 回归；Fenestra 5 插件版 `V71.7-r17` 仍标记为 `physical_camera_verified = false`。
 
 ---
 
-## 界面与功能预览（`V71.7-r7` 5 插件 + 原厂照片菜单 3D LUT + XM6 硬件 DSP）
+## `V71.7-r25` 无 Fenestra 纯净版界面与实机功能一览（`C 4.10`）
 
-| 纯净 7 行 `Fenestra` 主菜单 | `插件管理` 列出全部 5 款 `.wlm` 插件 |
+| 设定菜单第 0 项：`Z8 扩展设置` | `Z8 扩展设置` 根目录（`纯净模式 (A卡)`） |
 | :---: | :---: |
-| ![Fenestra 主菜单](docs/images/v717-fenestra-home-zh.png) | ![插件管理 5 插件列表](docs/images/v717-plugin-manager-5wlm-zh.png) |
-| **照片拍摄菜单第 47 项（`选择 LUT`）** | **原生 3D LUT 分类浏览（`FENESTRA/LUTS/`）** |
-| ![照片拍摄菜单选择 LUT](docs/images/v717-lut-photo-menu-zh.png) | ![3D LUT 分类列表](docs/images/v717-lut-categories-zh.png) |
-| **分页浏览 `.cube` 文件列表** | **3D LUT 已载入状态显示** |
-| ![3D LUT 文件列表](docs/images/v717-lut-list-zh.png) | ![3D LUT 已载入状态](docs/images/v717-lut-loaded-zh.png) |
-| **实时取景 3D LUT 生效画面** | **`3D LUT 调色` 插件（`lut.wlm`）主菜单** |
-| ![实时取景 3D LUT 生效](docs/images/v717-lut-liveview-active.png) | ![3D LUT 插件主菜单](docs/images/v717-lut-plugin-root-zh.png) |
-| **`胶片模拟 / HDF`（`filmsim.wlm`）主菜单** | **`filmsim.wlm` 调试设置与 XM6 DSP 子页** |
-| ![胶片模拟主菜单](docs/images/v717-filmsim-root-zh.png) | ![胶片模拟调试设置子页](docs/images/v717-filmsim-debug-zh.png) |
-| **EXPEED 7 CEVA-XM6 硬件 DSP 自检读数** | **`实况照片` 插件（`livephoto.wlm`）主菜单** |
-| ![XM6 硬件 DSP 自检](docs/images/v717-xm6-diag-zh.png) | ![实况照片插件主菜单](docs/images/v717-livephoto-root-zh.png) |
-| **C64 云创原生图标（`Fn` 快捷键拨盘 `[FC]C-10..C-64`）** | **C64 云创原生图标（`i` 键 12 宫格）** |
-| ![C64 Fn 拨盘原生图标](docs/images/v715-c64-fn-strip-zh.png) | ![C64 i 键菜单原生图标](docs/images/v715-c64-imenu-zh.png) |
-| **双卡 `C64 滤镜槽`（`slotcard.wlm`）** | **`竖屏录像` 运行期开关（`portrait.wlm`）** |
-| ![C64 滤镜槽插件](docs/images/v71-slotcard-zh.png) | ![竖屏录像插件](docs/images/v71-portrait-wlm-zh.png) |
+| ![设定菜单第 0 项 Z8 扩展设置](docs/images/v717r25-setup-menu-zh.png) | ![Z8 扩展设置根目录](docs/images/v717r25-ext-root-zh.png) |
+| **子页 1：`实况照片`（主卡 `100LIVE_` + 实时统计）** | **子页 2：`胶片模拟 / HDF`（Zf 颗粒 + 光学黑柔）** |
+| ![实况照片子页](docs/images/v717r25-ext-livephoto-zh.png) | ![胶片模拟与 HDF 子页](docs/images/v717r25-ext-filmsim-zh.png) |
+| **子页 7：`诊断与恢复默认`（含只读 `USB:ON`）** | **原厂固件版本页确认 `C 4.10`** |
+| ![诊断与恢复默认子页](docs/images/v717r25-ext-diag-zh.png) | ![固件版本 C 4.10](docs/images/v717r25-firmware-c410.png) |
+| **照片拍摄菜单第 47 项：`选择 LUT`（`已载入`）** | **实时取景 3D LUT 调色生效画面** |
+| ![照片菜单选择 LUT](docs/images/v717r25-photo-lut-selected-zh.png) | ![实时取景 LUT 生效](docs/images/v717r25-liveview-lut-active.png) |
+| **实时取景 `◎ LIVE` 12/12 亮白就绪** | **单张回放左上角 `◎ LIVE` 徽标** |
+| ![实时取景 LIVE 就绪](docs/images/v717r25-liveview-ready.png) | ![回放 LIVE 徽标](docs/images/v717r25-playback-live-badge.png) |
+| **按 `REC` 键调用原厂播放器回放实况衔接** | **原生 EX MCU 驱动的 EVF 取景合成画面** |
+| ![REC 键回放桥接](docs/images/v717r25-playback-rec-bridge.png) | ![EVF 取景合成](docs/images/v717r25-evf-composite.png) |
+| **安全旁路（无卡 / 无 `FENESTRA` 目录，0 占用）** | **安全旁路（检测到 `SAFE.FLAG`，0 占用）** |
+| ![安全旁路无卡](docs/images/v717r25-safe-bypass-nocard-zh.png) | ![安全旁路 SAFE.FLAG](docs/images/v717r25-safe-bypass-flag-zh.png) |
+
+> **小提示（诊断页文案说明）**：在 `V71.7-r25`（`Z_8_0410.bin`）中，`Z8 扩展设置 → 诊断与恢复默认` 第 1 行的静态标签文字仍显示 `C 4.09 Pure EL1 +USB`，属纯界面文案差异、不影响任何功能；机身真实版本以原厂 **「设定菜单 → 固件版本」显示 `C 4.10`** 与 Build ID `0xd5be0a7a` 为准。
 
 ---
 
-## `V71.7-r7` 核心架构与四项流畅度根修
+## ⚠️ 帧数与性能表现矩阵（开启前必读）
 
-> 全部 5 款 `.wlm` 插件与原厂照片拍摄菜单的**逐行中/繁/英菜单项、子页、默认值与诊断字段解码表**，请参阅 **[V71.7-r7 详细功能与全菜单设置手册（中文）](docs/features-and-usage.zh-CN.md)**。
+> [!WARNING]
+> **关键提示：开启 3D LUT 会导致取景与对焦帧数不稳定！**
+> 根据实体 Nikon Z8 的 WinLab USB 实测遥测（`r11_evf_fast` 112 帧 + `C 4.09` 20.2 秒 81 帧高频抓包）：
+> - 仅 **3D LUT 阶段** 在重负载下就需要约 **`5.71 ms` 中位耗时**（AF-C / CPU2 抢占时峰值可达 **`11.73 ms`**）。
+> - 在 EVF（`1280×852`，像素量比背屏多 56%）下同时开启 **3D LUT + 胶片颗粒 + HDF** 时，静止取景单帧已达 **`16.59 ms` 中位**（紧贴 `16.67 ms` 的 60 Hz 悬崖线）；一旦持续半按对焦（AF-C）或摇镜，`frame_us` 会飙升至 **`22.5–24.0 ms`**，导致取景器在 60 fps 与 30 fps 间明显抖动、掉帧或跟焦卡顿。
+> - 尽管 **`C 4.10`（`V71.7-r25`）** 已加入 2-Bank 异步 XM6 重叠、VSync 锚定 `hold_60hz` 与 16 行细粒度 SMP 条带大幅收敛尾延迟，**开启 3D LUT 在高负载 / EVF / 持续 AF-C 场景下仍会导致帧数不稳定**。
+> - **强烈建议**：追求稳定顺滑的取景与跟焦体验时，请**关闭 3D LUT**，或在 `Z8 扩展设置 → 3D LUT 调色` 中**关闭「实时取景预览」**（仅保留静态 JPEG 直出或完全关闭 LUT）。
 
-### 1. 实时 3D LUT 预览（原厂照片拍摄菜单第 47 项 + `lut.wlm`）
+### HDF + 胶片颗粒 + 实况照片（Live Photo）组合性能表现表
 
-- **原生照片拍摄菜单第 47 项（`选择 LUT` / `Select LUT`）**：
-  - 打开原生 23 行分页子菜单（`Page 0x5D6`）：首行 `无LUT`（清除），支持每页 20 项（`上一页` / `下一页`）、一级分类目录 `FENESTRA/LUTS/<分类>/*.cube`（内置 10 组中文分类译名 `01-Fuji-Film` 至 `10-Creative-Vintage`，同时支持任意自定义分类目录）以及直接放于 `FENESTRA/*.cube` 的平铺文件（`根目录 LUT`），单文件上限 `2 MiB`。
-  - 通过双槽 CRC32 **`FENESTRA/FXPHOTO0.CFG` / `FXPHOTO1.CFG`** 原子持久化，冷重启自动恢复；进入视频模式自动 `pool_suspend`（`0 B` RAM）；**14-bit `.NEF` RAW 严格 `0-diff` 不改动**。
-- **`V71.7-r7` 528 KiB L2 常驻预烘焙 `64×64×33` YCbCr 3D LUT**：
-  - 从 `photo_workspace` 已有 `stage_cpu + 0x80000` 未使用尾部切出 528 KiB 预烘焙表（**零 General 堆增长**、Class `0x24` 严格保持 `0xE8C000`），配合 `2×2` Bayer 色度抖动 + 3-bit Y 线性插值（中性灰零偏色，NEON == Scalar 逐位 `0-diff`）、内联 NEON 平面拷贝与融合逐行颗粒缓存清洗。
-- **`lut.wlm` 独立控制开关（`插件管理 → 3D LUT 调色`）**：
-  - 主页开关（`FXLUT0/1.CFG`，默认全开）：`3D LUT 开关`、`当前 LUT`、`取景实时预览`（图层 0 门控）、`照片 LUT`（静图门控）、`实况照片 LUT`（实况门控）、`清除当前 LUT`，以及 `调试设置` 子页（`管线与加速`、`图层 0 预览`、`健康与隔离`、`看门狗状态`、`重置预览工作区`）。
+> **数据诚实声明**：`Z_8_0410.bin`（`V71.7-r25`，`C 4.10`）已在实体 Nikon Z8 上完成刷机与实机验证（`physical_camera_verified = true`），但仓库目前尚未归档 `C 4.10` 各独立组合的逐秒 WinLab USB 原始帧率日志；下表严格基于 **已归档的实机 Z8 `C 4.08` / `C 4.09` / `r11` WinLab USB 实测阶段耗时**（XM6 硬件均值 `8.43 ms`、平面拷贝 `~2.55 ms`、3D LUT 中位 `~5.71 ms`）与 **`C 4.10` 已验证管线架构** 给出准确预期，不杜撰任何未实测数据。
 
-### 2. EXPEED 7 CEVA-XM6 硬件 DSP 加速与 `filmsim.wlm`
-
-```text
-  [14-bit .NEF RAW] ──────────────────────────────────────────► 严格 0 改动原样写入
-  [Layer 0 取景 / 45.4MP JPEG YCbCr / 实况 NV12]
-        │
-        ▼ Stage 0: 实时 3D LUT（528 KiB L2 预烘焙 64×64×33 YCbCr / 1D-XM6 / 3D-NEON）
-        ▼ Stage 1: 理光光学 HDF（CEVA-XM6 Slot 41 硬件 DSP 或 ARM NEON 回退；1/8、1/4、1/2）
-        ▼ Stage 2: 尼康 Zf C3.01 18 档银盐颗粒（CEVA-XM6 Slot 39/40 或 ARM NEON；默认「清晰」）
-        ▼
-  [EVF / 背屏实时取景 · 45.4MP JPEG · 1280×852 HEVC 实况短片]
-```
-
-- **CEVA-XM6 原地共存与零风险熔断回退**：Zf 颗粒（`Slot 39/40`）与理光 HDF（`Slot 41`）原地嵌入原厂 `z8_xm6_elf0.elf`（`.text.z8fx = 156,736 / 158,336 B`，`.rodata.z8fx = 2,016 / 2,048 B`，`51/51` `dcli.exe` 通过，`0-diff`）；遇到异常自动无缝回退位精确 ARM NEON。
-- **`V71.7-r7` XM6 桥接去竞争根修**：拆分锁前静态就绪检查与锁后邮箱空闲等待（最长 `16 ms` 排队 + `dly_tsk(0)` 交接），并将 IOMMU 映射与提交前 D-Cache 清洗提前到持锁之前，消除 `V71.7-r6` 实测约 `21–22.5%` 的 `ERR_NOT_READY` 回退。
-- **`filmsim.wlm`（16 项控件 + `调试设置` 子页）**：
-  - 主页：`生效模式`（`全局生效` / `按优化校准`）、`颗粒强度`（`关闭`, `1..6`）、`颗粒大小`（`1 小` / `2 中` / `3 大`）、`颗粒质感`（`柔和 (Zf)` / **`清晰`** 默认）、`高光柔焦 HDF`（`关闭` / `弱 1/8` / `中 1/4` / `强 1/2`）、`实况照片联动`、`取景实时预览`、`绑定当前配方`、`清除当前配方`、`调试设置`。
-  - `调试设置` 子页：`XM6 DSP 模式`（`自动` / `仅 CPU`）、`运行 XM6 自检`（4 场景 `0-diff` 硬件自检并写入 `FENESTRA/XM6_DIAG.LOG`）、`重置 XM6 熔断器`、`硬件与运行状态`、`恢复默认设置`。
-
-### 3. 反向「Layer 0 → Live」单通道共享 + 快门后 45MP 静图顺延（`V71.7-r7`）
-
-- **反向单通道共享（EVF `1280×852` 与背屏 `1024×682` 均生效）**：开启 LUT / 图层 0 预览时，Layer 0 在 Stage 1 HDF 完成后、Stage 2 颗粒之前，按 `>= 18 ms` 节奏将已调色+HDF 的 NV12 直接推入 Live 环形缓冲（`LBUF`）标记为 `FS_TB_GRADED_READY`；CPU0 跳过重复缩放与提交，`live_worker` 与 XM6 不再做第二份重复调色与 HDF，同时解除旧版「Live → 背屏」30 fps 封顶；仅在独立 Live 运行时启用自适应 30 fps EVF 均匀节拍。
-- **快门后 45.4MP 静图顺延**：在 `live_runtime_post_roll_active()` 期间且非连拍双槽满载时，将 45.4MP 静图 `PENDING → COPY` 顺延至 post-roll 结束（硬上限 **`1.65 s`**，远低于 30 s 超时阈值），让实况照片快门后 1.5 s 保持流畅 `29.97 fps`。
-
-### 4. 5 款内置三语 `.wlm` 插件总览
-
-| 插件文件（`FENESTRA/`） | 精确体积（`V71.7-r7`） | 简体中文 / 繁體中文 / English | 核心功能与 `调试设置` 子页 |
-| :--- | :---: | :--- | :--- |
-| **`filmsim.wlm`** | `32,540 B` | `胶片模拟 / HDF` / `膠片模擬 / HDF` / `Film Simulation` | 尼康 Zf 18 档颗粒、理光光学 HDF、取景实时预览、95 槽按云创 NP3 绑定 + `调试设置`（XM6 模式 / 自检 / 熔断器 / 硬件状态）。 |
-| **`livephoto.wlm`** | `15,860 B` | `实况照片` / `實況照片` / `Live Photo` | 实况开关、全双工 `快门声音`（`0.0 ms` 断层）、`回放按键`（`REC 键`/`关闭`）、`当前状态` + `调试设置`（录制/Wave5/音频/回放/关机日志统计与 `导出诊断日志`）。 |
-| **`lut.wlm`** | `15,624 B` | `3D LUT 调色` / `3D LUT 調色` / `3D LUT` | `3D LUT 开关`、`当前 LUT`、`取景实时预览`、`照片 LUT`、`实况照片 LUT`、`清除当前 LUT` + `调试设置`（管线/图层 0/健康/看门狗/重置预览工作区）。 |
-| **`slotcard.wlm`** | `56,552 B` | `C64 滤镜槽` / `C64 濾鏡槽` / `C64 Filter Slots` | `滤镜槽容量`（`C64`/`C32`）、双卡严格模式 `存储卡`（`自动`/`CFx (A)`/`SD (B)`）、`[FC]C-10..C-64` 原生云创图标、`Fn` 拨盘 + `调试设置`（插槽状态/存储日志/卡槽引导）。 |
-| **`portrait.wlm`** | `7,348 B` | `竖屏录像` / `直拍錄影` / `Portrait Video` | 运行期按 `OK` 即时开关 `PortraitPB` 竖屏录像与回放正立元数据（`tkhd` + `NCTG 0x0018`）+ `调试设置`（`运行状态`、`说明`）。 |
+| 功能组合 | 背屏 LCD（`1024×682`）取景 | 取景器 EVF（`1280×852`）取景 | 实况 `.MOV` / 45MP 体验与底层依据 | 推荐度 |
+| :--- | :--- | :--- | :--- | :---: |
+| **仅 HDF** / **仅胶片颗粒** / **HDF + 胶片颗粒**（关闭 3D LUT，关闭实况） | **丝滑稳定（最高 ~60 fps）** | **丝滑稳定（最高 ~60 fps）** | C 4.08 实机 WinLab USB 实测 XM6 硬件均值 **`8.43 ms`** + 平面拷贝 **`~2.55 ms`** ≈ **`~11 ms`**，远低于 `16.67 ms`（60 Hz）预算；`r24`/`r25` 的 120 Hz ISP 滞回 + `hold_60hz` 避免晃动与 AF-C 掉帧。 | **★★★★★ 日常首选** |
+| **HDF + 胶片颗粒 + 实况照片**（关闭 3D LUT） | **顺滑（最高 ~60 fps，已解除旧版 30 fps 封顶）** | **正常取景顺滑（最高 ~60 fps）；持续重 AF-C / 45MP 静照期间平滑节拍保持，无 8 ms 双切卡顿** | 反向单通道 `Layer 0 → Live` 直接把已调色+HDF 的 NV12 送入 Wave5（**`29.97 fps`**，`1280×852`），省去第二遍重复 XM6 计算；`r24`/`r25` 后录预编 NCDT + `PAIRQ` 后台拷图 + 静照 XM6 避让，将 `LIVE_BUSY` 压至 **`~1.7–2.0 s`**。 | **★★★★☆ 推荐组合** |
+| **仅实况照片**（关闭 3D LUT / HDF / 颗粒） | **原厂级流畅（~60 fps）** | **原厂级流畅（60/120 Hz）** | 零 Layer 0 额外开销；Wave5 后台循环预录 **`29.97 fps`**；快门后 1.5 s 后录 + 极速落盘，主卡 `DCIM/100LIVE_` 苹果直扫。 | **★★★★★ 日常首选** |
+| **开启 3D LUT**（单独或与 HDF / 颗粒 / 实况任意叠加） | 静止较顺，但 AF-C / 摇镜 / 叠加实况时**易波动掉帧** | **帧数不稳定（易在 60↔30 fps 抖动、AF-C 明显掉帧）** | 实机 `r11`/`C 4.09` 遥测：3D LUT 额外增加 **`~5.71–11.73 ms`**；与 XM6 叠加后突破 `16.67 ms`（持续 AF-C 下飙升至 **`22.5–24.0 ms`**），并可能波及实况 `.MOV` 帧间隔。建议关闭 LUT 或关闭「实时取景预览」。 | **⚠️ 慎用（帧数不稳定）** |
 
 ---
 
-## 存储卡目录结构与 `V71.7-r7` 升级指南
+## 快速上手与完整使用教程
 
-```text
-<存储卡根目录>/
-├── Z_8_0406.bin                     # 固件升级包（仅刷写更新时放置于根目录，更新完成后请删除）
-├── FENESTRA/
-│   ├── STARTUP-Z8.0                 # [必需 64 B]     Fenestra 启动与自动激活配置
-│   ├── filmsim.wlm                  # [必需 32,540 B] Zf 颗粒 / 理光 HDF / XM6 DSP / NP3 绑定插件
-│   ├── livephoto.wlm                # [必需 15,860 B] 实况照片与全双工音频插件
-│   ├── lut.wlm                      # [必需 15,624 B] 实时 3D LUT 控制与调试插件
-│   ├── slotcard.wlm                 # [必需 56,552 B] 双卡 C32/C64 滤镜槽插件
-│   ├── portrait.wlm                 # [必需 7,348 B]  竖屏录像运行期开关插件
-│   ├── ZF_GRAIN.BIN                 # [颗粒必需 27,588 B] 尼康 Zf C3.01 颗粒图谱（ZFG1+CRC32，用户自备）
-│   ├── *.cube                       # [可选] 平铺 .cube LUT（在照片菜单「根目录 LUT」下显示）
-│   ├── LUTS/
-│   │   ├── 01-Fuji-Film/*.cube      # [可选] 分类 .cube 3D LUT（单文件 <= 2 MiB，支持一级目录）
-│   │   └── <自定义分类>/*.cube       # [可选] 自定义分类目录（照片拍摄菜单第 47 项直接浏览）
-│   ├── FXPHOTO0.CFG / FXPHOTO1.CFG  # [自动维护] 双槽 CRC32 当前 3D LUT 路径持久化
-│   ├── FXLUT0.CFG / FXLUT1.CFG      # [自动维护] 双槽 CRC32 lut.wlm 开关配置（32 B 'ZLT1'）
-│   ├── FLMSIM0.CFG / FLMSIM1.CFG    # [自动维护] 双槽 CRC32 全局 FilmSim/HDF/XM6 配置（64 B 'ZFS1'）
-│   ├── FLMREC0.CFG / FLMREC1.CFG    # [自动维护] 95 槽按云创配方独立绑定表
-│   ├── SLTCARD0.CFG / SLTCARD1.CFG  # [自动维护] 双槽 CRC32 C64 存储卡选择配置（自动/A/B）
-│   ├── SCSEL0.CFG / SCSEL1.CFG      # [自动维护] C64 槽位选择防抖缓存（Fn 拨盘）
-│   ├── SC*.REC                      # [自动维护] C10–C64 优化校准存档（支持 +0x39C 'Z8FX' 嵌入）
-│   ├── live-z8.0 / live-z8.1        # [自动维护] 双槽 CRC32 实况照片配置（64 B 'FLP1'）
-│   ├── XM6_DIAG.LOG / LIVELOG.BIN   # [按需导出] 从调试子页导出的诊断日志
-│   └── <name>.wlm.disabled          # [可选] 在「已加载插件」禁用后的插件（下次重启生效）
-├── DCIM/100NCZ_8/
-│   └── DSC_0001.NEF / .JPG          # 原厂静态照片（14-bit .NEF 严格 0 改动）
-├── LIVE/100NCZ_8/
-│   └── DSC_0001.MOV                 # 配对 1280×852 HEVC + 48kHz 24-bit 立体声实况短片（约 3 秒）
-└── LIVEDATA/100NCZ_8/
-    └── DSC_0001.MAN / .LVP          # 机内配对清单与预览索引
-```
+### 第 1 步：准备官方原厂 `Z_8_0311.bin`
 
-> [!TIP]
-> **安全升级至 `V71.7-r17`（`Z8-v71.7r17-LutPreview-9be010ef`）**
-> - **从 `V71.7-r6`–`r16` 升级**：卡内 `FENESTRA/` 全部 7 个文件与 `r6`–`r16` 逐字节一致，**仅需刷入新的 `Z_8_0406.bin`**，升级完成后删除即可。
-> - **从 `V71.7-r5` 或更早版本（`V71.5` / `V71.2` / `V62`）升级**：请完整覆盖卡内 `FENESTRA/` 全部 7 个发行文件并刷入 `Z_8_0406.bin`。
-> - **请始终保留** `DCIM/`、`LIVE/`、`LIVEDATA/`、`FENESTRA/LUTS/`、`FXPHOTO*.CFG`、`FXLUT*.CFG`、`FLMSIM*.CFG`、`FLMREC*.CFG`、`SLTCARD*.CFG`、`SCSEL*.CFG`、`SC*.REC` 与 `live-z8.*`。
+所有构建方式都**必须**以你自行获取的官方未修改 Nikon Z8 **`C 3.11`** 原厂固件作为输入（不支持 `C 3.12` 或已打补丁的固件）：
 
----
+- **文件名**：`Z_8_0311.bin`
+- **精确字节数**：`99,051,117` 字节
+- **精确 SHA-256**：`d67413c2ede6b9ce8887175f20700bd9fbad2a973a4820968c45503d15d80d96`
+- **获取方式**：尼康官网已下架 `C 3.11` 页面，你可在遵守尼康许可条款的前提下使用此前备份的原厂包，或从 Internet Archive（Wayback Machine）归档获取：[`Z_8_0311.bin`（Wayback）](https://web.archive.org/web/20260921081340id_/https://download.nikonimglib.com/archive8/wP5Vr003qbpC07ibhJ666rmRfF47/Z_8_0311.bin)（[原说明页快照](https://web.archive.org/web/20260920232234/https://downloadcenter.nikonimglib.com/en/download/fw/606.html)）。
 
-## 源码编译与本地开发
+### 第 2 步：选择一种方式本地离线打包固件（3 种方式任选）
 
-### 1. 基础环境准备
+#### 方式 A：Apple 芯片 macOS 图形化 App（`Z8 Patch Builder`，macOS 14+，最省心）
 
-- **推荐系统**：完整固件编译与 [`z8-qemu`](https://github.com/YCX81/z8-qemu) 整机仿真推荐使用 **Linux** 或 **Windows 11 WSL2（`Ubuntu`）**；仅编译 `.wlm` 插件时 macOS / Linux / Windows 均可直接运行。
-- **编译工具链**：Python `3.11+`、LLVM（`clang`、`ld.lld`、`llvm-objcopy`、`llvm-nm`，支持 `aarch64-none-elf`）、`aarch64-linux-gnu-gcc`（支持 `-static` 静态链接，供 `build_z8_core.py` 编译 `INFO` agent）。
+在 GitHub Release（或本仓库 `research/z8-live/nfp-builder/macos/` 自编译）打开 **`Z8 Patch Builder`** App：
+1. 拖入你的原厂 `Z_8_0311.bin`，App 自动校验精确大小与 SHA-256。
+2. 勾选功能卡片：**推荐直接勾选 `live-filmsim-nofenestra`（无 Fenestra 纯净 EL1 版，默认版本号 `04.10` / `p0`，自动包含重定位后的全套 4 组 NFP `v0.5.1`）**；如需旧版 Fenestra 5 插件可改选 `live-filmsim`（两者互斥，勾选一项会自动取消另一项）。
+3. 点击 **构建固件**，App 会自动顺序执行 `patch.py --check` → 构建 `.bin` → 独立 `verify.py` 校验 → 读回 SHA-256 核对。纯净版仅输出 `Z_8_0410.bin`、`manifest.json`、`SHA256SUMS.txt`（**无需导出 `FENESTRA/` 插件文件**）。
 
 ```bash
-git clone --branch z8-c311 https://github.com/YCX81/fenestra-z8.git
-cd fenestra-z8
-
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-# 可选：仅在使用 USB/PTP 主机调试脚本时需要
-python -m pip install -r requirements-host.txt
-```
-
-### 2. 编译 `.wlm` 插件、QEMU 核心镜像与 `from-stock`（`v36`）
-
-```bash
-# 编译独立 .wlm 插件（不需要原厂固件）
-python host/build_sdk_module.py examples/hello/module.c \
-  --id hello --target z8-c311 --output-dir build/hello-z8
-python host/build_sdk_module.py modules/demo/sdk.c \
-  --id demo --target z8-c311 --output-dir build/demo-z8
-
-# 编译 Z8 核心仿真 MAIN（仅限 QEMU，输入 81,807,709 B 原厂 C3.11 MAIN）
-python host/build_z8_core.py \
-  --firmware /path/to/z8-c311-main.bin \
-  --output-dir build/z8-core-local
-
-# 从官方原厂 Z_8_0311.bin 一键重建 v36 集成基线（需 Clang 18 + Clang/LLVM 21 与 z8-qemu）
-python -m pip install -r research/z8-live/from-stock/requirements.txt
-python -B research/z8-live/from-stock/build.py \
-  --stock /path/to/Z_8_0311.bin \
-  --qemu-root /path/to/z8-qemu \
-  --output-dir /path/to/v36-rebuilt
-```
-
-### 3. NFP `v0.5.1` 兼容离线构建器（CLI 工具包 + macOS App `Z8 Patch Builder`）
-
-`research/z8-live/nfp-builder/`（基于上游 [XinmiaoZhao/NikonFirmwarePatch](https://github.com/XinmiaoZhao/NikonFirmwarePatch) `v0.5.1` `25fefa1`，保留 `GPL-3.0-only` 许可）同时兼容上游的 **CLI 命令行工具包** 与 **Apple 芯片 macOS 图形界面 App（`Z8 Patch Builder`，macOS 14+）**，可直接基于用户自备的原厂 `Z_8_0311.bin`（`99,051,117 B`，SHA-256 `d67413c2...`）离线构建并独立核验固件（无需 WSL 或 QEMU）：
-
-- **上游四组功能 100% 逐字节兼容**：`video-recording`、`log-colour`、`still-photo-tools`、`raw-precapture` 全部 15 种组合均保留上游 20 份源码匹配的预编译单元，不勾选 `live-filmsim` 时输出与官方 `NikonFirmwarePatch v0.5.1` **逐字节一致**。
-- **新增第 5 功能组 `live-filmsim`（`V71.7-r17` 全家桶）**：完整包含重定位至 `< 0x40B50000` 的全套 4 组 NFP `v0.5.1` + `V71.7-r17` 连续实况照片 / 胶片模拟 / 实时 3D LUT 预览 / 融合 XM6 颗粒与 HDF / 竖屏录像 / 中文字库 / 双卡 C64 / Fenestra Core；支持任意 `--version NN.NN --tag tD`（自动重签 4 处原厂版本位、`0x401FC5A6` 与 Bootguard `0x401FE060`），并自动导出 6 个开源 `FENESTRA/` 运行时文件（`STARTUP-Z8.0` + 5 个 `.wlm` 插件；如需 Zf 银盐颗粒请自备 `ZF_GRAIN.BIN` 放入存储卡 `FENESTRA/`）。
-- **macOS App（`Z8 Patch Builder`）**：内置同版工具包、精简 CPython 3.12.16 与 `capstone 5.0.7`，提供第 5 张功能卡片 `live-filmsim`（含 4 步交互演示动画、简/繁/英三语切换），并按顺序执行「输入核对 → 构建固件 → 独立 `verify.py` 核验 → 读回 `.bin` 与 `FENESTRA/` 逐文件 SHA-256 校验」。
-
-```bash
-# 方式 A：直接运行 research/z8-live/nfp-builder/ CLI：
-python3 -m venv .venv && source .venv/bin/activate
-python -m pip install -r requirements.txt
-python patch.py Z_8_0311.bin --check
-
-# 仅构建上游 NFP v0.5.1 组合（与官方逐字节一致）
-python patch.py Z_8_0311.bin --features video-recording log-colour still-photo-tools raw-precapture \
-  --version 04.08 --tag p0 --output build/nfp-all
-
-# 构建完整 V71.7-r17（含重定位 NFP v0.5.1 + 实况/胶片模拟/LUT/XM6 + 导出 FENESTRA/）
-python patch.py Z_8_0311.bin --features live-filmsim --version 04.06 --tag p0 --output build/v71r17
-
-# 方式 B：从本仓库源码自建 v71.7-r17 工具包 ZIP 与 macOS DMG（需 Apple clang 21.0.0 与 Swift 6.3+）
+# 如需从本仓库源码自编译工具包 ZIP 与 macOS DMG（需 Apple clang 21.0.0 + Swift 6.3+）：
 cd research/z8-live/nfp-builder
-python3 -B tools/build_release.py --tag v71.7-r17 --output /tmp/z8-toolkit
+python3 -B tools/build_release.py --tag v71.7-r25 --output /tmp/z8-toolkit
 python3 -B macos/scripts/build_app.py \
-  --toolkit-zip /tmp/z8-toolkit/NikonFirmwarePatch-v71.7-r17-toolkit.zip \
+  --toolkit-zip /tmp/z8-toolkit/NikonFirmwarePatch-v71.7-r25-toolkit.zip \
   --output /tmp/z8-app
 ```
 
+#### 方式 B：跨平台离线 CLI（`research/z8-live/nfp-builder/`，macOS / Linux / Windows 均可，无需 WSL/QEMU）
+
+```bash
+git clone --branch z8-c311 https://github.com/YCX81/fenestra-z8.git
+cd fenestra-z8/research/z8-live/nfp-builder
+
+python3 -m venv .venv && source .venv/bin/activate   # Windows PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+
+# 1. 核对官方原厂输入
+python patch.py /path/to/Z_8_0311.bin --check
+
+# 2A. 【推荐】构建 V71.7-r25 无 Fenestra 纯净 EL1 版（Z_8_0410.bin，含全套 NFP v0.5.1）
+python patch.py /path/to/Z_8_0311.bin \
+  --features live-filmsim-nofenestra \
+  --version 04.10 --tag p0 \
+  --output build/v71r25-nofenestra
+
+# 独立验证（04.10.p0 黄金 SHA-256: ba27c84407c6a924e570aee7e95064380f338d3d5a528b8a527d8e975486bf91）
+python verify.py /path/to/Z_8_0311.bin build/v71r25-nofenestra/Z_8_0410.bin \
+  --features live-filmsim-nofenestra --version 04.10 --tag p0
+
+# 2B. 【可选】构建 Fenestra 5 插件 SDK 版（V71.7-r17，同时导出 FENESTRA/ 6 个开源运行时文件）
+python patch.py /path/to/Z_8_0311.bin \
+  --features live-filmsim \
+  --version 04.06 --tag p0 \
+  --output build/v71r17-fenestra
+
+# 2C. 【可选】仅构建上游 NFP v0.5.1 组合（与官方逐字节一致；直接从 Git 源码构建时按需加 --code-source source --compiler clang）
+python patch.py /path/to/Z_8_0311.bin \
+  --features video-recording log-colour still-photo-tools raw-precapture \
+  --version 04.08 --tag p0 \
+  --output build/nfp-only
+```
+
+#### 方式 C：Linux / WSL2 从开源 C/汇编源码从零完整重现（`from-stock-v71r7/build.py`）
+
+如果你想跳过预编译增量包、直接在 Linux / Windows WSL2 上仅凭原厂 `Z_8_0311.bin` + 公开 `fenestra-z8` + `z8-qemu` 源码逐字节从零编译完整 **`V71.7-r25` 无 Fenestra 纯净版**（或 `V71.7-r17` Fenestra 版）：
+
+```bash
+# 从零编译 V71.7-r25 无 Fenestra 纯净版（Z_8_0410.bin，MAIN 6bf348f2）
+python3 research/z8-live/from-stock-v71r7/build.py \
+  --variant nofenestra \
+  --stock /path/to/Z_8_0311.bin \
+  --qemu-root /path/to/z8-qemu \
+  --output-dir /path/to/out_v71r25
+
+# 如需编译 V71.7-r17 Fenestra 5 插件版，改为 --variant fenestra（详阅 research/z8-live/from-stock-v71r7/README.md）
+```
+
 ---
 
-## `V71.7-r17` 验证回执与常见注意事项
+### 🤖 懒人福利：一键复制 AI 打包提示词
+
+不想自己记命令行？直接复制下方提示词发给 **Claude Code / Codex / Cursor / Antigravity** 等 AI 助手，它会帮你检查环境、核对原厂 `Z_8_0311.bin`、自动打包并运行 `verify.py` 校验，最后给出刷机清单（完整中英双语版见 **[docs/ai-build-prompt.md](docs/ai-build-prompt.md)**）：
+
+```text
+请帮我在本地离线打包并独立核验 Nikon Z8 固件（仅操作本地文件，不要连接相机或写卡）：
+1. 检查本机系统（macOS/Linux/WSL2）、Python 3.10+ 和 git，向我确认原厂 Z_8_0311.bin 路径并校验精确大小 99051117 B、SHA-256 = d67413c2ede6b9ce8887175f20700bd9fbad2a973a4820968c45503d15d80d96。
+2. 克隆 https://github.com/YCX81/fenestra-z8.git（分支 z8-c311）进入 research/z8-live/nfp-builder/，让我确认变体（默认推荐 live-filmsim-nofenestra 无 Fenestra 纯净版 C 4.10；或互斥的 live-filmsim 5插件版；或纯 NFP v0.5.1）与版本号/tag，并在 Apple Silicon macOS 下询问是否同时构建 Z8 Patch Builder.app。
+3. 创建 .venv 安装 requirements.txt，执行 patch.py --check -> patch.py 构建 -> 独立 verify.py 核验，输出最终文件精确路径与 SHA-256（纯净版 04.10.p0 应匹配 ba27c84407c6a924e570aee7e95064380f338d3d5a528b8a527d8e975486bf91）。
+4. 最后打印对应版本的存储卡拷贝步骤（纯净版只需 Z_8_0410.bin + 空 FENESTRA/ 文件夹，颗粒需自备 ZF_GRAIN.BIN）、刷机步骤、3D LUT 帧数提醒及回退原厂前改回 FX 画幅的检查清单。
+```
+
+---
+
+### 第 3 步：存储卡准备与刷机步骤（纯净版 vs Fenestra 版对比）
+
+#### 路线 A：`V71.7-r25` 无 Fenestra 纯净 EL1 版（`Z_8_0410.bin`，推荐）
+
+```text
+<存储卡根目录>/
+├── Z_8_0410.bin                       # [仅升级时放入] 刷机完成后请立即删除
+├── FENESTRA/                          # [只需建一个空文件夹即可激活纯净扩展！零 .wlm / 零 STARTUP-Z8.0]
+│   ├── ZF_GRAIN.BIN                   # [可选 · 仅开胶片颗粒时需要 27,588 B] 用户自备 Zf C3.01 颗粒图谱
+│   ├── *.cube / LUTS/<分类>/*.cube    # [可选] 3D/1D .cube LUT（单文件 <= 2 MiB，ASCII 文件名）
+│   ├── live-z8.0 / live-z8.1          # [机内自动维护] 实况照片配置（含主卡 100LIVE_ 选项）
+│   ├── FLMSIM0.CFG / FLMSIM1.CFG      # [机内自动维护] 胶片颗粒 / HDF / XM6 / 取景预览配置
+│   ├── FXLUT0/1.CFG & FXPHOTO0/1.CFG  # [机内自动维护] 3D LUT 开关与当前选中路径
+│   ├── SLTCARD0/1.CFG, SCSEL0/1.CFG, SC*.REC  # [机内自动维护] C64 双卡配置与 C10..C64 存档
+│   ├── PORTRAIT0/1.CFG & SQ0/1.CFG    # [机内自动维护] 竖屏录像与 S&Q 慢快动作配置
+│   └── SAFE.FLAG                      # [按需手动放置] 放任意同名文件即进入 0 字节安全旁路
+├── DCIM/
+│   ├── 100NCZ_8/DSC_xxxx.NEF / .JPG   # 原厂静态照（14-bit .NEF 严格 0 改动）
+│   └── 100LIVE_/DSC_xxxx.JPG + .MOV   # [默认] 苹果 iOS/macOS 直扫 Live Photo 配对目录（机内自动过滤不重显）
+└── LIVEDATA/
+    ├── 100NCZ_8/DSC_xxxx.MAN / .LVP   # 机内回放配对清单与索引
+    ├── PAIRQ.BIN / PAIRQ.BAK          # [临时自动清理] 断电续传双缓冲 CRC32 队列账本
+    └── LIVELOG.BIN                    # [按需导出] 在「实况照片 → 导出实况诊断日志」生成
+```
+
+1. **一步直刷**：无论机身当前是官方 `C 3.11`、`C 4.06`（Fenestra 版）还是旧版纯净固件 `C 4.07 / 4.08 / 4.09`，直接将 **`Z_8_0410.bin`** 拷入满电相机的存储卡根目录，在 **「设定菜单 → 固件版本 → 更新」** 一步升级即可；**刷完务必删除根目录 `Z_8_0410.bin`**。
+2. **零文件激活**：在存储卡根目录建一个空的 **`FENESTRA/`** 文件夹即可激活全部扩展（如果刚格式化完新卡，也可以直接进机身 **「设定菜单 → `Z8 扩展设置` → 在存储卡创建 FENESTRA 目录」** 一键创建并即时激活）。
+3. **验证安装**：
+   - 在原厂 **「设定菜单 → 固件版本」** 确认显示 **`C 4.10`**。
+   - 在 **「设定菜单 → `Z8 扩展设置`」** 标题栏确认显示 **`纯净模式 (A卡)`** 或 **`纯净模式 (B卡)`**，进入 **「诊断与恢复默认」** 确认 `配置保存: OK` 与 `USB:ON`。
+
+#### 路线 B：Fenestra 5 插件 SDK 版（`V71.7-r17`，`Z_8_0406.bin`）
+
+需要同时拷贝 `Z_8_0406.bin`（刷完删除）与 `nfp-builder` 导出的整个 `FENESTRA/` 目录（含 `STARTUP-Z8.0` 及 `filmsim.wlm`、`livephoto.wlm`、`lut.wlm`、`slotcard.wlm`、`portrait.wlm` 共 6 个开源运行时文件；如需 Zf 颗粒另自备 `ZF_GRAIN.BIN`）。详见 **[详细功能与全菜单手册 — Part B](docs/features-and-usage.zh-CN.md#part-bfenestra-5-插件-sdk-版v717-r17完整参考)**。
+
+---
+
+### 第 4 步：日常核心工作流速查
+
+> `Z8 扩展设置`（Page `0x5D5`）与照片菜单第 47 项（Page `0x5D6`）的**逐行中/繁/英/日菜单项、所有选项值、状态码与文本含义详解**，请参阅 **[docs/features-and-usage.zh-CN.md](docs/features-and-usage.zh-CN.md)**！
+
+- **实况照片 + Apple iOS / macOS 直接导入 Live Photo**：
+  1. 照片画质设为 **`JPEG` 或 `RAW + JPEG`**（纯 RAW 或纯 `.HIF` 不会生成实况短片）。
+  2. 进入 **「设定菜单 → `Z8 扩展设置` → `实况照片`」** 开启 `实况开关`；`实况存储位置` 保持默认 **`主卡 100LIVE_`**。
+  3. 回到取景画面等待约 1.5 秒，左上角 `◎ LIVE` 12 格圆环填满变为**亮白色**即可按快门；快门后等待约 1.7–2.0 秒待 `◎ LIVE` 停止闪烁即可继续回放/切模式。单张回放带 `◎ LIVE` 徽标的照片时，按 **`REC` 键** 调用原厂有声视频播放器预览实况。
+  4. **苹果直扫导入**：用 USB-C 线或读卡器连接 iPhone / iPad / Mac「照片」App，直接导入 **`DCIM/100LIVE_`** 目录下的同名 `.JPG` + `.MOV`（两者携带一致的 Apple Content Identifier UUID），系统自动识别为原生 **Apple 实况照片（Live Photo）**；即使中途突然断电/拔卡，`LIVEDATA/PAIRQ.BIN/.BAK` 也会在下次开机空闲 2.5 秒后自动补拷未完成的配对 `.JPG` 并销账。
+- **胶片模拟（Zf 颗粒）与理光光学黑柔（HDF）**：
+  - 在 **`Z8 扩展设置 → 胶片模拟 / HDF`** 中设置 `光学黑柔 HDF`（`关闭/弱/中/强`，**无需** `ZF_GRAIN.BIN`）或 `胶片颗粒`（18 档强度×尺寸，默认 `清晰` 锐度保留 45.4MP 锐度，需自备 `FENESTRA/ZF_GRAIN.BIN`）。建议保持 `XM6 加速 = 自动`，可点击 `XM6 硬件自检` 验证 `通过 4/4`。
+- **3D LUT 调色（注意帧数提醒）**：
+  - 将 `<= 2 MiB` 的 ASCII 命名 `.cube` 文件放入 `FENESTRA/LUTS/<分类>/`（支持 10 组内置中文分类或任意自定义分类）或 `FENESTRA/`，在 **照片拍摄菜单第 47 项 `选择 LUT`** 选择；在 **`Z8 扩展设置 → 3D LUT 调色`** 独立控制取景预览、静态 JPEG 与实况视频开关（14-bit `.NEF` RAW 严格 0 改动）。如遇取景/AF-C 帧数波动，请关闭「实时取景预览」或关闭 3D LUT。
+- **C64 滤镜槽 / 竖屏录像 / 慢与快动作（S&Q）**：
+  - **C64**：`Z8 扩展设置 → C64 滤镜槽` 可即时切换 `64 / 32 / 9` 槽并支持 `Fn` + 拨盘切换 `[FC]C-10..C-64`。
+  - **竖屏录像**：根目录第 5 行按 `OK` 直接切换并跨重启持久化（`PORTRAIT0/1.CFG`）。
+  - **慢与快动作（S&Q）**：`Z8 扩展设置 → 慢与快动作 (S&Q)` 支持 **5 档升格慢放（`-> 24p/25p/30p/50p/60p`）** 与 **6 档降格快放（`2x/4x/8x/12x/24x/30x`）**；默认视频待机时按 **`Fn2`** 直接免菜单循环切换并在屏幕左上角显示金色（慢）/青色（快）S&Q 徽标，默认自动静音防止音画错拍。
+- **独立只读 WinLab USB 诊断探针（`TOOLS/z8_nf_probe.py`）**：
+  - 源码位于 [`research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/tools/`](research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/tools/)；Windows 10/11 直接通过系统 WPD（`pip install comtypes`，**免换驱动**），macOS/Linux 通过 PyUSB（`pip install pyusb` + `libusb`，macOS 如遇占用先 `killall ptpcamerad`）：
+    ```bash
+    python z8_nf_probe.py info                                     # 握手查看 Build ID、EL1 寄存器与控制状态
+    python z8_nf_probe.py selftest-ro                              # 验证固件硬拒绝内存写/AT/Shell/Linux桥/MMIO
+    python z8_nf_probe.py snap --count 5 --interval 1.0 --out z8.json  # 抓取实时取景/XM6/实况/LUT/Flight 遥测
+    ```
+- **安全旁路与刷回官方原厂固件**：
+  - **0 字节安全旁路**：拔卡开机、卡上无 `FENESTRA/` 目录，或在卡根目录 / `FENESTRA/` 放置空文件 **`SAFE.FLAG`** 即可完全休眠所有扩展（C64 回到原厂 9 槽，USB PTP 恢复 100% 原厂）。
+  - **刷回官方原厂固件（如 `Z_8_0311.bin`）**：**刷机前务必先在相机「照片拍摄菜单 → 选择图像区域」改回 `FX`**（避免原厂固件不识别新增裁切比例而黑屏），随后将官方 `Z_8_0311.bin` 拷入卡根目录通过「固件版本 → 更新」直接回退即可（Z8 支持降级与同版本重刷）。
+
+---
+
+## 验证回执与注意事项总览
+
+### `V71.7-r25` 无 Fenestra 纯净版（`Z_8_0410.bin` / `6bf348f2` / `0xd5be0a7a`）验证回执
 
 | 验证套件 | 结果 | 核验内容 |
 | :--- | :---: | :--- |
-| **CEVA-XM6 `dcli.exe` 周期精确仿真** | **57/57 PASS** | 融合 GRAIN+LBUF 双 DMA + HDF `0-diff`（`.text.z8fx = 147,424 / 158,336 B`，`.rodata.z8fx = 1,952 / 2,048 B`）。 |
-| **0-Q-Spill 静态审计** | **PASS（`0` spill）** | `1,549` 个链接函数全量审计，`q_spills = 0`。 |
-| **Host ASan + UBSan 套件** | **72/72 PASS** | `lut_core` 11/11、`layer0` 21/21、`xm6_bridge` 15/15（NEON+SCALAR）、`photo_menu` 6/6、`continuous_m2a` 13/13、`pb_global_output` 6/6。 |
-| **ARM64 / Unicorn 套件（11 套）** | **11/11 PASS** | `#1a` 175、`#1b` 3、`#1d` 86、`#2` 47、`#4` 70、`#5` 3,755/3,755 简繁、`#6` PB 图标 70、`#7` 304、`#14` Layer0 63、`XM6 Bridge` 124、`r17_fixes_arm` 36/36 及 5-WLM 0 缺字审计。 |
-| **Whole-Guest QEMU `#19-r17` / `#20-r17` / `#21-r17`** | **72/72 PASS** | `#19-r17` 14/14（5 插件 + XM6）、`#20-r17` 17/17（LUT + Movie `0 B` + 物理电源拨杆 OFF→ON + `ev=15` 唤醒）、`#21-r17` 41/41（3 并发重叠实况连拍 + `LIVE_BUSY 0xc03→0xc07→0xc03`）；`z8_unk = 0`、`z9_unk = 0`、`panic = 0`。 |
-| **NFP `v0.5.1` 兼容离线构建器（`v71.7-r17`）** | **PASS** | `verify.py` 逐字节 PASS（`e9f84e16...`、`0x03492697`）+ `check_repository.py --all`（339 文件，0 问题）。 |
-| **实体 Nikon Z8 真机验收** | **`physical_camera_verified = false`** | `V71.1–V71.7-r16` 真机实测与 USB 取证驱动了 `r8`–`r17` 全部根修；**`V71.7-r17`（`9be010ef`）待最终真机实测签收**。 |
+| **实体 Nikon Z8 真机实测** | **PASS（`physical_camera_verified = true`）** | 作者实体 Nikon Z8 刷入 `Z_8_0410.bin` 完成实机开机、菜单、实况、胶片模拟与日常实拍验证；修复基于实机 `C 4.08`/`C 4.09` WinLab USB 抓包与微秒级遥测闭环。 |
+| **81.8 MB 静态硬审计** | **PASS** | `37/37` 原 Fenestra 钩子归位（30 原厂还原 + 2 PB + 2 Stage1 + 3 独立只读 USB PTP）；`0` Fenestra 签名、`0` `tlbi/at/ttbr/eret`、`0` FP、`0` 非核 SIMD、`0` Q-Spill、`0` Split LL/SC、`0` 可写段、`0` 缺字；3 路 99 MB 加密包回环校验通过。 |
+| **CEVA-XM6 DSP 周期精确仿真** | **PASS（`72/72` + 15 融合）** | Fused Slice `15/15` + `dcli` Grain `25/25` + HDF `32/32`，`rcheck` 违规 `0`。 |
+| **Host ASan + UBSan 套件** | **PASS（`98/98`）** | Layer0 `24/24`（含 Suite 24 持续半按 AF + `hold_60hz` + 0 次 8 ms 双切 + 静照 XM6 避让）+ LutCore `11/11` + XM6 Bridge `32/32` + Model 2A `16/16`（含 NCDT 预编与 `PAIRQ.BIN/.BAK`）+ `nf_ptp` `9/9` + PhotoMenu `6/6`。 |
+| **ARM64 Unicorn 机器码测试** | **PASS（`31/31`）** | `test_nf_ptp_unicorn` `4/4`（含 6 项只读拒写安全边界）+ EVF 全链路 `27/27`。 |
+| **全系统 `z8-qemu`（5 套回归 + 本地 E2E）** | **PASS（`0` panic）** | Suite 1 菜单/持久化/待机唤醒/安全旁路 `28/28`；Suite 2A 纯净卡现场开实况 `DCIM/100LIVE_` UUID 一致；Suite 2B 冷启胶片模拟+实况（`photos_completed=1`, `live_applied=479`）；Suite 3 原生 EX MCU EVF `9/9`；Suite 4 断电残留脏文件 + 损坏 `PAIRQ.BIN` 回退 `.BAK` 续传 `9/9`；本地单会话 Live → PLAY → REC 全链路 PASS（`z8_unk=0`, `z9_unk=0`, `panics=0`）。 |
 
-### 已知限制与使用注意事项（触发条件与后果）
+> *附：Fenestra 5 插件版 **`V71.7-r17`（`9be010ef` / `0x03492697`）** 同样通过 CEVA-XM6 `57/57`、0-Q-Spill `1,549` 函数、Host ASan+UBSan `72/72`、ARM64 Unicorn `11/11` 与整机 QEMU `#19/#20/#21-r17` `72/72`（仍保持 `physical_camera_verified = false`）。*
+
+### 已知限制与注意事项（触发条件与缓解措施）
 
 | 场景 / 功能 | 触发条件 | 实际后果与缓解措施 |
 | :--- | :--- | :--- |
-| **拍完实况切模式 / 回放 / 关机（高风险）** | 快门后 `◎LIVE` 仍在后录（约 1.5 s）或闪烁 / `Busy` 保存期间，立即切视频模式、反复按回放键、关机、拔电池或热拔卡 | 打断 Wave5 硬件编码器交接（最长 3 s 排空），会**丢弃本次实况 `.MOV`（及双卡副卡副本）**，极端情况下可能引发**黑屏、回放无响应或机身死机**（需拔电池重启并触发防变砖保护）。**务必等 `◎LIVE` 恢复常亮就绪后再操作**；开机/返取景后也请等约 1.5 s 就绪再拍。 |
-| **实况照片画质格式限制** | 照片画质设为纯 RAW（`.NEF`）或 `SDR / HLG HEIF`（`.HIF`）且未同时保存 `.JPG` | 实况配对依赖 `.JPG` 凭证：纯 `.HIF` 立即中止封装，纯 `.NEF` 超时丢弃实况。拍摄实况请务必设为 **`JPEG` 或 `RAW + JPEG`**。 |
-| **EVF 实时取景掉帧卡顿** | 使用取景器（EVF，`1280×852`，像素量比背屏 `1024×682` 多 56%）并**四项全开**（实时 3D LUT 预览 + HDF + 颗粒 + 实况） | 单帧耗时超过 60 Hz 预算（`16.7 ms`），EVF 会出现**明显掉帧与卡顿**（背屏基本可用）。**缓解**：EVF 下关闭「取景实时预览」或关闭 HDF / 颗粒中的 1–2 项。 |
-| **实况照片 `.MOV` 掉帧 / 重复帧** | 开启实况照片同时叠加 3D LUT / HDF / 颗粒（尤其是 EVF 拍摄、连拍或摇镜头）；或在上一张 `◎LIVE` 显示 `Busy` 时再按快门 | 重负载下 Layer 0 异步推帧与编码宽限窗失配或共享超时回退，导致 `.MOV` **明显掉帧或重复帧**；`Busy` 期间连拍仅保存静图，不生成配对实况短片。 |
-| **先开 3D LUT 后开 HDF 回退降速** | 先启用 3D LUT 预览分配工作区后，再到 `filmsim.wlm` 中新开启 HDF | 若工作区跨 512 MiB 边界，XM6 会优雅回退至 ARM NEON 导致帧率进一步下降。在 `lut.wlm → 调试设置 → 重置预览工作区` 或重启即可恢复。 |
-| **`FENESTRA/` 6 开源文件与 `ZF_GRAIN.BIN`** | 仅刷入 `Z_8_NNNN.bin` 漏拷 `FENESTRA/`，或未自备 `ZF_GRAIN.BIN` | 缺少 `STARTUP-Z8.0` / 5 个 `.wlm` 会导致插件无法加载；缺少 `ZF_GRAIN.BIN` 仅颗粒不生效（不影响 LUT / HDF / 实况）。 |
-| **3D LUT 文件与录像模式边界** | 加载 `> 2 MiB` 的 `.cube` 文件、拍 `NEF+JPEG` 或切入视频模式 | 超过 `2 MiB` 的 `.cube` 拒载；14-bit `.NEF` 严格 0 改动；进视频模式预览池自动挂起为 `0 B`（视频不套用照片 LUT），切回拍照自动恢复。 |
-| **升级、双卡、插件与回退原厂** | 刷回原厂前未改回 `FX`、同时启用同 ID `.wlm`、升级后留存 `.bin` 或异常拔电池 | 刷回原厂前务必把「选择图像区域」改回 `FX`（否则可能黑屏）；升级后删除根目录 `Z_8_NNNN.bin` 但保留 `FENESTRA/` 与 `.CFG`/`SC*.REC`；停用 `.wlm` 需重启生效；异常断电触发防变砖旁路后正常开关机即可恢复。 |
+| **3D LUT 导致取景与对焦帧数不稳定** | 开启 3D LUT（尤其叠加 EVF、持续 AF-C 或 HDF/颗粒/实况） | 3D LUT 阶段耗时高，易超过 60 Hz 预算导致帧数波动/掉帧。追求流畅体验请关闭 3D LUT 或关闭 `3D LUT 调色 → 实时取景预览`。 |
+| **拍完实况立即操作（切模式 / 关机 / 拔卡）** | 快门后 `◎ LIVE` 仍在 1.5 s 后录或闪烁 `BUSY` 写 `.MOV` 期间 | 强行打断 Wave5 封装会丢弃本次 `.MOV`，极端情况可能卡死；请待 `◎ LIVE` 停止闪烁再操作（`r24`/`r25` 已把耗时压至 `~1.7–2.0 s`，且后台 JPG 拷图支持 `PAIRQ.BIN/.BAK` 断电续传）。 |
+| **实况画质限制** | 仅设为纯 RAW（`.NEF`）或 `SDR/HLG HEIF`（`.HIF`）且无 `.JPG` | 实况配对需要 `.JPG`（单拍 JPEG 或 RAW+JPEG）；纯 `.HIF` / 纯 `.NEF` 不生成配对实况。 |
+| **先开 3D LUT 再开 HDF 回退降速** | 先分配 LUT 预览池后再新开 HDF 且缓冲跨 512 MiB 边界 | XM6 自动安全回退至 ARM NEON 导致降速。在 `3D LUT 调色 → 重置预览缓冲` 或重启相机即可恢复。 |
+| **缺少 `ZF_GRAIN.BIN` 或空卡无 `FENESTRA/`** | 未自备 `FENESTRA/ZF_GRAIN.BIN`，或换新卡未建 `FENESTRA/` | 缺 `ZF_GRAIN.BIN` 仅胶片颗粒不生效（HDF / 实况 / LUT / C64 / 竖屏 / S&Q 全部正常）；无 `FENESTRA/` 自动进入 0 字节安全旁路，可在机身菜单一键创建。 |
+| **刷回原厂固件前未重置画幅** | 使用了 `4:3 / 2.39:1 / 65:24` 裁切后直接刷回官方 `C 3.11` / `C 3.12` | 原厂固件不识别新增画幅可能导致黑屏；**刷回原厂前务必先将「选择图像区域」改回 `FX`**。 |
 
-1. **严禁把裸 `.main` 当升级包刷机**：`z8-core.main`、`v36.main` 等为未封装镜像，仅完整封装校验后的 `Z_8_0406.bin` 才是相机升级格式。
-2. **提交前清单自检**：运行 `python -B verify_source.py` 确保未混入原厂固件、密钥、`ZF_GRAIN.BIN` 或私人素材。
+---
+
+## 开发者编译（Core SDK 与历史归档）
+
+```bash
+# 1. 编译独立 .wlm SDK 插件（无需原厂固件，仅用于 Fenestra 路线）
+python host/build_sdk_module.py examples/hello/module.c --id hello --target z8-c311 --output-dir build/hello-z8
+
+# 2. 编译 QEMU 专用 Z8 Core 仿真 MAIN（严禁刷机！输入 81,807,709 B 原厂 C3.11 MAIN）
+python host/build_z8_core.py --firmware /path/to/z8-c311-main.bin --output-dir build/z8-core-local
+
+# 3. 提交前开源清单自检（确保无专有固件/密钥/ZF_GRAIN.BIN 混入）
+python -B verify_source.py
+```
 
 ---
 
 ## 文档索引与许可协议
 
-- **V71.7-r7 完整用户与菜单手册**：**[V71.7-r7 详细功能与全菜单设置手册（中文）](docs/features-and-usage.zh-CN.md)** · [Detailed V71.7-r7 Feature & Menu Reference (EN)](docs/features-and-usage.md)
+- **完整用户与全菜单详解手册**：**[详细使用教程与全菜单选项/文本详解（中文）](docs/features-and-usage.zh-CN.md)** · [Complete Feature & Menu Reference (EN)](docs/features-and-usage.md)
+- **一键复制 AI 打包提示词**：**[docs/ai-build-prompt.md](docs/ai-build-prompt.md)**（支持 Claude Code / Codex / Cursor / Antigravity）
+- **构建器与只读 USB 工具**：[离线构建器 `nfp-builder/`](research/z8-live/nfp-builder/README.md) · [Linux/WSL2 从零编译 `from-stock-v71r7/`](research/z8-live/from-stock-v71r7/README.md) · [只读 USB 探针说明](research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/tools/README-USB-PROBE.txt)
 - **核心与 SDK 文档**：[快速上手](docs/getting-started.md) · [系统架构](docs/architecture.md) · [SDK API 手册](docs/api-reference.md) · [模块开发](docs/module-development.md) · [模块包格式](docs/module-format.md) · [USB/PTP 调试](docs/debugging.md) · [平台移植说明](docs/porting.md)
-- **Z8 Live 专题归档**：[Live 源码目录导览](research/z8-live/README.md) · [从原厂固件重建 v36](research/z8-live/from-stock/README.md) · [V62 版本说明](research/z8-live/build-tools/livediag/feat-onemov/RELEASE-v62.md) · [核心移植记录](port-z8/PORT-STATUS.md)
-- **配套整机模拟器**：[`z8-qemu`](https://github.com/YCX81/z8-qemu)（含 [z8-qemu 中文使用指南](https://github.com/YCX81/z8-qemu/blob/main/docs/features-and-usage.zh-CN.md)）
+- **Z8 Live 历史研究归档**：[Live 源码目录导览](research/z8-live/README.md) · [从原厂固件重建 v36](research/z8-live/from-stock/README.md) · [V62 版本说明](research/z8-live/build-tools/livediag/feat-onemov/RELEASE-v62.md) · [核心移植记录](port-z8/PORT-STATUS.md)
+- **配套整机模拟器**：[`YCX81/z8-qemu`](https://github.com/YCX81/z8-qemu)
 - **许可证**：采用 [CC BY-NC-SA 4.0](LICENSE)，附带 [商业摄影例外许可](EXCEPTIONS.md) 与 [Z8 移植适用范围说明](LICENSE-Z8.md)——**允许使用本软件从事收费商业摄影、婚礼跟拍及影视制作**，但**禁止出售本软件/衍生模块或提供有偿代刷机服务**。第三方公开组件保留其各自原有开源许可。

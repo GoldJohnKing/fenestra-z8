@@ -10,7 +10,7 @@
   "adaptation_target": "z8-c311",
   "upstream_repository": "https://github.com/WonderLantern/Fenestra",
   "upstream_commit": "67774849c9dd97cc7127066190528e245ee25650",
-  "qualification": "root core: experimental port; V71.7-r17 (MAIN 9be010ef, build 0x03492697): Host ASan+UBSan 72/72, 0-Q-Spill 1,549 functions, 11/11 ARM64/Unicorn suites (incl. r17_fixes_arm 36/36), CEVA-XM6 dcli.exe 57/57, whole-guest QEMU 72/72 (#19-r17 14/14, #20-r17 17/17, #21-r17 41/41), and NFP v0.5.1-compatible offline overlay verify.py PASS; physical_camera_verified=false pending final real Z8 sign-off",
+  "qualification": "root core: experimental port; V71.7-r25 No-Fenestra Pure EL1 (Z_8_0410.bin, 04.10.p0, MAIN 6bf348f2, build 0xd5be0a7a): physical_camera_verified=true, 81.8 MB static audit (37/37 hooks accounted, 0 Fenestra signatures, 0 Q-spills, 0 tlbi/ttbr/eret), Host ASan+UBSan (Layer0 24/24, LutCore 11/11, XM6 Bridge 32/32, Model 2A 16/16, nf_ptp 9/9, PhotoMenu 6/6), CEVA-XM6 dcli.exe 57/57 + 15/15 fused slice, ARM64 Unicorn 31/31, 5 whole-guest QEMU suites + local single-session E2E PASS, and NFP v0.5.1-compatible CLI + macOS Z8 Patch Builder.app E2E real-firmware BuildIntegrationTests 19/19 PASS (byte-identical Z_8_0410.bin ba27c844...); V71.7-r17 Fenestra 5-plugin edition (MAIN 9be010ef, build 0x03492697): automated suites PASS, physical_camera_verified=false",
   "bundled_third_party": [
     {
       "name": "NikonFirmwarePatch",
@@ -24,16 +24,16 @@
       "contents": "unchanged public toolkit archives and relocated GPLv3 patch bundle with reproducible builder; no Nikon firmware"
     },
     {
-      "name": "NikonFirmwarePatch (V71.7-r17 CLI & macOS App compatibility)",
+      "name": "NikonFirmwarePatch (V71.7-r25 No-Fenestra & V71.7-r17 Fenestra CLI & macOS App compatibility)",
       "versions": [
         "v0.5.1"
       ],
       "license": "GPL-3.0-only",
       "location": "research/z8-live/nfp-builder/",
-      "contents": "adapted upstream v0.5.1 (25fefa1) CLI toolkit and macOS Z8 Patch Builder SwiftUI app adding V71.7-r17 live-filmsim overlay and 6 open-source FENESTRA runtime files; no Nikon firmware or ZF_GRAIN.BIN"
+      "contents": "adapted upstream v0.5.1 (25fefa1) CLI toolkit and macOS Z8 Patch Builder SwiftUI app adding V71.7-r25 live-filmsim-nofenestra (Pure EL1, C 4.10) and V71.7-r17 live-filmsim (Fenestra 5-plugin + 6 open-source FENESTRA runtime files) overlays; no Nikon firmware or ZF_GRAIN.BIN"
     }
   ],
-  "development_checkpoint": "v71.7-r17",
-  "checkpoint_date": "2026-11-29",
+  "development_checkpoint": "v71.7-r25",
+  "checkpoint_date": "2026-12-02",
   "build_environment": "Windows host / WSL Linux; macOS archive and delivery copy"
 }

@@ -1,316 +1,389 @@
-# Fenestra Z8 (`C3.11`) — V71.7-r7 Complete Feature & Menu Reference
+# Fenestra for Nikon Z8 (`C3.11`) — Complete Usage Tutorial & Exhaustive Menu Reference
 
-**English** | [简体中文](features-and-usage.zh-CN.md) | [Back to README](../README.md)
+**English** | [简体中文](features-and-usage.zh-CN.md) | [Back to README](../README.md) · [Copy-Paste AI Build Prompt](ai-build-prompt.md)
 
-This manual is the exhaustive user, menu-by-menu setting, card-deployment, diagnostic, and developer reference for the **Nikon Z8 (`C3.11`)** Fenestra firmware line at **`V71.7-r7`** (`Z8-v71.7r7-LutPreview-362ee2a5`, internal `04.06.p0`, Bootguard Build ID `0x8394568f`), documenting every menu item, subpage, option, and default across the native Nikon Photo Shooting Menu 3D LUT browser and all **5 built-in `.wlm` plugins**.
+This manual is the authoritative user, menu-by-menu setting, status-token, card-deployment, and diagnostic reference for **Nikon Z8 (`C 3.11`, branch `z8-c311`)**, covering both release tracks:
 
-## Table of Contents
-
-1. [Release Identity, Repository Scope & Honest Verification Status](#1-release-identity-repository-scope--honest-verification-status)
-2. [Memory Card Layout, Installation & Safe Upgrade Matrix](#2-memory-card-layout-installation--safe-upgrade-matrix)
-3. [Clean 7-Row `Fenestra` Home, `Plugin Manager` & Trilingual CJK UI (`FontCJK-ZhUI`)](#3-clean-7-row-fenestra-home-plugin-manager--trilingual-cjk-ui-fontcjk-zhui)
-4. [Real-Time 3D LUT Preview (Native Photo Menu Row 47 + `lut.wlm`)](#4-real-time-3d-lut-preview-native-photo-menu-row-47--lutwlm)
-5. [Film Simulation, Nikon Zf Grain, Ricoh Optical HDF & EXPEED 7 CEVA-XM6 DSP (`filmsim.wlm`)](#5-film-simulation-nikon-zf-grain-ricoh-optical-hdf--expeed-7-ceva-xm6-dsp-filmsimwlm)
-6. [Silky 30 fps Full-Duplex Live Photo (`livephoto.wlm`), Reverse `Layer 0 → Live` & Post-Shutter Deferral](#6-silky-30-fps-full-duplex-live-photo-livephotowlm-reverse-layer-0--live--post-shutter-deferral)
-7. [C64 Dual-Card Picture Control Plugin (`slotcard.wlm`) & Native Cloud Icons](#7-c64-dual-card-picture-control-plugin-slotcardwlm--native-cloud-icons)
-8. [Portrait Video Runtime Gate (`portrait.wlm`) & Vertical Video HUD](#8-portrait-video-runtime-gate-portraitwlm--vertical-video-hud)
-9. [Troubleshooting & Diagnostic Playbook](#9-troubleshooting--diagnostic-playbook)
-10. [Developer Reference: Core SDK, `from-stock` (`v36`), `V62` Archive & Source Audit](#10-developer-reference-core-sdk-from-stock-v36-v62-archive--source-audit)
+- **[Part A: `V71.7-r25` No-Fenestra Pure EL1 (`Z_8_0410.bin` / `C 4.10`, Recommended · Physically Camera-Verified)](#part-a-v717-r25-pure-el1-no-fenestra-complete-tutorial--exhaustive-menu-reference)** — Every screen, row, option value, HUD indicator, status code, diagnostic text token, frame-rate matrix, and read-only WinLab USB probe command across Setup Menu Row 0 (`Z8 Extensions`, Page `0x5D5`) and Photo Shooting Menu Row 47 (`Select LUT`, Page `0x5D6`).
+- **[Part B: Fenestra 5-Plugin SDK Edition (`V71.7-r17` / `Z_8_0406.bin` / `C 4.06`) Reference](#part-b-fenestra-5-plugin-sdk-edition-v717-r17-reference)** — Complete 7-row `Fenestra` home, `Plugin Manager`, all 5 open-source `.wlm` plugin tables, and Core SDK developer builds.
 
 ---
 
-## 1. Release Identity, Repository Scope & Honest Verification Status
+# Part A: `V71.7-r25` Pure EL1 (No-Fenestra) Complete Tutorial & Exhaustive Menu Reference
 
-### 1.1 `V71.7-r7` Release Identity
+## A.1 Release Identity, `r18`–`r25` Architecture & Frame-Rate Matrix
 
-| Field | Value |
+### A.1.1 Firmware Identity (`V71.7-r25`)
+
+| Field | Exact Value |
 | :--- | :--- |
-| **Release Package** | **`Z8-v71.7r7-LutPreview-362ee2a5`** (`V71.7-r7`) |
-| **Base Official Firmware** | Nikon Z8 **`C3.11`** (`Z_8_0311.bin`, `99,051,117` bytes) |
-| **Internal Firmware Identity** | `04.06.p0` |
-| **Bootguard Build ID** | `0x8394568f` (at `0x401FE060`) |
-| **MAIN (`eg2070`) SHA-256** | `362ee2a5491859a762b35ed8459cf22c212ae5babb38915daa15e3b801533c8a` (`81,807,709 B`) |
-| **XM6 Core 0 ELF0 Footprint** | `.text.z8fx = 156,736 / 158,336 B`, `.rodata.z8fx = 2,016 / 2,048 B` |
-| **Bundled Card Plugins (`FENESTRA/`)** | `filmsim.wlm` (`32,540 B`), `livephoto.wlm` (`15,860 B`), `lut.wlm` (`15,624 B`), `slotcard.wlm` (`56,552 B`), `portrait.wlm` (`7,348 B`) |
-| **Physical Camera Status** | **`physical_camera_verified = false`** (pending physical Z8 flash & field verification) |
+| **Release Package** | **`Z8-v71r7r25-NoFenestra-WinLab-6bf348f2`** (`V71.7-r25`) |
+| **Base Official Firmware** | Nikon Z8 **`C 3.11`** (`Z_8_0311.bin`, `99,051,117 B`, SHA-256 `d67413c2ede6b9ce8887175f20700bd9fbad2a973a4820968c45503d15d80d96`) |
+| **Update Container File** | **`Z_8_0410.bin`** (`99,051,117 B`) |
+| **Package SHA-256 (`04.10.p0`)** | `ba27c84407c6a924e570aee7e95064380f338d3d5a528b8a527d8e975486bf91` |
+| **MAIN (`eg2070`) SHA-256** | `6bf348f22b6242e208047367c528f5af514c3e9167f04ff3940bba4c800e31b3` (`81,807,709 B`) |
+| **Displayed Version / Internal ID** | **`C 4.10`** (`04.10.p0` / `eg2070_0410p0.bi`) |
+| **Build ID** | **`0xd5be0a7a`** (at `0x401FE060`) |
+| **Physical Camera Status** | **`physical_camera_verified = true`** (flashed & verified on the author's physical Nikon Z8) |
+| **Fenestra / `.wlm` Footprint** | **Zero Fenestra Core, zero `.wlm`, zero `STARTUP-Z8.0`, zero `BOOT-Z8.FLAG`** |
+| **Relocated Upstream NFP `v0.5.1`** | All 4 NFP `v0.5.1` groups built in (`video-recording`, `log-colour`, `still-photo-tools`, `raw-precapture`) |
 
-### 1.2 Four `V71.7-r7` Fluency Root-Fixes
+### A.1.2 `r18`–`r25` Upgrade Highlights
 
-Driven by real-camera `V71.1–V71.6` USB read-only profiling and Live `.MOV` frame-timing captures:
+1. **Zero-Fenestra Pure EL1 Architecture (`r18`–`r22`)**: Removes Fenestra Core & EL0 `.wlm` loader, placing native **Setup Menu Row 0 `Z8 Extensions` (`Page 0x5D5`)** in the freed 200 KiB static RX bank (`0x401B0000..0x401E2000`), restoring 30 stock hooks, restoring `FX_SCENE_KEEP` transparent `◎ LIVE` overlays on LCD/EVF & Playback, adding native DCF filtering (`0x4086bd9c`), and defaulting Live Photo to Apple-scannable `DCIM/100LIVE_`.
+2. **Standalone Read-Only WinLab USB PTP Diagnostics (`r23`)**: Hooks only 3 native PTP sites (`0x407dea74` / `0x407dd4a0` / `0x40356a74`). Firmware hard-rejects RAM writes, AT translation, RTOS shell, Linux bridge, and MMIO reads; works driver-free via Windows WPD and stays `0 B` dormant under Safe Bypass.
+3. **120 Hz/60 Hz EVF Fix + Fast Live Completion & Power-Loss Resume (`r24`)**: Adds 120 Hz ISP hysteresis (`evf_src_is_120hz`), disables 42 ms `hold_3t`, enforces 1-frame/VSync pacing (zero 5-slot bank starvation), pre-encodes 4 `udta/NCDT` preview JPEGs during the 1.5 s post-roll window, and defers 25 MB `DCIM/100LIVE_` `.JPG` pairing out of `LIVE_BUSY` into background `LIVE_PAIR_Q` backed by crash-safe **`LIVEDATA/PAIRQ.BIN` + `PAIRQ.BAK`** — cutting `LIVE_BUSY` from **`~4.0 s` to `~1.7–2.0 s`**.
+4. **Continuous AF-C EVF Optimization + Lock-Free `.MOV` Write + Slow & Quick Motion (`r25`)**: Adds VSync-anchored `hold_60hz`, restores 2-bank async XM6 overlap, switches to 16-row fine-grained SMP stripes, adds `filmsim_runtime_xm6_still_in_flight()` (preventing 27 ms ARM-NEON HDF fallback during 45MP still capture), removes GUI-mutex polling inside `.MOV` writes, and integrates 12-preset **Slow & Quick Motion (`S&Q`)** with live hotkey & OSD badge.
 
-1. **XM6 Bridge De-Contention (Eliminating ~21–22.5% `ERR_NOT_READY` Fallbacks)**: Splits pre-lock static readiness from locked mailbox-idle waiting (up to `16 ms` queuing + `dly_tsk(0)` waiter handoff) and hoists IOMMU mapping + pre-submit D-Cache clean/invalidate before `xm6_busy`, minimizing lock hold duration.
-2. **Reverse Single-Pass `Layer 0 → Live` Sharing (EVF `1280×852` & LCD `1024×682`)**: When LUT / Layer 0 preview is active, Layer 0 pushes pre-grain LUT+HDF NV12 frames into Live `LBUF` as `FS_TB_GRADED_READY` at `>= 18 ms` cadence. CPU0 skips duplicate scaling/submission, `live_worker` and XM6 skip redundant grading/HDF, and LCD preview is no longer capped at 30 fps by legacy `Live → LCD` sharing.
-3. **528 KiB L2-Resident Pre-Baked `64×64×33` YCbCr 3D LUT + Inline NEON Copy + Fused Grain Cache Clean**: Carved from the unused tail of `photo_workspace` (`stage_cpu + 0x80000`) with **`0 B` heap growth** (Class `0x24` strictly frozen at `0xE8C000`), `2×2` Bayer chroma dithering + 3-bit Y linear interpolation (zero neutral-gray cast, NEON == Scalar `0-diff`), plus adaptive 30 fps EVF pacing only when standalone Live runs without reverse sharing.
-4. **Post-Shutter 45.4MP Still Deferral**: While `live_runtime_post_roll_active()` is true and the 2-slot burst queue is not full, 45.4MP still `PENDING → COPY` defers until Live post-roll finishes (hard-capped at `1.65 s`), keeping post-shutter Live `.MOV` tail frames at `29.97 fps` instead of freezing.
+### A.1.3 Frame-Rate & Performance Matrix (Read Before Enabling 3D LUT)
 
-### 1.3 Honest Verification Status & Boundaries
+> [!WARNING]
+> **Enabling 3D LUT Causes Unstable Viewfinder & AF Frame Rates!**
+> Measured on a physical Nikon Z8 via WinLab USB (`r11_evf_fast` 112 samples + `C 4.09` 20.2 s / 81 samples): the 3D LUT stage alone adds `~5.71 ms` median (up to `~11.73 ms` under AF-C contention). Stacked with XM6 (`~8.43 ms`) + plane copy (`~2.55 ms`) on EVF (`1280×852`), stationary live view already sits at `16.59 ms` (right on the `16.67 ms` 60 Hz cliff) and jumps to `22.5–24.0 ms` under continuous AF-C / panning. Even with `C 4.10` async XM6 overlap and `hold_60hz`, **3D LUT still causes unstable FPS under heavy EVF/AF-C load**. For smooth shooting, disable 3D LUT or disable `3D LUT Grading → Viewfinder Preview`.
 
-> [!IMPORTANT]
-> - **No prebuilt firmware binaries, Nikon signing/encryption keys, or extracted `ZF_GRAIN.BIN` tables are distributed in `fenestra-z8`.**
-> - **`V71.7-r7` (`362ee2a5`) Automated Verification Receipts**:
->   - **CEVA-XM6 `dcli.exe`**: `51/51 PASS` (`GRAIN 25/25` + `HDF 26/26`, `0-diff`).
->   - **0-Q-Spill Static Audit**: `1,114` linked functions, `q_spills = 0`.
->   - **Host ASan + UBSan**: `lut_core` 8/8, `xm6_bridge` 9/9, `layer0` 9/9, `photo_menu` 6/6.
->   - **ARM64 / Unicorn (6 Suites)**: Suite #5 FontCJK (`3,755/3,755` SC + TC), Suite #14 Layer0 (`63` checks), XM6 Bridge (`124` checks, `0` forbidden hits), Suite #4 FilmSim (`70` checks), Suite #2 HangFix, and 5-WLM CJK glyph audit (`0` missing SC/TC).
->   - **Whole-Guest `z8-qemu`**: `#19-r7` `14/14 PASS` (7-row Fenestra + 5 plugins + XM6 self-test/persistence/fallback) & `#20-r7` `13/13 PASS` (Row 47 streaming `.cube` LUT + Layer 0 528 KiB baked LUT + Still + Movie `pool_suspend 0 B` + reboot restore/clear), `z8_unk = 0`, `panic = 0`.
-> - **Physical Camera Status**: **`physical_camera_verified = false`** for `V71.7-r7` (`362ee2a5`). QEMU models `1024×682` LCD scanout only (no physical `1280×960` EVF OLED/eye-sensor) and synchronous Wave5 (`avg_wait=0`); real EVF/LCD fps, XM6 fallback rate, and post-shutter Live `.MOV` cadence must be confirmed on a physical Nikon Z8.
-
----
-
-## 2. Memory Card Layout, Installation & Safe Upgrade Matrix
-
-### 2.1 Complete Card File Reference (`V71.7-r7`)
-
-| Path from Card Root | Exact Size / Format | Category | Purpose & Handling Rules |
+| Feature Combination | Rear LCD (`1024×682`) | Viewfinder EVF (`1280×852`) | Telemetry Basis & Guidance |
 | :--- | :--- | :--- | :--- |
-| `Z_8_0406.bin` | Update container | Update only | Place at card root **only** during `Setup → Firmware version → Update`. Delete afterward. |
-| `FENESTRA/STARTUP-Z8.0` | `64 B` | Shipping (1/7) | Fenestra boot and auto-activate configuration. |
-| `FENESTRA/filmsim.wlm` | `32,540 B` | Shipping (2/7) | Zf Grain / Ricoh HDF / XM6 DSP / Per-NP3 Recipe Binding plugin (EN/ZH-CN/ZH-TW). |
-| `FENESTRA/livephoto.wlm` | `15,860 B` | Shipping (3/7) | Live Photo, Full-Duplex Shutter Sound, Playback Key & debug stats plugin. |
-| `FENESTRA/lut.wlm` | `15,624 B` | Shipping (4/7) | Real-Time 3D LUT switches, clear action & Layer 0 debug plugin. |
-| `FENESTRA/slotcard.wlm` | `56,552 B` | Shipping (5/7) | Dual-card C32/C64 Picture Control plugin (`FX_TIMEOUT` hardened + `Debug Settings`). |
-| `FENESTRA/portrait.wlm` | `7,348 B` | Shipping (6/7) | Portrait Video runtime gate + `Debug Settings` plugin. |
-| `FENESTRA/ZF_GRAIN.BIN` | `27,588 B` (`ZFG1` + CRC32) | Shipping (7/7) | Nikon Zf C3.01 silver-halide grain map (user-supplied; required when `Grain Intensity > Off`). |
-| `FENESTRA/LUTS/<cat>/*.cube` | Up to `2 MiB` each | Optional | Categorized 3D/1D `.cube` LUTs browsable in Photo Shooting Menu Row 47 (1-level folders). |
-| `FENESTRA/*.cube` | Up to `2 MiB` each | Optional | Flat `.cube` LUTs listed under `Root LUTs` (`根目录 LUT`) in Photo Shooting Menu Row 47. |
-| `FENESTRA/FXPHOTO0.CFG`, `FXPHOTO1.CFG` | `96 B` (`FXPHOTO` + CRC32) | Auto-managed | Dual-slot atomic active 3D LUT path persistence (`FXPHOTO.TMP` staging). |
-| `FENESTRA/FXLUT0.CFG`, `FXLUT1.CFG` | `32 B` (`ZLT1` + CRC32) | Auto-managed | Dual-slot `lut.wlm` switches (`master_on`, `preview_on`, `still_on`, `live_on`). |
-| `FENESTRA/FLMSIM0.CFG`, `FLMSIM1.CFG` | `64 B` (`ZFS1` + CRC32) | Auto-managed | Dual-slot global FilmSim / HDF / XM6 DSP / WYSIWYG settings. |
-| `FENESTRA/FLMREC0.CFG`, `FLMREC1.CFG` | 95-slot table + CRC32 | Auto-managed | Dual-slot Per-NP3 recipe binding table (`C-1..C-64` & stock Picture Controls). |
-| `FENESTRA/SLTCARD0.CFG`, `SLTCARD1.CFG` | `32 B` (`ZSC1` + CRC32) | Auto-managed | Dual-slot C64 drive selector (`Auto / A / B`). |
-| `FENESTRA/SCSEL0.CFG`, `SCSEL1.CFG` | `64 B` + CRC32 | Auto-managed | Dual-slot C64 active slot persistence (`Fn` + Dial). |
-| `FENESTRA/SC*.REC` | Atomic generational store | Auto-managed | Card-backed `C-10..C-64` Picture Control records (with `+0x39C` `'Z8FX'` recipe embed). |
-| `FENESTRA/live-z8.0`, `live-z8.1` | `64 B` (`FLP1` + CRC32) | Auto-managed | Dual-slot Live Photo configuration (`enable`, `shutter sound`, `playback key`). |
-| `FENESTRA/XM6_DIAG.LOG`, `LIVELOG.BIN` | ASCII / binary logs | On-demand | Diagnostic logs written when triggered from `filmsim.wlm` / `livephoto.wlm` Debug subpages. |
-| `DCIM/<folder>/DSC_xxxx.NEF` / `.JPG` | Native Nikon still | Camera-written | Native still photo. **14-bit `.NEF` is always `0-diff` untouched.** |
-| `LIVE/<folder>/DSC_xxxx.MOV` | `1280×852` HEVC + 48 kHz 24-bit stereo PCM | Camera-written | Paired ~3 s Live Photo video + audio clip. |
-| `LIVEDATA/<folder>/DSC_xxxx.{MAN,LVP}` | Internal binary | Camera-written | In-camera pairing manifest & preview index. |
-
-### 2.2 Safe Upgrade Matrix
-
-| Upgrading From | What to Replace | What to Keep Untouched |
-| :--- | :--- | :--- |
-| **`V71.7-r6` → `V71.7-r7`** | **`Z_8_0406.bin` only** (all 7 files in `FENESTRA/` are byte-identical to `r6`; delete `Z_8_0406.bin` afterward) | Everything in `FENESTRA/`, `DCIM/`, `LIVE/`, `LIVEDATA/` |
-| **`V71.7-r5` or earlier → `V71.7-r7`** | `Z_8_0406.bin` **AND all 7 shipping files** in `FENESTRA/` (`STARTUP-Z8.0`, 5 `.wlm` plugins, `ZF_GRAIN.BIN`) | `DCIM/`, `LIVE/`, `LIVEDATA/`, `LUTS/`, `FXPHOTO*.CFG`, `FXLUT*.CFG`, `FLMSIM*.CFG`, `FLMREC*.CFG`, `SLTCARD*.CFG`, `SCSEL*.CFG`, `SC*.REC`, `live-z8.*` |
-| **Fresh Install** | Copy `Z_8_0406.bin` to root + 7 shipping files to `FENESTRA/` (+ optional `.cube` files in `FENESTRA/LUTS/<cat>/`), run firmware update with a full battery, delete `Z_8_0406.bin` | N/A |
+| **HDF / Film Grain / HDF + Grain** *(no 3D LUT, no Live)* | **Smooth (~60 fps)** | **Smooth (~60 fps)** | Real Z8 `C 4.08` XM6 avg `8.43 ms` + copy `~2.55 ms` ≈ `~11 ms` (`<< 16.67 ms`). Best daily setup. |
+| **HDF + Film Grain + Live Photo** *(no 3D LUT)* | **Smooth (up to ~60 fps)** | **Smooth up to ~60 fps; steady pacing under sustained AF-C / 45MP capture** | Reverse single-pass `Layer 0 → Live` avoids duplicate XM6 work; Live `.MOV` records at `29.97 fps`; `LIVE_BUSY` `~1.7–2.0 s`. |
+| **3D LUT Enabled** *(alone or stacked)* | Usable static; fluctuates under AF-C / Live | **Unstable FPS (60 ↔ 30 fps oscillation / drops)** | Real Z8 `r11`/`C 4.09` exceeds `16.67 ms` (`22.5–24.0 ms` in AF-C). Disable 3D LUT or Viewfinder Preview. |
 
 ---
 
-## 3. Clean 7-Row `Fenestra` Home, `Plugin Manager` & Trilingual CJK UI (`FontCJK-ZhUI`)
+## A.2 Memory Card Layout, Dual-Slot Persistence & Safe Bypass Rules
+
+Pure EL1 requires zero `.wlm` files and zero `STARTUP-Z8.0`. Every menu change applies instantaneously in EL1 with **zero card I/O on the GUI thread**, and is asynchronously flushed by the CPU2 prio-30 worker (`ext_cfg.c`) using **dual-slot alternating files with IEEE 802.3 CRC32**:
+
+| Path from Card Root | Size / Format | Managed By | Purpose & Behavior |
+| :--- | :--- | :--- | :--- |
+| `Z_8_0410.bin` | Encrypted container (`99,051,117 B`) | Update only | Delete from card root immediately after flashing. |
+| `FENESTRA/` | Empty folder activates extensions | User or in-camera button | On boot, waits up to `3.0 s` for all inserted cards to mount. Any card with `FENESTRA/` activates Pure EL1; otherwise enters `0 B` Safe Bypass. |
+| `FENESTRA/ZF_GRAIN.BIN` | `27,588 B` (`ZFG1`+CRC32) | User-supplied (optional) | **Required ONLY for Nikon Zf Film Grain.** HDF, Live Photo, 3D LUT, C64, Portrait, and S&Q work without it. |
+| `FENESTRA/LUTS/<cat>/*.cube` | Up to `2 MiB` each | User-supplied (optional) | Categorized 3D/1D `.cube` LUTs (ASCII filenames, 1-level folders). Flat `FENESTRA/*.cube` appears under `Root LUTs`. |
+| `FENESTRA/live-z8.0`, `live-z8.1` | `64 B` (`FLP1`+CRC32) | Auto dual-slot | Live Capture, Shutter Mute, Playback Key, Live Folder (`100LIVE_` / `LIVE\`). |
+| `FENESTRA/FLMSIM0.CFG`, `FLMSIM1.CFG` | `64 B` (`ZFS1`+CRC32) | Auto dual-slot | Film Grain, Strength, Size, Sharpness, HDF, Apply Mode, Live Link, Live View Preview, XM6 Mode. |
+| `FENESTRA/FLMREC0.CFG`, `FLMREC1.CFG` | 95 slots (`ZFR1`+CRC32) | Optional reuse | Per-NP3 recipe table read when `Apply Mode = Per-NP3` (compatible with existing Fenestra bindings). |
+| `FENESTRA/FXLUT0.CFG`, `FXLUT1.CFG` | `32 B` (`ZLT1`+CRC32) | Auto dual-slot | 3D LUT Master, Viewfinder Preview, Still JPEG, and Live Photo Video gates. |
+| `FENESTRA/FXPHOTO0.CFG`, `FXPHOTO1.CFG` | `96 B` (`FXPHOTO`+CRC32) | Auto dual-slot | Active `.cube` path selected in Photo Shooting Menu Row 47. |
+| `FENESTRA/SLTCARD0.CFG`, `SLTCARD1.CFG` | `32 B` (`SCD1`+CRC32) | Auto dual-slot | C64 Preferred Card (`Auto` / `CFx (A)` / `SD (B)`). |
+| `FENESTRA/SCSEL0.CFG`, `SCSEL1.CFG` | `32 B` (`SCS1`+CRC32) | Auto dual-slot | Active C64 photo/video selector and safe stock shutdown proxy. |
+| `FENESTRA/SC<08x>.REC` | Atomic generational archive | Auto / manual sync | `C10..C64` Picture Control store (auto-commits ~5 s after edits or immediately via `Sync C64 to Card`). |
+| `FENESTRA/PORTRAIT0.CFG`, `PORTRAIT1.CFG` | `32 B` (`ZPT1`+CRC32) | Auto dual-slot | Persistent Portrait Video toggle (defaults `Off`). |
+| `FENESTRA/SQ0.CFG`, `SQ1.CFG` | `32 B` (`ZSQ1`+CRC32) | Auto dual-slot | Slow & Quick Motion (`S&Q`) mode, Auto-Mute Audio, and Video Shortcut Key. |
+| `SAFE.FLAG` or `FENESTRA/SAFE.FLAG` | Any size (empty ok) | Manual override | **Unconditional physical Safe Bypass**: presence on either A: or B: card (root or `FENESTRA/`) forces `0 B` dormant mode (C64 = stock 9, USB PTP = 100% stock). |
+| `DCIM/100LIVE_/DSC_xxxx.{JPG,MOV}` | Apple Live Photo pair | Camera-written (default) | Matching Apple Content Identifier UUID for direct iOS/iPadOS/macOS Photos import; hidden inside Z8 playback by native DCF filter (`0x4086bd9c`). |
+| `LIVE/100NCZ_8/DSC_xxxx.MOV` | Legacy Live folder | Camera-written (`Legacy`) | Used only when `Live Folder = Legacy LIVE\`. |
+| `LIVEDATA/100NCZ_8/DSC_xxxx.{MAN,LVP}` | In-camera manifest | Auto-managed | Drives playback `◎ LIVE` badge and `REC` button native movie bridge. |
+| `LIVEDATA/PAIRQ.BIN`, `PAIRQ.BAK` | Dual-buffer CRC32 journal | Transient auto-cleaned | Power-loss resume journal for deferred `DCIM/100LIVE_` `.JPG` pairing copies; deleted automatically once drained. |
+| `LIVEDATA/LIVELOG.BIN` | Binary ring log (`LLG2`) | On-demand export | Exported to active card `LIVEDATA/LIVELOG.BIN` via `Live Photo → Export Live Log`. |
+
+---
+
+## A.3 Entry Point, Title Status Badges & Root Menu (Page `0x5D5`)
+
+| Setup Menu Row 0 | `Z8 Extensions` Root | Safe Bypass (`No Card`) | Safe Bypass (`SAFE.FLAG`) |
+| :---: | :---: | :---: | :---: |
+| ![Setup Menu Row 0](images/v717r25-setup-menu-zh.png) | ![Z8 Extensions Root](images/v717r25-ext-root-zh.png) | ![Safe Bypass No Card](images/v717r25-safe-bypass-nocard-zh.png) | ![Safe Bypass SAFE.FLAG](images/v717r25-safe-bypass-flag-zh.png) |
+
+### A.3.1 Entry Point (Setup Menu Page `0x297`, Row 0)
+
+- **Title**: `Z8 Extensions` (EN) / `Z8 扩展设置` (zh-CN) / `Z8 擴展設定` (zh-TW) / `Z8 拡張設定` (JA), placed right above `Format memory card`.
+- **Help text**: `Configure Live Photo, Film Sim, 3D LUT, C64 and Portrait Video.`
+
+### A.3.2 Title Bar Status Badges (4 States)
+
+| English | 简体中文 | 繁體中文 | 日本語 | Meaning |
+| :--- | :--- | :--- | :--- | :--- |
+| **`Pure EL1 (A:)`** | `纯净模式 (A卡)` | `純淨模式 (A卡)` | `EL1 (A)` | Active in Pure EL1 mode backed by **Card A (CFexpress Type B)** `A:\FENESTRA\`. |
+| **`Pure EL1 (B:)`** | `纯净模式 (B卡)` | `純淨模式 (B卡)` | `EL1 (B)` | Active in Pure EL1 mode backed by **Card B (SD)** `B:\FENESTRA\`. |
+| **`Safe (No Card)`** | `安全旁路 (无卡)` | `安全旁路 (無卡)` | `セーフ (未検出)` | No card inserted or neither card contains `FENESTRA/`. All extensions dormant (`0 B`), C64 stays stock 9, USB PTP 100% stock. |
+| **`Safe (SAFE.FLAG)`** | `安全旁路 (SAFE)` | `安全旁路 (SAFE)` | `セーフ (SAFE)` | `SAFE.FLAG` found at root or `FENESTRA/` on either card. Unconditional `0 B` dormant bypass. |
+
+### A.3.3 Root Menu (8 Rows Normal / 4 Rows Safe Bypass)
+
+**Normal Mode (8 Rows)**:
+
+| Row | English | 简体中文 | 繁體中文 | 日本語 | Dynamic Value | Action on `OK` / Right |
+| :-: | :--- | :--- | :--- | :--- | :--- | :--- |
+| 0 | `Live Photo` | `实况照片` | `實況照片` | `ライブフォト` | `On` / `Off` | Opens [Subview 1: Live Photo](#a4-subview-1-live-photo-options-status-codes--apple-direct-import) |
+| 1 | `Film Sim / HDF` | `胶片模拟 / HDF` | `膠片模擬 / HDF` | `フィルム / HDF` | `On` / `Off` *(On if Grain > 0 or HDF > 0)* | Opens [Subview 2: Film Sim / HDF](#a5-subview-2-film-sim--hdf) |
+| 2 | `3D LUT Grading` | `3D LUT 调色` | `3D LUT 調色` | `3D LUT 調整` | `On` / `Off` *(reflects `master_on`)* | Opens [Subview 3: 3D LUT Grading](#a6-subview-3-3d-lut-grading--photo-menu-row-47-page-0x5d6) |
+| 3 | `C64 Slots` | `C64 滤镜槽` | `C64 濾鏡槽` | `C64 枠` | `<9\|32\|64> (A:\|B:)` *(e.g. `64 (A:)`)* | Opens [Subview 4: C64 Slots](#a7-subview-4-c64-slots) |
+| 4 | `Portrait Video` | `竖屏录像` | `直拍錄影` | `縦動画モード` | `On` / `Off` | **Inline toggle** (applies immediately + persists to `PORTRAIT0/1.CFG`; see [A.8](#a8-root-row-4-portrait-video-inline-toggle)) |
+| 5 | `Slow & Quick (S&Q)` | `慢与快动作 (S&Q)` | `慢與快動作 (S&Q)` | `スロー&クイック (S&Q)` | `Off` / `Slow 24p..60p` / `Fast 2x..30x` | Opens [Subview 6: Slow & Quick (S&Q)](#a9-subview-6-slow--quick-sq) |
+| 6 | `Diagnostics & Reset` | `诊断与恢复默认` | `系統與恢復預設` | `情報と初期化` | — | Opens [Subview 7: Diagnostics & Reset](#a10-subview-7-diagnostics--reset) |
+| 7 | `Back` | `返回` | `返回` | `戻る` | — | Returns to Setup Menu |
+
+**Safe Bypass Mode (4 Rows)**:
+
+| Row | English | 简体中文 | 繁體中文 | 日本語 | Meaning / Action |
+| :-: | :--- | :--- | :--- | :--- | :--- |
+| 0 | `Extensions dormant (0 B)` | `扩展已休眠 (0 占用)` | `擴展已休眠 (0 佔用)` | `全拡張は停止中 (0 B)` | Read-only notice confirming `0 B` extension pool allocation. |
+| 1 (`No Card`) | `Create FENESTRA/ on Card` | `在存储卡创建 FENESTRA 目录` | `在記憶卡建立 FENESTRA 目錄` | `カードに FENESTRA 作成` | Press `OK` to create `A:\FENESTRA` (or `B:\FENESTRA`) directly in-camera and immediately re-probe into Pure EL1 mode. |
+| 1 (`SAFE.FLAG`) | `Delete SAFE.FLAG & restart` | `删除卡上 SAFE.FLAG 后重启` | `刪除卡上 SAFE.FLAG 後重啟` | `SAFE.FLAG 削除後に再起動` | Guidance row: remove `SAFE.FLAG` from card and power-cycle to resume. |
+| 2 | `Diagnostics & Reset` | `诊断与恢复默认` | `系統與恢復預設` | `情報と初期化` | View-only diagnostics (Reset disabled in Safe Bypass). |
+| 3 | `Back` | `返回` | `返回` | `戻る` | Returns to Setup Menu. |
+
+---
+
+## A.4 Subview 1: `Live Photo` (Options, Status Codes & Apple Direct Import)
+
+| `Live Photo` Subview | Live View `◎ LIVE` Ready | Playback `◎ LIVE` Badge | `REC` Native Playback Bridge |
+| :---: | :---: | :---: | :---: |
+| ![Live Photo Subview](images/v717r25-ext-livephoto-zh.png) | ![Live View Ready](images/v717r25-liveview-ready.png) | ![Playback LIVE Badge](images/v717r25-playback-live-badge.png) | ![Playback REC Bridge](images/v717r25-playback-rec-bridge.png) |
+
+### A.4.1 Row-by-Row Options (7 Rows, Persisted in `live-z8.0` / `live-z8.1`)
+
+| Row | English | 简体中文 | 繁體中文 | 日本語 | Options | Default | Detailed Behavior |
+| :-: | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
+| 0 | `< Back` | `< 返回上一级` | `< 返回上一層` | `< 戻る` | Action | — | Returns to `Z8 Extensions` root. |
+| 1 | `Live Capture` | `实况开关` | `實況開關` | `ライブ撮影` | `Off` / `On` | **`Off`** | Master Live Photo capture switch (`1280×852` HEVC + 48 kHz 24-bit stereo PCM, ~1.5 s pre-roll + ~1.5 s post-roll). **Requires `JPEG` or `RAW + JPEG` image quality.** |
+| 2 | `Shutter Mute` | `快门静音` | `快門靜音` | `シャッター静音` | `Off` / `On` | **`Off`** | **Note polarity**: `Off` (default) = camera shutter sound remains audible; **`On`** = mutes camera shutter beep while Live Capture is active in Photo mode so shutter clicks don't enter the audio track (Nikon Silent Mode always takes priority). *(Opposite label polarity from Fenestra `livephoto.wlm`'s `Shutter Sound: On`.)* |
+| 3 | `Playback Key` | `回放按键` | `重播按鍵` | `再生ボタン` | `REC` / `Off` | **`REC`** | Pressing `REC` while viewing any `◎ LIVE` photo in Playback launches Nikon's native movie player (Page `0x56c`) with full audio and returns cleanly to the still. |
+| 4 | `Live Folder` | `实况存储位置` | `實況儲存位置` | `保存先フォルダ` | `Primary 100LIVE_` / `Legacy LIVE\` | **`Primary 100LIVE_`** | **`Primary 100LIVE_` (default)**: Writes `.MOV` to `DCIM/100LIVE_/` and asynchronously copies the paired `.JPG` with matching Apple Content Identifier UUID via `LIVE_PAIR_Q` + crash-safe `PAIRQ.BIN/.BAK` so iPhone/iPad/macOS Photos import it directly as a native **Apple Live Photo** (while Z8 DCF filtering hides duplicates in-camera).<br>**`Legacy LIVE\`**: Writes `LIVE/<folder>/DSC_xxxx.MOV` (classic layout). |
+| 5 | `Export Live Log` | `导出实况诊断日志` | `匯出實況記錄檔` | `ログを出力` | Action | — | Flushes in-RAM `LLG2` diagnostic ring buffer to `<drive>:\LIVEDATA\LIVELOG.BIN`. |
+| 6 | `Stats` | `统计` | `統計` | `回数` | Read-only telemetry | — | Format: `<PHASE> TX <ok> [E<err>] ENC <frames> PB <pb>` (decoded below). |
+
+### A.4.2 Decoding Every Token in `Stats`
+
+Example: `Stats: RDY TX 12 ENC 3480 PB 3` or `Stats: BSY TX 12 E1 ENC 3510 PB 3`
+
+| Token | Source Enum / Field | Exact Meaning |
+| :--- | :--- | :--- |
+| **`OFF`** | `LP_UI_OFF (0)` | Live Photo off / idle. |
+| **`PRP`** | `LP_UI_PREPARING (1)` | Initializing Wave5 / filling 12-segment pre-roll ring (`1/12`–`11/12`, ~1.5 s). |
+| **`WRM`** | `LP_UI_SHORT_CLIP (2)` | Short warm clip buffered (`display_status & 0x10`, < 1.5 s pre-roll). |
+| **`RDY`** | `LP_UI_READY (3)` | **Ready** (`◎ LIVE` 12/12 bright white, `0xC03`) — full ~3 s clip ready. |
+| **`BSY`** | `LP_UI_BUSY (4)` | **Busy** (`0xC07`) — capturing 1.5 s post-roll and writing `.MOV + .MAN` (~1.7–2.0 s in r24/r25). |
+| **`ERR`** | `LP_UI_UNAVAILABLE (5)` | Live Photo unavailable / runtime fault. |
+| **`CRD`** | `LP_UI_CARD_ERR (6)` | Card I/O or close error. |
+| **`TX <n>`** | `live_tx` | Completed Live Photo transactions this session. |
+| **`E<n>`** | `live_tx_err` | *(Shown only when > 0)* Failed transactions (e.g., RAW-only / `.HIF`-only abort or card write error). |
+| **`ENC <n>`** | `live_encoded` | Total HEVC frames encoded by Wave5 in current session. |
+| **`PB <n>`** | `live_pb_frames` | Playback bridge starts + frames (`pb->nb_starts + pb->frames`). |
+
+### A.4.3 `◎ LIVE` 12-Segment HUD Ring & `PAIRQ.BIN/.BAK` Power-Loss Resume
+
+- **HUD States**: Dim/gray `◎ LIVE` with 12 ring segments lighting clockwise = pre-roll filling (`PRP`); solid bright white `◎ LIVE` = ready (`RDY`); flashing/sweeping `◎ LIVE` = post-roll & `.MOV` save (`BSY`).
+- **Crash-Safe Background Pairing (`LIVEDATA/PAIRQ.BIN` + `PAIRQ.BAK`)**: In default `Primary 100LIVE_` mode, `.MOV + .MAN` finish first so `LIVE_BUSY` clears in `~1.7–2.0 s` and playback works immediately. The 25 MB `.JPG` copy to `DCIM/100LIVE_` runs silently in the background via `LIVE_PAIR_Q`. If you power off, pull the battery, or enter playback/burst mid-copy, the partial file is discarded cleanly without blocking shutdown; 2.5 s after the next boot (using a regular 256 KiB heap buffer, `0 B` Class `0x24`, even if Live Photo is turned Off), any interrupted `.JPG` copy is automatically completed (falling back to `PAIRQ.BAK` if `PAIRQ.BIN` was mid-write) and the journal files are deleted once empty.
+
+---
+
+## A.5 Subview 2: `Film Sim / HDF`
+
+![FilmSim and HDF Subview](images/v717r25-ext-filmsim-zh.png)
+
+> **Optical Pipeline Order**: `14-bit .NEF RAW` is always `0-diff` untouched. JPEG / Live View / Live Video run **`Stage 0: 3D LUT`** → **`Stage 1: Ricoh Optical HDF (linear-light multi-scale diffusion)`** → **`Stage 2: Nikon Zf 18-Level Silver-Halide Film Grain`**.
+
+| Row | English | 简体中文 | 繁體中文 | 日本語 | Options | Default | Detailed Behavior |
+| :-: | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
+| 0 | `< Back` | `< 返回上一级` | `< 返回上一層` | `< 戻る` | Action | — | Returns to root. |
+| 1 | `Film Grain` | `胶片颗粒` | `膠片顆粒` | `グレイン効果` | `Off` / `Zf Grain` | **`Off`** | Master Zf grain switch (requires user-supplied `27,588 B` `FENESTRA/ZF_GRAIN.BIN`). Turning On sets strength to `3` if currently `0`. |
+| 2 | `Grain Strength` | `颗粒强度` | `顆粒強度` | `グレイン強度` | `0`, `1`, `2`, `3`, `4`, `5`, `6` | **`0`** | 6 grain intensities (6 × 3 sizes = 18 levels); `1..6` enables `Zf Grain`, `0` turns it Off. |
+| 3 | `Grain Size` | `颗粒尺寸` | `顆粒尺寸` | `グレインサイズ` | `Small` / `Medium` / `Large` | **`Medium`** | Physical clump size (`Small` ≈ ISO 100–200, `Medium` ≈ ISO 400, `Large` ≈ pushed ISO 1600–3200). |
+| 4 | `Grain Sharpness` | `颗粒锐度` | `顆粒銳度` | `グレインシャープ` | `Sharp` / `Zf Exact` | **`Sharp`** | **`Sharp` (default)**: blurs only the signed grain delta, preserving 100% 45.4MP sharpness. `Zf Exact`: bit-exact Nikon Zf `BlurLineRing`. |
+| 5 | `Optical HDF` | `光学黑柔 HDF` | `光學黑柔 HDF` | `HDF 効果` | `Off` / `Weak` / `Medium` / `Strong` | **`Off`** | Linear-light Highlight Diffusion Filter (`1/8`, `1/4`, `1/2`). Independent of grain — **works without `ZF_GRAIN.BIN`**. |
+| 6 | `Apply Mode` | `应用模式` | `套用模式` | `適用モード` | `Global` / `Per-NP3` | **`Global`** | `Global` applies to all profiles; `Per-NP3` reads existing 95-slot `FLMREC0/1.CFG` & `SC*.REC +0x39C` recipe bindings (dormant `0 B` on unbound profiles). |
+| 7 | `Live Link` | `实况视频联动` | `實況影片聯動` | `ライブ連動` | `Off` / `On` | **`Off`** | Applies active HDF & Grain to `1280×852` HEVC Live Photo clips. |
+| 8 | `Live View Preview` | `取景实时预览` | `取景即時預覽` | `ライブプレビュー` | `Off` / `On` | **`Off`** | Real-time EVF & LCD Layer 0 WYSIWYG preview of HDF & Grain. |
+| 9 | `XM6 Engine` | `XM6 加速` | `XM6 加速` | `XM6 エンジン` | `Auto` / `ARM Only` | **`Auto`** | **`Auto` (recommended)**: uses EXPEED 7 CEVA-XM6 Core 0 DSP (Slot 39/40/41) with seamless ARM NEON fallback. `ARM Only` forces CPU NEON. |
+| 10 | `XM6 Self-Test` | `XM6 硬件自检` | `XM6 硬體自檢` | `XM6 テスト` | `Run` → `Running...` → `PASS 4/4` / `FAIL` | `Run` | Runs 4-case 0-diff XM6 vs ARM hardware verification (`Grain Exact`, `Grain Sharp`, `HDF Still`, `HDF Live`). Passes `4/4` on real Z8; returns `FAIL` in QEMU (no XM6 silicon, normal fallback). |
+
+---
+
+## A.6 Subview 3: `3D LUT Grading` & Photo Menu Row 47 (`Page 0x5D6`)
+
+| Photo Menu Row 47: `Select LUT` (`Ready`) | Live View with 3D LUT Active |
+| :---: | :---: |
+| ![Photo Menu Select LUT](images/v717r25-photo-lut-selected-zh.png) | ![Live View LUT Active](images/v717r25-liveview-lut-active.png) |
+
+### A.6.1 `Z8 Extensions → 3D LUT Grading` (8 Rows, Persisted in `FXLUT0/1.CFG`)
+
+| Row | English | 简体中文 | 繁體中文 | 日本語 | Options | Default | Detailed Behavior |
+| :-: | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
+| 0 | `< Back` | `< 返回上一级` | `< 返回上一層` | `< 戻る` | Action | — | Returns to root. |
+| 1 | `3D LUT Master` | `3D LUT 总开关` | `3D LUT 總開關` | `3D LUT 全体` | `On` / `Off` | **`On`** | Master LUT gate; turning `Off` also suspends Photo Shooting Menu Row 47 (`Select LUT (Off)`). |
+| 2 | `Viewfinder Preview` | `实时取景预览` | `即時取景預覽` | `ライブ表示` | `On` / `Off` | **`On`** | Layer 0 EVF/LCD live preview gate. **⚠️ Turn this `Off` to eliminate viewfinder/AF FPS instability while optionally keeping Still JPEG LUT active.** |
+| 3 | `Still JPEG` | `照片直出应用` | `照片直出套用` | `静止画 JPEG` | `On` / `Off` | **`On`** | Stage 0 LUT gate for 45.4MP JPEG stills (`14-bit .NEF` always untouched). |
+| 4 | `Live Photo Video` | `实况视频应用` | `實況影片套用` | `ライブ動画` | `On` / `Off` | **`On`** | Stage 0 LUT gate for `1280×852` HEVC Live Photo clips. |
+| 5 | `Clear Active LUT` | `清除当前 LUT` | `清除目前 LUT` | `LUT を解除` | Action | — | Unloads current LUT and clears `FXPHOTO0/1.CFG`. |
+| 6 | `Reset Preview Pool` | `重置预览缓冲` | `重設預覽緩衝` | `プレビュー再初期化` | Action | — | Re-initializes Layer 0 preview workspace (fixes XM6 fallback if LUT was enabled before HDF across a 512 MiB boundary). |
+| 7 | `Active` | `当前` | `目前` | `現在` | Read-only path / `None` | `None` | Active relative `.cube` path (e.g. `LUTS\01-Fuji-Film\WarmFilm.cube`) or `None`. |
+
+### A.6.2 Photo Shooting Menu Row 47: `Select LUT` (`Page 0x5D6`)
+
+- **23-Row Paginated Browser**: Row 0 = `Off` (`无LUT`) at root or `Back` (`返回上一级`) inside a folder; Rows 1–20 = up to 20 folders or `.cube` files per page; Row 21 = `Prev` (`上一页`); Row 22 = `Next` (`下一页`). Flat `FENESTRA/*.cube` files appear under `Root LUTs` (`根目录 LUT`).
+- **Limits** (`photo_catalog.c`): ASCII filenames only, max `2 MiB` (`2,097,152 B`) per `.cube`, relative path `< 64 B`, 1-level subfolders under `FENESTRA/LUTS/<category>/*.cube`. Movie mode automatically suspends the pool to `0 B`.
+- **10 Built-In Localized Categories** (plus any custom ASCII folder name): `01-Fuji-Film` (`FUJI 色调`), `02-Kodak-Negative` (`Kodak 负片`), `03-Classic-Negative` (`传统负片`), `04-Color-Slide` (`彩色反转片`), `05-Black-and-White` (`黑白片`), `06-Instant-Polaroid` (`拍立得即显`), `07-Cinema-Print` (`电影色调`), `08-Camera-Style` (`相机直出与机内风格`), `09-Portrait-Daily` (`人像与日常拍摄`), `10-Creative-Vintage` (`创意色调`).
+- **All 17 Header Status Messages** (`photo_ui.c`): `No LUT`, `Loading`, `Reading`, `Preparing <0..100%>`, `Ready`, `LUT file missing`, `LUT load failed`, `Invalid LUT file`, `Insufficient memory`, `Card close failed`, `Ready / save failed`, `No LUT / save failed`, `LUT worker failed`, `LUT settings invalid`, `No LUT / closing preview`, `LUT unavailable`, `3D LUT Off`.
+
+---
+
+## A.7 Subview 4: `C64 Slots`
+
+Unlocks Photo & Video Custom Picture Control slots up to `C-1..C-64` with real-time synthesized **`[FC]C-10..C-64`** native Cloud icons across 7+ Nikon UI surfaces and `Fn` + Command Dial switching.
+
+| Row | English | 简体中文 | 繁體中文 | 日本語 | Options / Format | Default | Meaning & Behavior |
+| :-: | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
+| 0 | `< Back` | `< 返回上一级` | `< 返回上一層` | `< 戻る` | Action | — | Returns to root. |
+| 1 | `C64 Slot Limit` | `C64 槽位上限` | `C64 槽位上限` | `C64 上限` | `64` / `32` / `9` | **`64`** | Cycles `64 → 32 → 9 (stock) → 64`; **takes effect immediately** without reboot and syncs to card. |
+| 2 | `Preferred Card` | `首选存储卡` | `首選記憶卡` | `優先カード` | `Auto` / `CFx (A)` / `SD (B)` | **`Auto`** | Persisted in `SLTCARD0/1.CFG`; selects preferred `FENESTRA/` card on next boot/re-probe. |
+| 3 | `Sync C64 to Card` | `立即同步到存储卡` | `立即同步到記憶卡` | `カードへ同期` | Action | — | Immediately commits dirty `C10..C64` slots to generational `SC*.REC` + `SCSEL0/1.CFG` (otherwise auto-commits ~5 s after edits). |
+| 4 | `Slots` | `已载入` | `已載入` | `読込数` | `<used>  Gen <n>  Save <n>` | — | `<used>`: populated extended slots (`0..110`); `Gen <n>`: active `SC<08x>.REC` generation; `Save <n>`: commits this session. |
+| 5 | `Active Card` | `活动存储卡` | `活動記憶卡` | `使用カード` | `A: (CFx)` / `B: (SD)` | — | Shows the currently active card slot hosting `FENESTRA/`. |
+
+---
+
+## A.8 Root Row 4: `Portrait Video` (Inline Toggle)
+
+- Located directly on Root Row 4 (`Portrait Video: Off / On` / `竖屏录像`). **Default: `Off`**.
+- Pressing `OK` toggles 8-hook `PortraitPB` immediately (`tkhd` + `NCTG 0x0018` upright rotation metadata, 90° vertical video OSD & histogram, upright playback/thumbnails) and **persists across reboots** in dual-slot `FENESTRA/PORTRAIT0.CFG` / `PORTRAIT1.CFG`.
+
+---
+
+## A.9 Subview 6: `Slow & Quick (S&Q)`
+
+Hardware-level **Overcrank (Slow Motion)** and **Undercrank (Fast Motion)** engine for Movie mode (persisted in `FENESTRA/SQ0.CFG` / `SQ1.CFG`):
+
+- **Overcrank (Modes 1–5)**: Rewrites muxer fps and Wave5 SPS VUI timing so any capture rate (4K 120/100/60/50/30/25p, 8K 60/50/30p, 1080p 120/60p, H.265/H.264/ProRes) writes in-camera slow motion directly at `24p/25p/30p/50p/60p` with zero post retiming.
+- **Undercrank (Modes 6–11)**: Decimates ISP→Wave5 frames at `1/N` (`2x..30x`) before queue-0 and cleanly tail-pads Wave5's 4-frame batch flush on stop (zero hang / zero `0x400` error).
+- **Live Shortcut & Native OSD Badge**: In Video LiveView standby, pressing the assigned shortcut (default **`Fn2`**) cycles all 12 presets live without entering menus and renders a `110×44` native OSD badge (**gold = Slow**, **cyan = Fast**).
+
+| Row | English | 简体中文 | 繁體中文 | 日本語 | Options / Format | Default | Meaning & Behavior |
+| :-: | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
+| 0 | `< Back` | `< 返回上一级` | `< 返回上一層` | `< 戻る` | Action | — | Returns to root. |
+| 1 | `S&Q Mode` | `S&Q 模式` | `S&Q 模式` | `S&Q モード` | All **12 modes** (below) | **`Off`** | `Off`, `Slow -> 24p` (`24000/1001`), `Slow -> 25p` (`25000/1000`), `Slow -> 30p` (`30000/1001`), `Slow -> 50p` (`50000/1000`), `Slow -> 60p` (`60000/1001`), `Fast 2x (1/2)`, `Fast 4x (1/4)`, `Fast 8x (1/8)`, `Fast 12x (1/12)`, `Fast 24x (1/24)`, `Fast 30x (1/30)`. |
+| 2 | `Video Shortcut Key` | `视频快捷切换键` | `錄影快捷切換鍵` | `動画ショートカット` | `Off` / `Fn2` / `Fn1` / `DISP` | **`Fn2`** | Cycles S&Q presets live in Video LiveView standby (stock button behavior preserved in Photo/Menu/Recording). |
+| 3 | `Auto-Mute Audio` | `录影自动静音` | `錄影自動靜音` | `録画時ミュート` | `On` / `Off` | **`On`** | Disables audio track during S&Q recording to prevent mismatched retimed audio. |
+| 4 | `Effect` | `生效方式` | `生效方式` | `動作モード` | `Off` / `Overcrank (FPS+VUI)` / `Undercrank (ISP Drop)` | `Off` | Read-only active mechanism summary. |
+| 5 | `Stats` | `统计` | `統計` | `回数` | `R <n> D <n> P <n> K <n>` | — | **`R`**: S&Q recording sessions started; **`D`**: ISP frames dropped by undercrank gate; **`P`**: clean Wave5 4-frame tail pads on stop; **`K`**: live shortcut preset cycles. |
+
+---
+
+## A.10 Subview 7: `Diagnostics & Reset`
+
+| `Diagnostics & Reset` Subview | Native Firmware Version `C 4.10` |
+| :---: | :---: |
+| ![Diagnostics Subview](images/v717r25-ext-diag-zh.png) | ![Firmware Version C 4.10](images/v717r25-firmware-c410.png) |
+
+| Row | English / Format | 简体中文 | Exact Field Meaning & Action |
+| :-: | :--- | :--- | :--- |
+| 0 | `< Back` | `< 返回上一级` | Returns to root. |
+| 1 | `Firmware: C 4.09 Pure EL1 +USB` | `固件: C 4.09 Pure EL1 +USB` | **Cosmetic static label note**: On `V71.7-r25` (`Z_8_0410.bin`), this static string still reads `C 4.09 Pure EL1 +USB`. Authoritative identity is **`C 4.10`** in native `Setup Menu → Firmware version` and Build ID `0xd5be0a7a`. |
+| 2 | `Config Saves: OK <n> ERR <n>` | `配置保存: OK <n> ERR <n>` | Cumulative dual-slot `.CFG` save successes (`OK`) and failures (`ERR`) this boot. |
+| 3 | `LP:<tx> FS:<stills> XM6:<xm6_ok>` | `LP:<n> FS:<n> XM6:<n>` | **`LP`**: Live Photo transactions; **`FS`**: 45.4MP FilmSim/HDF stills completed; **`XM6`**: 45.4MP stills accelerated by CEVA-XM6 hardware DSP. |
+| 4 | `LUT:<grades> C64:<slots> USB:<ON\|OFF>[(<reqs>)]` | `LUT:<n> C64:<n> USB:ON/OFF(<reqs>)` | **`LUT`**: LUT grading passes; **`C64`**: populated extended slots (`C10..C64`); **`USB:ON/OFF`**: read-only WinLab USB PTP diagnostic responder state, with `(<reqs>)` appearing once ≥ 1 host request is served. |
+| 5 | `Reset All Defaults` | `恢复全部默认设置` | **Double-OK confirmation**: 1st press → `Tap OK again to Reset!`; 2nd press → `Defaults Restored` (resets Live, FilmSim/HDF, LUT + clears active LUT, Portrait, S&Q, Preferred Card, C64=64 and persists all `.CFG` files; disabled in Safe Bypass). |
+
+---
+
+## A.11 Read-Only WinLab USB Diagnostic Probe (`TOOLS/z8_nf_probe.py`)
+
+Located in [`research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/tools/`](../research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/tools/) ([`README-USB-PROBE.txt`](../research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/tools/README-USB-PROBE.txt)):
+
+- **Read-Only Security Guarantee**: Permits bounded read-only reads inside DRAM (`0xA00000000..0xA40000000`) and ROM (`0x40000000..0x50000000`) only. Firmware strictly rejects RAM writes (subop 3), AT translate (subop 1), RTOS shell (subop 4..8), Linux bridge (op 6), and MMIO/OOB addresses. Dormant (`0 B`) in Safe Bypass.
+- **Setup**:
+  - **Windows 10/11 / WinLab (driver-free native WPD)**: `pip install comtypes`
+  - **macOS / Linux (PyUSB + libusb)**: `pip3 install pyusb` + `libusb` (on macOS, run `killall ptpcamerad` if PTP interface is busy)
+- **Commands**:
+  ```bash
+  python z8_nf_probe.py info                                       # Handshake, Build ID, EL1 regs, Z8NfControlState & root pointers
+  python z8_nf_probe.py selftest-ro                                # Verify all 6 forbidden write/AT/shell/Linux/MMIO requests are rejected
+  python z8_nf_probe.py snap --count 10 --interval 1.0 --out z8.json  # Capture Live/Layer0/EVF/XM6/LUT/FilmSim/Flight Ring telemetry
+  python z8_nf_probe.py peek 0xA1171B090 112                       # Bounded read-only DRAM/ROM hex dump
+  ```
+- **Key Decoded Fields**: `build_id` (`0xd5be0a7a`), `nf_ctrl.active_drive` (`A`/`B`/`NONE`), `ui_state.badge_label` (`DETACHED`/`PREROLL`/`WARM`/`READY (LIVE)`/`BUSY`/`ERR`), `layer0.route_name` (`LCD`/`EVF`), `layer0.fps_milli`, `layer0.frame_us`, `layer0.last_lut_us`/`last_hdf_us`/`last_grain_us`, `layer0.evf_src_120hz`, `layer0.evf_vsync_120hz`, `layer0.wait_no_bank`, `layer0.overlapped_frames`, `xm6_bridge.still_ok`/`live_ok`/`fallback_cnt`, and the 64-entry `flight` ring.
+
+---
+
+## A.12 Built-In Relocated Upstream NFP `v0.5.1` Groups
+
+Both `V71.7-r25` and `V71.7-r17` include all 4 relocated upstream [NikonFirmwarePatch `v0.5.1`](../research/z8-live/nfp-builder/README.md) groups directly inside Nikon's stock menus:
+- **`video-recording`**: 12-bit 3:2 Open-Gate N-RAW (`8.3K 30/25/24p`, `4.1K 120p..24p`), 4 N-RAW tiers, anamorphic desqueeze, ProRes HQ/422/LT/Proxy + HQ star, 5 H.265 bitrates.
+- **`log-colour`**: `N-Log / BT.2020`, `S-Log3 / S-Gamut3.Cine`, `Log3G10 / REDWideGamutRGB` with icons & view assist.
+- **`still-photo-tools`**: 10-bit `SDR HEIF` (`.HIF`), `4:3` / `2.39:1` / `65:24` still crops, in-camera pixel-shift merge (lossless FX NEF sets).
+- **`raw-precapture`**: `C15 / C30` RAW pre-capture (FX/DX, HE/HE★).
+- **⚠️ Mandatory Rollback Rule**: Always reset `Photo Shooting Menu → Image area` back to **`FX`** before flashing official stock firmware (`C 3.11`/`C 3.12`)!
+
+---
+---
+
+# Part B: Fenestra 5-Plugin SDK Edition (`V71.7-r17`) Reference
+
+> For users choosing **`live-filmsim`** (**Fenestra 5-Plugin SDK Edition**, `V71.7-r17`, `Z_8_0406.bin`, internal `04.06.p0`, Bootguard `0x03492697`, MAIN `9be010ef`, `physical_camera_verified = false`), this section preserves the complete card layout, clean 7-row `Fenestra` home, and all 5 `.wlm` plugin reference tables.
+
+## B.1 Card Layout (`V71.7-r17`)
+
+- Copy `Z_8_0406.bin` (delete after flashing) plus the 6 open-source files exported into `FENESTRA/`: `STARTUP-Z8.0` (`64 B`), `filmsim.wlm` (`32,540 B`), `livephoto.wlm` (`15,860 B`), `lut.wlm` (`15,624 B`), `slotcard.wlm` (`56,552 B`), `portrait.wlm` (`7,348 B`), plus optional user-supplied `ZF_GRAIN.BIN` (`27,588 B`) and `.cube` LUTs in `FENESTRA/LUTS/<cat>/`.
+
+## B.2 Clean 7-Row `Fenestra` Home & `Plugin Manager`
 
 | Clean 7-Row `Fenestra` Home | `Plugin Manager` (5 `.wlm` Plugins) | Abnormal Shutdown Guard |
 | :---: | :---: | :---: |
-| ![Fenestra Home Menu](images/v717-fenestra-home-zh.png) | ![Plugin Manager 5 Plugins](images/v717-plugin-manager-5wlm-zh.png) | ![Abnormal Shutdown Guard](images/abnormal-shutdown.png) |
+| ![Fenestra Home](images/v717-fenestra-home-zh.png) | ![Plugin Manager 5 Plugins](images/v717-plugin-manager-5wlm-zh.png) | ![Abnormal Shutdown Guard](images/abnormal-shutdown.png) |
 
-- **Clean 7-Row `Fenestra` Home**: Starting in `V71.7`, Live Photo controls moved into their own dedicated `livephoto.wlm` plugin inside `Plugin Manager`, keeping `Setup Menu → Fenestra` clean and uncluttered (7 rows: `Status`, `Activate`, `Auto activate`, `Shutdown guard`, `Modules`, etc.).
-- **Trilingual `Plugin Manager` (`插件管理`) & `FontCJK-ZhUI`**:
-  - Setup Menu string ID `3155` renders as **`Plugin Manager`** (EN) / **`插件管理`** (ZH-CN & ZH-TW); `Fenestra → Modules` (ID `3165`) renders as **`Modules`** / **`已加载插件`** / **`已載入插件`**.
-  - `FontCJK-ZhUI` hooks `set_primary_font` to chain stock ASCII `Font[18]` with `CJK_EXT_1` + `CJK_EXT_2` (`3,755/3,755` SC + `3,755/3,755` TC, `0` missing glyphs across all 5 plugins), leaving English and stock Nikon strings 100% untouched.
-  - All 5 `.wlm` plugins poll `slots.state` op `15` (`SLOTS_LANG_GET`, magic `'LANG'`) every `1 s` (`8 = 简体中文`, `9 = 繁體中文`, other = English) so changing `Setup Menu → Language` updates every plugin page live with **no reboot**.
-- **Enabling/Disabling & Boot Guard**: Toggle plugins in `Setup → Fenestra → Modules` (disabled files become `.wlm.disabled` on next boot). If a power loss or crash occurs while active, the boot guard halts loading (`Disabled due to abnormal shutdown`); clear the flag in `Shutdown guard` to resume.
+## B.3 Complete 5-Plugin Menu Tables
 
----
+### 1. `lut.wlm` (13 Controls)
 
-## 4. Real-Time 3D LUT Preview (Native Photo Menu Row 47 + `lut.wlm`)
-
-| Photo Shooting Menu Row 47 (`Select LUT`) | Category Picker (`FENESTRA/LUTS/`) | `.cube` File List (20/page) |
-| :---: | :---: | :---: |
-| ![Photo Menu Row 47](images/v717-lut-photo-menu-zh.png) | ![LUT Categories](images/v717-lut-categories-zh.png) | ![LUT File List](images/v717-lut-list-zh.png) |
-| **Loaded 3D LUT Status** | **Live View with Real-Time 3D LUT** | **`lut.wlm` Root Menu** |
-| ![LUT Loaded Status](images/v717-lut-loaded-zh.png) | ![Live View Active LUT](images/v717-lut-liveview-active.png) | ![lut.wlm Root Menu](images/v717-lut-plugin-root-zh.png) |
-
-### 4.1 Native Photo Shooting Menu Row 47 (`Select LUT` / `选择 LUT`)
-
-- **Menu Entry**: Photo Shooting Menu **Row 47** (`0x2DE7`), localized in 4 languages: `Select LUT` (EN) / `选择 LUT` (ZH-CN) / `選擇 LUT` (ZH-TW) / `LUT 選択` (JA).
-  - Dynamically reflects `lut.wlm` state: if `lut.wlm` is disabled it shows `Select LUT (Off)` (`选择 LUT (未启用)`); if `3D LUT Enable` is Off it shows `Select LUT (Off)` (`选择 LUT (已关闭)`).
-- **23-Row Paginated Submenu (`Page 0x5D6`)**:
-  - **Row 0**: `Off` (`无LUT` / `無LUT` / `OFF`) at root level, or `Back` (`返回上一级` / `返回上一層` / `戻る`) inside a category folder.
-  - **Rows 1–20**: Up to 20 category folders (root level) or `.cube` files (inside a category or `Root LUTs` / `根目录 LUT`), sorted alphabetically.
-  - **Row 21 / Row 22**: `Prev` (`上一页`) / `Next` (`下一页`) pagination controls when more than 20 items exist.
-  - **Header Status Line**: Shows live worker phase (`No LUT`, `Loading`, `Reading`, `Preparing <0..100%>`, `Ready`, `LUT file missing`, `Invalid LUT file`, `Insufficient memory`, `LUT plugin off`, `3D LUT Off`).
-- **Built-In Localized Category Folder Names (`FENESTRA/LUTS/<folder>/`)**:
-  - `01-Fuji-Film` (`FUJI 色调`), `02-Kodak-Negative` (`Kodak 负片`), `03-Classic-Negative` (`传统负片`), `04-Color-Slide` (`彩色反转片`), `05-Black-and-White` (`黑白片`), `06-Instant-Polaroid` (`拍立得即显`), `07-Cinema-Print` (`电影色调`), `08-Camera-Style` (`相机直出与机内风格`), `09-Portrait-Daily` (`人像与日常拍摄`), `10-Creative-Vintage` (`创意色调`) — plus any custom ASCII subfolder name.
-- **Format & Persistence**: Directly streams standard `.cube` files (up to `2 MiB` each; 3D LUTs evaluated via the `V71.7-r7` **528 KiB L2 pre-baked `64×64×33` YCbCr LUT** with `2×2` Bayer chroma dithering + 3-bit Y linear interpolation, and 1D-separable LUTs routed to `1D-XM6`). Selection persists in dual-slot CRC32 `FXPHOTO0.CFG` / `FXPHOTO1.CFG` across cold reboots. *(Legacy `V71.2` `.Z8LUT` Fuji slot files are superseded by direct `.cube` streaming.)*
-
-### 4.2 Complete `lut.wlm` Menu & Debug Subpage Reference (13 Controls)
-
-| # | Page / Level | English | 简体中文 | 繁體中文 | Type / Options | Default | Description |
+| # | Level | English | 简体中文 | 繁體中文 | Type / Options | Default | Description |
 | :-: | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
-| 1 | Root Page | `3D LUT` | `3D LUT 调色` | `3D LUT 調色` | Root page | — | Entry page inside `Plugin Manager`. |
-| 2 | Root | `3D LUT Enable` | `3D LUT 开关` | `3D LUT 開關` | Switch (`On` / `Off`) | **`On`** | Master 3D LUT gate (persisted in `FXLUT0/1.CFG`). Turning `Off` also suspends Photo Menu Row 47. |
-| 3 | Root | `Active LUT` | `当前 LUT` | `目前 LUT` | Read-only status | `None` | Shows active `.cube` basename or `None (Select in Photo Menu)`. |
-| 4 | Root | `Live View Preview` | `取景实时预览` | `取景即時預覽` | Switch (`On` / `Off`) | **`On`** | Gates real-time Layer 0 EVF & LCD LUT preview. |
-| 5 | Root | `Still JPEG LUT` | `照片 LUT` | `照片 LUT` | Switch (`On` / `Off`) | **`On`** | Gates Stage 0 LUT grading on 45.4MP JPEG stills (14-bit `.NEF` is never modified). |
-| 6 | Root | `Live Photo LUT` | `实况照片 LUT` | `實況照片 LUT` | Switch (`On` / `Off`) | **`On`** | Gates Stage 0 LUT grading on `1280×852` HEVC Live Photo clips. |
-| 7 | Root | `Clear Active LUT` | `清除当前 LUT` | `清除目前 LUT` | Action (`Tap to Clear`) | — | Unloads the active LUT and clears `FXPHOTO0/1.CFG`. |
-| 8 | Root → Subpage | `Debug Settings` | `调试设置` | `調試設定` | Subpage | — | Opens the 5-row Layer 0 & LUT telemetry subpage. |
-| 9 | Debug | `Pipeline & Accel` | `管线与加速` | `管線與加速` | Read-only telemetry | — | `<OFF\|IDLE\|1D-XM6\|3D-NEON\|3D-CPU> C<cores> Gen:<n>`. |
-| 10 | Debug | `Layer 0 Preview` | `图层 0 预览` | `圖層 0 預覽` | Read-only telemetry | — | `WS:<MiB>M <fps>fps Sub:<submitted> REJ:<rejected>`. |
-| 11 | Debug | `Health & Drive` | `健康与隔离` | `健康與隔離` | Read-only telemetry | — | `NEON:<0\|1> Q:<quarantined> Pool:<rc> [A\|B]`. |
-| 12 | Debug | `Watchdog` | `看门狗状态` | `看門狗狀態` | Read-only telemetry | — | `WD:<polls> Phase:<worker_phase> Err:<last_result>`. |
-| 13 | Debug | `Reset Preview Pool` | `重置预览工作区` | `重設預覽工作區` | Action (`Tap to Reset`) | — | Triggers `LUT_OP_RESET_PREVIEW` to re-initialize the Layer 0 preview workspace (blocked if quarantined). |
+| 1 | Root | `3D LUT` | `3D LUT 调色` | `3D LUT 調色` | Root page | — | `Plugin Manager` entry. |
+| 2 | Root | `3D LUT Enable` | `3D LUT 开关` | `3D LUT 開關` | `On` / `Off` | **`On`** | Master gate (`FXLUT0/1.CFG`). |
+| 3 | Root | `Active LUT` | `当前 LUT` | `目前 LUT` | Read-only | `None` | Active `.cube` basename. |
+| 4 | Root | `Live View Preview` | `取景实时预览` | `取景即時預覽` | `On` / `Off` | **`On`** | Layer 0 preview gate. |
+| 5 | Root | `Still JPEG LUT` | `照片 LUT` | `照片 LUT` | `On` / `Off` | **`On`** | 45.4MP JPEG gate (`.NEF` untouched). |
+| 6 | Root | `Live Photo LUT` | `实况照片 LUT` | `實況照片 LUT` | `On` / `Off` | **`On`** | Live Photo video gate. |
+| 7 | Root | `Clear Active LUT` | `清除当前 LUT` | `清除目前 LUT` | Action | — | Unloads LUT & clears `FXPHOTO0/1.CFG`. |
+| 8–13 | Debug | `Debug Settings` → `Pipeline & Accel`, `Layer 0 Preview`, `Health & Drive`, `Watchdog`, `Reset Preview Pool` | `调试设置` → `管线与加速` / `图层 0 预览` / `健康与隔离` / `看门狗状态` / `重置预览工作区` | — | Telemetry / Action | — | Layer 0, accel, quarantine, watchdog telemetry & pool reset. |
 
----
+### 2. `filmsim.wlm` (16 Controls)
 
-## 5. Film Simulation, Nikon Zf Grain, Ricoh Optical HDF & EXPEED 7 CEVA-XM6 DSP (`filmsim.wlm`)
-
-| `filmsim.wlm` Root Menu | `filmsim.wlm` Debug & XM6 Subpage | EXPEED 7 CEVA-XM6 Self-Test Readout |
-| :---: | :---: | :---: |
-| ![FilmSim Root Menu](images/v717-filmsim-root-zh.png) | ![FilmSim Debug Subpage](images/v717-filmsim-debug-zh.png) | ![XM6 Self-Test Readout](images/v717-xm6-diag-zh.png) |
-
-### 5.1 Optical Pipeline Order, EXPEED 7 CEVA-XM6 DSP & Per-NP3 Recipe Binding
-
-- **Strict Optical Order**: `Stage 0 (3D LUT)` → `Stage 1 (Ricoh Optical HDF in linear light)` → `Stage 2 (Nikon Zf C3.01 18-level Silver-Halide Grain on top)`. **14-bit `.NEF` RAW is always `0-diff` untouched.**
-- **EXPEED 7 CEVA-XM6 Hardware DSP (`Slot 39/40/41`)**:
-  - Coexists inside stock `z8_xm6_elf0.elf` with zero growth (`51/51` `dcli.exe` PASS, `0-diff`).
-  - `V71.7-r7` de-contention splits static HW-ready from locked mailbox-idle waiting (up to `16 ms` + `dly_tsk(0)` handoff) and hoists IOMMU/D-Cache ops outside `xm6_busy`, eliminating the ~21% `ERR_NOT_READY` fallback observed on `V71.7-r6`.
-  - Built-in circuit breaker automatically falls back to bit-exact ARM NEON on any DSP error.
-- **Per-NP3 Recipe Binding (95 Slots)**: Bind Grain + HDF + Live Photo Link independently to every stock Picture Control and `C-1..C-64` slot (`FLMREC0/1.CFG` + `SC*.REC +0x39C` `'Z8FX'`). Unbound Picture Controls automatically enter `0 B` dormant bypass.
-
-### 5.2 Complete `filmsim.wlm` Menu & Debug Subpage Reference (16 Controls)
-
-| # | Page / Level | English | 简体中文 | 繁體中文 | Type / Options | Default | Description |
+| # | Level | English | 简体中文 | 繁體中文 | Type / Options | Default | Description |
 | :-: | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
-| 1 | Root Page | `Film Simulation` | `胶片模拟 / HDF` | `膠片模擬 / HDF` | Root page | — | Entry page inside `Plugin Manager`. |
-| 2 | Root | `Apply Mode` | `生效模式` | `生效模式` | `Global` / `Per-NP3` (`全局生效` / `按优化校准`) | **`Global`** | `Global` applies settings to all profiles; `Per-NP3` applies per-slot bound recipes and stays `0 B` dormant on unbound profiles. |
-| 3 | Root | `Grain Intensity` | `颗粒强度` | `顆粒強度` | `Off`, `1`, `2`, `3`, `4`, `5`, `6` | **`Off`** | Nikon Zf C3.01 silver-halide grain strength (6 intensities × 3 sizes = 18 levels; requires `ZF_GRAIN.BIN`). |
-| 4 | Root | `Grain Size` | `颗粒大小` | `顆粒大小` | `1 (Small)` / `2 (Medium)` / `3 (Large)` | **`2 (Medium)`** | Physical grain clump size (`1` ≈ ISO 100–200, `2` ≈ ISO 400, `3` ≈ pushed ISO 1600–3200). |
-| 5 | Root | `Grain Texture` | `颗粒质感` | `顆粒質感` | `Soft (Zf)` / `Sharp` (`柔和 (Zf)` / `清晰`) | **`Sharp`** | **`Sharp` (default)**: blurs only the signed grain delta, preserving 100% native 45.4MP sharpness. `Soft (Zf)`: bit-exact Zf `BlurLineRing`. |
-| 6 | Root | `HDF Level` | `高光柔焦 HDF` | `高光柔焦 HDF` | `Off` / `Weak (1/8)` / `Medium (1/4)` / `Strong (1/2)` | **`Off`** | Linear-light multi-scale optical Highlight Diffusion Filter (works standalone or stacked with Grain & 3D LUT). |
-| 7 | Root | `Live Photo Link` | `实况照片联动` | `實況照片聯動` | Switch (`Off` / `On`) | **`Off`** | Applies active Grain & HDF recipe in real time to `1280×852` HEVC Live Photo clips. |
-| 8 | Root | `WYSIWYG Preview` | `取景实时预览` | `取景即時預覽` | Switch (`Off` / `On`) | **`Off`** | Enables live EVF/LCD preview of HDF & Grain via Layer 0. |
-| 9 | Root | `Bind Active NP3` | `绑定当前配方` | `關聯目前配方` | Action (`<PC> [Bound\|None]`) | — | Saves current Grain / HDF / Live Link settings to the active Picture Control (`FLMREC0/1.CFG` + `SC*.REC +0x39C`). |
-| 10 | Root | `Clear Active NP3` | `清除当前配方` | `清除目前配方` | Action (`Bound:<n>`) | — | Clears the recipe binding from the currently selected Picture Control. |
-| 11 | Root → Subpage | `Debug Settings` | `调试设置` | `調試設定` | Subpage | — | Opens the 5-row XM6 Hardware DSP & diagnostics subpage. |
-| 12 | Debug | `XM6 DSP Mode` | `XM6 DSP 模式` | `XM6 DSP 模式` | `Auto` / `CPU Only` (`自动` / `仅 CPU`) | **`Auto`** | `Auto` uses EXPEED 7 CEVA-XM6 DSP with automatic NEON fallback; `CPU Only` forces ARM NEON. |
-| 13 | Debug | `Run XM6 Self-Test` | `运行 XM6 自检` | `執行 XM6 自檢` | Action (`Tap to Run`) | — | Runs 4-case `0-diff` XM6 vs ARM verification (`Grain Exact`, `Grain Sharp`, `HDF Still`, `HDF Live`), displays `XM6 PASS 0err G:<ms> H:<ms> S:<ms>`, and writes `FENESTRA/XM6_DIAG.LOG`. |
-| 14 | Debug | `Reset XM6 Breaker` | `重置 XM6 熔断器` | `重設 XM6 熔斷器` | Action (`OK` / `Tripped E:<n>`) | — | Clears a tripped XM6 safety breaker so DSP offload can resume. |
-| 15 | Debug | `Hardware & Runtime` | `硬件与运行状态` | `硬體與運行狀態` | Read-only telemetry | — | `EL1:<ON\|DM\|IN\|E#> S:<stills> L:<live> XM6:<OK ok/fb\|CPU\|NO\|TR\|LF> [A\|B]`. |
-| 16 | Debug | `Reset Defaults` | `恢复默认设置` | `還原預設設定` | Modal (`Restore defaults?`) | — | Restores all global FilmSim / HDF / XM6 defaults and writes `FLMSIM0/1.CFG`. |
+| 1 | Root | `Film Simulation` | `胶片模拟 / HDF` | `膠片模擬 / HDF` | Root page | — | `Plugin Manager` entry. |
+| 2 | Root | `Apply Mode` | `生效模式` | `生效模式` | `Global` / `Per-NP3` | **`Global`** | Global or 95-slot per-NP3 recipe binding. |
+| 3 | Root | `Grain Intensity` | `颗粒强度` | `顆粒強度` | `Off`, `1..6` | **`Off`** | Zf grain strength (requires `ZF_GRAIN.BIN`). |
+| 4 | Root | `Grain Size` | `颗粒大小` | `顆粒大小` | `1 (Small)` / `2 (Medium)` / `3 (Large)` | **`2 (Medium)`** | Grain clump size. |
+| 5 | Root | `Grain Texture` | `颗粒质感` | `顆粒質感` | `Soft (Zf)` / `Sharp` | **`Sharp`** | `Sharp` preserves 45.4MP acutance. |
+| 6 | Root | `HDF Level` | `高光柔焦 HDF` | `高光柔焦 HDF` | `Off` / `Weak (1/8)` / `Medium (1/4)` / `Strong (1/2)` | **`Off`** | Optical Highlight Diffusion Filter. |
+| 7 | Root | `Live Photo Link` | `实况照片联动` | `實況照片聯動` | `Off` / `On` | **`Off`** | Applies recipe to Live Photo clips. |
+| 8 | Root | `WYSIWYG Preview` | `取景实时预览` | `取景即時預覽` | `Off` / `On` | **`Off`** | Real-time EVF/LCD preview. |
+| 9–10 | Root | `Bind Active NP3` / `Clear Active NP3` | `绑定当前配方` / `清除当前配方` | `關聯目前配方` / `清除目前配方` | Action | — | Binds/clears active Picture Control (`FLMREC0/1.CFG` + `SC*.REC +0x39C`). |
+| 11–16 | Debug | `Debug Settings` → `XM6 DSP Mode`, `Run XM6 Self-Test`, `Reset XM6 Breaker`, `Hardware & Runtime`, `Reset Defaults` | `调试设置` → `XM6 DSP 模式` / `运行 XM6 自检` / `重置 XM6 熔断器` / `硬件与运行状态` / `恢复默认设置` | — | Switch / Action / Telemetry | `Auto` | XM6 control, 4-case self-test (`XM6_DIAG.LOG`), breaker reset, status, defaults. |
+
+### 3. `livephoto.wlm` (11 Controls), `slotcard.wlm` (7 Controls) & `portrait.wlm` (5 Controls)
+
+- **`livephoto.wlm`**: `Live Photo` (`Off`/`On`), `Shutter Sound` (`On`/`Off`), `Playback Key` (`REC`/`Off`), `Status` (read-only), `Debug Settings` (`Capture Stats`, `Wave5 & Audio`, `Playback & Drive`, `Flag & Log`, `Export LIVELOG.BIN`).
+- **`slotcard.wlm`**: `Slot Limit` (`C64`/`C32`, next boot), `Storage Card` (`Auto`/`CFexpress (A)`/`SD (B)`, next boot), `Debug Settings` (`Slot State`, `Store Journal`, `Boot Card Latch`).
+- **`portrait.wlm`**: `Portrait Video` (instant runtime toggle; resets on reboot — disable plugin in `Fenestra → Modules` to turn off permanently), `Debug Settings` (`Runtime Status`, `Note`).
 
 ---
 
-## 6. Silky 30 fps Full-Duplex Live Photo (`livephoto.wlm`), Reverse `Layer 0 → Live` & Post-Shutter Deferral
+## Troubleshooting & Developer Commands
 
-| `livephoto.wlm` Root Menu | LCD Live View (`◎LIVE`) | Photo Playback (`◎LIVE`) | Native `REC` MOV Player |
-| :---: | :---: | :---: | :---: |
-| ![Live Photo Root Menu](images/v717-livephoto-root-zh.png) | ![LCD Live View](images/liveview-lcd-live.png) | ![Photo Playback LIVE](images/playback-live-photo.png) | ![Native MOV Player](images/playback-mov-player.png) |
-
-### 6.1 Complete `livephoto.wlm` Menu & Debug Subpage Reference (11 Controls)
-
-| # | Page / Level | English | 简体中文 | 繁體中文 | Type / Options | Default | Description |
-| :-: | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
-| 1 | Root Page | `Live Photo` | `实况照片` | `實況照片` | Root page | — | Entry page inside `Plugin Manager` (persisted in `FENESTRA/live-z8.0` / `live-z8.1`). |
-| 2 | Root | `Live Photo` | `实况照片` | `實況照片` | `Off` / `On` (`关闭` / `开启`) | **`Off`** | Master Live Photo capture switch (`1280×852` HEVC + ~3 s rolling ring buffer). |
-| 3 | Root | `Shutter Sound` | `快门声音` | `快門聲音` | `On` / `Off` (`开启` / `关闭`) | **`On`** | Full-duplex 48 kHz 24-bit stereo PCM audio with 11 shutter hooks (**`0.0 ms` audio gap**); Nikon Silent Mode always takes priority. |
-| 4 | Root | `Playback Key` | `回放按键` | `回放按鍵` | `REC` / `Off` (`REC 键` / `关闭`) | **`REC`** | Pressing `REC` on a `◎LIVE` photo launches Nikon's native video player with audio and returns cleanly to the still (supports dual-card RAW+JPEG). |
-| 5 | Root | `Status` | `当前状态` | `目前狀態` | Read-only status | `Off` | `Off` / `Preparing` / `Short Clip` / `Ready` / `Busy` / `Unavailable` / `Card Error`. |
-| 6 | Root → Subpage | `Debug Settings` | `调试设置` | `調試設定` | Subpage | — | Opens the 5-row Wave5, Audio, Playback & Log telemetry subpage. |
-| 7 | Debug | `Capture Stats` | `录制统计` | `錄製統計` | Read-only telemetry | — | `Tx:<ok>/<err> Enc:<encoded> Drop:<dropped>`. |
-| 8 | Debug | `Wave5 & Audio` | `Wave5 与音频` | `Wave5 與音訊` | Read-only telemetry | — | `W5:<ACT\|PARK\|IDLE\|ERR> Aud:<phase>/<tracks>`. |
-| 9 | Debug | `Playback & Drive` | `回放与双卡` | `回放與雙卡` | Read-only telemetry | — | `REC:<consumed> PB:<frames>/<err> [A\|B]`. |
-| 10 | Debug | `Flag & Log` | `关机保护与日志` | `關機保護與記錄` | Read-only telemetry | — | `Park:<parks>/<restores> Log:<saves> [E:<err>]`. |
-| 11 | Debug | `Export LIVELOG.BIN` | `导出诊断日志` | `匯出檢測記錄` | Action (`Tap to Export`) | — | Flushes the in-RAM diagnostic ring buffer to `FENESTRA/LIVELOG.BIN`. |
-
-### 6.2 `V71.7-r7` Pipeline Architecture, HangFix & EVF Fixes
-
-- **Reverse Single-Pass `Layer 0 → Live` Sharing**: When LUT/Layer 0 preview is active on EVF (`1280×852`) or LCD (`1024×682`), Layer 0 pushes pre-grain LUT+HDF NV12 frames directly into Live `LBUF` (`FS_TB_GRADED_READY`), avoiding duplicate CPU2/XM6 grading and lifting the LCD 30 fps cap.
-- **Post-Shutter 45.4MP Still Deferral**: Defers 45.4MP still `PENDING → COPY` until Live post-roll completes (hard-capped at `1.65 s`, bypassed when the 2-slot burst queue is full), preventing post-shutter Live `.MOV` tail freezes.
-- **HangFix (`L1`/`L2A`/`L2B`), `-24` Quiet-Park & EVF Pool #6 (`0x001C2000`)**: Yields Wave5 and Class `0x24` pools cleanly across Movie/Playback/Power-Off (`~68 ms` `◎LIVE` recovery), preserves EVF Pool #6 `0x001C2000` (eliminating 3:2 green top/bottom edges), and maintains `NCTG 0x0018` upright orientation parity.
-
----
-
-## 7. C64 Dual-Card Picture Control Plugin (`slotcard.wlm`) & Native Cloud Icons
-
-| `C64` Native Icons (`Fn` Dial Strip) | `C64` Native Icons (`i`-Menu) | Dual-Card `Slot card` (`slotcard.wlm`) |
-| :---: | :---: | :---: |
-| ![C64 Fn Strip](images/v715-c64-fn-strip-zh.png) | ![C64 i-Menu](images/v715-c64-imenu-zh.png) | ![Slot Card EN](images/v71-slotcard-en.png) |
-
-`slotcard.wlm` unlocks Nikon Z8 Custom Picture Controls from stock `C-1..C-9` to **32 (`C-1..C-32`)** or **64 (`C-1..C-64`)** slots across Photo and Video, with real-time `kind=1` PNG synthesis rendering unified **`[FC]C-10..C-64`** Cloud icons across 7+ UI surfaces, `Fn` + Command Dial cycling (`SCSEL0/1.CFG`), and the `34.46×` `FX_TIMEOUT (0x7)` fix (`5.65M → 164K` insns on 102 slots).
-
-### Complete `slotcard.wlm` Menu & Debug Subpage Reference (7 Controls)
-
-| # | Page / Level | English | 简体中文 | 繁體中文 | Type / Options | Default | Description |
-| :-: | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
-| 1 | Root Page | `C64 Filter Slots` *(or `C32`)* | `C64 滤镜槽` | `C64 濾鏡槽` | Root page | — | Entry page inside `Plugin Manager`. |
-| 2 | Root | `Slot Limit` | `滤镜槽容量` | `濾鏡槽容量` | `C64 (64)` / `C32 (32)` (`(next boot)`) | **`C64`** | Toggles extended Picture Control slot limit (effective next boot). |
-| 3 | Root | `Storage Card` | `存储卡` | `記憶卡` | `Auto` / `CFexpress (A)` / `SD (B)` (`(next boot)`) | **`Auto`** | Persisted in `SLTCARD0/1.CFG`. Strict `CFexpress (A)` or `SD (B)` never writes to the other card and safely stays at `C1–C9` if the target card or `FENESTRA/` is absent. |
-| 4 | Root → Subpage | `Debug Settings` | `调试设置` | `調試設定` | Subpage | — | Opens the 3-row slot store & boot-latch diagnostics subpage. |
-| 5 | Debug | `Slot State` | `插槽状态` | `插槽狀態` | Read-only telemetry | — | `State <n> used <n> bad <n> [A\|B]` or missing/other-card warnings. |
-| 6 | Debug | `Store Journal` | `存储日志` | `存儲記錄` | Read-only telemetry | — | `Head <gen> commits <n>` (atomic `SC<gen>.REC` generation & session commits). |
-| 7 | Debug | `Boot Card Latch` | `卡槽引导` | `卡槽引導` | Read-only telemetry | — | `CSL1:<A\|B\|0\|-> Miss:<reason> SEQ:<sel_seq>`. |
-
----
-
-## 8. Portrait Video Runtime Gate (`portrait.wlm`) & Vertical Video HUD
-
-| `Portrait Video` Gate (`portrait.wlm`) | Portrait Video Recording HUD (`90°`) | Video `Log settings` |
-| :---: | :---: | :---: |
-| ![Portrait Video Plugin](images/v71-portrait-wlm-en.png) | ![Portrait Video HUD](images/portrait-video-rec.png) | ![Video Log Settings](images/video-log-settings.png) |
-
-`portrait.wlm` controls the built-in 8-hook `PortraitPB` vertical video layer (`tkhd` + `NCTG 0x0018` upright rotation metadata, vertical video OSD + real-time histogram alignment, and upright LCD/EVF playback & thumbnails).
-
-### Complete `portrait.wlm` Menu & Debug Subpage Reference (5 Controls)
-
-| # | Page / Level | English | 简体中文 | 繁體中文 | Type / Options | Default | Description |
-| :-: | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
-| 1 | Root Page | `Portrait Video` | `竖屏录像` | `直拍錄影` | Root page | — | Entry page inside `Plugin Manager`. |
-| 2 | Root | `Portrait Video` | `竖屏录像` | `直拍錄影` | Action (`On` / `Off` / `Unavailable`) | **`On`** *(while plugin enabled)* | Press `OK` to toggle `PortraitPB` immediately at runtime with no reboot required. |
-| 3 | Root → Subpage | `Debug Settings` | `调试设置` | `調試設定` | Subpage | — | Opens the 2-row runtime gate diagnostics subpage. |
-| 4 | Debug | `Runtime Status` | `运行状态` | `運行狀態` | Read-only telemetry | — | `EL1 Gate:<0\|1\|ERR> slots.state:<OK\|ERR>` (press `OK` to refresh). |
-| 5 | Debug | `Note` | `说明` | `說明` | Informational | — | `Resets on restart` — runtime toggles do not persist across reboot; disable `portrait.wlm` in `Fenestra → Modules` to turn off permanently. |
-
----
-
-## 9. Troubleshooting & Diagnostic Playbook
-
-| Symptom / Status Message | Most Likely Cause | Resolution |
+| Symptom | Most Likely Cause | Resolution |
 | :--- | :--- | :--- |
-| Photo Menu Row 47 says `Select LUT (Off)` (`选择 LUT (未启用)` / `(已关闭)`) | `lut.wlm` is disabled in `Modules`, or `3D LUT Enable` is `Off` | Enable `lut.wlm` in `Setup → Fenestra → Modules` (reboot) and set `Plugin Manager → 3D LUT → 3D LUT Enable = On`. |
-| `.cube` file not visible in Photo Menu Row 47 | File is `> 2 MiB`, nested deeper than 1 level, or non-ASCII filename | Place `.cube` files (`<= 2 MiB`, ASCII names) directly in `FENESTRA/*.cube` or `FENESTRA/LUTS/<category>/*.cube`. |
-| `filmsim.wlm` `Hardware & Runtime` shows `XM6:TR` or `XM6:NO` | XM6 breaker tripped or running in QEMU without physical XM6 silicon | Open `filmsim → Debug Settings → Reset XM6 Breaker` or `Run XM6 Self-Test`; note that ARM NEON fallback stays active automatically. |
-| Grain has no effect | `FENESTRA/ZF_GRAIN.BIN` missing/invalid, or `Apply Mode = Per-NP3` on an unbound profile | Verify `27,588 B` `ZF_GRAIN.BIN` (`ZFG1`+CRC32) in `FENESTRA/`; switch `Apply Mode` to `Global` or tap `Bind Active NP3`. |
-| `slotcard` shows `Card A/B missing` or `no FENESTRA` | Strict `CFexpress (A)` or `SD (B)` target card lacks `FENESTRA/` or is absent | Insert the target card with a `FENESTRA/` directory, or switch `Storage Card` back to `Auto` and reboot. |
-| `Live Photo` shows `Busy` and a rapid second shot has no clip | Previous Live clip was still flushing | Wait for the `◎LIVE` busy sweep to complete before firing the next Live shot. |
-| `Disabled due to abnormal shutdown` on boot | Boot guard detected a power loss or crash during a prior active session | Confirm stability, open `Setup → Fenestra → Shutdown guard`, clear the abnormal flag, and re-activate. |
-
----
-
-## 10. Developer Reference: Core SDK, `from-stock` (`v36`), `V62` Archive & Source Audit
-
-### 10.1 Core Emulation `MAIN` & `.wlm` SDK Builds
+| Pure EL1 shows `Safe (No Card)` or `Safe (SAFE.FLAG)` | Card lacks `FENESTRA/` or contains `SAFE.FLAG` | Tap `Create FENESTRA/ on Card` directly in-camera, or remove `SAFE.FLAG` and power-cycle. |
+| `Diagnostics` shows `C 4.09 Pure EL1 +USB` on `C 4.10` | Harmless static label string in `r25` | Authoritative version is `C 4.10` in native `Setup Menu → Firmware version` (`0xd5be0a7a`). |
+| Viewfinder / AF-C frame-rate instability | **3D LUT** enabled (especially EVF / AF-C / HDF+Grain) | Turn off 3D LUT or disable `3D LUT Grading → Viewfinder Preview`. |
+| No `.MOV` / `.JPG` in `DCIM/100LIVE_` | Shot RAW-only or `.HIF`-only, or powered off mid-copy | Use `JPEG` or `RAW + JPEG`; if powered off during background copy, boot and leave idle 2.5 s so `PAIRQ.BIN` auto-resumes. |
+| Grain has no effect | Missing `FENESTRA/ZF_GRAIN.BIN` or `Per-NP3` on unbound slot | Supply `27,588 B` `ZF_GRAIN.BIN` (`ZFG1`+CRC32) or switch `Apply Mode` to `Global`. |
+| Black live view after reverting to stock firmware | Flashed stock while set to `4:3 / 2.39:1 / 65:24` crop | Re-flash custom firmware, reset `Image area` to **`FX`**, then flash stock firmware. |
 
 ```bash
-# Build standalone .wlm modules (no Nikon firmware or keys required)
-python host/build_sdk_module.py examples/hello/module.c \
-  --id hello --target z8-c311 --output-dir build/hello-z8-local
+# 1. Build standalone .wlm SDK module (Fenestra track; no stock firmware needed)
+python host/build_sdk_module.py examples/hello/module.c --id hello --target z8-c311 --output-dir build/hello-z8-local
 
-python host/build_sdk_module.py modules/demo/sdk.c \
-  --id demo --target z8-c311 --output-dir build/demo-z8-local
+# 2. Build QEMU-only Z8 Core MAIN (NEVER flash; input 81,807,709 B stock C3.11 MAIN)
+python host/build_z8_core.py --firmware /absolute/path/to/z8-c311-original-main.bin --output-dir build/z8-core-local
 
-# Build QEMU-only Z8 Core MAIN (input: 81,807,709 B stock Z8 C3.11 MAIN,
-# SHA-256: 2b43a31c9de838f84b12416de4348a7004e65be07f853ec56ec2b10f3a8e3853)
-python host/build_z8_core.py \
-  --firmware /absolute/path/to/z8-c311-original-main.bin \
-  --output-dir build/z8-core-local
-```
+# 3. Clean-room Linux/WSL2 from-stock build of V71.7-r25 No-Fenestra (or --variant fenestra)
+python3 research/z8-live/from-stock-v71r7/build.py \
+  --variant nofenestra --stock /absolute/path/to/Z_8_0311.bin --qemu-root /absolute/path/to/z8-qemu --output-dir /absolute/path/to/out_v71r25
 
-- Requires LLVM (`clang`, `ld.lld`, `llvm-objcopy`, `llvm-nm`) targeting `aarch64-none-elf`, plus static-linking `aarch64-linux-gnu-gcc` (or `--agent-cc`).
-- Host `INFO` bridge (`host/ptp_linux.py`, `FENESTRA_PTP_PROFILE=z8-c311`) permits only the parameterless `info` query against SHA-256-pinned `fenestra-agent-z8-info`. See [debugging.md](debugging.md) and [PORT-STATUS.md](../port-z8/PORT-STATUS.md).
-
-### 10.2 Reproducible Stock-to-`v36` Reconstruction, `V62` Archive & Source Audit
-
-```bash
-# Stock Z_8_0311.bin -> v36.main + Z_8_0406.bin (Clang 18 + Clang/LLVM 21)
-python -m pip install -r research/z8-live/from-stock/requirements.txt
-python -B research/z8-live/from-stock/build.py \
-  --stock /absolute/path/to/Z_8_0311.bin \
-  --qemu-root /absolute/path/to/z8-qemu \
-  --output-dir /absolute/path/to/v36-rebuilt
-
-# Verify tracked source inventory before committing
+# 4. Verify tracked source inventory
 python -B verify_source.py
 ```
 
-- See [from-stock/README.md](../research/z8-live/from-stock/README.md), [RELEASE-v62.md](../research/z8-live/build-tools/livediag/feat-onemov/RELEASE-v62.md), and [C64LABEL-RESULT.md](../research/z8-live/build-tools/livediag/feat-c64label/C64LABEL-RESULT.md).
+- Further reading: [Copy-Paste AI Build Prompt](ai-build-prompt.md) · [from-stock-v71r7/README.md](../research/z8-live/from-stock-v71r7/README.md) · [nfp-builder/README.md](../research/z8-live/nfp-builder/README.md) · [README-USB-PROBE.txt](../research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/tools/README-USB-PROBE.txt) · [debugging.md](debugging.md).
 - **License**: [CC BY-NC-SA 4.0](../LICENSE) with [Commercial Photography Exception](../EXCEPTIONS.md) and [Z8 Adaptation Terms](../LICENSE-Z8.md).

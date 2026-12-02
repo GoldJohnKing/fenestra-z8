@@ -1,263 +1,516 @@
-# Fenestra for Nikon Z8 (`C3.11`) 详细功能与全菜单设置手册（`V71.7-r7`）
+# Fenestra for Nikon Z8 (`C3.11`) 完整使用教程与全菜单选项/文本含义详解
 
-[English](features-and-usage.md) | **简体中文** | [返回 README](../README.zh-CN.md)
+[English](features-and-usage.md) | **简体中文** | [返回 README](../README.zh-CN.md) · [AI 一键打包提示词](ai-build-prompt.md)
 
-本手册面向 **Nikon Z8（原厂固件 C3.11，分支 `z8-c311`）**，提供当前最新 **`V71.7-r7`**（`Z8-v71.7r7-LutPreview-362ee2a5`，内部标识 `04.06.p0`，Bootguard Build ID `0x8394568f`）的完整功能架构、原厂照片拍摄菜单 3D LUT 浏览器与 **全部 5 款内置 `.wlm` 插件** 的逐行菜单/子页/默认值参考、升级与排障指南，并保留根目录核心框架与历史归档的开发者构建说明。
+本手册是 **Nikon Z8（原厂固件 C3.11，仓库分支 `z8-c311`）** 的权威用户参考，涵盖全部两个发行路线：
+
+- **[Part A：`V71.7-r25` 无 Fenestra 纯净 EL1 版（`Z_8_0410.bin` / `C 4.10`，日常推荐 · 已真机验证）](#part-av717-r25-pure-el1无-fenestra完整使用教程与全菜单选项文本含义详解)** — 逐行拆解 `设定菜单第 0 项 → Z8 扩展设置（Page 0x5D5）` 全部 7 个子页、安全旁路、照片菜单第 47 项 `选择 LUT（Page 0x5D6）`、所有 HUD 指示符、每一个状态码与诊断文本字段、帧数矩阵及只读 WinLab USB 探针。
+- **[Part B：Fenestra 5 插件 SDK 版（`V71.7-r17` / `Z_8_0406.bin` / `C 4.06`）完整参考](#part-bfenestra-5-插件-sdk-版v717-r17完整参考)** — 保留纯净 7 行 `Fenestra` 主菜单、`插件管理` 与 5 款开源 `.wlm` 插件完整菜单表、升级说明、故障排查及 Core SDK 开发者命令。
 
 ---
 
-## 1. 版本标识、四项流畅度根修与诚实验证边界
+# Part A：`V71.7-r25` Pure EL1（无 Fenestra）完整使用教程与全菜单选项/文本含义详解
 
-### 1.1 `V71.7-r7` 发布标识
+## A.1 版本标识、`r18`–`r25` 核心进化与帧数表现
 
-| 项目 | 数值 |
+### A.1.1 固件标识（`V71.7-r25`）
+
+| 项目 | 精确值 |
 | :--- | :--- |
-| **发布包名称** | **`Z8-v71.7r7-LutPreview-362ee2a5`**（`V71.7-r7`） |
-| **基准原厂固件** | Nikon Z8 **`C3.11`**（`Z_8_0311.bin`，`99,051,117` 字节） |
-| **内部版本标识** | `04.06.p0` |
-| **Bootguard Build ID** | `0x8394568f`（位于 `0x401FE060`） |
-| **MAIN（`eg2070`）SHA-256** | `362ee2a5491859a762b35ed8459cf22c212ae5babb38915daa15e3b801533c8a`（`81,807,709 B`） |
-| **XM6 Core 0 ELF0 占用** | `.text.z8fx = 156,736 / 158,336 B`，`.rodata.z8fx = 2,016 / 2,048 B` |
-| **5 款内置 `.wlm` 插件** | `filmsim.wlm`（`32,540 B`）、`livephoto.wlm`（`15,860 B`）、`lut.wlm`（`15,624 B`）、`slotcard.wlm`（`56,552 B`）、`portrait.wlm`（`7,348 B`） |
-| **实体相机验证状态** | **`physical_camera_verified = false`**（待真机刷写实拍复测） |
+| **发布名称** | **`Z8-v71r7r25-NoFenestra-WinLab-6bf348f2`**（`V71.7-r25`） |
+| **基准原厂固件** | Nikon Z8 **`C 3.11`**（`Z_8_0311.bin`，`99,051,117 B`，SHA-256 `d67413c2ede6b9ce8887175f20700bd9fbad2a973a4820968c45503d15d80d96`） |
+| **升级包文件名与大小** | **`Z_8_0410.bin`**（`99,051,117 B`） |
+| **Package SHA-256（`04.10.p0`）** | `ba27c84407c6a924e570aee7e95064380f338d3d5a528b8a527d8e975486bf91` |
+| **MAIN（`eg2070`）SHA-256** | `6bf348f22b6242e208047367c528f5af514c3e9167f04ff3940bba4c800e31b3`（`81,807,709 B`） |
+| **机身显示版本 / 内部标识** | **`C 4.10`**（`04.10.p0` / `eg2070_0410p0.bi`） |
+| **Build ID** | **`0xd5be0a7a`**（位于 `0x401FE060`） |
+| **实体相机验证状态** | **`physical_camera_verified = true`**（已在作者实体 Nikon Z8 上刷机并实拍验证） |
+| **Fenestra / `.wlm` 依赖** | **零 Fenestra Core、零 `.wlm`、零 `STARTUP-Z8.0`、零 `BOOT-Z8.FLAG`** |
+| **内置上游 NFP `v0.5.1`** | 完整内置重定位后的全部 4 组 NFP `v0.5.1`（`video-recording`、`log-colour`、`still-photo-tools`、`raw-precapture`） |
 
-### 1.2 `V71.7-r7` 四项核心流畅度根修
+### A.1.2 `r18`–`r25` 关键升级脉络
 
-针对 `V71.1–V71.6` 实体 Nikon Z8 的只读 USB 探针与实拍 Live `.MOV` 取证，本版完成四项底层根修：
+1. **零 Fenestra 纯净 EL1 架构（`r18`–`r22`）**：移除 Fenestra Core 与 EL0 插件加载器，释放 200 KiB 静态 RX 空间（`0x401B0000..0x401E2000`）承载原生 **Setup Menu 第 0 项 `Z8 扩展设置`（Page `0x5D5`）**；恢复 30 处原厂钩子；原生 `FX_SCENE_KEEP` 完整恢复 LCD/EVF 与回放页 `◎ LIVE` 徽标；支持原生 DCF 过滤（`0x4086bd9c`）与默认主卡 `DCIM/100LIVE_` 苹果直扫。
+2. **独立纯 EL1 只读 WinLab USB PTP 诊断（`r23`）**：仅挂载 3 处只读 PTP 钩子（`0x407dea74` / `0x407dd4a0` / `0x40356a74`），固件端硬拒绝所有内存写入、AT 翻译、Shell、Linux 桥及 MMIO 访问；Windows 10/11 原生 WPD 免换驱动，安全旁路模式下自动 0 字节休眠。
+3. **EVF 120 Hz/60 Hz 掉帧根治 + 实况极速停转与断电续传（`r24`）**：新增 120 Hz ISP 源帧率滞回检测（`evf_src_is_120hz`）、关闭 42 ms `hold_3t` 滞留、锁定 1 帧/VSync 消除 5 槽 Bank 饥饿；后录 1.5 s 窗口内提前后台预编 4 张 `udta/NCDT` 预览 JPEG；将 25 MB 苹果配对 `.JPG` 拷贝剥离出 `LIVE_BUSY` 交由 `LIVE_PAIR_Q` 后台静默执行，配合 **`LIVEDATA/PAIRQ.BIN` + `PAIRQ.BAK`** 双缓冲 CRC32 断电续传账本，将实况停转时间从 **`~4.0 s` 压至 `~1.7–2.0 s`**。
+4. **持续半按对焦（AF-C）EVF 优化 + 无锁写盘 + S&Q 慢与快动作（`r25`）**：新增 VSync 锚定 60 Hz 节拍锁（`hold_60hz`）、恢复 2-Bank 异步 XM6 重叠流水线、16 行细粒度 SMP 条带、`filmsim_runtime_xm6_still_in_flight()` 防止 45MP 静照占用 XM6 时 EVF 退化到 27 ms ARM NEON HDF、移除 `.MOV` 写盘循环内同步抢 GUI 锁，并集成 12 档 **慢与快动作（S&Q）** 与视频待机快捷切换键。
 
-1. **XM6 桥接去竞争（根除 `r6` 约 `21–22.5%` `ERR_NOT_READY` 回退）**：拆分锁前静态就绪检查与锁后邮箱空闲等待（最长 `16 ms` 排队 + `dly_tsk(0)` 交接），并将 IOMMU 映射与提交前 D-Cache 清洗提前到持锁之前，最大限度压缩 `xm6_busy` 锁持有时间。
-2. **反向「Layer 0 → Live」单通道共享（EVF `1280×852` 与背屏 `1024×682` 均生效）**：开启 LUT / 图层 0 实时取景预览时，Layer 0 在 Stage 1 HDF 后、Stage 2 颗粒前按 `>= 18 ms` 节奏将已调色+HDF 的 NV12 直接推入 Live `LBUF`（`FS_TB_GRADED_READY`）；CPU0 跳过重复缩放与提交，`live_worker` 与 XM6 不再重复调色与 HDF，同时解除旧版「Live → 背屏」30 fps 封顶。
-3. **528 KiB L2 常驻预烘焙 `64×64×33` YCbCr 3D LUT + 内联 NEON 拷贝 + 融合颗粒缓存清洗**：从 `photo_workspace` 已有 `stage_cpu + 0x80000` 未使用尾部切出 528 KiB 表（**零 General 堆增长**，Class `0x24` 严格保持 `0xE8C000`），采用 `2×2` Bayer 色度抖动 + 3-bit Y 线性插值（中性灰零偏色，NEON == Scalar 逐位 `0-diff`）；仅在独立 Live 运行时启用自适应 30 fps EVF 均匀节拍。
-4. **快门后 45.4MP 静图顺延**：在 `live_runtime_post_roll_active()` 期间且非连拍双槽满载时，将 45.4MP 静图 `PENDING → COPY` 顺延至 post-roll 结束（硬上限 `1.65 s`），彻底消除快门后实况 `.MOV` 后半段冻结，维持流畅 `29.97 fps`。
+### A.1.3 帧数与性能表现提醒（开启 3D LUT 必读）
 
-### 1.3 诚实验证状态与仿真边界
+> [!WARNING]
+> **开启 3D LUT 会导致取景与对焦帧数不稳定！**
+> 实体 Z8 WinLab USB 遥测（`r11_evf_fast` 112 帧 + `C 4.09` 20.2 秒 81 帧高频抓包）：3D LUT 阶段本身需 `~5.71 ms` 中位耗时（AF-C 竞争时可达 `~11.73 ms`），叠加 XM6（`~8.43 ms`）+ 拷贝（`~2.55 ms`）后在 EVF（`1280×852`）静止时即达 `16.59 ms`（60 Hz 悬崖线），持续 AF-C 飙升至 `22.5–24.0 ms`。即使 `C 4.10` 已加入异步 XM6 重叠与 `hold_60hz`，**开启 3D LUT 在 EVF / AF-C 下仍会出现帧数波动**。追求流畅取景请关闭 3D LUT，或仅关闭 `3D LUT 调色 → 实时取景预览`。
 
-- **不分发专有文件**：本仓库**不分发**预编译固件二进制、Nikon 密钥或提取出的 `ZF_GRAIN.BIN` / `.cube` 文件。
-- **全部自动化验证回执（实跑于 `362ee2a5`）**：
-  - **CEVA-XM6 `dcli.exe`**：`51/51 PASS`（`GRAIN 25/25` + `HDF 26/26`，`0-diff`）。
-  - **0-Q-Spill 静态审计**：`1,114` 个链接函数，`q_spills = 0`。
-  - **Host ASan + UBSan**：`lut_core` 8/8、`xm6_bridge` 9/9、`layer0` 9/9、`photo_menu` 6/6 全通过。
-  - **6 套 ARM64 / Unicorn 套件**：Suite #5 FontCJK（3,755/3,755 简繁）、Suite #14 Layer0（63 项）、XM6 Bridge（124 项，0 违规调用）、Suite #4 FilmSim（70 项）、Suite #2 HangFix、5-WLM 0 缺字审计。
-  - **两套整机 QEMU 验收**：`#19-r7` `14/14 PASS`（纯净 7 行 Fenestra + 5 插件 + XM6 自检/持久化/回退）与 `#20-r7` `13/13 PASS`（Row 47 流式 `.cube` LUT + Layer 0 528 KiB 预烘焙 LUT + Still + Movie `0 B` 挂起 + 重启恢复/清除），`z8_unk = 0`、`panic = 0`。
-- **真机边界**：`V71.7-r7`（`362ee2a5`）标记为 **`physical_camera_verified = false`**。`z8-qemu` 仅建模 `1024×682` LCD 输出（无物理 EVF 面板）且 Wave5 同步完成，实机 EVF/背屏帧率、XM6 回退率与实拍 Live `.MOV` 帧率须在实体 Z8 上最终复测。
+| 组合模式（是否开启 3D LUT） | LCD（`1024×682`） | EVF（`1280×852`） | 实测依据与建议 |
+| :--- | :--- | :--- | :--- |
+| **HDF / 胶片颗粒 / HDF + 颗粒**（关 3D LUT，关实况） | **稳约 60 fps** | **稳约 60 fps** | 实机 `C 4.08` XM6 均值 `8.43 ms` + 拷贝 `~2.55 ms` ≈ `~11 ms`（远小于 `16.67 ms`）；日常最稳。 |
+| **HDF + 胶片颗粒 + 实况照片**（关 3D LUT） | **顺滑（最高 ~60 fps）** | **正常顺滑（最高 ~60 fps），重 AF-C/静照平滑节拍保持** | 反向单通道 `Layer 0 → Live` 省去重复 XM6；实况 `.MOV` 稳录 `29.97 fps`，`LIVE_BUSY` `~1.7–2.0 s`。 |
+| **开启 3D LUT**（单独或任意叠加） | 静止较顺，AF-C/摇镜易波动 | **帧数不稳定（60↔30 fps 抖动/掉帧）** | 实机 `r11`/`C 4.09` 总耗时越过 `16.67 ms` 阈值（AF-C `22.5–24.0 ms`）。建议关闭 LUT 或其取景预览。 |
 
 ---
 
-## 2. 存储卡目录布局与升级指南
+## A.2 存储卡文件结构、持久化机制与安全旁路规则
 
-### 2.1 `V71.7-r7` 存储卡完整清单
+纯净版不依赖任何 `.wlm` 或 `STARTUP-Z8.0`。所有设置变更在 GUI 线程**零写卡**（即时生效于 EL1 DRAM），随后由 CPU2 prio-30 后台线程（`ext_cfg.c`）采用 **双槽交替 + IEEE 802.3 CRC32** 原子落盘到活动存储卡的 `FENESTRA/` 目录：
+
+| 卡上相对路径 | 格式 / 体积 | 维护方式 | 详细说明 |
+| :--- | :--- | :--- | :--- |
+| `Z_8_0410.bin` | 加密升级容器（`99,051,117 B`） | 仅升级期放置 | 升级完成后**立即删除**。 |
+| `FENESTRA/` | 空目录即可激活 | 用户建或机内一键创建 | 开机最多等待 `3.0 s` 待所有已插卡挂载完毕；检测到任一卡含 `FENESTRA/` 即进入纯净激活态，否则进入 0 字节安全旁路。 |
+| `FENESTRA/ZF_GRAIN.BIN` | `27,588 B`（`ZFG1`+CRC32） | 用户自备（可选） | **仅启用尼康 Zf 胶片颗粒时需要**；不放此文件时 HDF、实况、3D LUT、C64、竖屏、S&Q 全部正常工作。 |
+| `FENESTRA/LUTS/<分类>/*.cube` | 单文件 `<= 2 MiB` | 用户自备（可选） | 3D/1D `.cube` 文件（仅 ASCII 文件名，支持 1 级目录）；放于 `FENESTRA/*.cube` 则显示在「根目录 LUT」。 |
+| `FENESTRA/live-z8.0`, `live-z8.1` | `64 B`（`FLP1`+CRC32） | 机内双槽自动维护 | 实况开关、快门静音、回放按键、实况存储位置（`100LIVE_` / `LIVE\`）。 |
+| `FENESTRA/FLMSIM0.CFG`, `FLMSIM1.CFG` | `64 B`（`ZFS1`+CRC32） | 机内双槽自动维护 | 胶片颗粒、强度、尺寸、锐度、HDF、应用模式、实况联动、取景预览、XM6 模式。 |
+| `FENESTRA/FLMREC0.CFG`, `FLMREC1.CFG` | 95 槽（`ZFR1`+CRC32） | 可选复用 | `应用模式 = 按预设自动` 时读取的 95 槽 NP3 绑定表（兼容从 Fenestra 版继承的配方）。 |
+| `FENESTRA/FXLUT0.CFG`, `FXLUT1.CFG` | `32 B`（`ZLT1`+CRC32） | 机内双槽自动维护 | 3D LUT 总开关、取景预览、照片直出、实况视频四项开关。 |
+| `FENESTRA/FXPHOTO0.CFG`, `FXPHOTO1.CFG` | `96 B`（`FXPHOTO`+CRC32） | 机内双槽自动维护 | 照片菜单第 47 项当前选中的 `.cube` 相对路径。 |
+| `FENESTRA/SLTCARD0.CFG`, `SLTCARD1.CFG` | `32 B`（`SCD1`+CRC32） | 机内双槽自动维护 | C64 首选存储卡（`自动` / `CFx (A)` / `SD (B)`）。 |
+| `FENESTRA/SCSEL0.CFG`, `SCSEL1.CFG` | `32 B`（`SCS1`+CRC32） | 机内双槽自动维护 | C64 当前照片/视频扩展槽位选择与安全停机代理值。 |
+| `FENESTRA/SC<08x>.REC` | 原子化代数存档 | 机内自动/手动同步 | C10–C64 照片与视频自定义优化校准记录（修改后空闲 5 s 自动提交，或点击「立即同步到存储卡」）。 |
+| `FENESTRA/PORTRAIT0.CFG`, `PORTRAIT1.CFG` | `32 B`（`ZPT1`+CRC32） | 机内双槽自动维护 | 竖屏录像跨重启持久化配置（默认关闭）。 |
+| `FENESTRA/SQ0.CFG`, `SQ1.CFG` | `32 B`（`ZSQ1`+CRC32） | 机内双槽自动维护 | S&Q 模式、录影自动静音、视频快捷切换键持久化配置。 |
+| `SAFE.FLAG` 或 `FENESTRA/SAFE.FLAG` | 任意大小（空文件即可） | 用户应急放置 | **无条件最高优先级安全旁路**：A 卡或 B 卡根目录或 `FENESTRA/` 下存在 `SAFE.FLAG` 即强制 0 字节休眠（包括 C64 退回 9 槽、USB PTP 退回原厂）。 |
+| `DCIM/100LIVE_/DSC_xxxx.{JPG,MOV}` | 苹果 Live Photo 配对 | 机内写入（默认模式） | 同名 `.JPG` + `.MOV` 携带相同 Apple Content Identifier UUID，连接 iPhone/iPad/Mac 直接识别为实况照片；机内回放由 DCF 过滤自动隐藏避免重复显示。 |
+| `LIVE/100NCZ_8/DSC_xxxx.MOV` | 经典实况目录 | 机内写入（兼容模式） | 仅当 `实况存储位置 = 兼容 LIVE\` 时使用。 |
+| `LIVEDATA/100NCZ_8/DSC_xxxx.{MAN,LVP}` | 机内配对清单 | 机内自动维护 | 供机内回放识别 `◎ LIVE` 徽标与 `REC` 键播放原厂视频桥。 |
+| `LIVEDATA/PAIRQ.BIN`, `PAIRQ.BAK` | 双缓冲 CRC32 账本 | 临时自动创建/清零 | 后台静默拷图至 `DCIM/100LIVE_` 的断电续传队列；全部拷完后自动删除。 |
+| `LIVEDATA/LIVELOG.BIN` | 二进制环形日志（`LLG2`） | 按需导出 | 点击「实况照片 → 导出实况诊断日志」时写入活动卡 `LIVEDATA/LIVELOG.BIN`。 |
+
+---
+
+## A.3 入口菜单、标题栏状态徽标与根目录详解（Page `0x5D5`）
+
+| 设定菜单第 0 项 | `Z8 扩展设置` 根目录 | 安全旁路（无卡） | 安全旁路（`SAFE.FLAG`） |
+| :---: | :---: | :---: | :---: |
+| ![设定菜单第 0 项](images/v717r25-setup-menu-zh.png) | ![扩展设置根目录](images/v717r25-ext-root-zh.png) | ![安全旁路无卡](images/v717r25-safe-bypass-nocard-zh.png) | ![安全旁路 SAFE](images/v717r25-safe-bypass-flag-zh.png) |
+
+### A.3.1 入口菜单（原厂设定菜单 Page `0x297` 第 0 行）
+
+- **菜单标题**：`Z8 扩展设置`（简体中文）/ `Z8 擴展設定`（繁體中文）/ `Z8 Extensions`（EN）/ `Z8 拡張設定`（JA），位于「格式化存储卡」正上方。
+- **底部帮助提示**：`设置实况照片、胶片模拟、3D LUT、C64 滤镜槽与竖屏录像。`（`Configure Live Photo, Film Sim, 3D LUT, C64 and Portrait Video.`）
+
+### A.3.2 标题栏右侧状态文本含义（4 种状态）
+
+| 简体中文 | 繁體中文 | English | 日本語 | 精确含义 |
+| :--- | :--- | :--- | :--- | :--- |
+| **`纯净模式 (A卡)`** | `純淨模式 (A卡)` | `Pure EL1 (A:)` | `EL1 (A)` | 全部纯净 EL1 扩展已激活，当前配置与 C64/LUT 均绑定到 **A 卡（CFexpress Type B）** 的 `A:\FENESTRA\`。 |
+| **`纯净模式 (B卡)`** | `純淨模式 (B卡)` | `Pure EL1 (B:)` | `EL1 (B)` | 全部纯净 EL1 扩展已激活，当前配置与 C64/LUT 均绑定到 **B 卡（SD）** 的 `B:\FENESTRA\`。 |
+| **`安全旁路 (无卡)`** | `安全旁路 (無卡)` | `Safe (No Card)` | `セーフ (未検出)` | 未插卡或已插存储卡中均未发现 `FENESTRA/` 目录。所有扩展 **0 字节休眠**，C64 保持原厂 9 槽，USB PTP 保持 100% 原厂。 |
+| **`安全旁路 (SAFE)`** | `安全旁路 (SAFE)` | `Safe (SAFE.FLAG)` | `セーフ (SAFE)` | 在 A 卡或 B 卡根目录或 `FENESTRA/` 下检测到 **`SAFE.FLAG`**。触发物理应急安全旁路，所有扩展强制 **0 字节休眠**。 |
+
+### A.3.3 根目录 8 行（正常模式）与 4 行（安全旁路模式）
+
+**正常模式（8 行）**：
+
+| 行号 | 简体中文 | 繁體中文 | English | 日本語 | 右侧动态显示值 | 按 `OK` / 右键行为 |
+| :-: | :--- | :--- | :--- | :--- | :--- | :--- |
+| 0 | `实况照片` | `實況照片` | `Live Photo` | `ライブフォト` | `开启` / `关闭` | 进入 [子页 1：实况照片](#a4-子页-1实况照片live-photo全选项与状态码详解) |
+| 1 | `胶片模拟 / HDF` | `膠片模擬 / HDF` | `Film Sim / HDF` | `フィルム / HDF` | `开启` / `关闭` *(颗粒>0 或 HDF>0 时显示开启)* | 进入 [子页 2：胶片模拟 / HDF](#a5-子页-2胶片模拟--hdffilm-sim--hdf全选项详解) |
+| 2 | `3D LUT 调色` | `3D LUT 調色` | `3D LUT Grading` | `3D LUT 調整` | `开启` / `关闭` *(反映 `master_on`)* | 进入 [子页 3：3D LUT 调色](#a6-子页-33d-lut-调色3d-lut-grading与照片菜单第-47-项详解) |
+| 3 | `C64 滤镜槽` | `C64 濾鏡槽` | `C64 Slots` | `C64 枠` | `<9\|32\|64> (A:\|B:)` *(例：`64 (A:)`)* | 进入 [子页 4：C64 滤镜槽](#a7-子页-4c64-滤镜槽c64-slots全选项详解) |
+| 4 | `竖屏录像` | `直拍錄影` | `Portrait Video` | `縦動画モード` | `开启` / `关闭` | **就地直接开关**（即时生效并保存至 `PORTRAIT0/1.CFG`，见 [A.8](#a8-根目录第-5-行竖屏录像portrait-video)） |
+| 5 | `慢与快动作 (S&Q)` | `慢與快動作 (S&Q)` | `Slow & Quick (S&Q)` | `スロー&クイック (S&Q)` | `关闭` / `慢 24p..60p` / `快 2x..30x` | 进入 [子页 6：慢与快动作 (S&Q)](#a9-子页-6慢与快动作-sqslow--quick-sq全选项详解) |
+| 6 | `诊断与恢复默认` | `系統與恢復預設` | `Diagnostics & Reset` | `情報と初期化` | — | 进入 [子页 7：诊断与恢复默认](#a10-子页-7诊断与恢复默认diagnostics--reset全字段详解) |
+| 7 | `返回` | `返回` | `Back` | `戻る` | — | 返回原厂设定菜单 |
+
+**安全旁路模式（4 行）**：
+
+| 行号 | 简体中文 | 繁體中文 | English | 日本語 | 说明与操作 |
+| :-: | :--- | :--- | :--- | :--- | :--- |
+| 0 | `扩展已休眠 (0 占用)` | `擴展已休眠 (0 佔用)` | `Extensions dormant (0 B)` | `全拡張は停止中 (0 B)` | 只读状态提示：所有扩展未分配内存池，机身与原厂完全一致。 |
+| 1（无卡/无目录） | `在存储卡创建 FENESTRA 目录` | `在記憶卡建立 FENESTRA 目錄` | `Create FENESTRA/ on Card` | `カードに FENESTRA 作成` | 按 `OK` 自动在 A 卡（或回退 B 卡）创建 `FENESTRA/` 并立即重新探测激活，**无需电脑**。 |
+| 1（SAFE.FLAG） | `删除卡上 SAFE.FLAG 后重启` | `刪除卡上 SAFE.FLAG 後重啟` | `Delete SAFE.FLAG & restart` | `SAFE.FLAG 削除後に再起動` | 只读操作提示：请用电脑/读卡器删除存储卡上的 `SAFE.FLAG` 后重新开关机即可恢复。 |
+| 2 | `诊断与恢复默认` | `系統與恢復預設` | `Diagnostics & Reset` | `情報と初期化` | 可只读查看诊断信息（旁路模式下禁用「恢复全部默认设置」）。 |
+| 3 | `返回` | `返回` | `Back` | `戻る` | 返回原厂设定菜单。 |
+
+---
+
+## A.4 子页 1：`实况照片`（`Live Photo`）全选项与状态码详解
+
+| `实况照片` 子页 | 实时取景 `◎ LIVE` 亮白就绪 | 回放页 `◎ LIVE` 徽标 | 按 `REC` 键回放桥接 |
+| :---: | :---: | :---: | :---: |
+| ![实况照片子页](images/v717r25-ext-livephoto-zh.png) | ![取景 LIVE 就绪](images/v717r25-liveview-ready.png) | ![回放 LIVE 徽标](images/v717r25-playback-live-badge.png) | ![REC 键回放桥](images/v717r25-playback-rec-bridge.png) |
+
+### A.4.1 逐行菜单项与默认值（7 行，双槽持久化至 `live-z8.0` / `live-z8.1`）
+
+| 行号 | 简体中文 | 繁體中文 | English | 日本語 | 可选值 | 默认值 | 功能与行为详解 |
+| :-: | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
+| 0 | `< 返回上一级` | `< 返回上一層` | `< Back` | `< 戻る` | 操作 | — | 返回 `Z8 扩展设置` 根目录（按方向左键或触控返回亦可）。 |
+| 1 | `实况开关` | `實況開關` | `Live Capture` | `ライブ撮影` | `关闭` / `开启` | **`关闭`** | 实况照片总开关（`1280×852` HEVC + 48 kHz 24-bit 立体声，前录 ~1.5 s + 后录 ~1.5 s）。**拍摄画质须设为 `JPEG` 或 `RAW + JPEG`**。 |
+| 2 | `快门静音` | `快門靜音` | `Shutter Mute` | `シャッター静音` | `关闭` / `开启` | **`关闭`** | **注意词义**：`关闭`（默认）= 保留正常快门声；设为 **`开启`** = 在拍照模式开启实况期间抑制电子快门提示音，防止快门“咔嚓”声被录进实况音频（原厂机身静音模式始终具有更高优先级）。*(对比：旧版 Fenestra `livephoto.wlm` 中该项叫「快门声音」，逻辑相反。)* |
+| 3 | `回放按键` | `重播按鍵` | `Playback Key` | `再生ボタン` | `REC` / `关闭` | **`REC`** | 在单张照片回放看到左上角 `◎ LIVE` 时，按下机身录像 **`REC` 键** 直接调用尼康原厂有声视频播放器（Page `0x56c`）播放实况短片，播完自动退回原照片。 |
+| 4 | `实况存储位置` | `實況儲存位置` | `Live Folder` | `保存先フォルダ` | `主卡 100LIVE_` / `兼容 LIVE\` | **`主卡 100LIVE_`** | **`主卡 100LIVE_`（推荐默认）**：将 `.MOV` 写入 `DCIM/100LIVE_/`，由 `LIVE_PAIR_Q` 后台静默拷贝同名 `.JPG` 并注入一致的 Apple Content Identifier UUID；连接 iPhone / iPad / Mac「照片」App 直接扫描导入即为 **Apple 原生实况照片**，同时机身 DCF 过滤自动隐藏 `100LIVE_` 避免机内回放重复。<br>**`兼容 LIVE\`**：沿用旧版路径写入 `LIVE/<目录>/DSC_xxxx.MOV`（不生成 `DCIM/100LIVE_` 副拷贝）。 |
+| 5 | `导出实况诊断日志` | `匯出實況記錄檔` | `Export Live Log` | `ログを出力` | 操作 | — | 触发 `LP_OP_FLUSH_LOG`，将内存诊断环形缓冲导出为活动卡 **`LIVEDATA/LIVELOG.BIN`**（供排查异常）。 |
+| 6 | `统计` | `統計` | `Stats` | `回数` | 只读实时遥测 | — | 格式：`<阶段> TX <成功> [E<错误>] ENC <编码帧> PB <回放>`（完整解码见下表）。 |
+
+### A.4.2 `统计` 行每一个文本字段与阶段码解码
+
+示例：`统计: RDY TX 12 ENC 3480 PB 3` 或 `统计: BSY TX 12 E1 ENC 3510 PB 3`
+
+| 字段 / 代码 | 对应源码常量 | 精确含义 |
+| :--- | :--- | :--- |
+| **`OFF`** | `LP_UI_OFF (0)` | 实况已关闭或未激活。 |
+| **`PRP`** | `LP_UI_PREPARING (1)` | 正在启动 Wave5 或前录环形缓冲蓄帧中（取景器 12 格 `◎ LIVE` 圆环 `1/12`–`11/12` 逐格点亮，约需 `1.5 s`）。 |
+| **`WRM`** | `LP_UI_SHORT_CLIP (2)` | 短预热片段态（缓冲已启动但尚未满 1.5 s 完整前录，按快门可拍出较短片段）。 |
+| **`RDY`** | `LP_UI_READY (3)` | **就绪**（取景器 `◎ LIVE` 12/12 亮白常亮，`display_status = 0xC03`），可随时按快门拍出完整 3 秒实况。 |
+| **`BSY`** | `LP_UI_BUSY (4)` | **正在后录 / 封装保存**（`0xC07`）：正在采集快门后 1.5 s 并写入 `.MOV + .MAN`（`r24`/`r25` 约需 `1.7–2.0 s`）；请勿在此时强行关机或拔卡。 |
+| **`ERR`** | `LP_UI_UNAVAILABLE (5)` | 实况暂不可用（如资源不足、异常模式或运行错误）。 |
+| **`CRD`** | `LP_UI_CARD_ERR (6)` | 存储卡读写或关闭错误（请检查卡剩余空间或卡片健康状况）。 |
+| **`TX <n>`** | `live_tx` | 本次开机以来**成功完成**的实况照片封装张数。 |
+| **`E<n>`** | `live_tx_err` | *(仅当 > 0 时显示)* 实况事务失败次数（例如拍摄了纯 `.NEF` / 纯 `.HIF` 导致配对中止或卡写入失败）。 |
+| **`ENC <n>`** | `live_encoded` | 本次会话中 Wave5 硬件编码器累计编码的 HEVC 实况视频总帧数。 |
+| **`PB <n>`** | `live_pb_frames` | 本次会话中实况回放桥触发与播放帧计数（`pb->nb_starts + pb->frames`）。 |
+
+### A.4.3 Live View `◎ LIVE` 徽标与 `PAIRQ.BIN/.BAK` 断电续传说明
+
+- **12 格圆环进度与状态**：取景画面左上角（LCD 与 EVF 均支持）显示 `◎ LIVE`——灰色/半亮且外圈 12 格顺时针点亮表示正在前录预热（`PRP`）；12 格满格变为**亮白色黑描边**表示就绪（`RDY`）；按快门后进入闪烁/加载动画（`BSY`），待 `.MOV + .MAN` 写完即刻恢复亮白就绪，可立刻在机内回放。
+- **后台静默拷图与 `LIVEDATA/PAIRQ.BIN/.BAK` 断电续传**：在默认 `主卡 100LIVE_` 模式下，按快门后 25 MB 的配对 `.JPG` 拷贝交由 `LIVE_PAIR_Q` 后台队列静默完成，不阻塞 `LIVE_BUSY`。若在后台拷图期间突然关机、拔电池、进回放或连拍，系统会立即安全中止半截拷贝并在 `LIVEDATA/PAIRQ.BIN`（及备份 `PAIRQ.BAK`）保留 CRC32 账本；下次开机稳定空闲 `2.5 s` 后（即使实况已关闭、绝不占用 Class `0x24` 内存），自动清理断电残留残缺文件并完整补拷、自动销账。
+
+---
+
+## A.5 子页 2：`胶片模拟 / HDF`（`Film Sim / HDF`）全选项详解
+
+![胶片模拟 / HDF 子页](images/v717r25-ext-filmsim-zh.png)
+
+> **严格光学管线顺序**：`14-bit .NEF RAW` 严格 `0-diff` 原样写入；JPEG / 取景 / 实况依次经过 **`Stage 0: 3D LUT`** → **`Stage 1: 理光光学黑柔 HDF（线性光多尺度高光扩散）`** → **`Stage 2: 尼康 Zf 18 档银盐颗粒`**（在最顶层叠加）。
+
+### A.5.1 逐行菜单项与默认值（11 行，双槽持久化至 `FLMSIM0.CFG` / `FLMSIM1.CFG`）
+
+| 行号 | 简体中文 | 繁體中文 | English | 日本語 | 可选值 | 默认值 | 功能与行为详解 |
+| :-: | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
+| 0 | `< 返回上一级` | `< 返回上一層` | `< Back` | `< 戻る` | 操作 | — | 返回根目录。 |
+| 1 | `胶片颗粒` | `膠片顆粒` | `Film Grain` | `グレイン効果` | `关闭` / `Zf 颗粒` | **`关闭`** | 尼康 Zf C3.01 银盐颗粒开关（需卡内自备 `27,588 B` `FENESTRA/ZF_GRAIN.BIN`）。由关闭切到 `Zf 颗粒` 时若当前强度为 `0`，会自动设为 `3`。 |
+| 2 | `颗粒强度` | `顆粒強度` | `Grain Strength` | `グレイン強度` | `0`, `1`, `2`, `3`, `4`, `5`, `6` | **`0`** | 6 档颗粒强度（6 强度 × 3 尺寸 = 18 档）；设为 `1..6` 自动开启 `Zf 颗粒`，调回 `0` 自动关闭颗粒。 |
+| 3 | `颗粒尺寸` | `顆粒尺寸` | `Grain Size` | `グレインサイズ` | `小` / `中` / `大` | **`中`** | 颗粒团簇物理尺寸：`小 (1)` ≈ ISO 100–200 细腻感、`中 (2)` ≈ ISO 400 经典颗粒、`大 (3)` ≈ 迫冲 ISO 1600–3200 粗颗粒。 |
+| 4 | `颗粒锐度` | `顆粒銳度` | `Grain Sharpness` | `グレインシャープ` | `清晰` / `Zf 原版` | **`清晰`** | **`清晰`（推荐默认）**：仅对带符号的颗粒增量做柔化，**100% 保留 Z8 45.4MP 原生解析力**；`Zf 原版` 逐位复刻尼康 Zf `BlurLineRing`（对含颗粒亮度整体做轻微柔和滤波）。 |
+| 5 | `光学黑柔 HDF` | `光學黑柔 HDF` | `Optical HDF` | `HDF 効果` | `关闭` / `弱` / `中` / `强` | **`关闭`** | 理光风格光学高光扩散滤镜（`弱 = 1/8`、`中 = 1/4`、`强 = 1/2`）。与颗粒完全正交，**无需 `ZF_GRAIN.BIN` 即可单独开启**。 |
+| 6 | `应用模式` | `套用模式` | `Apply Mode` | `適用モード` | `全局` / `按预设自动` | **`全局`** | `全局` 对所有优化校准统一生效；`按预设自动`（`Per-NP3`）按当前选中的优化校准自动读取卡内 `FLMREC0/1.CFG` 与 `SC*.REC +0x39C` 绑定配方，未绑定档位自动 0 占用休眠。 |
+| 7 | `实况视频联动` | `實況影片聯動` | `Live Link` | `ライブ連動` | `关闭` / `开启` | **`关闭`** | 将当前 HDF 与胶片颗粒同步应用到 `1280×852` HEVC 实况照片短片。 |
+| 8 | `取景实时预览` | `取景即時預覽` | `Live View Preview` | `ライブプレビュー` | `关闭` / `开启` | **`关闭`** | 在背屏 LCD 与取景器 EVF 上通过 Layer 0 实时所见即所得（WYSIWYG）预览 HDF 与颗粒效果。 |
+| 9 | `XM6 加速` | `XM6 加速` | `XM6 Engine` | `XM6 エンジン` | `自动` / `仅 ARM` | **`自动`** | **`自动`（推荐）**：优先调用 EXPEED 7 **CEVA-XM6 Core 0 硬件矢量 DSP**（Slot 39/40/41），异常时零风险自动回退位精确 ARM NEON；`仅 ARM` 强制走 CPU ARM NEON（仅供对比排查）。 |
+| 10 | `XM6 硬件自检` | `XM6 硬體自檢` | `XM6 Self-Test` | `XM6 テスト` | `点击运行` → `测试中...` → `通过 4/4` / `失败` | `点击运行` | 按 `OK` 在后台执行 4 场景 0-diff 硬件校验（Slot 39 Zf Exact、Slot 39 Zf Sharp、Slot 41 HDF Still、Slot 41 HDF Live）。真机正常返回 **`通过 4/4`**；在无物理 XM6 硅片的 `z8-qemu` 中返回 `失败` 属正常（运行期自动回退 ARM NEON）。 |
+
+---
+
+## A.6 子页 3：`3D LUT 调色`（`3D LUT Grading`）与照片菜单第 47 项详解
+
+| 照片拍摄菜单第 47 项：`选择 LUT`（`已载入`） | 实时取景 3D LUT 生效画面 |
+| :---: | :---: |
+| ![照片菜单选择 LUT](images/v717r25-photo-lut-selected-zh.png) | ![实时取景 LUT 生效](images/v717r25-liveview-lut-active.png) |
+
+### A.6.1 `Z8 扩展设置 → 3D LUT 调色` 逐行菜单项（8 行，持久化至 `FXLUT0/1.CFG`）
+
+| 行号 | 简体中文 | 繁體中文 | English | 日本語 | 可选值 | 默认值 | 功能与行为详解 |
+| :-: | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
+| 0 | `< 返回上一级` | `< 返回上一層` | `< Back` | `< 戻る` | 操作 | — | 返回根目录。 |
+| 1 | `3D LUT 总开关` | `3D LUT 總開關` | `3D LUT Master` | `3D LUT 全体` | `开启` / `关闭` | **`开启`** | 3D LUT 总门控；关闭后照片拍摄菜单第 47 项同步显示 `选择 LUT (已关闭)` 并释放资源。 |
+| 2 | `实时取景预览` | `即時取景預覽` | `Viewfinder Preview` | `ライブ表示` | `开启` / `关闭` | **`开启`** | 控制 EVF 与背屏 Layer 0 实时取景是否渲染 3D LUT。**⚠️ 若觉取景/对焦帧数不稳定，关闭此项即可恢复流畅取景，同时仍可保留「照片直出应用」！** |
+| 3 | `照片直出应用` | `照片直出套用` | `Still JPEG` | `静止画 JPEG` | `开启` / `关闭` | **`开启`** | 控制 45.4MP 静态直出 JPEG 是否套用当前 `.cube` LUT（**14-bit `.NEF` RAW 严格 0 改动**）。 |
+| 4 | `实况视频应用` | `實況影片套用` | `Live Photo Video` | `ライブ動画` | `开启` / `关闭` | **`开启`** | 控制 `1280×852` HEVC 实况短片是否套用当前 `.cube` LUT。 |
+| 5 | `清除当前 LUT` | `清除目前 LUT` | `Clear Active LUT` | `LUT を解除` | 操作 | — | 立即卸载当前 LUT 并清除 `FXPHOTO0/1.CFG`。 |
+| 6 | `重置预览缓冲` | `重設預覽緩衝` | `Reset Preview Pool` | `プレビュー再初期化` | 操作 | — | 重新初始化 Layer 0 预览内存池（当「先开 LUT 后开 HDF」导致缓冲跨 512 MiB 边界触发 XM6 回退降速时，按此一键恢复）。 |
+| 7 | `当前` | `目前` | `Active` | `現在` | 只读路径 / `无` | `无` | 显示当前生效 `.cube` 的相对路径（如 `LUTS\01-Fuji-Film\WarmFilm.cube`），未加载时显示 `无`。 |
+
+### A.6.2 原厂照片拍摄菜单第 47 项：`选择 LUT`（Page `0x5D6`）全文本与限制详解
+
+- **入口位置**：原厂 **照片拍摄菜单第 47 项**（`0x2DE7`）：
+  - 正常启用：`选择 LUT` / `選擇 LUT` / `Select LUT` / `LUT 選択`
+  - 安全旁路 / 模块未启用：`选择 LUT (未启用)` / `Select LUT (Off)` → 提示 `请插入含 FENESTRA 目录的卡，或在 设定 > Z8 扩展设置 中查看。`
+  - `3D LUT 总开关 = 关闭`：`选择 LUT (已关闭)` / `Select LUT (Off)` → 提示 `请在 设定 > Z8 扩展设置 > 3D LUT 中开启。`
+- **23 行原生分页浏览器**：
+  - **第 0 行**：根目录显示 **`无LUT`**（`Off` / 清除当前 LUT）；进入分类目录后显示 **`返回上一级`**（`Back`）。
+  - **第 1–20 行**：每页最多 20 项，按字母升序排列；若 `FENESTRA/` 根目录放有平铺 `.cube` 文件，会出现 **`根目录 LUT`**（`Root LUTs`）入口。
+  - **第 21 / 22 行**：超过 20 项时自动出现 **`上一页`**（`Prev`）与 **`下一页`**（`Next`）。
+- **文件与目录硬限制**（源自 `photo_catalog.c` & `photo_menu.h`）：
+  - 仅识别 **ASCII 文件名**（拒绝非 ASCII 字符）、单文件上限 **`2 MiB`（`2,097,152 B`）**、相对路径总长 `< 64 B`、仅支持 1 级分类子目录（`FENESTRA/LUTS/<分类>/*.cube`）及根目录平铺（`FENESTRA/*.cube`）。
+  - 进入视频模式自动 `pool_suspend` 释放为 `0 B`（视频不套用照片 LUT），切回拍照自动恢复。
+- **10 组内置多语分类文件夹自动译名**（放在 `FENESTRA/LUTS/<文件夹名>/` 下即自动显示中文，同时也支持任意自定义 ASCII 文件夹名）：
+
+| 卡内文件夹名（`FENESTRA/LUTS/`） | 简体中文显示 | 繁體中文显示 | English / JA 显示 |
+| :--- | :--- | :--- | :--- |
+| `01-Fuji-Film` | `FUJI 色调` | `FUJI 色調` | `01 Fuji Film` |
+| `02-Kodak-Negative` | `Kodak 负片` | `Kodak 負片` | `02 Kodak Negative` |
+| `03-Classic-Negative` | `传统负片` | `傳統負片` | `03 Classic Negative` |
+| `04-Color-Slide` | `彩色反转片` | `彩色反轉片` | `04 Color Slide` |
+| `05-Black-and-White` | `黑白片` | `黑白片` | `05 Black and White` |
+| `06-Instant-Polaroid` | `拍立得即显` | `拍立得即顯` | `06 Instant Polaroid` |
+| `07-Cinema-Print` | `电影色调` | `電影色調` | `07 Cinema Print` |
+| `08-Camera-Style` | `相机直出与机内风格` | `相機直出與機內風格` | `08 Camera Style` |
+| `09-Portrait-Daily` | `人像与日常拍摄` | `人像與日常拍攝` | `09 Portrait Daily` |
+| `10-Creative-Vintage` | `创意色调` | `創意色調` | `10 Creative Vintage` |
+
+- **Page `0x5D6` 标题状态栏全部 17 种状态文本含义**（源自 `photo_ui.c`）：
+
+| 简体中文 | English | 精确含义 |
+| :--- | :--- | :--- |
+| `无LUT` | `No LUT` | 当前未加载任何 LUT。 |
+| `等待载入` | `Loading` | 选中的 `.cube` 已入队等待后台工作线程处理。 |
+| `正在读取` | `Reading` | 正在流式读取存储卡上的 `.cube` 文件。 |
+| `正在处理 <0..100%>` | `Preparing <0..100%>` | 正在解析并预烘焙 528 KiB L2 `64×64×33` YCbCr 3D LUT（带实时百分比）。 |
+| `已载入` | `Ready` | LUT 已就绪并激活。 |
+| `找不到 LUT 文件` | `LUT file missing` | 记录的路径已不存在或换卡后缺少该 `.cube`。 |
+| `LUT 载入失败` | `LUT load failed` | 通用读取/加载错误。 |
+| `LUT 文件无效` | `Invalid LUT file` | `.cube` 语法损坏、维度非法或校验失败。 |
+| `内存不足` | `Insufficient memory` | 预览/工作区内存预算不足（可重试或重启）。 |
+| `存储卡关闭失败` | `Card close failed` | 存储卡句柄关闭返回错误（检查卡片）。 |
+| `已载入，保存失败` | `Ready / save failed` | LUT 已在当前会话生效，但写入 `FXPHOTO0/1.CFG` 失败（卡满/写保护）。 |
+| `无LUT，保存失败` | `No LUT / save failed` | LUT 已清除，但持久化清除记录失败。 |
+| `LUT 启动失败` | `LUT worker failed` | 后台 LUT 工作线程启动异常。 |
+| `LUT 设置读取失败` | `LUT settings invalid` | 双槽 `FXPHOTO0/1.CFG` 均损坏。 |
+| `无LUT，正在关闭预览` | `No LUT / closing preview` | 正在安全退还并关闭 Layer 0 预览池。 |
+| `LUT 暂不可用` | `LUT unavailable` | 处于安全旁路或未插入含 `FENESTRA/` 的卡。 |
+| `3D LUT 已关闭` | `3D LUT Off` | `Z8 扩展设置 → 3D LUT 调色 → 3D LUT 总开关` 为关闭。 |
+
+---
+
+## A.7 子页 4：`C64 滤镜槽`（`C64 Slots`）全选项详解
+
+扩展 Nikon Z8 照片与视频自定义优化校准槽位至 `C-1..C-64`，内置全机 7+ 处实时合成 **`[FC]C-10..C-64`** 原生云创图标与 `Fn` + 指令拨盘切槽，通过纯 EL1 `slotcard.c` 原子维护 `FENESTRA/SC<gen>.REC`。
+
+| 行号 | 简体中文 | 繁體中文 | English | 日本語 | 可选值 | 默认值 | 功能与文本含义详解 |
+| :-: | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
+| 0 | `< 返回上一级` | `< 返回上一層` | `< Back` | `< 戻る` | 操作 | — | 返回根目录。 |
+| 1 | `C64 槽位上限` | `C64 槽位上限` | `C64 Slot Limit` | `C64 上限` | `64` / `32` / `9` | **`64`** | 按 `OK` 在 `64 → 32 → 9（原厂上限）→ 64` 间循环，**即时生效并触发存档同步**（无需重启）。 |
+| 2 | `首选存储卡` | `首選記憶卡` | `Preferred Card` | `優先カード` | `自动` / `CFx (A)` / `SD (B)` | **`自动`** | 持久化至 `SLTCARD0/1.CFG`，下次开机/换卡生效；双卡都存在 `FENESTRA/` 时决定优先使用哪张卡的扩展与 C64 存档。 |
+| 3 | `立即同步到存储卡` | `立即同步到記憶卡` | `Sync C64 to Card` | `カードへ同期` | 操作 | — | 立即将内存中修改过的 `C10..C64` 记录刷盘生成新的 `SC*.REC` 与 `SCSEL0/1.CFG`（平时修改后空闲约 5 s 也会自动提交）。 |
+| 4 | `已载入` | `已載入` | `Slots` | `読込数` | `<used>  Gen <n>  Save <n>` | — | **`<used>`**：当前已占用的扩展槽位数（照片+视频 `C10..C64`，范围 `0..110`）；**`Gen <n>`**：当前最高有效 `SC<08x>.REC` 存档代数；**`Save <n>`**：本次开机累计提交存档次数。 |
+| 5 | `活动存储卡` | `活動記憶卡` | `Active Card` | `使用カード` | `A: (CFx)` / `B: (SD)` | — | 显示当前实际挂载 `FENESTRA/` 的卡槽。 |
+
+---
+
+## A.8 根目录第 5 行：`竖屏录像`（`Portrait Video`）
+
+- **位置**：`Z8 扩展设置` 根目录第 5 行（Row 4）：`竖屏录像: 关闭 / 开启`（`直拍錄影` / `Portrait Video` / `縦動画モード`）。
+- **默认值**：**`关闭`**。
+- **行为与持久化**：按 `OK` **就地即时开关** 8-hook `PortraitPB`（写入视频 `tkhd` 旋转矩阵 + `NCTG 0x0018` 正立元数据、开启 90° 竖屏录像 OSD 与直方图、机内竖屏正立回放与缩略图）。与旧版 `portrait.wlm`（重启失效）不同，纯净版会**自动双槽持久化至 `FENESTRA/PORTRAIT0.CFG` / `PORTRAIT1.CFG`**，跨重启保持你的选择。
+
+---
+
+## A.9 子页 6：`慢与快动作 (S&Q)`（`Slow & Quick (S&Q)`）全选项详解
+
+纯 EL1 硬件级 **升格慢动作（Overcrank）+ 降格快动作（Undercrank）** 引擎（仅在视频模式下生效，双槽持久化至 `FENESTRA/SQ0.CFG` / `SQ1.CFG`）：
+
+- **升格慢放（`Slow -> 24p/25p/30p/50p/60p`）**：在 Muxer 打开与 Wave5 码流 SPS VUI 层同步改写目标播放帧率，支持任意原厂拍摄帧率与编码（4K 120/100/60/50/30/25p、8K 60/50/30p、1080p 120/60p，H.265 / H.264 / ProRes）——例如机身设为 `4K 120p` + S&Q 设为 `升格慢放 -> 24p`，机内直出 **5 倍丝滑慢动作**，无需后期重新解释帧率！
+- **降格快放（`Fast 2x..30x`）**：在 ISP 送入 Wave5 Queue-0 之前按 `1/N` 实时硬件抽帧，并在停止录影时干净补齐 4 帧批处理尾帧（避免停录卡死或 0x400 报错），机内直出延时/快进成片！
+- **视频待机快捷键与原生 OSD 徽标**：在视频取景待机态（非录影中）按下设定的快捷键（默认 **`Fn2`**），无需进菜单即可循环切换全部 12 档模式，并在 LCD 与 EVF 显示 `110×44` 原生 S&Q 徽标（**金色 = 升格慢放**，**青色 = 降格快放**；该键仅在视频取景待机态被接管，拍照/菜单/录影期间完全保持原厂功能）。
+
+### A.9.1 逐行菜单项与全部 12 种模式详解（6 行）
+
+| 行号 | 简体中文 | 繁體中文 | English | 日本語 | 可选值 | 默认值 | 功能与文本含义详解 |
+| :-: | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
+| 0 | `< 返回上一级` | `< 返回上一層` | `< Back` | `< 戻る` | 操作 | — | 返回根目录。 |
+| 1 | `S&Q 模式` | `S&Q 模式` | `S&Q Mode` | `S&Q モード` | 共 **12 档**（见下表） | **`关闭`** | 选择关闭、5 档升格慢放目标帧率或 6 档降格快放倍率。 |
+| 2 | `视频快捷切换键` | `錄影快捷切換鍵` | `Video Shortcut Key` | `動画ショートカット` | `关闭` / `Fn2` / `Fn1` / `DISP` | **`Fn2`** | 设定视频取景待机态免菜单循环切换 S&Q 模式的实体快捷键（每次切换自动保存 `SQ0/1.CFG`）。 |
+| 3 | `录影自动静音` | `錄影自動靜音` | `Auto-Mute Audio` | `録画時ミュート` | `开启` / `关闭` | **`开启`** | 开启 S&Q 录影时自动关闭音轨采集与封装（避免变速成片出现音画不同步或异响）。 |
+| 4 | `生效方式` | `生效方式` | `Effect` | `動作モード` | `关闭` / `升格 (重标帧率+VUI)` / `降格 (ISP 实时抽帧)` | `关闭` | 只读显示当前所选模式的底层硬件工作机制。 |
+| 5 | `统计` | `統計` | `Stats` | `回数` | `R <n> D <n> P <n> K <n>` | — | **`R`**：本次开机已启动的 S&Q 录影场次数；**`D`**：降格门控丢弃的 ISP 帧数；**`P`**：停录时干净执行的 Wave5 4 帧尾补次数；**`K`**：通过实体快捷键切换预设的次数。 |
+
+**全部 12 档 `S&Q 模式` 精确参数对照表**：
+
+| 序号 | 简体中文菜单名 | 根目录短名 | English 菜单名 | 精确帧率 / 抽帧倍率 | 典型用法示例 |
+| :-: | :--- | :--- | :--- | :--- | :--- |
+| 0 | `关闭` | `关闭` | `Off` | 原厂正常录影 | 关闭 S&Q。 |
+| 1 | `升格慢放 -> 24p` | `慢 24p` | `Slow -> 24p` | `23.976 fps` (`24000/1001`) | 4K 120p 拍 → 机内直出 5× 电影慢动作。 |
+| 2 | `升格慢放 -> 25p` | `慢 25p` | `Slow -> 25p` | `25.000 fps` (`25000/1000`) | PAL 4K 100p → 4× 慢动作，50p → 2×。 |
+| 3 | `升格慢放 -> 30p` | `慢 30p` | `Slow -> 30p` | `29.970 fps` (`30000/1001`) | 4K 120p → 4×，4K 60p → 2×。 |
+| 4 | `升格慢放 -> 50p` | `慢 50p` | `Slow -> 50p` | `50.000 fps` (`50000/1000`) | PAL 4K 100p → 2× 高帧率慢动作。 |
+| 5 | `升格慢放 -> 60p` | `慢 60p` | `Slow -> 60p` | `59.940 fps` (`60000/1001`) | 4K 120p → 2× 60p 慢动作。 |
+| 6 | `降格快放 2x` | `快 2x` | `Fast 2x (1/2)` | 保留 `1/2` ISP 帧 | 2 倍快进。 |
+| 7 | `降格快放 4x` | `快 4x` | `Fast 4x (1/4)` | 保留 `1/4` ISP 帧 | 4 倍快进（街头漫步加速）。 |
+| 8 | `降格快放 8x` | `快 8x` | `Fast 8x (1/8)` | 保留 `1/8` ISP 帧 | 8 倍快进（车流/人群）。 |
+| 9 | `降格快放 12x` | `快 12x` | `Fast 12x (1/12)` | 保留 `1/12` ISP 帧 | 12 倍快进。 |
+| 10 | `降格快放 24x` | `快 24x` | `Fast 24x (1/24)` | 保留 `1/24` ISP 帧 | 24 倍延时（云层流动）。 |
+| 11 | `降格快放 30x` | `快 30x` | `Fast 30x (1/30)` | 保留 `1/30` ISP 帧 | 30 倍高速延时（如 30p 下每秒 1 帧）。 |
+
+---
+
+## A.10 子页 7：`诊断与恢复默认`（`Diagnostics & Reset`）全字段详解
+
+| `诊断与恢复默认` 子页 | 原厂固件版本页 `C 4.10` |
+| :---: | :---: |
+| ![诊断与恢复默认](images/v717r25-ext-diag-zh.png) | ![固件版本 C 4.10](images/v717r25-firmware-c410.png) |
+
+| 行号 | 简体中文 / 显示样式 | English / Format | 精确字段含义与操作 |
+| :-: | :--- | :--- | :--- |
+| 0 | `< 返回上一级` | `< Back` | 返回根目录。 |
+| 1 | `固件: C 4.09 Pure EL1 +USB` | `Firmware: C 4.09 Pure EL1 +USB` | **纯静态文案提示**：在 `V71.7-r25`（`Z_8_0410.bin`）中，此行文字仍显示 `C 4.09 Pure EL1 +USB`，不影响任何功能；请以原厂「设定菜单 → 固件版本」显示 **`C 4.10`** 与 Build ID **`0xd5be0a7a`** 为准。 |
+| 2 | `配置保存: OK <n> ERR <n>` | `Config Saves: OK <n> ERR <n>` | 本次开机以来所有双槽 `.CFG` 持久化成功次数（`OK`）与失败次数（`ERR`）。正常应见 `ERR 0`。 |
+| 3 | `LP:<n> FS:<n> XM6:<n>` | `LP:<tx> FS:<stills> XM6:<xm6_ok>` | **`LP`**：成功完成的实况照片张数；**`FS`**：应用了胶片模拟/HDF 的 45.4MP 静照张数；**`XM6`**：其中由 EXPEED 7 CEVA-XM6 硬件加速完成的静照张数。 |
+| 4 | `LUT:<n> C64:<n> USB:<ON\|OFF>[(<reqs>)]` | `LUT:<grades> C64:<slots> USB:ON/OFF(<reqs>)` | **`LUT`**：累计完成的 LUT 调色次数；**`C64`**：已载入的扩展优化校准槽位数（`C10..C64`）；**`USB:ON / OFF`**：只读 WinLab USB PTP 诊断服务在线状态（安全旁路或待机时为 `OFF`），收到主机只读请求后括号内显示累计请求次数 `(<reqs>)`。 |
+| 5 | `恢复全部默认设置` | `Reset All Defaults` | **二次按 `OK` 防误触确认**：<br>第 1 次按 `OK` → 变为 **`再次按 OK 确认恢复默认!`**（`Tap OK again to Reset!`）；<br>第 2 次按 `OK` → 显示 **`已恢复默认设置`**（`Defaults Restored`），将实况（关、静音关、REC、主卡 `100LIVE_`）、胶片模拟/HDF（全关、清晰、全局、XM6 自动）、3D LUT（4 开关全开并清除当前 LUT）、竖屏录像（关）、S&Q（关、自动静音开、快捷键 Fn2）、首选卡（自动）及 C64 上限（64）全部恢复默认并落盘！*(安全旁路下禁用)* |
+
+---
+
+## A.11 独立只读 WinLab USB 诊断探针（`TOOLS/z8_nf_probe.py`）详解
+
+工具源码位于 [`research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/tools/`](../research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/tools/)（含完整说明 [`README-USB-PROBE.txt`](../research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/tools/README-USB-PROBE.txt)）。
+
+- **硬编码只读安全边界**：固件端仅允许只读访问合法 DRAM（`0xA00000000..0xA40000000`）与 ROM（`0x40000000..0x50000000`），**强制拒绝**内存写（subop 3）、AT 地址翻译（subop 1）、RTOS Shell（subop 4..8）、Linux 桥（op 6）及一切 MMIO/越界地址。安全旁路模式下自动关闭（`USB:OFF`）。
+- **安装依赖**：
+  - **Windows 10/11 / WinLab（推荐免换驱动）**：使用系统原生 WPD MTP 扩展，仅需 `pip install comtypes`。
+  - **macOS / Linux**：安装 `libusb` + `pip3 install pyusb`（macOS 如遇 PTP 端口占用，先执行 `killall ptpcamerad`）。
+
+### 常用命令与输出字段解码
+
+```bash
+# 1. 握手并查看 Build ID、EL1 寄存器、Z8NfControlState 与根指针
+python z8_nf_probe.py info
+
+# 2. 运行 6 项只读安全边界自检（验证写内存/AT/Shell/Linux桥/MMIO/越界全部被固件拒绝）
+python z8_nf_probe.py selftest-ro
+
+# 3. 连续采样实时遥测（支持单次或连续采样导出 JSON）
+python z8_nf_probe.py snap --count 10 --interval 1.0 --out z8_trace.json
+
+# 4. 只读查看任意有效 DRAM/ROM 区间（示例：查看 112 字节 Z8NfControlState）
+python z8_nf_probe.py peek 0xA1171B090 112
+```
+
+**`snap` 控制台输出与 JSON 关键字段含义**：
+
+| 字段 | 含义 |
+| :--- | :--- |
+| `bid` / `build_id` | 固件 Build ID（`V71.7-r25` 为 `0xd5be0a7a`）。 |
+| `card` / `nf_ctrl.active_drive` | 活动 `FENESTRA/` 卡槽（`A`、`B` 或 `NONE`）。 |
+| `badge` / `ui_state.badge_label` | 实况徽标状态：`DETACHED`、`PREROLL (k/12)`、`WARM`、`READY (LIVE)`、`BUSY`、`ERR`。 |
+| `pres/fail` | 实况图标绘制成功/失败次数（`icon_presents` / `icon_present_fail`）。 |
+| `live_req`, `enc`, `tx` | 实况开关、Wave5 已编码帧数、`成功/失败` 事务数。 |
+| `pb_rec`, `nb` | 回放页已消费的 `REC` 键次数与原厂视频桥启动次数。 |
+| `route`, `fps`, `grades`, `sub` | Layer 0 当前路由（`LCD`/`EVF`）、实测毫帧率（`fps_milli`，如 `60000` ≈ 60 fps）、已调色帧数、送显替换次数。 |
+| `layer0.evf_src_120hz` / `evf_vsync_120hz` | 是否处于 120 Hz ISP 源帧率模式 / 120 Hz VSync 模式。 |
+| `layer0.frame_us` / `last_lut_us` / `last_hdf_us` / `last_grain_us` | 最近一帧总耗时及 LUT / HDF / 颗粒各阶段微秒级耗时。 |
+| `layer0.wait_no_bank` / `overlapped_frames` | Bank 饥饿计数（理想为 `0`）与异步 XM6 重叠帧数。 |
+| `xm6` / `xm6_bridge` | XM6 硬件状态、`breaker_tripped`、`still_ok`、`live_ok`、`fallback_cnt`。 |
+| `flight` | 64 槽黑盒飞行记录器（`JPEG_GRADE`、`XM6_SUBMIT`、`POOL_SUSPEND`、`L0_WYSIWYG`、`STALL` 等最近 24 条事件）。 |
+
+---
+
+## A.12 内置上游 NFP `v0.5.1` 四组功能速览
+
+`V71.7-r25`（及 `V71.7-r17`）均完整内置重定位至 `< 0x40B50000` 的上游 [NikonFirmwarePatch `v0.5.1`](../research/z8-live/nfp-builder/README.md) 全部 4 组功能，直接在尼康原厂照片/视频菜单中使用：
+
+- **`video-recording`**：N-RAW 12-bit 3:2 片门全开（8.3K 30/25/24p、4.1K 120p 至 24p）、N-RAW 四档画质、变形宽银幕反挤压显示、ProRes HQ/422/LT/Proxy + HQ 星标、H.265 五档码率。
+- **`log-colour`**：视频 Log 菜单可选 `N-Log / BT.2020`、`S-Log3 / S-Gamut3.Cine`、`Log3G10 / REDWideGamutRGB`（含图标与查看辅助）。
+- **`still-photo-tools`**：10-bit `SDR HEIF`（`.HIF`）、新增 `4:3` / `2.39:1` / `65:24` 照片裁切比例、机内像素位移合成（仅完整 FX 无损 NEF 组）。
+- **`raw-precapture`**：`C15 / C30` RAW 预拍（FX/DX，HE/HE★）。
+- **⚠️ 回退原厂红线**：**刷回官方原厂固件前，务必先把照片「选择图像区域」改回 `FX`**（避免原厂固件不识别新增裁切比例而黑屏）。
+
+---
+---
+
+# Part B：Fenestra 5 插件 SDK 版（`V71.7-r17`）完整参考
+
+> 如果你选择的是 **`live-filmsim`（Fenestra 5 插件 SDK 版，`V71.7-r17`，`Z_8_0406.bin`，内部 `04.06.p0`，Bootguard Build ID `0x03492697`，MAIN `9be010ef`，`physical_camera_verified = false`）**，本节保留该路线的全部 5 款 `.wlm` 插件逐行菜单表、存储卡文件清单与故障排查参考。
+
+## B.1 存储卡文件清单（`V71.7-r17`）
 
 | 相对存储卡根目录路径 | 精确体积 / 格式 | 分类 | 用途与注意事项 |
 | :--- | :--- | :--- | :--- |
-| `Z_8_0406.bin` | 加密升级容器 | 仅升级期放置 | 仅在相机执行「设定菜单 → 固件版本」更新时放于根目录，**升级完毕请删除**。 |
-| `FENESTRA/STARTUP-Z8.0` | `64 B` | 发行文件 (1/7) | Fenestra 启动与自动激活配置。 |
-| `FENESTRA/filmsim.wlm` | `32,540 B` | 发行文件 (2/7) | Zf 颗粒 / 理光 HDF / XM6 DSP / 按云创 NP3 绑定插件（三语）。 |
-| `FENESTRA/livephoto.wlm` | `15,860 B` | 发行文件 (3/7) | 实况照片、全双工快门声音、回放按键与调试统计插件（三语）。 |
-| `FENESTRA/lut.wlm` | `15,624 B` | 发行文件 (4/7) | 实时 3D LUT 开关、清除与图层 0 调试插件（三语）。 |
-| `FENESTRA/slotcard.wlm` | `56,552 B` | 发行文件 (5/7) | 双卡 C32/C64 滤镜槽插件（三语 + `FX_TIMEOUT` 修复 + 调试子页）。 |
-| `FENESTRA/portrait.wlm` | `7,348 B` | 发行文件 (6/7) | 竖屏录像运行期开关与调试子页插件（三语）。 |
-| `FENESTRA/ZF_GRAIN.BIN` | `27,588 B`（`ZFG1` + CRC32） | 发行文件 (7/7) | 尼康 Zf C3.01 银盐颗粒纹理表（用户自备；启用颗粒时必需）。 |
-| `FENESTRA/LUTS/<分类>/*.cube` | 单文件 `<= 2 MiB` | 可选素材 | 分类 3D/1D `.cube` LUT，照片拍摄菜单第 47 项直接分页浏览（支持一级目录）。 |
-| `FENESTRA/*.cube` | 单文件 `<= 2 MiB` | 可选素材 | 平铺 `.cube` LUT，在照片菜单「根目录 LUT」下显示。 |
-| `FENESTRA/FXPHOTO0.CFG`, `FXPHOTO1.CFG` | `96 B`（`FXPHOTO` + CRC32） | 机内自动维护 | 双槽原子化当前 3D LUT 路径持久化（`FXPHOTO.TMP` 临时中转）。 |
-| `FENESTRA/FXLUT0.CFG`, `FXLUT1.CFG` | `32 B`（`ZLT1` + CRC32） | 机内自动维护 | `lut.wlm` 开关双槽持久化。 |
-| `FENESTRA/FLMSIM0.CFG`, `FLMSIM1.CFG` | `64 B`（`ZFS1` + CRC32） | 机内自动维护 | 全局胶片模拟 / HDF / XM6 / 实时预览双槽配置。 |
-| `FENESTRA/FLMREC0.CFG`, `FLMREC1.CFG` | 95 槽 + CRC32 | 机内自动维护 | 按云创 NP3 配方独立绑定双槽表。 |
-| `FENESTRA/SLTCARD0.CFG`, `SLTCARD1.CFG` | `32 B`（`ZSC1` + CRC32） | 机内自动维护 | C64 存储卡模式（`自动 / A / B`）双槽配置。 |
-| `FENESTRA/SCSEL0.CFG`, `SCSEL1.CFG` | `64 B` + CRC32 | 机内自动维护 | C64 槽位选择防抖持久化（`Fn` 拨盘）。 |
-| `FENESTRA/SC*.REC` | 原子化代数存档 | 机内自动维护 | `C10–C64` 优化校准卡片存档（含 `+0x39C` `'Z8FX'` 绑定区）。 |
-| `FENESTRA/live-z8.0`, `live-z8.1` | `64 B`（`FLP1` + CRC32） | 机内自动维护 | 实况照片双槽配置。 |
-| `FENESTRA/XM6_DIAG.LOG`, `LIVELOG.BIN` | 按需导出日志 | 机内按需写入 | 在 `filmsim.wlm` / `livephoto.wlm` 调试子页触发时导出。 |
-| `DCIM/<目录>/DSC_xxxx.NEF` / `.JPG` | 原厂静态照 | 相机写入 | **14-bit `.NEF` 严格 `0-diff` 不改动。** |
-| `LIVE/<目录>/DSC_xxxx.MOV` | `1280×852` HEVC + 48kHz 24-bit 立体声 | 相机写入 | 配对约 3 秒有声实况短片。 |
-| `LIVEDATA/<目录>/DSC_xxxx.{MAN,LVP}` | 机内专用 | 相机写入 | 机内配对清单与预览索引。 |
+| `Z_8_0406.bin` | 加密升级容器（`99,051,117 B`） | 仅升级期放置 | 升级完毕请删除。 |
+| `FENESTRA/STARTUP-Z8.0` | `64 B` | 发行文件 (1/6) | Fenestra 启动与自动激活配置（由 `nfp-builder` 导出）。 |
+| `FENESTRA/filmsim.wlm` | `32,540 B` | 发行文件 (2/6) | Zf 颗粒 / 理光 HDF / XM6 DSP / 按云创 NP3 绑定插件（三语）。 |
+| `FENESTRA/livephoto.wlm` | `15,860 B` | 发行文件 (3/6) | 实况照片、全双工快门声音、回放按键与调试统计插件（三语）。 |
+| `FENESTRA/lut.wlm` | `15,624 B` | 发行文件 (4/6) | 实时 3D LUT 开关、清除与图层 0 调试插件（三语）。 |
+| `FENESTRA/slotcard.wlm` | `56,552 B` | 发行文件 (5/6) | 双卡 C32/C64 滤镜槽插件（三语 + 调试子页）。 |
+| `FENESTRA/portrait.wlm` | `7,348 B` | 发行文件 (6/6) | 竖屏录像运行期开关与调试子页插件（三语）。 |
+| `FENESTRA/ZF_GRAIN.BIN` | `27,588 B`（`ZFG1`+CRC32） | 用户自备（可选） | 启用颗粒时必需；其余功能不依赖。 |
+| `FENESTRA/LUTS/<分类>/*.cube`, `FENESTRA/*.cube` | 单文件 `<= 2 MiB` | 可选素材 | 照片拍摄菜单第 47 项直接浏览。 |
+| `FENESTRA/*.CFG`, `SC*.REC`, `live-z8.*` | 双槽 CRC32 | 机内自动维护 | 所有设置跨版本兼容（包括迁移到 Part A 纯净版）。 |
 
-### 2.2 安全升级对照
-
-- **从 `V71.7-r6` 升级至 `V71.7-r7`**：卡内 `FENESTRA/` 全部 7 个文件与 `r6` 逐字节一致，**仅需刷入 `Z_8_0406.bin`** 后删除。
-- **从 `V71.7-r5` 或更早版本升级**：完整覆盖 `FENESTRA/` 全部 7 个发行文件并刷入 `Z_8_0406.bin`，保留 `DCIM/`、`LIVE/`、`LIVEDATA/`、`LUTS/` 及所有 `*.CFG`、`SC*.REC`、`live-z8.*`。
-
----
-
-## 3. 纯净 7 行 `Fenestra` 主菜单、`插件管理` 与三语字库（`FontCJK-ZhUI`）
+## B.2 纯净 7 行 `Fenestra` 主菜单与 `插件管理`
 
 | 纯净 7 行 `Fenestra` 主菜单 | `插件管理`（5 款内置插件） | 异常关机保护 |
 | :---: | :---: | :---: |
 | ![Fenestra 主菜单](images/v717-fenestra-home-zh.png) | ![插件管理 5 插件](images/v717-plugin-manager-5wlm-zh.png) | ![异常关机保护](images/abnormal-shutdown.png) |
 
-- **纯净 7 行 `Fenestra` 主菜单**：`V71.7` 起将实况照片控制项整体迁入 `插件管理 → 实况照片`（`livephoto.wlm`），使 `设定菜单 → Fenestra` 恢复简洁的 7 行主控面板（含 `已加载插件`、`异常关机保护` 等）。
-- **三语字库与热切换**：`FontCJK-ZhUI` 仅在中文界面下为原厂 `Font[18]` 挂载 `CJK_EXT_1` + `CJK_EXT_2`（3,755 简繁汉字，5 款插件全覆盖 `0` 缺字），英文与原厂词条 100% 保持原样；全部 5 款插件每秒轮询 `slots.state` op `15`（`SLOTS_LANG_GET`），在 `设定菜单 → 语言` 切换 `简体中文 (8)` / `繁體中文 (9)` / `English` 后无需重启实时生效。
+- `设定菜单 → Fenestra` 为简洁 7 行主控面板（含 `已加载插件`、`异常关机保护`）；全部 5 款插件支持 `简体中文 / 繁體中文 / English` 实时语言热切换（`SLOTS_LANG_GET` op 15，0 缺字）。
 
----
+## B.3 5 款内置 `.wlm` 插件完整菜单对照表
 
-## 4. 实时 3D LUT 预览（原厂照片拍摄菜单第 47 项 + `lut.wlm`）
+### 1. `lut.wlm`（`3D LUT 调色`，13 项）
 
-| 照片拍摄菜单第 47 项（`选择 LUT`） | 分类浏览（`FENESTRA/LUTS/`） | `.cube` 文件列表（20 项/页） |
-| :---: | :---: | :---: |
-| ![照片菜单第 47 项](images/v717-lut-photo-menu-zh.png) | ![LUT 分类列表](images/v717-lut-categories-zh.png) | ![LUT 文件列表](images/v717-lut-list-zh.png) |
-| **已载入状态（`已载入`）** | **实时取景 3D LUT 生效** | **`lut.wlm` 主菜单** |
-| ![LUT 已载入](images/v717-lut-loaded-zh.png) | ![取景 LUT 生效](images/v717-lut-liveview-active.png) | ![lut.wlm 主菜单](images/v717-lut-plugin-root-zh.png) |
-
-### 4.1 原厂照片拍摄菜单第 47 项（`选择 LUT` / `Select LUT`）
-
-- **菜单入口**：照片拍摄菜单 **第 47 项**（`0x2DE7`），支持简/繁/英/日四语（`选择 LUT` / `選擇 LUT` / `Select LUT` / `LUT 選択`）。受 `lut.wlm` 动态门控：若停用 `lut.wlm` 会显示 `选择 LUT (未启用)`，关闭 `3D LUT 开关` 会显示 `选择 LUT (已关闭)`。
-- **23 行原生分页浏览器（`Page 0x5D6`）**：
-  - **第 0 行**：根目录显示 `无LUT`（清除当前 LUT），进入分类目录后显示 `返回上一级`。
-  - **第 1–20 行**：每页显示最多 20 个分类目录或 `.cube` 文件（按名称排序）；若 `FENESTRA/` 根目录放有平铺 `.cube` 文件，会出现 `根目录 LUT` 入口。
-  - **第 21 / 22 行**：`上一页` / `下一页` 分页按钮。
-  - **标题状态栏**：实时显示工作线程阶段（`无LUT`、`等待载入`、`正在读取`、`正在处理 <0..100%>`、`已载入`、`找不到 LUT 文件`、`LUT 文件无效`、`内存不足`、`LUT 插件未启用`、`3D LUT 已关闭`）。
-- **内置 10 组中文分类译名（`FENESTRA/LUTS/<目录>/`）**：
-  - `01-Fuji-Film`（`FUJI 色调`）、`02-Kodak-Negative`（`Kodak 负片`）、`03-Classic-Negative`（`传统负片`）、`04-Color-Slide`（`彩色反转片`）、`05-Black-and-White`（`黑白片`）、`06-Instant-Polaroid`（`拍立得即显`）、`07-Cinema-Print`（`电影色调`）、`08-Camera-Style`（`相机直出与机内风格`）、`09-Portrait-Daily`（`人像与日常拍摄`）、`10-Creative-Vintage`（`创意色调`）——同时支持任意自定义 ASCII 分类文件夹名。
-- **直接流式读取 `.cube`**：直接支持标准 `.cube` 文件（单文件 `<= 2 MiB`），3D LUT 由 `V71.7-r7` **528 KiB L2 预烘焙 `64×64×33` YCbCr 表** 高速渲染，1D 可分离 LUT 自动走 `1D-XM6`；选择结果写入 `FXPHOTO0/1.CFG` 冷重启自动恢复。
-
-### 4.2 `lut.wlm` 全部 13 项菜单与调试子页对照表
-
-| # | 所属层级 | 简体中文 | 繁體中文 | English | 类型 / 可选值 | 默认值 | 功能说明 |
+| # | 层级 | 简体中文 | 繁體中文 | English | 类型 / 可选值 | 默认值 | 功能说明 |
 | :-: | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
 | 1 | 根页面 | `3D LUT 调色` | `3D LUT 調色` | `3D LUT` | 根页面 | — | `插件管理` 入口页。 |
-| 2 | 主页 | `3D LUT 开关` | `3D LUT 開關` | `3D LUT Enable` | 开关（`开启` / `关闭`） | **`开启`** | 3D LUT 总开关（持久化至 `FXLUT0/1.CFG`）；关闭后照片菜单第 47 项同步挂起。 |
-| 3 | 主页 | `当前 LUT` | `目前 LUT` | `Active LUT` | 只读显示 | `无` | 显示当前已载入的 `.cube` 文件名，或提示 `无 LUT (在照片菜单选择)`。 |
-| 4 | 主页 | `取景实时预览` | `取景即時預覽` | `Live View Preview` | 开关（`开启` / `关闭`） | **`开启`** | 控制 EVF 与背屏 Layer 0 实时取景 LUT 预览。 |
-| 5 | 主页 | `照片 LUT` | `照片 LUT` | `Still JPEG LUT` | 开关（`开启` / `关闭`） | **`开启`** | 控制 45.4MP 静态 JPEG 是否应用 Stage 0 LUT（14-bit `.NEF` 始终 0 改动）。 |
-| 6 | 主页 | `实况照片 LUT` | `實況照片 LUT` | `Live Photo LUT` | 开关（`开启` / `关闭`） | **`开启`** | 控制 `1280×852` HEVC 实况短片是否应用 Stage 0 LUT。 |
-| 7 | 主页 | `清除当前 LUT` | `清除目前 LUT` | `Clear Active LUT` | 操作（`按此清除`） | — | 立即卸载当前 LUT 并清除 `FXPHOTO0/1.CFG` 记录。 |
-| 8 | 主页 → 子页 | `调试设置` | `調試設定` | `Debug Settings` | 子页面 | — | 进入 5 行图层 0 与 LUT 运行状态调试子页。 |
-| 9 | 调试子页 | `管线与加速` | `管線與加速` | `Pipeline & Accel` | 只读遥测 | — | `<OFF\|IDLE\|1D-XM6\|3D-NEON\|3D-CPU> C<核数> Gen:<代数>`。 |
-| 10 | 调试子页 | `图层 0 预览` | `圖層 0 預覽` | `Layer 0 Preview` | 只读遥测 | — | `WS:<MiB>M <fps>fps Sub:<提交数> REJ:<拒绝数>`。 |
-| 11 | 调试子页 | `健康与隔离` | `健康與隔離` | `Health & Drive` | 只读遥测 | — | `NEON:<0\|1> Q:<隔离标志> Pool:<池状态> [A\|B]`。 |
-| 12 | 调试子页 | `看门狗状态` | `看門狗狀態` | `Watchdog` | 只读遥测 | — | `WD:<轮询数> Phase:<阶段> Err:<错误码>`。 |
-| 13 | 调试子页 | `重置预览工作区` | `重設預覽工作區` | `Reset Preview Pool` | 操作（`按此重置`） | — | 触发 `LUT_OP_RESET_PREVIEW` 重置图层 0 工作区（已隔离态不可重置）。 |
+| 2 | 主页 | `3D LUT 开关` | `3D LUT 開關` | `3D LUT Enable` | `开启` / `关闭` | **`开启`** | 总开关（`FXLUT0/1.CFG`）。 |
+| 3 | 主页 | `当前 LUT` | `目前 LUT` | `Active LUT` | 只读显示 | `无` | 当前 `.cube` 文件名。 |
+| 4 | 主页 | `取景实时预览` | `取景即時預覽` | `Live View Preview` | `开启` / `关闭` | **`开启`** | EVF/背屏 Layer 0 预览门控。 |
+| 5 | 主页 | `照片 LUT` | `照片 LUT` | `Still JPEG LUT` | `开启` / `关闭` | **`开启`** | 45.4MP JPEG 门控（`.NEF` 0 改动）。 |
+| 6 | 主页 | `实况照片 LUT` | `實況照片 LUT` | `Live Photo LUT` | `开启` / `关闭` | **`开启`** | 实况短片门控。 |
+| 7 | 主页 | `清除当前 LUT` | `清除目前 LUT` | `Clear Active LUT` | 操作 | — | 立即卸载并清除 `FXPHOTO0/1.CFG`。 |
+| 8 | 子页 | `调试设置` | `調試設定` | `Debug Settings` | 子页面 | — | 5 行调试子页。 |
+| 9 | 调试 | `管线与加速` | `管線與加速` | `Pipeline & Accel` | 只读 | — | `<OFF\|IDLE\|1D-XM6\|3D-NEON\|3D-CPU> C<核数> Gen:<代数>`。 |
+| 10 | 调试 | `图层 0 预览` | `圖層 0 預覽` | `Layer 0 Preview` | 只读 | — | `WS:<MiB>M <fps>fps Sub:<提交数> REJ:<拒绝数>`。 |
+| 11 | 调试 | `健康与隔离` | `健康與隔離` | `Health & Drive` | 只读 | — | `NEON:<0\|1> Q:<隔离标志> Pool:<池状态> [A\|B]`。 |
+| 12 | 调试 | `看门狗状态` | `看門狗狀態` | `Watchdog` | 只读 | — | `WD:<轮询数> Phase:<阶段> Err:<错误码>`。 |
+| 13 | 调试 | `重置预览工作区` | `重設預覽工作區` | `Reset Preview Pool` | 操作 | — | 重置图层 0 预览工作区。 |
 
----
+### 2. `filmsim.wlm`（`胶片模拟 / HDF`，16 项）
 
-## 5. 胶片模拟、理光光学 HDF 与 EXPEED 7 CEVA-XM6 硬件 DSP（`filmsim.wlm`）
-
-| `filmsim.wlm` 主菜单 | `filmsim.wlm` 调试与 XM6 子页 | EXPEED 7 CEVA-XM6 自检读数 |
-| :---: | :---: | :---: |
-| ![胶片模拟主菜单](images/v717-filmsim-root-zh.png) | ![胶片模拟调试子页](images/v717-filmsim-debug-zh.png) | ![XM6 自检读数](images/v717-xm6-diag-zh.png) |
-
-### 5.1 `filmsim.wlm` 全部 16 项菜单与调试子页对照表
-
-| # | 所属层级 | 简体中文 | 繁體中文 | English | 类型 / 可选值 | 默认值 | 功能说明 |
+| # | 层级 | 简体中文 | 繁體中文 | English | 类型 / 可选值 | 默认值 | 功能说明 |
 | :-: | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
 | 1 | 根页面 | `胶片模拟 / HDF` | `膠片模擬 / HDF` | `Film Simulation` | 根页面 | — | `插件管理` 入口页。 |
-| 2 | 主页 | `生效模式` | `生效模式` | `Apply Mode` | `全局生效` / `按优化校准` | **`全局生效`** | `全局生效` 作用于所有优化校准；`按优化校准`（Per-NP3）仅对已绑定槽位生效，未绑定槽位自动 `0 B` 休眠。 |
-| 3 | 主页 | `颗粒强度` | `顆粒強度` | `Grain Intensity` | `关闭`、`1` .. `6` | **`关闭`** | 尼康 Zf C3.01 银盐颗粒强度（6 档强度 × 3 档大小 = 18 档，需 `ZF_GRAIN.BIN`）。 |
-| 4 | 主页 | `颗粒大小` | `顆粒大小` | `Grain Size` | `1 (小)` / `2 (中)` / `3 (大)` | **`2 (中)`** | 颗粒团簇物理尺寸（`1` ≈ ISO 100–200，`2` ≈ ISO 400，`3` ≈ 迫冲 ISO 1600–3200）。 |
-| 5 | 主页 | `颗粒质感` | `顆粒質感` | `Grain Texture` | `柔和 (Zf)` / `清晰` | **`清晰`** | **`清晰`（默认）**：仅柔化颗粒增量，100% 保留 45.4MP 锐度；`柔和 (Zf)` 逐位复刻 Zf `BlurLineRing`。 |
-| 6 | 主页 | `高光柔焦 HDF` | `高光柔焦 HDF` | `HDF Level` | `关闭` / `弱 (1/8)` / `中 (1/4)` / `强 (1/2)` | **`关闭`** | 线性光多尺度高光扩散滤镜（独立正交，可单开或与 3D LUT、颗粒自由叠加）。 |
-| 7 | 主页 | `实况照片联动` | `實況照片聯動` | `Live Photo Link` | 开关（`关闭` / `开启`） | **`关闭`** | 实时将当前颗粒与 HDF 配方同步至 `1280×852` HEVC 实况短片。 |
-| 8 | 主页 | `取景实时预览` | `取景即時預覽` | `WYSIWYG Preview` | 开关（`关闭` / `开启`） | **`关闭`** | 通过 Layer 0 在 EVF 与背屏实时预览 HDF 与颗粒效果。 |
-| 9 | 主页 | `绑定当前配方` | `關聯目前配方` | `Bind Active NP3` | 操作（`<优化校准> [已绑定\|未绑定]`） | — | 将当前颗粒/HDF/实况参数绑定到当前选中的优化校准（写入 `FLMREC0/1.CFG` 与 `SC*.REC +0x39C`）。 |
-| 10 | 主页 | `清除当前配方` | `清除目前配方` | `Clear Active NP3` | 操作（`已绑定:<n>`） | — | 解除当前优化校准槽位的独立绑定。 |
-| 11 | 主页 → 子页 | `调试设置` | `調試設定` | `Debug Settings` | 子页面 | — | 进入 5 行 XM6 硬件 DSP 与诊断子页。 |
-| 12 | 调试子页 | `XM6 DSP 模式` | `XM6 DSP 模式` | `XM6 DSP Mode` | `自动` / `仅 CPU` | **`自动`** | `自动` 优先调用 EXPEED 7 CEVA-XM6 硬件 DSP（异常自动回退 NEON）；`仅 CPU` 强制走 ARM NEON。 |
-| 13 | 调试子页 | `运行 XM6 自检` | `執行 XM6 自檢` | `Run XM6 Self-Test` | 操作（`按此运行自检`） | — | 运行 4 场景 `0-diff` 硬件校验（Grain Exact/Sharp + HDF Still/Live），显示 `XM6自检通过 0错 G/H/S` 耗时并导出 `FENESTRA/XM6_DIAG.LOG`。 |
-| 14 | 调试子页 | `重置 XM6 熔断器` | `重設 XM6 熔斷器` | `Reset XM6 Breaker` | 操作（`正常` / `已熔断 E:<n>`） | — | 手动清除 XM6 安全熔断状态以恢复硬件加速。 |
-| 15 | 调试子页 | `硬件与运行状态` | `硬體與運行狀態` | `Hardware & Runtime` | 只读遥测 | — | `EL1:<ON\|DM\|IN\|E#> S:<静图> L:<实况> XM6:<OK 成功/回退\|CPU\|NO\|TR\|LF> [A\|B]`。 |
-| 16 | 调试子页 | `恢复默认设置` | `還原預設設定` | `Reset Defaults` | 弹窗确认 | — | 一键还原全局默认设置并落盘至 `FLMSIM0/1.CFG`。 |
+| 2 | 主页 | `生效模式` | `生效模式` | `Apply Mode` | `全局生效` / `按优化校准` | **`全局生效`** | 全局或 95 槽按云创 NP3 绑定。 |
+| 3 | 主页 | `颗粒强度` | `顆粒強度` | `Grain Intensity` | `关闭`, `1..6` | **`关闭`** | 尼康 Zf 颗粒强度（需 `ZF_GRAIN.BIN`）。 |
+| 4 | 主页 | `颗粒大小` | `顆粒大小` | `Grain Size` | `1 (小)` / `2 (中)` / `3 (大)` | **`2 (中)`** | 颗粒团簇物理尺寸。 |
+| 5 | 主页 | `颗粒质感` | `顆粒質感` | `Grain Texture` | `柔和 (Zf)` / `清晰` | **`清晰`** | `清晰` 保留 45.4MP 锐度。 |
+| 6 | 主页 | `高光柔焦 HDF` | `高光柔焦 HDF` | `HDF Level` | `关闭` / `弱 (1/8)` / `中 (1/4)` / `强 (1/2)` | **`关闭`** | 理光光学高光扩散滤镜。 |
+| 7 | 主页 | `实况照片联动` | `實況照片聯動` | `Live Photo Link` | `关闭` / `开启` | **`关闭`** | 同步至实况短片。 |
+| 8 | 主页 | `取景实时预览` | `取景即時預覽` | `WYSIWYG Preview` | `关闭` / `开启` | **`关闭`** | EVF/背屏实时预览。 |
+| 9 | 主页 | `绑定当前配方` | `關聯目前配方` | `Bind Active NP3` | 操作 | — | 绑定到当前优化校准（`FLMREC0/1.CFG` + `SC*.REC +0x39C`）。 |
+| 10 | 主页 | `清除当前配方` | `清除目前配方` | `Clear Active NP3` | 操作 | — | 解除当前槽位绑定。 |
+| 11 | 子页 | `调试设置` | `調試設定` | `Debug Settings` | 子页面 | — | 5 行 XM6 与诊断子页。 |
+| 12 | 调试 | `XM6 DSP 模式` | `XM6 DSP 模式` | `XM6 DSP Mode` | `自动` / `仅 CPU` | **`自动`** | 优先 CEVA-XM6 或强制 ARM NEON。 |
+| 13 | 调试 | `运行 XM6 自检` | `執行 XM6 自檢` | `Run XM6 Self-Test` | 操作 | — | 4 场景 0-diff 校验并写 `FENESTRA/XM6_DIAG.LOG`。 |
+| 14 | 调试 | `重置 XM6 熔断器` | `重設 XM6 熔斷器` | `Reset XM6 Breaker` | 操作 | — | 清除熔断恢复硬件加速。 |
+| 15 | 调试 | `硬件与运行状态` | `硬體與運行狀態` | `Hardware & Runtime` | 只读 | — | `EL1:<ON\|DM\|IN\|E#> S:<静图> L:<实况> XM6:<OK\|CPU\|NO\|TR\|LF> [A\|B]`。 |
+| 16 | 调试 | `恢复默认设置` | `還原預設設定` | `Reset Defaults` | 弹窗确认 | — | 还原默认设置。 |
 
----
+### 3. `livephoto.wlm`（`实况照片`，11 项）
 
-## 6. 丝滑 30fps 全双工实况照片（`livephoto.wlm`）与 `r7` 流畅度架构
-
-| `livephoto.wlm` 主菜单 | LCD 取景 `◎LIVE` | 单张回放 `◎LIVE` | 按 `REC` 原厂播放器 |
-| :---: | :---: | :---: | :---: |
-| ![实况照片主菜单](images/v717-livephoto-root-zh.png) | ![LCD 取景 LIVE](images/liveview-lcd-live.png) | ![照片回放 LIVE](images/playback-live-photo.png) | ![原厂播放器](images/playback-mov-player.png) |
-
-### 6.1 `livephoto.wlm` 全部 11 项菜单与调试子页对照表
-
-| # | 所属层级 | 简体中文 | 繁體中文 | English | 类型 / 可选值 | 默认值 | 功能说明 |
+| # | 层级 | 简体中文 | 繁體中文 | English | 类型 / 可选值 | 默认值 | 功能说明 |
 | :-: | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
-| 1 | 根页面 | `实况照片` | `實況照片` | `Live Photo` | 根页面 | — | `插件管理` 入口页（双槽持久化至 `FENESTRA/live-z8.0` / `live-z8.1`）。 |
-| 2 | 主页 | `实况照片` | `實況照片` | `Live Photo` | `关闭` / `开启` | **`关闭`** | 实况照片总开关（`1280×852` HEVC 约 3 秒循环录制）。 |
-| 3 | 主页 | `快门声音` | `快門聲音` | `Shutter Sound` | `开启` / `关闭` | **`开启`** | 全双工 48 kHz 24-bit 立体声 PCM + 11 快门钩子（**`0.0 ms` 音频断层**），严格遵循原厂静音拍摄模式。 |
-| 4 | 主页 | `回放按键` | `回放按鍵` | `Playback Key` | `REC 键` / `关闭` | **`REC 键`** | 单张回放 `◎LIVE` 照片时按 `REC` 调起尼康原厂有声视频播放器，播完精准退回原照片（支持双卡 RAW+JPEG）。 |
-| 5 | 主页 | `当前状态` | `目前狀態` | `Status` | 只读状态 | `关闭` | `关闭` / `准备中` / `短片段` / `就绪` / `保存中` / `不可用` / `卡错误`。 |
-| 6 | 主页 → 子页 | `调试设置` | `調試設定` | `Debug Settings` | 子页面 | — | 进入 5 行 Wave5、音频、回放与日志诊断子页。 |
-| 7 | 调试子页 | `录制统计` | `錄製統計` | `Capture Stats` | 只读遥测 | — | `Tx:<成功>/<错误> Enc:<编码帧> Drop:<丢帧>`。 |
-| 8 | 调试子页 | `Wave5 与音频` | `Wave5 與音訊` | `Wave5 & Audio` | 只读遥测 | — | `W5:<ACT\|PARK\|IDLE\|ERR> Aud:<阶段>/<音轨>`。 |
-| 9 | 调试子页 | `回放与双卡` | `回放與雙卡` | `Playback & Drive` | 只读遥测 | — | `REC:<触发数> PB:<帧数>/<错误> [A\|B]`。 |
-| 10 | 调试子页 | `关机保护与日志` | `關機保護與記錄` | `Flag & Log` | 只读遥测 | — | `Park:<驻停>/<恢复> Log:<保存> [E:<错误>]`。 |
-| 11 | 调试子页 | `导出诊断日志` | `匯出檢測記錄` | `Export LIVELOG.BIN` | 操作（`按此导出`） | — | 将内存环形诊断日志刷写到 `FENESTRA/LIVELOG.BIN`。 |
+| 1 | 根页面 | `实况照片` | `實況照片` | `Live Photo` | 根页面 | — | `live-z8.0` / `live-z8.1` 双槽持久化。 |
+| 2 | 主页 | `实况照片` | `實況照片` | `Live Photo` | `关闭` / `开启` | **`关闭`** | 实况总开关（`LIVE/<目录>/DSC_xxxx.MOV`）。 |
+| 3 | 主页 | `快门声音` | `快門聲音` | `Shutter Sound` | `开启` / `关闭` | **`开启`** | 全双工音频快门声开关（机身静音模式优先）。 |
+| 4 | 主页 | `回放按键` | `回放按鍵` | `Playback Key` | `REC 键` / `关闭` | **`REC 键`** | 回放按 `REC` 调起原厂播放器。 |
+| 5 | 主页 | `当前状态` | `目前狀態` | `Status` | 只读 | `关闭` | `关闭/准备中/短片段/就绪/保存中/不可用/卡错误`。 |
+| 6 | 子页 | `调试设置` | `調試設定` | `Debug Settings` | 子页面 | — | 5 行调试子页。 |
+| 7–11 | 调试 | `录制统计` / `Wave5 与音频` / `回放与双卡` / `关机保护与日志` / `导出诊断日志` | — | `Capture Stats` / `Wave5 & Audio` / `Playback & Drive` / `Flag & Log` / `Export LIVELOG.BIN` | 只读 / 操作 | — | 分别显示 `Tx/Enc/Drop`、`W5/Aud`、`REC/PB [A\|B]`、`Park/Log` 及导出 `LIVELOG.BIN`。 |
+
+### 4. `slotcard.wlm`（7 项）与 `portrait.wlm`（5 项）
+
+- **`slotcard.wlm`（`C64 滤镜槽`）**：`滤镜槽容量`（`C64` / `C32`，重启生效）、`存储卡`（`自动` / `CFx (A)` / `SD (B)`，重启生效）、`调试设置`（`插槽状态`、`存储日志`、`卡槽引导`）。
+- **`portrait.wlm`（`竖屏录像`）**：`竖屏录像`（运行期即时开关，不跨重启持久化；永久关闭请到 `Fenestra → 已加载插件` 禁用）、`调试设置`（`运行状态`、`说明`）。
 
 ---
 
-## 7. 双卡 `C64 滤镜槽` 插件（`slotcard.wlm`）与云创原生图标
-
-| C64 云创原生图标（`Fn` 拨盘） | C64 云创原生图标（`i` 键菜单） | `C64 滤镜槽` 插件界面 |
-| :---: | :---: | :---: |
-| ![C64 Fn 拨盘](images/v715-c64-fn-strip-zh.png) | ![C64 i 键菜单](images/v715-c64-imenu-zh.png) | ![C64 滤镜槽](images/v71-slotcard-zh.png) |
-
-`slotcard.wlm` 将 Z8 照片与视频自定义优化校准槽位扩容至 `C-1..C-32` 或 `C-1..C-64`，配备全机 7+ 处实时合成 **`[FC]C-10..C-64`** 云创原生图标、`Fn` + 指令拨盘切槽（`SCSEL0/1.CFG`）以及 `34.46×` `FX_TIMEOUT (0x7)` 防超时加固。
-
-### `slotcard.wlm` 全部 7 项菜单与调试子页对照表
-
-| # | 所属层级 | 简体中文 | 繁體中文 | English | 类型 / 可选值 | 默认值 | 功能说明 |
-| :-: | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
-| 1 | 根页面 | `C64 滤镜槽`（或 `C32`） | `C64 濾鏡槽` | `C64 Filter Slots` | 根页面 | — | `插件管理` 入口页。 |
-| 2 | 主页 | `滤镜槽容量` | `濾鏡槽容量` | `Slot Limit` | `C64 (64 槽)` / `C32 (32 槽)`（`(重启生效)`） | **`C64`** | 切换扩展优化校准槽位上限，下次重启生效。 |
-| 3 | 主页 | `存储卡` | `記憶卡` | `Storage Card` | `自动` / `CFx (A)` / `SD (B)`（`(重启生效)`） | **`自动`** | 双槽持久化至 `SLTCARD0/1.CFG`。严格 `CFx (A)` / `SD (B)` 缺卡或无 `FENESTRA/` 时安全停留在原厂 `C1–C9`，绝不误写另一张卡。 |
-| 4 | 主页 → 子页 | `调试设置` | `調試設定` | `Debug Settings` | 子页面 | — | 进入 3 行插槽状态与引导诊断子页。 |
-| 5 | 调试子页 | `插槽状态` | `插槽狀態` | `Slot State` | 只读遥测 | — | `状态 运行中 已用 <n> 异常 <n> [A\|B]` 或缺卡/换卡提示。 |
-| 6 | 调试子页 | `存储日志` | `存儲記錄` | `Store Journal` | 只读遥测 | — | `存档代 <gen> 提交 <n>`（当前 `SC<gen>.REC` 代号与提交次数）。 |
-| 7 | 调试子页 | `卡槽引导` | `卡槽引導` | `Boot Card Latch` | 只读遥测 | — | `CSL1:<A\|B\|0\|-> Miss:<原因> SEQ:<选槽序号>`。 |
-
----
-
-## 8. `竖屏录像` 运行期开关插件（`portrait.wlm`）与竖屏 HUD
-
-| `竖屏录像` 插件 | 竖屏视频录制 HUD（`90°`） | 视频 `Log settings` 菜单 |
-| :---: | :---: | :---: |
-| ![竖屏录像插件](images/v71-portrait-wlm-zh.png) | ![竖屏视频录制](images/portrait-video-rec.png) | ![视频 Log 设定](images/video-log-settings.png) |
-
-| # | 所属层级 | 简体中文 | 繁體中文 | English | 类型 / 可选值 | 默认值 | 功能说明 |
-| :-: | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
-| 1 | 根页面 | `竖屏录像` | `直拍錄影` | `Portrait Video` | 根页面 | — | `插件管理` 入口页。 |
-| 2 | 主页 | `竖屏录像` | `直拍錄影` | `Portrait Video` | 操作（`开启` / `关闭` / `不可用`） | **`开启`** *(插件启用时)* | 按 `OK` 运行期即时开关 8-hook `PortraitPB`（`tkhd` + `NCTG 0x0018` 正立元数据、竖屏 OSD 与直方图）。 |
-| 3 | 主页 → 子页 | `调试设置` | `調試設定` | `Debug Settings` | 子页面 | — | 进入 2 行运行状态诊断子页。 |
-| 4 | 调试子页 | `运行状态` | `運行狀態` | `Runtime Status` | 只读遥测 | — | `EL1 Gate:<0\|1\|ERR> slots.state:<OK\|ERR>`（按 `OK` 刷新）。 |
-| 5 | 调试子页 | `说明` | `說明` | `Note` | 提示行 | — | 提示运行期切换不跨重启持久化；永久关闭请到 `Fenestra → 已加载插件` 禁用 `portrait.wlm`。 |
-
----
-
-## 9. 故障排查速查表
+## 故障排查与开发者速查
 
 | 现象 | 常见原因 | 解决方法 |
 | :--- | :--- | :--- |
-| 照片菜单第 47 项显示 `选择 LUT (未启用)` 或 `(已关闭)` | `lut.wlm` 被禁用，或 `3D LUT 开关` 为关闭 | 在 `Fenestra → 已加载插件` 启用 `lut.wlm`（重启），并在 `插件管理 → 3D LUT 调色` 打开 `3D LUT 开关`。 |
-| 照片菜单看不到放进去的 `.cube` 文件 | 文件超过 `2 MiB`、目录层级超过 1 级或含非 ASCII 文件名 | 使用 ASCII 文件名且 `<= 2 MiB`，放于 `FENESTRA/*.cube` 或 `FENESTRA/LUTS/<分类>/*.cube`。 |
-| `filmsim.wlm` 显示 `XM6:TR` 或 `XM6:NO` | XM6 熔断器触发，或当前运行于无 XM6 硅片的 QEMU | 在 `调试设置` 执行 `重置 XM6 熔断器` 或 `运行 XM6 自检`；熔断期间 ARM NEON 回退会自动保持正常出图。 |
-| 颗粒未生效 | 缺少 `FENESTRA/ZF_GRAIN.BIN`，或 `生效模式 = 按优化校准` 且当前档位未绑定 | 核对卡上 `27,588 B` `ZF_GRAIN.BIN`（`ZFG1`+CRC32）；切换为 `全局生效` 或点击 `绑定当前配方`。 |
-| `C64 滤镜槽` 提示缺卡或 `仅 C1-C9` | 严格模式指定的 A/B 卡未插或缺少 `FENESTRA/` 目录 | 插入目标卡并建立 `FENESTRA/`，或将 `存储卡` 切回 `自动` 后重启。 |
-| `Disabled due to abnormal shutdown` | 上次激活期发生异常断电或崩溃 | 确认稳定后进入 `Fenestra → 异常关机保护` 清除异常标志并重新激活。 |
+| 纯净版显示 `安全旁路 (无卡)` 或 `安全旁路 (SAFE)` | 换了不含 `FENESTRA/` 的新卡，或卡上存在 `SAFE.FLAG` | 无目录时直接点菜单第 2 行 `在存储卡创建 FENESTRA 目录` 一键激活；存在 `SAFE.FLAG` 时用电脑删除后重启。 |
+| `诊断与恢复默认` 显示 `C 4.09 Pure EL1 +USB`，而机身是 `C 4.10` | `r25` 诊断页内静态文字未改版本号 | 属正常纯文案差异，真实版本以原厂「固件版本」显示 `C 4.10` 与 Build ID `0xd5be0a7a` 为准。 |
+| 取景或持续 AF-C 帧数明显波动掉帧 | 开启了 **3D LUT**（尤其叠加 EVF / HDF / 颗粒 / 实况） | 关闭 3D LUT，或在 `3D LUT 调色` 中关闭 `实时取景预览`。 |
+| 拍了实况却在 `DCIM/100LIVE_` 没找到对应 `.MOV` / `.JPG` | 画质设为纯 `.NEF` 或纯 `.HIF`，或拍完后未等 `◎ LIVE` 保存完成就强行操作 | 画质务必设为 `JPEG` 或 `RAW + JPEG`；若仅 `.JPG` 尚未拷完遇断电，重新开机静置 2.5 s 待 `PAIRQ.BIN` 自动补拷即可。 |
+| 颗粒未生效 | 缺少 `FENESTRA/ZF_GRAIN.BIN`，或 `应用模式 = 按预设自动` 且当前档位未绑定 | 核对卡上 `27,588 B` `ZF_GRAIN.BIN`（`ZFG1`+CRC32）；或切换 `应用模式 = 全局`。 |
+| 照片菜单看不到 `.cube` 文件 | 文件 `> 2 MiB`、目录嵌套超过 1 级或含非 ASCII 文件名 | 使用 ASCII 文件名且 `<= 2 MiB`，放于 `FENESTRA/*.cube` 或 `FENESTRA/LUTS/<分类>/*.cube`。 |
+| 刷回官方原厂固件后黑屏 | 刷回前照片画幅停留在 `4:3 / 2.39:1 / 65:24` | 重新刷回自定义固件，把「选择图像区域」改回 **`FX`** 后再刷回官方固件。 |
 
----
+```bash
+# 1. 编译独立 .wlm 插件（Fenestra SDK 路线，无需原厂固件）
+python host/build_sdk_module.py examples/hello/module.c --id hello --target z8-c311 --output-dir build/hello-z8-local
 
-## 10. 开发者构建、历史归档与清单自检
+# 2. 编译 QEMU 专用核心镜像（严禁刷机！输入 81,807,709 B 原厂 C3.11 MAIN）
+python host/build_z8_core.py --firmware /path/to/z8-c311-original-main.bin --output-dir build/z8-core-local
 
-```sh
-# 1. 编译独立 .wlm 插件（无需原厂固件）
-python host/build_sdk_module.py examples/hello/module.c \
-  --id hello --target z8-c311 --output-dir build/hello-z8-local
-python host/build_sdk_module.py modules/demo/sdk.c \
-  --id demo --target z8-c311 --output-dir build/demo-z8-local
+# 3. Linux/WSL2 从原厂 Z_8_0311.bin 从零编译 V71.7-r25 无 Fenestra 纯净版（或 --variant fenestra）
+python3 research/z8-live/from-stock-v71r7/build.py \
+  --variant nofenestra --stock /path/to/Z_8_0311.bin --qemu-root /path/to/z8-qemu --output-dir /path/to/out_v71r25
 
-# 2. 编译 QEMU 专用核心镜像（输入 81,807,709 B 原厂 C3.11 MAIN）
-python host/build_z8_core.py \
-  --firmware /path/to/z8-c311-original-main.bin \
-  --output-dir build/z8-core-local
-
-# 3. 从官方原厂 Z_8_0311.bin 一键重建 v36 基线（Clang 18 + Clang/LLVM 21）
-python -m pip install -r research/z8-live/from-stock/requirements.txt
-python -B research/z8-live/from-stock/build.py \
-  --stock /path/to/Z_8_0311.bin \
-  --qemu-root /path/to/z8-qemu \
-  --output-dir /path/to/v36-rebuilt
-
-# 4. 提交前清单自检
+# 4. 提交前开源清单自检
 python -B verify_source.py
 ```
 
-- 延伸参考：[from-stock/README.md](../research/z8-live/from-stock/README.md) · [RELEASE-v62.md](../research/z8-live/build-tools/livediag/feat-onemov/RELEASE-v62.md) · [C64LABEL-RESULT.md](../research/z8-live/build-tools/livediag/feat-c64label/C64LABEL-RESULT.md) · [debugging.md](debugging.md) · [PORT-STATUS.md](../port-z8/PORT-STATUS.md)。
+- 延伸参考：[AI 一键打包提示词](ai-build-prompt.md) · [from-stock-v71r7/README.md](../research/z8-live/from-stock-v71r7/README.md) · [nfp-builder/README.md](../research/z8-live/nfp-builder/README.md) · [README-USB-PROBE.txt](../research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/tools/README-USB-PROBE.txt) · [debugging.md](debugging.md)。
 - **许可协议**：[CC BY-NC-SA 4.0](../LICENSE) + [商业摄影例外许可](../EXCEPTIONS.md) + [Z8 移植适用范围说明](../LICENSE-Z8.md)。

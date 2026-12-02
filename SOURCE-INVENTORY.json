@@ -38,18 +38,23 @@
     },
     {
       "path": "PUBLICATION.json",
-      "bytes": 1995,
-      "sha256": "cc48324bf1f32fc254179c582a0202601cdd446d5e19787406ed0de42f8ea3ec"
+      "bytes": 2469,
+      "sha256": "dd74c5d6af60df265e194953ed89c9cf97588042ad058cd06acfda85b813585e"
     },
     {
       "path": "README.md",
-      "bytes": 31307,
-      "sha256": "dd6719edff9badca326f9efc25a46fe863ec0c1f3b41b3612485b6791ce837b0"
+      "bytes": 28467,
+      "sha256": "73683428030b2dd53376ca6e52e389c9b9d03135901fd5057cf9d01f8bc7e548"
     },
     {
       "path": "README.zh-CN.md",
-      "bytes": 28036,
-      "sha256": "2e5edc89543d8e7a31d01984b2b2be3e3782a324ac9c7380c79f161f26faf47b"
+      "bytes": 30990,
+      "sha256": "074c65c1673d3c8058206763e2f1f10aecf7dc45e90d3fe2477a40efca17783b"
+    },
+    {
+      "path": "docs/ai-build-prompt.md",
+      "bytes": 15473,
+      "sha256": "fc94aa2e3997624c50b72e108230a59639b460ad6b3ad4acc0f0c5f4c64e8dd8"
     },
     {
       "path": "docs/api-reference.md",
@@ -68,13 +73,13 @@
     },
     {
       "path": "docs/features-and-usage.md",
-      "bytes": 33952,
-      "sha256": "227a11e92b7c6fa0115804565692c661647315aa3b009bca420ef2a8b9d67748"
+      "bytes": 42956,
+      "sha256": "55c2b7237ac622a8345e1a7cc03928f93198fb03a909e1a3375a8d45a59e0599"
     },
     {
       "path": "docs/features-and-usage.zh-CN.md",
-      "bytes": 27753,
-      "sha256": "e075c86078475a1b43c09a5ba91bda1de7c5f18a91eb7ae48d7318f57be5ae0f"
+      "bytes": 57886,
+      "sha256": "f78e813e3d2369250091f07a2d258b28b97ef79394632baec350d97e232f8429"
     },
     {
       "path": "docs/getting-started.md",
@@ -355,6 +360,76 @@
       "path": "docs/images/v717-xm6-diag-zh.png",
       "bytes": 134201,
       "sha256": "5ed8f3d05e15b0aa71769a56fa716d948cb40655b896f9e1bb022cf6c37f1126"
+    },
+    {
+      "path": "docs/images/v717r25-evf-composite.png",
+      "bytes": 39846,
+      "sha256": "b360369f1506feb2ff876af3a8d882e844478990d50fe61b9e658965c0850377"
+    },
+    {
+      "path": "docs/images/v717r25-ext-diag-zh.png",
+      "bytes": 125839,
+      "sha256": "ec6f3d0e9cada050841a21d0f82c996789375721a180b966d973d97214c7e00f"
+    },
+    {
+      "path": "docs/images/v717r25-ext-filmsim-zh.png",
+      "bytes": 132679,
+      "sha256": "d9979e7fb8f145c0016811f9a89784617846a1afcaa2a2c8d0182466a2eeb17f"
+    },
+    {
+      "path": "docs/images/v717r25-ext-livephoto-zh.png",
+      "bytes": 138696,
+      "sha256": "57e1bdf302dbd8d2e8508b9abd00eafe72d0a365a4af88c0df471798549ec662"
+    },
+    {
+      "path": "docs/images/v717r25-ext-root-zh.png",
+      "bytes": 152407,
+      "sha256": "672b0a181f85d26bb187cecc1b5eaf3b92b569054f28ff012f34c3df65d2f7a2"
+    },
+    {
+      "path": "docs/images/v717r25-firmware-c410.png",
+      "bytes": 37532,
+      "sha256": "242b1ca68f967096271879b81aaac1df8eb204768bc849ef67e1275fc068a8cd"
+    },
+    {
+      "path": "docs/images/v717r25-liveview-lut-active.png",
+      "bytes": 121514,
+      "sha256": "46a8acfba817bac59efb617743218a7a2dc17826cbe3e065359b187a7410f49a"
+    },
+    {
+      "path": "docs/images/v717r25-liveview-ready.png",
+      "bytes": 92160,
+      "sha256": "e9c624706e5db38d6a19ae42308067c7be10205e647cbd6e49a2516d2789a003"
+    },
+    {
+      "path": "docs/images/v717r25-photo-lut-selected-zh.png",
+      "bytes": 36551,
+      "sha256": "72fe03f1c6e58930c625979eed8bcd5fd3542ac6fb9a7d9d36db5c727a76436c"
+    },
+    {
+      "path": "docs/images/v717r25-playback-live-badge.png",
+      "bytes": 86681,
+      "sha256": "f08ba2cdbfb1d0e0ba7b39378f83bf981105418cc8ed838d84abccb10de9d3da"
+    },
+    {
+      "path": "docs/images/v717r25-playback-rec-bridge.png",
+      "bytes": 78151,
+      "sha256": "8329f8fb93efa8a269ba10f3c40381e2f28e40140c7e3ef66698ef1b751c2e4f"
+    },
+    {
+      "path": "docs/images/v717r25-safe-bypass-flag-zh.png",
+      "bytes": 98964,
+      "sha256": "c4cca34176cd79309f689defde4b9c065129649585e2d57af78ea5878e0e70b9"
+    },
+    {
+      "path": "docs/images/v717r25-safe-bypass-nocard-zh.png",
+      "bytes": 101406,
+      "sha256": "56cfde5b1a63fd4779da509cdf9ffbbd441ffafc2cce4a53ac52b3de8072d22e"
+    },
+    {
+      "path": "docs/images/v717r25-setup-menu-zh.png",
+      "bytes": 125924,
+      "sha256": "253cf9e7db76250c6932dc4720b400aa462fb0b0b5cec62d82a2c8af3c251f01"
     },
     {
       "path": "docs/images/video-log-settings.png",
@@ -26637,6 +26712,3586 @@
       "sha256": "6464e2bff4a594364e3361e4863d2f1cadf291222848d792d854607916b4ffba"
     },
     {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/callsite-guards-r5.json",
+      "bytes": 6080,
+      "sha256": "087d54ac5e0eee8ddf3063bb1b56cb9981043dc6cbefb3e3391b72c250894992"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/cardslot_v71r4/build_cardslot.py",
+      "bytes": 7401,
+      "sha256": "3790772be4e5b47798a528367e3f458a05c41438c625047d5645164057ee145b"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/cardslot_v71r4/cardslot.c",
+      "bytes": 12293,
+      "sha256": "f102fd9fb4586bf51301ae4a98041e3a66bafbda98019372889607b406358cb4"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/cardslot_v71r4/manifest.json",
+      "bytes": 3212,
+      "sha256": "6b706d5eb1cacabad51801d0a4d94bdb690eb1c09c0db61353696a5b1d67f9e9"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/cardslot_v71r4/test_v71r4_unicorn.py",
+      "bytes": 48384,
+      "sha256": "4fbf0f60186259cfadc0049774b7f751c0ca52e4e9363da489d5b38da9b90cad"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/nfp_v050/build_nfp_v050_bundle.py",
+      "bytes": 45420,
+      "sha256": "5bd0d53dc51e1ca43f511f680d040c6fe884824ccf08daaac5f6da426348240b"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/nfp_v050/manifest.json",
+      "bytes": 771592,
+      "sha256": "25196da15f6e26051f071c34ed5ef1b9f431534a71374ce2b86b53685d5b6af7"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/patch_boot_panic03_cardslot.py",
+      "bytes": 31674,
+      "sha256": "f0602f8aa6e1404a4f6e20301471be97dc25641081328bb74f5d6d5bfaba47f4"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/patch_c64_imenu_ui.py",
+      "bytes": 59702,
+      "sha256": "ec93887f32e5f2eeee7dc65bd8e273decdaa85a2a0d7177c3c6d59f3fa97032c"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/patch_menu_context.py",
+      "bytes": 4653,
+      "sha256": "84af6f32ad552628cf1ad283d8e224c2372f6091226cfc118aec614c0c260e94"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/patch_menu_fallback.py",
+      "bytes": 6012,
+      "sha256": "d8f20d592aac4f31f31d5913ad540fe342a5d6e6660414eb1e3d4960b8f774d3"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/patch_nfp_v050.py",
+      "bytes": 25532,
+      "sha256": "6498fbed357274a08531740006ac373acb6fd35da18e531b3c2716fdee94ae8d"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/patch_review_call.py",
+      "bytes": 2528,
+      "sha256": "8701b25663fe6302d1f2900ba5085df693f230ff4632b9e740668691bd497543"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/patch_shutter_calls.py",
+      "bytes": 2152,
+      "sha256": "2103285656a4e98b4b97d40af36c19a3ede543bc898f3bdcf37eb7cbb0cb06a0"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/patch_xm6_elf0_stage0.py",
+      "bytes": 46071,
+      "sha256": "66e82651bad1f1cf30a73125d52bf11521ccccd66914ea65b243865b0b477101"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/payload.ld",
+      "bytes": 3862,
+      "sha256": "f3249b22c1fa82586491e9e38b24d0954b4e49a55ba375cb4cc6c155ed638dbc"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/pb-ranges.json",
+      "bytes": 179021,
+      "sha256": "65edfe4f5141b041a71de40e4e6e181df263ed32a141230fa56b6a269701a943"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/publish_delivery_nofenestra.py",
+      "bytes": 15542,
+      "sha256": "3e691ee83d4379ef9b04c9a0efcea18c112c039b18fbe48d9fcf389db044dab6"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/publish_delivery_nofenestra_r20.py",
+      "bytes": 17673,
+      "sha256": "9e063b9c4bbcb4464accb03bedc678bdd252debbd79b428f93c9f7e593f0b6a3"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/publish_delivery_nofenestra_r21.py",
+      "bytes": 15384,
+      "sha256": "acb5bc4e22635debfc64bb3af24e50fe583ed1df4962515bf062093b23ef0113"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/publish_delivery_nofenestra_r22.py",
+      "bytes": 17108,
+      "sha256": "281b3841138784452a3003a32b22ee3ffcfd30b7c472ae742f15a4d0a74cd204"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/publish_delivery_nofenestra_r23.py",
+      "bytes": 20524,
+      "sha256": "e85608c5909ede5a5299f0e39ab9108eb3c0ec76b357fb5fb09ac2ae08594f4f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/publish_delivery_nofenestra_r24.py",
+      "bytes": 24644,
+      "sha256": "a12d1888f51eb4068e33f8356024427097fde55ceff0228952a42f5a36081e5e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/publish_delivery_nofenestra_r25.py",
+      "bytes": 24097,
+      "sha256": "b7da4aaa54f01809e94333d29ea272a5b6b2b6f2e9b6033b1a835b39967a251a"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/relive_pb53.py",
+      "bytes": 6801,
+      "sha256": "4ab89fd5afff98d0302b466c23d02aac2312e5ea924a2402b5ff8f8d7a01b104"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/relive_v37.py",
+      "bytes": 8905,
+      "sha256": "51e58150c92bf1f2efb3e6a4d60346215f7b1ea9aec4780db3362fbf48337689"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/stage0_build_base.py",
+      "bytes": 17137,
+      "sha256": "65071e795cff79b3758653d885366ab649a77d1f66e4365beecc5ad6c0c17ea4"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/stage0_build_nofenestra.py",
+      "bytes": 21174,
+      "sha256": "aef96f3956f53d2803cea5907d319de73d652746df28fe886ab59bd883bc31d5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/stage1_build_nofenestra.py",
+      "bytes": 47122,
+      "sha256": "5192a784f6b4bb092b24b5e520771375ad37489e367de73a52d18dd6ecc4fafd"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/stage1_build_unified.py",
+      "bytes": 49781,
+      "sha256": "73ad44c9858fec8c98aeb997d2cadf598fd28726d8ca68cb3ebf31ac08c23d21"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/stage2_3_4_nofenestra.py",
+      "bytes": 20645,
+      "sha256": "048268fe0ae1ad37f288effc56ef123bced542419ebf655a01e0552a65b68f72"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/stage3_apply_fontzh.py",
+      "bytes": 6440,
+      "sha256": "ebfe81055c1acd9441081b9344fb97f5f7bc4be9f0f835411dc686aaf6218b06"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/stage4_pack_and_manifest.py",
+      "bytes": 23481,
+      "sha256": "55ecc412ee8147d198d738cd4d60300135398222e71a4faccd0c45c3b546c121"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/xm6_elf0/coexist_nikondma/coexist_manifest.json",
+      "bytes": 10181,
+      "sha256": "1f74729a3225c62587c5535abe4f755978462c050139e9fc4daddfcf9c687664"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/xm6_elf0/coexist_nikondma/dcli_suite_report.json",
+      "bytes": 6898,
+      "sha256": "a5d24af94c149016ffde44c489c7598e2c752c8d1f49876b5e3394e9bbd0ca23"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/tools/README-USB-PROBE.txt",
+      "bytes": 3707,
+      "sha256": "d04d2e2353db8ba6c7c91af3d839b9bf860bd2866be9c7bf3469d1c3d61431cc"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/tools/ptp_client.py",
+      "bytes": 13205,
+      "sha256": "7076ec1492f68f55f01275758382cc639a4ff03f01ae80e16b91a1d3da6ffa03"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/tools/ptp_contract.py",
+      "bytes": 1605,
+      "sha256": "1dc62900115be03dcc73b24664a24559dc8a35486a976ced4b130994c91db7d2"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/tools/ptp_identity.py",
+      "bytes": 1608,
+      "sha256": "fd64d4864217aaa0cc15a4d81d3d22c842928f740a10ea1377468dfe40431d0c"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/tools/ptp_rtos.py",
+      "bytes": 10414,
+      "sha256": "2f70e83abb15052973335e5c0979e047cf42c6033b68cd06023de3973c82334f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/tools/ptp_transport.py",
+      "bytes": 1158,
+      "sha256": "5909bef662dab2895e8822fda18722fa684aef18349f5be01c50ab4748138a7f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/tools/ptp_usb.py",
+      "bytes": 8507,
+      "sha256": "d120641f0c69e3c0113c2ef54b5574bb5716609dd66eeb664ab68c007b89cb91"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/tools/ptp_wpd.py",
+      "bytes": 8107,
+      "sha256": "aacee4fa43480037e8224c785a88ea32098b43a9b04b7cce1657de91435980ce"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/tools/z8_nf_probe.py",
+      "bytes": 27062,
+      "sha256": "838269db3120c74a2482b760f5066192dbe5172caecd7573d47a56ba3929442a"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verification-v71r7r25.json",
+      "bytes": 13686,
+      "sha256": "ca73d27af3559884af78c9a767b9e57b874e3316ae10a5cd90415b75c8b17684"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/README.txt",
+      "bytes": 7725,
+      "sha256": "b781dd04dc153605ddbaae4632e7d803b67ece54339855c31a634957204612e8"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/evf_full_unicorn_r25.json",
+      "bytes": 8002,
+      "sha256": "e51a262e6ecd655bab42f5329565e690dd4655ac5af435a6faf47d93b6127274"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/evf_qemu_r22/evf_observer_r22.py",
+      "bytes": 17080,
+      "sha256": "fba32e0de6e09caa0fd4542840a94fcd5b5f1b53741eabc909a34268a1906b09"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/evf_qemu_r22/run_evf_hostpeer_r22.py",
+      "bytes": 39996,
+      "sha256": "b2f25f8dc4bdb3343f72e6c9b339bace8d122b692513a3aa4a7727d97feea0b0"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/evf_qemu_r22/run_evf_qemu_r22.py",
+      "bytes": 17442,
+      "sha256": "cc6d6ab547e70211620fa2280873fc12a28ed3eee8eb6629b28755674763393b"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/evf_qemu_r22/test_evf_unicorn_r22.py",
+      "bytes": 32956,
+      "sha256": "7dcc453aeee2c8c340fc2e28d38ce73b29603658487ec6aa04f1c036a31b97b0"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/evf_qemu_r25_report.json",
+      "bytes": 34056,
+      "sha256": "24c2d544afab4b530405cb2b9ba9e4359c80ed398d456dff132dc9c1e0de7262"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/lab_e2e_r25_report.json",
+      "bytes": 1722,
+      "sha256": "1fe40620421b5825bb824d520384a4f98ff254719b5e03d8fb0fd5e5d26a480b"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/nf_ptp_unicorn_r25.json",
+      "bytes": 1208,
+      "sha256": "ebe3534d6f7767a1239147e1ee08c6df2a0c6db4c1e94f36fdd0a5311f8a3a9e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/nofenestra_qemu_report_r25.json",
+      "bytes": 116047,
+      "sha256": "b6da50dcfb52e5daae0336916ea25d695cd0fae5af971f0f14b820b80fb88591"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/qemu_live_filmsim_coldboot_r25.json",
+      "bytes": 18124,
+      "sha256": "c2bd55ab380eb88d18d6079bae8a93cb0895b79a158bf18a7e324ad082402ea0"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/qemu_live_menu_toggle_r25.json",
+      "bytes": 15453,
+      "sha256": "c1bb120bc1374287553b400a204d356c96d3c24d1415a44c90a2420f426611a0"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/qemu_pair_resume_r25.json",
+      "bytes": 1278,
+      "sha256": "89d34c3d2cb37ed881075954a3f3c4ce9f2b94dab221b8de09cb446930cb255a"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/r25_receipts/final-binary-audit.json",
+      "bytes": 1263,
+      "sha256": "1242e450642834f546d1175554d3efde0ee5da3909c2a31ae352e6f407cce304"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/r25_receipts/stage0-base.json",
+      "bytes": 14252,
+      "sha256": "529900087c81ac127149fe192194f184331e158e3b5411063efc28c1ea6de3bc"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/r25_receipts/stage1-build.json",
+      "bytes": 1049,
+      "sha256": "09d5281c8dc30aefa45bb667616c25cb8931174c15feac0d78a0e35b8566c233"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/r25_receipts/stage1-simd-audit.json",
+      "bytes": 99,
+      "sha256": "d1d9a424dda0f206289432a5c8934fb04c751c8bf1f9414d268cc39a18033acf"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/r25_receipts/stage2-portrait.json",
+      "bytes": 2101,
+      "sha256": "aad5bd01405db87917a14bf084883af703f3d4b30b6c7f5c22bc67c9d65cee00"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/r25_receipts/stage3-main.json",
+      "bytes": 929,
+      "sha256": "c8e346329bb75ac1dee82e36bab3d44e69c021be020583b6414b17fe675574e5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/r25_receipts/xm6-dcli-suite-report.json",
+      "bytes": 6898,
+      "sha256": "a5d24af94c149016ffde44c489c7598e2c752c8d1f49876b5e3394e9bbd0ca23"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/run_nofenestra_qemu.py",
+      "bytes": 50732,
+      "sha256": "86ec575dd01533d3b85f986a9a2a1572d25172922a872b804b5d88b0fc5c8274"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/test_ext_cfg_host.c",
+      "bytes": 9205,
+      "sha256": "e1c53274bdaf783ce030a74fdb15b04a6ba387582cb3c0f0b4919e9b7e37cf7b"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/test_nf_ptp_unicorn.py",
+      "bytes": 16012,
+      "sha256": "428d23a9c647423b380975bf70195c08988c7af8c851b3f255bdf71afd59c6d1"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/verification.json",
+      "bytes": 13686,
+      "sha256": "ca73d27af3559884af78c9a767b9e57b874e3316ae10a5cd90415b75c8b17684"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/cardslot_v71r4/build_cardslot.py",
+      "bytes": 7396,
+      "sha256": "bb153cca049bdb4de6f7406372814fe6733a4af85f68575bdda1bbf645656a7a"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/cardslot_v71r4/cardslot.c",
+      "bytes": 12482,
+      "sha256": "38bccd2c3fb9537ebd419f7403c9c427c5f66f76d0ee53b8616693a1f6a46b1a"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/cardslot_v71r4/manifest.json",
+      "bytes": 3212,
+      "sha256": "6b706d5eb1cacabad51801d0a4d94bdb690eb1c09c0db61353696a5b1d67f9e9"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/ext_cfg.c",
+      "bytes": 62001,
+      "sha256": "fdc795c33d3a623f88c818e184a06b640859ed6b1821e5b34764cfb081d93009"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/ext_menu.h",
+      "bytes": 8699,
+      "sha256": "7372a3b2e0a0243f847cc995fed7d9a42aec29451fa575cf9cd286c41d26e2bf"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/ext_menu_ro_tables.c",
+      "bytes": 25817,
+      "sha256": "0f108fb84ef68fd253137685b9fc7f162a7e98905bde8c421864bbc0c8bf0273"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/ext_menu_tables.json",
+      "bytes": 537,
+      "sha256": "1c0d14034299c4d0d155fb33a6dcefd563b537f4dcc7a04e35579d7e1d5a1ff7"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/ext_menu_ui.c",
+      "bytes": 46907,
+      "sha256": "abf09dede0b847c64d926a12fd1d155016856a825f41d7ace56cab7e732f0d74"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/gen_ext_menu_tables.py",
+      "bytes": 19431,
+      "sha256": "1126c57f1da226fd69d2f0bebea832d87c14d5f9edd7fc4f913d157201351d02"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/gen_sq_icons.py",
+      "bytes": 18518,
+      "sha256": "52e03971a601dd87e8b8ab33d6a1f1170b82fa4f16eb30fbc84f42db330bba20"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/slotcard.c",
+      "bytes": 24435,
+      "sha256": "c27018c09587d10a99e175f784fe98d78fe20e00b9e036313732240babf577eb"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/slotcard.h",
+      "bytes": 3918,
+      "sha256": "488e0e6f10a035342a12b74022a66c85a44e50bf891ea7a95949910f904b1af0"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/slotcard_cfg.h",
+      "bytes": 11660,
+      "sha256": "4945798531945eb6fd3b35485baccfb644fb9991b3faabc6daf4f7a0c969f5ca"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/sq_engine.c",
+      "bytes": 16896,
+      "sha256": "4c5cdda52d74ac6e1170fbbe1fb04319ad873f4adbbf966a72c6de7bfbae912b"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/sq_engine.h",
+      "bytes": 6370,
+      "sha256": "ed458289744802713caa904f804a43c9120293542cb4839c9a175008098a12b1"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/sq_hooks.S",
+      "bytes": 6104,
+      "sha256": "a35321036be064b738e23917dc1dc8a58a7dd0285026c002a749c992bca20722"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/sq_icon_assets.h",
+      "bytes": 78232,
+      "sha256": "1f214c2a1fbc3872637811191058910cb812ebf7c1b73afd2048498b8ae1800e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/audit_filmsim_bank.py",
+      "bytes": 19935,
+      "sha256": "5884d82d5eb6e67cf9fc297584345acb9cd2295d29aff4c30889880956ba895e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/build_filmsim_objs.sh",
+      "bytes": 2905,
+      "sha256": "439d1dfda1c84862389bf98ed9bacf16eb5171aa2460c9e2833f1d86df7ad5f8"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/dryrun_wsl_compile.py",
+      "bytes": 10249,
+      "sha256": "d447c9c461bcaa3b6c67e4ce87920ebf36763934bb9ec52bc97a4e954368a912"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/filmsim_section.ld.inc",
+      "bytes": 1041,
+      "sha256": "391042a009542367d350a3952118a689eae76cb0d3d156c3120691c110592121"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/patch_photo_v69.py",
+      "bytes": 8192,
+      "sha256": "7272dcbcddc124da802db280f84a4bd4dc3e2959ad4d281139d379a1d4fe7c74"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/hdf/z8_hdf.c",
+      "bytes": 52121,
+      "sha256": "97c8ae8a8ee7526a7987a5a47538246f8852fabd1b9a3faf90cb48b325a68aa4"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/hdf/z8_hdf.h",
+      "bytes": 4721,
+      "sha256": "08c7b8ed41aec3c76e2f1d019643188688c90c1a095127f15a6b7de009d8c8b7"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/hdf/z8_hdf_kernels.c",
+      "bytes": 263069,
+      "sha256": "6f2a71c16c3aa2eebba931bb996fbde90340f2d1edca677f9c574681f4f52cb3"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/hdf/z8_hdf_kernels.h",
+      "bytes": 13346,
+      "sha256": "9d5d3287e317e5a1528cbd8b27ce681c3294b7bd21b8b74d2683c6a9860fee44"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/include/z8_filmsim_abi.h",
+      "bytes": 34625,
+      "sha256": "eeac3e243fc4c6038a75a8fd80635d0f03a916f86b55de5445b0388eff511b7e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/photo/photo_hooks.S",
+      "bytes": 1477,
+      "sha256": "ac0514146f8f5b5ec186a3dba1cc130426f1319738b8b95bd85543b8c161bb7f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/photo/photo_hooks.c",
+      "bytes": 6218,
+      "sha256": "f2c7ba51c0b505fe3709587283445c4ba13b3de5315506d8ad940c71d737208b"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/photo/z8_native_filmsim_photo.c",
+      "bytes": 87712,
+      "sha256": "fe268d5d7bda9f9b6bea1269d2a169e1c9a6347fd3efb1b9f88b898c941f69cd"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/photo/z8_native_filmsim_photo.h",
+      "bytes": 7377,
+      "sha256": "eed1d261cbbda9f92e24e870817b35ac0e7859a85ba50a8ec0409776bf43f135"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/photo/z8_native_photo_platform.c",
+      "bytes": 13345,
+      "sha256": "f99ab965782d073c9b53530875c922f34d9cc6fd579cfcefc4f03edbd3b3d972"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/photo/z8_native_photo_platform.h",
+      "bytes": 2371,
+      "sha256": "572e62e5cd558c91604fd96221dec88f26bc22f2453f17a0b06f342c740d0428"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/photo/z8_photo_source.c",
+      "bytes": 5437,
+      "sha256": "3c62a40fa11f76a91e5ecb396d82ee774eba9a31068af5367d17c055700029c7"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/photo/z8_photo_source.h",
+      "bytes": 2817,
+      "sha256": "a7c141286470f666152d1cf39f2eee3423ddd63a5941bcf7d949cd4db559eb38"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/pipeline/z8_filmsim_assets.c",
+      "bytes": 6149,
+      "sha256": "1da98be9f18d7cffa167faab0ef483e259b36100b91987753c17fd8f177fd7fa"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/pipeline/z8_filmsim_assets.h",
+      "bytes": 2954,
+      "sha256": "8ab01dc3bd75b564fd357089eb9976d29d0e90ff6d234ec95c80ba40d74a6b16"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/pipeline/z8_filmsim_pipeline.c",
+      "bytes": 19051,
+      "sha256": "e90b15c8f25c8fc21ab76a863865a8168d57aa92c02f1e660fb137732abb6859"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/pipeline/z8_filmsim_pipeline.h",
+      "bytes": 7007,
+      "sha256": "e1bf2a88e44d926968c246e8a7edd63537ed301de196b0d5ca49dc1c1102bc02"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/pipeline/z8_filmsim_stage_grain.c",
+      "bytes": 7059,
+      "sha256": "7c46842470dfae6924f6b60e6825510a492179e231406712763e4673bb66f3eb"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/pipeline/z8_filmsim_stage_hdf.c",
+      "bytes": 4650,
+      "sha256": "a55185785a31ea4abe8f53561ff111d9f6a36fc65a575839f3b745ea00fa9494"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/pipeline/z8_filmsim_stages.h",
+      "bytes": 3537,
+      "sha256": "0c513352efb3d74f12255006a82eddbb11315949d8bc3aaf499bb640d33b654c"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/runtime/filmsim_runtime.c",
+      "bytes": 159221,
+      "sha256": "9df6f68f21ad8741be1900286e0bbebb7f50e08581cd6db0d87da931c8fb585e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/runtime/filmsim_runtime.h",
+      "bytes": 10553,
+      "sha256": "836412e2ac2fcb4097e0415c4d0c1a825e8d3eb707d1e08553f48e2507d00bec"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/xm6/z8_xm6_bridge.c",
+      "bytes": 146085,
+      "sha256": "d16d6f5947dc1a92defe281676d9f219276be8ba714674159e222d19829b84ed"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/xm6/z8_xm6_bridge.h",
+      "bytes": 34616,
+      "sha256": "ab28f17b4b724f754c38739b62ca6bdad3f5148c680c70aef693113a9e7fe14a"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/zf_grain/z8_zf_grain.c",
+      "bytes": 43815,
+      "sha256": "98dbe9c3e4c8709aa16f7752ca40b20cea013726a91b8a449608d929210be5f5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/zf_grain/z8_zf_grain.h",
+      "bytes": 13839,
+      "sha256": "7adf64147869e10c7fd3140ac0f09502d61735991431b6bdab7d019af6a2788a"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/zf_grain/z8_zf_grain_kernels.c",
+      "bytes": 59111,
+      "sha256": "2c366f00b021cbcc15a02f45d80843eba9fc407fbb13b3f90e95ad95c1f5f01f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/zf_grain/z8_zf_grain_kernels.h",
+      "bytes": 5146,
+      "sha256": "09459857e6bf00299cac8b6d8b90d86cd0c7fd3cecf8b784e1dc5dc78e71093c"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src_fix37_filmsim.patch",
+      "bytes": 8365,
+      "sha256": "8aaba7364349f1e4ca416ab5d3531b34a0560538546e4e7ba9bcd90f79c89b0d"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src_fix37_filmsim_hooks.md",
+      "bytes": 6610,
+      "sha256": "4be237ea5733493594414d4c6f0496fcc7b1f0b6f1373c3a5a5bba28e0c82b15"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/tests/bench_unicorn_hdf.py",
+      "bytes": 15122,
+      "sha256": "c7096631361ec51e5439e8c29f727c1025e36270dd54a0de09de0ceebb645410"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/tests/run_xm6_bridge_test.sh",
+      "bytes": 2467,
+      "sha256": "3797158cdad6eb4e65945fedb5ead9db9df59641f6e9b72441a67c60495d1ddd"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/tests/test_hdf_v71r4.c",
+      "bytes": 37233,
+      "sha256": "315be9486b55085f312687b5846969c329b88af0b1be11290d6b9f724075f53e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/tests/test_xm6_bridge.c",
+      "bytes": 303494,
+      "sha256": "b5ccf98bd29a955f2ebf25af08faec54ff93e4c92298e2e6d6f0b13293d5e98c"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/tests/unicorn_hdf_v71r4_bench.json",
+      "bytes": 11581,
+      "sha256": "334c92882824f7b5f011b46852bc8aeab8841c8f5e68ac792ce6e0b8c108f1fa"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/font-zh/audit_v68.py",
+      "bytes": 9018,
+      "sha256": "f8c5c6cd1f7a6a05909f212acb31f2c65e0d83b8083e8f103be7f53f9b1d8c6f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/font-zh/build_cjk_hif.py",
+      "bytes": 29591,
+      "sha256": "58a50dcad1ef8a22de04a3a2ffa0aed975059cf461444a606573dd5027407370"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/font-zh/pack68.py",
+      "bytes": 8429,
+      "sha256": "3db295fb8919595e90b6ffef0b31cc7d6d83181f61910f1766c391e62497bd62"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/font-zh/patch_v68.py",
+      "bytes": 8274,
+      "sha256": "115decd036e85e5eff38a941bf68f2affe3676500b47086b379a97280ee56a2b"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/font-zh/run_v68_zh_qemu.py",
+      "bytes": 22473,
+      "sha256": "8fae446c92915efd68ffb9c8333c6a324820a1083e4c79221bbc7a2adb9044bb"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/font-zh/test_v68_arm.py",
+      "bytes": 26787,
+      "sha256": "627d6e58a67bd2336d686f0e8f9c5d10715934ec2a71511e41bb9d954c1d3016"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/font-zh/v68_patch_code.c",
+      "bytes": 2957,
+      "sha256": "753dda43c8aed9d6779571868c5f6b039c632fdaba74eb48360b67f0d5ff0d29"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/font-zh/wlm/portrait_module.c",
+      "bytes": 5797,
+      "sha256": "83c840268f6686badcdad53db5f64ef84970ec6e426abffdbd39a2de57416cf1"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/font-zh/wlm/slotcard_module.c",
+      "bytes": 19536,
+      "sha256": "3d57fd3a5c280f2f4df9f2ae1c1a8e4c7f3fa2ab47ad8214e40ee2f638537d19"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/include/z8_nf_shared.h",
+      "bytes": 6521,
+      "sha256": "21c95c1f9e166b3a8031136635c71457737e95779563ecf69ffcceaf3e197ba9"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_core/cube.c",
+      "bytes": 14670,
+      "sha256": "90b625d736b9cf55958d93af021a1a17ba065f10d259fd7c85d08ebdb454b9e5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_core/cube.h",
+      "bytes": 2346,
+      "sha256": "c62c983d03291b44c4854ef72e25a6b16ac4d5733f3667f98ee69b1255a2345f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_core/cube_frame.c",
+      "bytes": 5404,
+      "sha256": "8980e4dccdd74371c69d6801e92893aab6e5a4cdcceb4f6d11df8c2a9b778ec7"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_core/cube_frame.h",
+      "bytes": 1485,
+      "sha256": "6063bba2907e9285be77d52f12b326a7b79414e7b2bbc2aafb06e0ecc0290354"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_core/cube_frame_neon.c",
+      "bytes": 8850,
+      "sha256": "723f14a34b7da10fcb8182e1eef64addcfd8dc3e7e21905e65e0c142985f5f8e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_core/layer0_color.c",
+      "bytes": 11481,
+      "sha256": "a9c0537eded7407b04d28cd7f22e403648880b248a494555c44c4c13667ee2fe"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_core/layer0_color.h",
+      "bytes": 4274,
+      "sha256": "914201a20e136e5eaed0259d8d8f4a7e5817382f59c0572f0f23e4069cf6491d"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_core/layer0_color_neon.c",
+      "bytes": 20746,
+      "sha256": "971166884a938ff29fcc4c488ca63841894bf73de1b4ef76cc67265a8eb8f83b"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_core/lut_runtime.c",
+      "bytes": 45434,
+      "sha256": "231ad62d4d7e850ef416191c442a31f24d45963d9eac87aadb958f9fde851d88"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_core/lut_runtime.h",
+      "bytes": 2406,
+      "sha256": "e90948dd21734660e093b34055e16cc129b3f634d4e07a4ab3ae716b716ee9af"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_core/neon_sentinel.c",
+      "bytes": 5453,
+      "sha256": "7d7c43d4d38f5560d10cd1fc91745345ae9d806d17cf75968f5dd2112ee94d0e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_core/neon_sentinel.h",
+      "bytes": 6583,
+      "sha256": "46d9b1b0c11dbfb056a41ae86f89952fb9cc4a57f81a7bfa0d74c764b947ff11"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_core/photo_flight.c",
+      "bytes": 23965,
+      "sha256": "26e7efef3629af9a19afdd05e488b7f1f28ffe05ee9b17cbd6f4ffb12926051b"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_core/photo_flight.h",
+      "bytes": 3358,
+      "sha256": "f241898003519075ed3d7300ebdeb5c5fbe7d5df8ec5c356d51f998790ea630c"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_core/run_lut_core_tests.sh",
+      "bytes": 6851,
+      "sha256": "d4f6e4312d238681bafe2c7f0abea8960c0e9c3259b9e29abf1cad95e9175aaa"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_core/smp.c",
+      "bytes": 35274,
+      "sha256": "229f6ae2b84abb1cb42ae310e91e6f0b0a9e190c4f4cfd416cab5a0d573e4104"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_core/smp.h",
+      "bytes": 4032,
+      "sha256": "59580d3a2bfbb3623614761bcb350ea01c9451d53571d89d979d5ecbe5512334"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_core/test_lut_core_host.c",
+      "bytes": 119448,
+      "sha256": "c3bc008415de0f9e037c98267e7e48bd026a2c2dbbfcad7efe3d5f69ff7585c6"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_core/v71r7_lut_abi.h",
+      "bytes": 31772,
+      "sha256": "8f7bcbd2f9980134b181025468495a3e46bdea31f8faed91c352fb2dd0640a7d"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_menu/gen_photo_menu_tables.py",
+      "bytes": 30291,
+      "sha256": "e065d9a6cbd11b0cdfd6089f5ba923c92ad0d53409d0aac5aa7e123c0a9e9db9"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_menu/photo_catalog.c",
+      "bytes": 9121,
+      "sha256": "490f79d1ea283657bf62f353c2259e93872d14a80cf06287ce10baadba138496"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_menu/photo_journal.c",
+      "bytes": 11107,
+      "sha256": "e26b5d7861e76568531345ef202126663464f64db2e3ebafd222353bf39a1a2b"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_menu/photo_menu.h",
+      "bytes": 18924,
+      "sha256": "873654ebae34f36ab97727120a2f4f5dda9f0d3f2b568c9d3c6e259962217a7a"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_menu/photo_menu_ro_tables.c",
+      "bytes": 31497,
+      "sha256": "f59cc953a7c820a1b575d9e64ed20765a6a0ed7b02393783a7e36e203854334a"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_menu/photo_menu_tables.json",
+      "bytes": 4753,
+      "sha256": "b9fae5b7f9294ba29b5a61cb262e89a77eae9aa30ad9963cdf51e8718c3bebbe"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_menu/photo_ui.c",
+      "bytes": 41442,
+      "sha256": "013e4a88e4a15c27d81ae0de542a08d8699a978556a10b856a05ff401418e00d"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_menu/photo_worker.c",
+      "bytes": 65973,
+      "sha256": "0015bb9940d6c811ea17f581ef749467aad3319833757c355afa7da4f8a33bcf"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_menu/run_photo_menu_tests.sh",
+      "bytes": 5257,
+      "sha256": "d7741d970602760de376f173d7f38f6dfcc93d89f4987e08e27af80ccd75a322"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_menu/test_photo_menu_host.c",
+      "bytes": 73776,
+      "sha256": "985d63f9b3fd029422289e05c0d72723999662f2a98c970ed88b5bd753bb9677"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_preview/layer0_provider.c",
+      "bytes": 214486,
+      "sha256": "0e820b068474113a21dcbdb696b664e55bc9d75ba12dffd65932dae69ba2cd36"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_preview/layer0_provider.h",
+      "bytes": 15942,
+      "sha256": "76c5538f34621ff884536d437f70b2568c9a997feb86ccefc2a373ddda1b6167"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_preview/lut_hooks.S",
+      "bytes": 2899,
+      "sha256": "04cbb67711fb325804e2900ce48369ac0396cdadf07176766aee04eaac8f16a0"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_preview/photo_workspace.c",
+      "bytes": 18249,
+      "sha256": "1c73a8af9b78b1f5e13458509f026ecd6ed0fe777c19b7b0e5f220d432e26208"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_preview/photo_workspace.h",
+      "bytes": 5154,
+      "sha256": "151280b6a29650dcdd0bc79adf34cdf36474bb3115e94ebfb5d74e15da56d49a"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_preview/run_layer0_tests.sh",
+      "bytes": 5297,
+      "sha256": "532e022dc2bf0b845913afb6fcb0a6f0b0469b006660476055fc8d35ea0beeac"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_preview/test_layer0_host.c",
+      "bytes": 331030,
+      "sha256": "c07d96fa9123d095e38777588abf8c7f0c183e1e98ebc28bab14e5fee72bbacb"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/neon_scale/live_scale_neon.c",
+      "bytes": 88527,
+      "sha256": "87aa3a1efcd0bf4b4a012ed6508cc188296053f90fe654f887df7e11ddace56b"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/neon_scale/live_scale_neon.h",
+      "bytes": 3725,
+      "sha256": "be8023e6708b5eae8d2c902095fce55c7f6645234003c3400be9710e2bc43605"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/neon_scale/test_v71r4_exhaustive.c",
+      "bytes": 21492,
+      "sha256": "da9096fd8198416ce47e4aa699e2b6969288e75ea7e9405b14855033efb48d2c"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/neon_scale/v71r4-grain-bench-receipt.json",
+      "bytes": 9854,
+      "sha256": "2be28a46e132b27bc7b0c6b83a2029dc3e474cd300e741e37fa443226f7a80c3"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/neon_scale/verify_v71r4_grain_bench.py",
+      "bytes": 33522,
+      "sha256": "41ad3874584a4a1f03466c2e1182acafa837b7813e702d137b74456ed7284e58"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/nf_ptp/test_nf_ptp_host.c",
+      "bytes": 10154,
+      "sha256": "dfe83c564628a7e384a65e6ec60867b370ef8c94740814f519c0d940874d5c6a"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/nf_ptp/z8_nf_ptp.c",
+      "bytes": 30211,
+      "sha256": "b4115580c4d9ef83b45b39cd2e30c66ca47dbde4e1c84ae4cad098c5f74327e9"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/nf_ptp/z8_nf_ptp.h",
+      "bytes": 6155,
+      "sha256": "9c85bbbb931cf86b31cd7d0e73ffb79bb8bd99c57c27ce79bb45f3cbacae71d8"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/nf_ptp/z8_nf_ptp_trampoline.S",
+      "bytes": 1423,
+      "sha256": "58bd0af349c740cda786ce5e03925dde56bd08855cc7e9abe52fb430f34e0bd5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra.h",
+      "bytes": 4109,
+      "sha256": "d7113bdacb270d0045cd33837130a860bd81150b0df9da79fd82b47c23e70d03"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_accounting.h",
+      "bytes": 3565,
+      "sha256": "e963fb6aa7298910e4f8cdd11db314138b979ba01df7df43432de4150ec8cb88"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_accounting_sdk.h",
+      "bytes": 347,
+      "sha256": "3cf504f021f456f0a1763a46b7dc2d6c106ee948b8cebf6f29b267ad2fb72c0c"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_accounting_service.h",
+      "bytes": 743,
+      "sha256": "1fe7120983247cfafe2635bb34b6c56a7e2f1ace6f05deaa43ae38260edae128"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_allocation_observer.h",
+      "bytes": 1267,
+      "sha256": "f2c29b5ecf654820e3495bbfefdc54ad86c5e18b59be5e76432cb23fb95b0812"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_api.h",
+      "bytes": 248,
+      "sha256": "1f596e167cd446ecec20e4571814db7806e9448d60d07a647e72ae615c1fc0a7"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_binding_store.h",
+      "bytes": 3274,
+      "sha256": "70934f5a855e8be722a392a5c86216b13e0f3c8478807b7c141c329f7085aaff"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_bus_sdk.h",
+      "bytes": 2636,
+      "sha256": "dfb456d4c6a42ab7f52ef1499362aa00f040e4ab86828b5553ff94a9b1ffdf07"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_c110_capture.h",
+      "bytes": 892,
+      "sha256": "1467a27e485df323daff57587074c66882b0351dd484e211c8381881836c1d39"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_c110_capture_hooks.h",
+      "bytes": 2381,
+      "sha256": "276bdc5ea02c1d92c8110aa27d1b1bf20324fae0ef115efda643a92c90982ddc"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_c110_capture_menu.h",
+      "bytes": 2444,
+      "sha256": "b4d481f7012dd4853054a96279d85b7ccfdf949d4326bd4f2cd4fcfc689b6e1f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_c110_capture_quick.h",
+      "bytes": 1663,
+      "sha256": "acde982a4eb2095320764e786d5c7d181fb825a3f88f47772ee9dc32716d89aa"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_c110_demo.h",
+      "bytes": 1379,
+      "sha256": "76b4e962ba9e4dc1ebb0a4f1d145c2313de23f6504f1c4aca0b30136a5bbe0f5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_c110_display.h",
+      "bytes": 1387,
+      "sha256": "89f5d70046b42d09c7442e168e15967f6655928d2cfc20698913a7c86feea95e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_c110_observation.h",
+      "bytes": 709,
+      "sha256": "39a9646563d38bfe6d9c0393443e6b3231f7d5a46519f40f54146e48bfb079e8"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_c110_panic.h",
+      "bytes": 234,
+      "sha256": "500743db071c820c1fc1806f2c0420fc32185d3b78aea620d4a18b0817ea52cd"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_c110_rtos.h",
+      "bytes": 1014,
+      "sha256": "20bdab54f1c151ba30343ec2d9ee1e27ed9ca921e0e0bf0aa38cdbd195b1ce2d"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_c110_scene.h",
+      "bytes": 527,
+      "sha256": "d0821072d437736bb70f1fa6536befd06c57fe92ee134fb56c12b074113bc9f5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_c110_services.h",
+      "bytes": 1260,
+      "sha256": "12a2af85638031c678dc735518756a90401cc532942eb3fc50047ceb6a977cd1"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_c110_startup.h",
+      "bytes": 1112,
+      "sha256": "70fc26055a1159ca3fc6bcc60f8bfe0834d91dd04ea31c1621114c77af4e3120"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_c110_usb.h",
+      "bytes": 386,
+      "sha256": "f245fb2ca13108e6ae6a58e6264485a8838d71fd64d29168a21f208c68f89505"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_canvas.h",
+      "bytes": 4925,
+      "sha256": "22140f7b59cb4c5e25628a9e217ab55a0dbb6c1cd46633a5364db81f09a30efe"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_capacity.h",
+      "bytes": 3711,
+      "sha256": "a0da52fa856ef4bac912d5b3a905564bdebeef87a3379dfbc51aeb28b6186929"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_capture.h",
+      "bytes": 1336,
+      "sha256": "7d6341dc945fd70764ed8df4dbb720e5ca1576ec6c0a236189df9d5633fa55c6"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_capture_service.h",
+      "bytes": 894,
+      "sha256": "c74bf4c927c914226b612291f141823595b3fe2592a74af42476bd973fa85ae7"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_critical.h",
+      "bytes": 1364,
+      "sha256": "2034b5dbba2a500847cf0ba75246a5257654152c897497a594173d468740ae00"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_critical_sdk.h",
+      "bytes": 656,
+      "sha256": "19f3065a10e10d4bac0e74a3fb8118b54abcf6e73e059bee78d0fddd9621d461"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_debug.h",
+      "bytes": 1757,
+      "sha256": "984d5856e59c32794691a953d56979d27efa9e4694a334726bc441a058311fd5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_demo.h",
+      "bytes": 1133,
+      "sha256": "49ea942ed2778aa85d18d69068f8dae0a39c5c87d83d9ff7453f9d27e3dc06ed"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_document_sdk.h",
+      "bytes": 1492,
+      "sha256": "a0189b4a8066e0c2c0563123d715c84258431daee4e9e3eae6d38da894864057"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_events.h",
+      "bytes": 1683,
+      "sha256": "d16a533dc1f27a616643b660271d3f3c9f8577e1d54886d183ecf8358a418181"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_events_sdk.h",
+      "bytes": 436,
+      "sha256": "4402cd3810212667414407dace9ed7afb19cde6fa01a81e42900607995bb98e5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_exec.h",
+      "bytes": 2956,
+      "sha256": "cb9fedd711a5df483e4c2f62fbabbd7f68d34789287d804a72cf4f2c831967f2"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_exfat.h",
+      "bytes": 1519,
+      "sha256": "71d0817911ec59d517c7dd43747bee74d662ffdcca74aaa517c6f0531174da12"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_extension_services.h",
+      "bytes": 3449,
+      "sha256": "0246f1a1a7e20bcc0ecc185f13f285da064ae8ba5b686194b8a60c504efec86f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_fault_test.h",
+      "bytes": 339,
+      "sha256": "c2f1582b2be974736a9100e6a44ff5150e404e42c2fdedfbe444eb4d8484f3a0"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_file_card.h",
+      "bytes": 1014,
+      "sha256": "932fc976b39179c5081f9792b35e48f05560bb328e33372ff2574069cd7363ac"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_file_observer.h",
+      "bytes": 1065,
+      "sha256": "656c048148258806254e0b89149e6e62d90047c89ebce23234d3533898110ba4"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_file_sdk.h",
+      "bytes": 781,
+      "sha256": "e1716a2c41ca46911465d5d7e6352cd13373a0031333ea3568dad01fe7337853"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_hooks.h",
+      "bytes": 4033,
+      "sha256": "2c06613ca79077339f7d5df88c4dac274d01d6427136247db8c1699ae2586314"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_interrupt.h",
+      "bytes": 680,
+      "sha256": "321174bb69c145c99355fce250369388823e0549b41f5b2c409851144cc908d1"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_irq.h",
+      "bytes": 3086,
+      "sha256": "1ea985818256142af8f8607fadb81f881b58bf43fa7158cac574769f0d692da3"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_jobs.h",
+      "bytes": 2956,
+      "sha256": "fbb0dcf715dcecc02d80dd8dc064e0afcb713d5c8dc47e13373e51e0ef523e85"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_load_sequence.h",
+      "bytes": 909,
+      "sha256": "df240e9c3a6e3dbf18c0eb1ae0c14eaeb4e69b3589b4541315b5d2e6613d31de"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_loader.h",
+      "bytes": 2005,
+      "sha256": "1edd453528c126b75eaff182c321244fede097e148cb64c9528122ddae882371"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_lzss.h",
+      "bytes": 610,
+      "sha256": "a255c744e6bea5925eef43cec27b3084cedc8a9e3b42519bc4aa1b718a38380c"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_machine.h",
+      "bytes": 841,
+      "sha256": "539904686f3962a0afbea449a4206047a026214667150ba3d6bda8bc3eee9f84"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_mapping.h",
+      "bytes": 3565,
+      "sha256": "09d791d179b2852a90cc959701517a94e89d5068ba060a31e467762bbad9839f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_mapping_sdk.h",
+      "bytes": 966,
+      "sha256": "139853fd89f65901df6cca3c0f97668047a705a55d3116c4707815ccf7392df6"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_memory.h",
+      "bytes": 779,
+      "sha256": "88d25accb11aa9830da59fb55d2a5e9e2052aee570bdb445ee213d61dcb23910"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_mmu_context.h",
+      "bytes": 1513,
+      "sha256": "25e31442353418fa5a37317682455b0620c5e9be0f6cf54c2f9d4b8aaedfe4fe"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_mmu_sdk.h",
+      "bytes": 4844,
+      "sha256": "8cf362b3f71f136b4bed88dc1cef6fee0178c8fc66c4586ac1c115da24546cd9"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_module.h",
+      "bytes": 3564,
+      "sha256": "3087802fe797467c91d67bf4cdaff58ae06aee79ce0ba159f0cbf48a113519e5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_module_bus.h",
+      "bytes": 2576,
+      "sha256": "7c580ef5884457724f7a5de502d18abce9516913354c1ec09fbffcc29783650b"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_module_index.h",
+      "bytes": 1552,
+      "sha256": "bef2e1998303ba3ec12b6a42de6bdfa6e83786d7ea7300e6b0e6e724c499b65e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_module_load_buffer.h",
+      "bytes": 1248,
+      "sha256": "b03b3188a2493587d2f07d6714e70ba36e2f4389c02967ec8c62873062ed447e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_module_manager.h",
+      "bytes": 2964,
+      "sha256": "0a7835079610f8ef6f1377b8b295b02cfe8a344c1093115fa677795f5ae09308"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_mutex_sdk.h",
+      "bytes": 2160,
+      "sha256": "f97fcf2c4812a2535c2e3d7b60fb3e595702b03ee4df71a7e9df27aa07d55b12"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_native_apps.h",
+      "bytes": 4004,
+      "sha256": "56ed587d519951725a9d017c87477ad279d4904d5439fbd2974c9def66f19fef"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_native_call.h",
+      "bytes": 932,
+      "sha256": "ced7812cb3c4f5f5037069706e0f5fead97865b66e1386409934b1d70a876b5f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_native_context.h",
+      "bytes": 1078,
+      "sha256": "c6cc9148dc53ac056355e0f105beeaea2f54a0b29b8659fa2c4681a9c67c7e6c"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_native_display.h",
+      "bytes": 4528,
+      "sha256": "47e7bac4dc36af4b6e365900f1cb5425ac9a5650041117fda6fd5a84a1906ee9"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_native_editor.h",
+      "bytes": 3137,
+      "sha256": "ace14c79f00e97e133f7c52bb6da417a55d5b6ecf75e668d807eda0ce6a6c128"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_native_font.h",
+      "bytes": 2313,
+      "sha256": "20cc84cb5dfe7bb0d5a266717e8ad7c03be10b8444d8566011fa3e0849550695"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_native_linux.h",
+      "bytes": 1904,
+      "sha256": "e2d1c2e281137b823e84d2b29e36cb98491e441cb2601ffeb4f7ad5efba0c499"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_native_mapping.h",
+      "bytes": 444,
+      "sha256": "2e22ae35d92894ae59ced5c9090a689658ea6d0d16ed806a5d6c1eab644cbf3d"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_native_menu.h",
+      "bytes": 4828,
+      "sha256": "776ba744de6e9b058b3ff449364110a6767cc95a51a8d314daa29c5a668c2bca"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_native_modules.h",
+      "bytes": 908,
+      "sha256": "9cf8de7e3c65ce2bb9dda6767cfc4058ad6004fd1a0b3e882dd275d942491708"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_native_namespace.h",
+      "bytes": 621,
+      "sha256": "91e9b3bd75852b95fca9082ce9870bbf18d63d3d413fdfb76e43422bc0866aaf"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_native_panic.h",
+      "bytes": 1345,
+      "sha256": "6f7bb39d83e19427316e2043da691d9dbca758106fc6b9566b4e095f1179ddab"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_native_ptp.h",
+      "bytes": 1828,
+      "sha256": "cab699915115c698c1450e5b1d06906c7e6ebce3f4dab1344b774e0db5fe9787"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_native_rtos.h",
+      "bytes": 1824,
+      "sha256": "e476ee4f518dc55bde304ed086ac184a6094c0e3aced61b5a465c5b94bc5404f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_native_scene.h",
+      "bytes": 1165,
+      "sha256": "eab73b05d25bb68e60be682720e0316c8923cac3d32dabe93f620c52c2107c44"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_native_text.h",
+      "bytes": 677,
+      "sha256": "facb7e5b6867c785202cb25e473f32333d7153b63de7387020a480f68c4adb4d"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_native_title.h",
+      "bytes": 577,
+      "sha256": "14ba5f16401eeea435efcf6c54223965723b31c0b0fdc49f7d46e3532c4916ce"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_native_ui.h",
+      "bytes": 11583,
+      "sha256": "65510aaf2cb97e9cf5649a60702d9760dcdc477cb7778c25c956bf6fb5432b64"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_native_ui_callbacks.h",
+      "bytes": 995,
+      "sha256": "37cd69d97e8835fc653fe43468abe756777812a2ed749fcd1457eed123c99c83"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_native_ui_dispatch.h",
+      "bytes": 3073,
+      "sha256": "9c7385edc4deacb508988a11033ddaeff194fda4da284a669e3df1fbdc4a3e4c"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_native_ui_editor.h",
+      "bytes": 1241,
+      "sha256": "b52fca1c262324a6614c229b4eefe4ff172a8d78592b86608f3b247e143e3794"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_native_ui_pager.h",
+      "bytes": 2468,
+      "sha256": "a89918f7dd2a7bee687b6f30be5b5ee073f3525caeccb9ab0ba6621b840b4bbf"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_native_ui_reader.h",
+      "bytes": 1216,
+      "sha256": "f538f6e2acca0fae2efed696a4bbd0b7f1d7d828002594e5b30cdb79b5d48bc3"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_native_visibility.h",
+      "bytes": 1751,
+      "sha256": "53f5befcc09623c85e9838aa495f7a2e1dc90d69ee1bb905c5c0de76dd0101e7"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_nef_metadata.h",
+      "bytes": 722,
+      "sha256": "a1d9dacb09a848ae6e196b693a5b1c218280267a7340044b6b92d72932de54e0"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_nvme.h",
+      "bytes": 1251,
+      "sha256": "2a3947ba1ad2bc046e4d83f5e71eda8cc5c34606ce171e2c66f2685943ffc997"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_observation.h",
+      "bytes": 1647,
+      "sha256": "9474a2b04d85a20bee70293176a6cb8de1df8866db34b7db68510b95615f60f8"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_overlay.h",
+      "bytes": 5425,
+      "sha256": "8c2d63deb8a245c02ed3495e3ea674d8ab094c6fe3a7ec7bd7b9826539e925ac"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_overlay_bulk.h",
+      "bytes": 1275,
+      "sha256": "29b86b4f3ff80a1eb8869282bc7f3331846c218c5411a1617130982911bb41ed"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_panic.h",
+      "bytes": 844,
+      "sha256": "9b7c097e68a43af160bbae21b3cb49a0059d6b6b4d3992c6a0e48da2fce4e159"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_platform.h",
+      "bytes": 18479,
+      "sha256": "ba82582ea4e0e0f908daa2094160b433b1e30fa3dd6a756682d790428f4a0025"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_platform_native.h",
+      "bytes": 866,
+      "sha256": "be62ceb61d65b73ed7ca7713facaaf1c17c7da4fe8476ef454c390f7c436b994"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_plugin_menu.h",
+      "bytes": 417,
+      "sha256": "455ea53220552565aafd7ea6df75c5f8005de0cab0d47c464a467b1ffa7a5a4e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_ptp.h",
+      "bytes": 3738,
+      "sha256": "f1eb3b317ae4a91633d091e2d908c2626b0876260875d6fc0521146afe55cb39"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_records.h",
+      "bytes": 593,
+      "sha256": "40d95cdc39000d0ecc5a77deca5388454b9c9f521e3b81ecece02fc6eea53526"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_resources.h",
+      "bytes": 2154,
+      "sha256": "e8441e5ebfc9b328f3a9c889281b9c5a82cb42f31aa086cc4131546037087ab2"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_runtime_accounts.h",
+      "bytes": 992,
+      "sha256": "39bc6f986c8383c4381cbc076e678724ec9d8839aca611e6a289d35124b73455"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_scene.h",
+      "bytes": 2799,
+      "sha256": "0c304ce07c580d47f3761d856e84e95c8948f4d86d9e28bd7bcfdb2201a7b99a"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_scene_sdk.h",
+      "bytes": 2365,
+      "sha256": "e9047ff936c8149cb086cd3f1d7c912cfc39e2af9d866484e249a0065dfafdb8"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_schedule.h",
+      "bytes": 1241,
+      "sha256": "4dbe5d007a9d68cc9382d2a82e7250acd5ca0412a29fa0d013da66d9ff44d1f8"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_sdk.h",
+      "bytes": 9281,
+      "sha256": "4a3d3112de7e32d2a8a68f5c0d99ad1ba57b4f81c76c484b0266c861c10bbb8f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_semaphore_sdk.h",
+      "bytes": 2116,
+      "sha256": "432ae1c33d2d8cc83dc137c494e717c22a0708c01aaeb2d95e4485a55c58db44"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_services.h",
+      "bytes": 6856,
+      "sha256": "8e3b564955ef84e4d7d2c49ed2bda33382dcaf086bc59947066caeada5445059"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_settings.h",
+      "bytes": 2158,
+      "sha256": "3de0599a452335e0945c459dec979971d382907b997f2d9ca930719fc6eb1413"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_sha256.h",
+      "bytes": 420,
+      "sha256": "41a3ee225d05934526304f18adad32bc0e70dd4c902ce85391bf4d1401d54d41"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_shared_accounts.h",
+      "bytes": 994,
+      "sha256": "dbf9a284eab7486b03c7795dfe4a48277f49c715c5ba0f66950b3ab59fb3dce1"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_simd.h",
+      "bytes": 2676,
+      "sha256": "5dd6b001daaf036e3a0fc41b99e62d1b7f642f82ecf81aba52582bf345322ee3"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_slot_pool.h",
+      "bytes": 1461,
+      "sha256": "1fb25a88f575440ec03290b9b2d0220ce0815e169856beb626cd6a29e65c6a52"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_startup.h",
+      "bytes": 1659,
+      "sha256": "4e252850216636010c90b9e361236098d0148145d15cb29b23da9b23b8f8b85e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_startup_files.h",
+      "bytes": 916,
+      "sha256": "28ac2e28e7e0d760571096c1b59c6e8fc6c72169c151c6be854ce3087c490b67"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_startup_service.h",
+      "bytes": 1120,
+      "sha256": "842d16bbee81011c14035175c03951b642aaa80f38e2bb6a6f9a9c36f044f5be"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_tasks.h",
+      "bytes": 2486,
+      "sha256": "60d743be50db352cd403b3774ec34ae60fd0783e70b77fcfb72d8c0449bd190e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_tasks_sdk.h",
+      "bytes": 819,
+      "sha256": "4b92360501437f80fac43bc6ad5049df9ea50bd3b43ea3cf824528855ee75439"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_text.h",
+      "bytes": 1389,
+      "sha256": "55f6f14261c7db7519c41dd90dfe4bb48299bd69dde7805f97d76bd34e0f0e7b"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_text_fit.h",
+      "bytes": 486,
+      "sha256": "b5f775bfdfbd54269daa67465fece546c2404d29961277da5db270338f9fe4d5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_text_page.h",
+      "bytes": 684,
+      "sha256": "bf5eeb97c82f91cb73c3b65ae16e5010e43616397261a04c3d99efb4ad2b54f9"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_text_regions.h",
+      "bytes": 1419,
+      "sha256": "3ae0db410f362b4b6111ad76717cb42f28e6e9ab7feb87a1d39808ecd807c8d5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_transfers.h",
+      "bytes": 1990,
+      "sha256": "44e8360e8a6596fe65c5a74609b32d61ae839ca7c512927c319919ebcf713ebf"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_translation.h",
+      "bytes": 731,
+      "sha256": "2e185da44eabfb118f3e9c367f4ab9b517d8b328a328fea6aaa59679d31a0bd4"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_ui_document.h",
+      "bytes": 1317,
+      "sha256": "0a10c61e915ba63b813014463001eb03677509f528cd282d0abdc9fd9df1f1ad"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_usb.h",
+      "bytes": 1479,
+      "sha256": "0338d72d42e9acca2b042043856590c6f10c48c98ae0e62aaa0de751cf8772f7"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_video_configuration.h",
+      "bytes": 1856,
+      "sha256": "c177d6937a88fbe937aa8cb0484214e8bca4577b0763be7989b6ca0c05fa4d6f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_video_sdk.h",
+      "bytes": 2066,
+      "sha256": "008ad500e1613492adcc36af4080d4f3341c8be08d94298017644e4948060bee"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_video_service.h",
+      "bytes": 1866,
+      "sha256": "62831e0977c55e5ed96a3bdb4104f8eeb5a110092ebb7e150bd995b644bf1119"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_worker_pace.h",
+      "bytes": 988,
+      "sha256": "37e5f398ca4a183588d79f1a31c8cb318924f6b502dbe624ef829bf14fdaa3ab"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/core-include/fenestra_worker_wait.h",
+      "bytes": 1883,
+      "sha256": "31d528355f034a0fd9697c6c3630f8cb363db1dd92762dd88adfc1a951a7e1d8"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/fx_registry.h",
+      "bytes": 3929,
+      "sha256": "86b91dbba6e12a0bdfdad3fc58a6edc38ebb4d1950b9dac179ccc63e34dfb4ac"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/global_output.h",
+      "bytes": 3794,
+      "sha256": "fbb08e0836f764d06b9a2a65f8fa8827b19287b03ffbbdca8c9495829a6a9902"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/hooks.S",
+      "bytes": 1619,
+      "sha256": "6c723cbd59ff64dea0856a4a088403d534b2d1ed56ed9ae4a511053e930ffc8c"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/icon32_alpha.h",
+      "bytes": 11299,
+      "sha256": "3c101766f6f35cc70d02248998ff16d87b190ce14c7199bb8d3997f1225ac98b"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/icon32_layout.h",
+      "bytes": 2468,
+      "sha256": "b61040036aa10116cf30df9f8569c97c7daa703123a4497e4c8247ea24b00074"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/icon32_pb.h",
+      "bytes": 8139,
+      "sha256": "61ec792a1e2d64427728ea59d7a5fb47e4cffad873d103a936feb7b19630c330"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/live_badge.h",
+      "bytes": 11818,
+      "sha256": "d53ba1869b15f125c32935471b363cabf9e2b4a85ddfc314d512f63a60daa8b5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/native_profile.c",
+      "bytes": 3026,
+      "sha256": "a7cd5b6485297fe3b29c867022b5b815c0fa5c48475a357e7f6a310936a2f4ac"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/native_sync.c",
+      "bytes": 12864,
+      "sha256": "e12e86f80e61d4c1c34d6ad8569d9b9b329258f3d4cd3f26836bc4820117608b"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/native_sync.h",
+      "bytes": 2285,
+      "sha256": "7212a56c26b4fe5da41ed70116d5e07aadcc48b33c7b5a4c1dfba0e763358b51"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/native_ui.c",
+      "bytes": 24706,
+      "sha256": "f762dc11cad143a05c3f232fea8746b7fef81e68458cff907d4fe5ac677c8ccc"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/native_ui.h",
+      "bytes": 1523,
+      "sha256": "a9b890c31ea9e739cbe62dded82a0619c1225c8d8533522c4db58df9390cce86"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/preview.c",
+      "bytes": 123,
+      "sha256": "c70db4acbc62af1397ae22d947270c6f6b97e2e206a81d16a352cd339dcee12e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/preview.h",
+      "bytes": 2474,
+      "sha256": "6443f636a77ba253bb9db3f57c19a9f7c9f2915ce5f3832ace7795b0b5c6c0a3"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/preview_writer.c",
+      "bytes": 116,
+      "sha256": "a3852aae9efb055a77205119654d90a915d7fb1a4367744df0293c233884ae63"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/preview_writer.h",
+      "bytes": 1198,
+      "sha256": "bb71025d8ea766d6a849fa9a89e5edd8592331ebf2fa50f476396087f0925dcf"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/runtime.c",
+      "bytes": 35965,
+      "sha256": "0de0a42418812a88656ba708441f9f545e8e50aa016f38f7db4ce676615ccb74"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/runtime.h",
+      "bytes": 4052,
+      "sha256": "27179846100b4e438104eadbed3ea3388a3ad812a006ace931c4cc1f52125bcc"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/settings.c",
+      "bytes": 4928,
+      "sha256": "fa8a411632d1809ab751eca194d88a0f1e76f7d5e3988eb02bd86f759d712760"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/settings.h",
+      "bytes": 1211,
+      "sha256": "070a579a94d9e76dc8aae5011cb2615ddd14f6b07541a0191751a1e56610a3a5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/sync.c",
+      "bytes": 7389,
+      "sha256": "7d4b75992c735af1310c9ba58b7fcca73ec906091a0af96a2b39fe0ddd59bf1b"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/sync.h",
+      "bytes": 3551,
+      "sha256": "a85ff516e1cc0c382aac8498486cecdba46544cd9d70abe211e57c637da68a29"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/test_native_restore.c",
+      "bytes": 5623,
+      "sha256": "e15ebc0f5e623c88157a1550903428750597cda88304a00f35215bd3c317aa18"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/test_ui.c",
+      "bytes": 3532,
+      "sha256": "bbd61ea1f159faebab48750e4737223da293a44aefc9f336f052297aa641ea56"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/tests/test_driver_round2.py",
+      "bytes": 5264,
+      "sha256": "1ead0d1980ecd1d8f72971448fc1357eb5abdbb5f6de0788850ede3a12346a01"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/tests/test_driver_sequence.py",
+      "bytes": 1978,
+      "sha256": "bcaef4477ba9ec9b485d4fb5cc6c8d0194a32fffef68ceac2c2c6a7e55b0d8c2"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/tests/test_driver_snapshot.py",
+      "bytes": 1817,
+      "sha256": "ee98827d0877770dd3a90be99d6fd98520cb68baf8ad4e258bb080ee184e4213"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/tests/test_pb_v71r5_unicorn.py",
+      "bytes": 30927,
+      "sha256": "a69ba650b071bf73687ea9b2e0b8fef842d160c903e5a66f946ab7ab31b11458"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/tests/test_preview_sync.c",
+      "bytes": 13496,
+      "sha256": "33f5b3613e6f25879149476d23eac1577824ce010ab18079c208c77a4002341f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/tests/test_preview_sync.sh",
+      "bytes": 908,
+      "sha256": "47234f4b8c96cc9de40da08192d6a39f678b7bf2751d20ace37bb2382a8c668e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/tests/test_preview_sync_native.c",
+      "bytes": 11277,
+      "sha256": "d1304ffaa6fa50980f5aee3a373f43250a0d32376578699719534e415ea2abc4"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/tests/test_settings.c",
+      "bytes": 3020,
+      "sha256": "e4e0a77a52801d09084ccc3816a4af6a999a43634fb7fabeaf7475a497789b8e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/tests/test_settings.sh",
+      "bytes": 761,
+      "sha256": "45b2e8907a4a3122a50f6828c2970672f8b62a4a6650604b053c720858df6dfa"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/ui.c",
+      "bytes": 5208,
+      "sha256": "13c57b097884e4763a10bb9e488c9f0edd08e9b732b8dc7548a7f91890e559f8"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/pb-fix37/ui.h",
+      "bytes": 1180,
+      "sha256": "19fa33ccd7275e691e7d2fc32951eee26ff36792ae54bdb3d366eb76b2c6b2b3"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/PROMPT.md",
+      "bytes": 4221,
+      "sha256": "e481cde2fbbb5880892fcc2dbc223ee09f90af2ed3ee887e968cd2538f090e07"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/REPORT.md",
+      "bytes": 17435,
+      "sha256": "2f8b5c11ae8f6aab62441437a6ec24b56263036a70774ce0cf9b7e1ba7f18319"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/RESUME-1.md",
+      "bytes": 1566,
+      "sha256": "8f94df7013e1674240929e978cf6edf9402724fecb3c528833ca9b3ece37e4fc"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/analyze_v4.py",
+      "bytes": 4035,
+      "sha256": "eb391078534e4e0bd06164697f33cdbe77753649d4482e0bcc3f0fe39252055f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/audio/live_audio.c",
+      "bytes": 10421,
+      "sha256": "8ededba08c98f9af79a254a564ad38d4a5e5d07cfbdf3b9d5513566593881918"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/audio/live_audio.h",
+      "bytes": 5103,
+      "sha256": "5e28e2884278e867990f033890918916525631444449a76271099f3d99c3a31c"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/audio/live_audio_mov.c",
+      "bytes": 3974,
+      "sha256": "743db31bd598943a89faa7b9bc0f85b6cabf678b2e19a8c07b4ee5194d6244d6"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/audio/live_audio_native.c",
+      "bytes": 1457,
+      "sha256": "dfbf158ad9297fc6f640cd26d5ae27f9fec3da755488ba8346613e87afd84498"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/audio/live_audio_z8.c",
+      "bytes": 10315,
+      "sha256": "47d42ee46591ac882ac5f93899ef049695fb80d37ab347e9041d5e96c71a01f4"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/audio/live_audio_z8.h",
+      "bytes": 3529,
+      "sha256": "4cfec241c2e3b41ca1bf0502c12f16862c04c1b944decf6174cd81ebf8b49655"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/audio/live_shutter_z8.c",
+      "bytes": 15282,
+      "sha256": "aa2ced94e863fb8c954a58bb44a66c00a07469d69a8712d30f3052695dd4c96f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/audio/live_shutter_z8.h",
+      "bytes": 1076,
+      "sha256": "f455350f20a9fe536123922b45b19c68a0764a38b37fe2757cad3d52d6dad6c9"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/audit_v4.py",
+      "bytes": 2629,
+      "sha256": "3584b90b10dbf2d351a248ab0ae8b63873cdfa237e86b357ad64d1b647d64d05"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/batch-v4-retry.py",
+      "bytes": 2562,
+      "sha256": "0673f5998cec81722d8254ee45889db4accc9919f1dd47dab7ccac9a52e10ef7"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/batch-v4.py",
+      "bytes": 2561,
+      "sha256": "3e1ee2d2ec04ba6c958453174b408f7f9e4cec554b96717c5ecf31b0b1a69510"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/build.py",
+      "bytes": 7750,
+      "sha256": "73a3f2ef630376ee532ee525089b3fd5a1caba9402c7dd5b0ac862ee9f0f0273"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/capture/INTEGRATION.md",
+      "bytes": 4696,
+      "sha256": "0ab25eec2388f55f66dba8dee75442398cf895201720cad425bc760fe1f6ae2e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/capture/check.sh",
+      "bytes": 658,
+      "sha256": "def7b6540e847b3032608a6f38e57015aa4e7358d209dd123598f2d5abdc5426"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/capture/hook_test.py",
+      "bytes": 4774,
+      "sha256": "9502e23d84b5613e2258d4c7c313ed8674ac1e63eb8c540045ea2f1a6b847915"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/capture/live_alias.h",
+      "bytes": 2102,
+      "sha256": "9576a56d538983a45d1afc9b54f75ff58b7e1d355d546f3bb0e09078cde04c9f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/capture/live_capture.c",
+      "bytes": 7923,
+      "sha256": "973cd293542a84be35eef021953b913a02cde75f793318ace272224011176f75"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/capture/live_capture.h",
+      "bytes": 3168,
+      "sha256": "e363e1bdf07b64530fcd293cec054b3ec776dc666354a111147f54588ae2fa61"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/capture/live_scale_neon.c",
+      "bytes": 79949,
+      "sha256": "7df0386ba06b69a004d36d557db21e60bc208c7260cd8ea0b520abb4f749f055"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/capture/live_scale_neon.h",
+      "bytes": 3725,
+      "sha256": "be8023e6708b5eae8d2c902095fce55c7f6645234003c3400be9710e2bc43605"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/capture/live_stream.c",
+      "bytes": 106159,
+      "sha256": "aeedf13b8fbb26552eb78343814859d50980ae28e646854faf291107d2d3861d"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/capture/live_stream.h",
+      "bytes": 16869,
+      "sha256": "7950762b308792cb63425d6dd6634177c6ba481ba901603889ed4ab92935b456"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/capture/native_capture.c",
+      "bytes": 12462,
+      "sha256": "9547229e68e8499159104734f009ac98d02d106a2a916cfb87e09bceed972738"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/capture/native_capture.h",
+      "bytes": 1104,
+      "sha256": "51098d3cd05d882b4962b3bb9aee8854b80832291207c03e32a7a5bc42afcb3f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/capture/runtime-review.md",
+      "bytes": 2436,
+      "sha256": "5ede040fb6bc5af5e7e3d83011364fa0a5c5e64f85f719eefc493f804fb4a7c0"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/capture/test_capture.c",
+      "bytes": 3696,
+      "sha256": "a68a506402f6d92bcc7d9dbc29541633afc5dc118ba3b520ea7b5beb7ae38dca"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/capture/test_continuous_m2a.c",
+      "bytes": 122486,
+      "sha256": "31f653865aae2998464b0b646046048a8133178c9bd289bb27a3d22099aab5ca"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/capture/test_reduced.c",
+      "bytes": 593,
+      "sha256": "73d4acd960aefca6844fc728fbe5fdfc396bc6d74639b62381f4370ca05180f0"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/capture/test_stream.c",
+      "bytes": 5140,
+      "sha256": "7c5e48f93639832f7e91ae690d4020a288fb0130d23c510e882266f33a5326a8"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/capture/test_ticket_unicorn.py",
+      "bytes": 3140,
+      "sha256": "377003f34d0fc33758972cb07f72685fe020ec87b6bb616e48b099d2c97d96cb"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/capture/test_v2_hooks.py",
+      "bytes": 2790,
+      "sha256": "b4f621802ac6a176fde7f268b548b4a5de942ce8a59f2390075cdfaf1fe7420c"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/check-v4.sh",
+      "bytes": 1053,
+      "sha256": "d6a1938d73890dbc29ec995d9969681de459ad344f65ba1990432ef84bae0e42"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/FS-EXCLUSIVE.md",
+      "bytes": 3713,
+      "sha256": "60572c755a52ada143556ff8d7920a0be18715f8c5b9f1a5e2ea558fa4b50602"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/NOTES.md",
+      "bytes": 5097,
+      "sha256": "019c4f9b0a6cdaa04255bd23e4250364ac9180ba8757311fb98e7e74ae05b3db"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/au_ring.c",
+      "bytes": 5769,
+      "sha256": "2a2eb431e29151aa32bc80c004c4b83f539b9751440988af3c6a51a8af0047f4"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/au_ring.h",
+      "bytes": 2114,
+      "sha256": "8eabde3d0d15721474cee9f0f61d7798c3c4ce74cddb77594ae5fb9e873de411"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/audio_mov_test.c",
+      "bytes": 1963,
+      "sha256": "1cfaea43d1f294e429a6ef9bf3994e2c48bea9c9a61cc3d64c36239fe6d5ae88"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/build_and_test.sh",
+      "bytes": 2031,
+      "sha256": "7ea129482c5e39cc5dc3df08e974667915dbc53cb3c9ee2651bf012f7a433412"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/freestanding/assert.h",
+      "bytes": 28,
+      "sha256": "960d0f5a819068ebb5977e6dbdcdc6900ca4b054c800c62514b964bf11712674"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/freestanding/endian.h",
+      "bytes": 81,
+      "sha256": "27a6224374b8931986dd626467a489537cd4a7a353ff18671f66ab16766bd177"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/freestanding/stdio.h",
+      "bytes": 52,
+      "sha256": "ead58ae45d54be0028df137e2f1974a75ee66a237a650f88e1ea86c92220e9d9"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/freestanding/string.h",
+      "bytes": 184,
+      "sha256": "de12f521048a8e3e04a34dd086cd31832c71cdf86f1722eac35114d3821db9ff"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/hevc_test.c",
+      "bytes": 2951,
+      "sha256": "267a849981dad03f7bad006998eda92c98038b200a50a9ae276beb0f58852a19"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/host_test.c",
+      "bytes": 1811,
+      "sha256": "19727a6622d782acbdcbf99228b0d6f15bc9297c0b6bd17eabd99ebc478de84a"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/live_codec.h",
+      "bytes": 7085,
+      "sha256": "0d1a4631276ba5b975604aec82fc54885507b2b5121792964d92e731fae1a4f9"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/live_encoder.c",
+      "bytes": 3242,
+      "sha256": "1b45759198d6ba501eda65c231700328afc248a0eaf04de397fd92d593fd512f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/live_h264_idr.c",
+      "bytes": 10396,
+      "sha256": "fcde82bfbe3303682e35839116ab6c2501ace587ef594262ba7f86aed97a01a0"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/live_h264_idr.h",
+      "bytes": 1430,
+      "sha256": "ec28921ebe64feb7189f448ddb86ed6206525d1625a78fce54be0eb02174bc68"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/live_hevc.c",
+      "bytes": 9855,
+      "sha256": "5509a8278b65fdf982c5ab0b465af7ded068be667ba9cdf500c31e1391b68cd5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/live_hevc.h",
+      "bytes": 1515,
+      "sha256": "dd876426bed8029d2d1f44c77c2014fd0af8e10f19275d92a270a49e1da1a133"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/live_jpeg.c",
+      "bytes": 2818,
+      "sha256": "42d13bb98f585e03efca20e5bfc5b40f01e538bfa214eae4a63cafe56a9ef798"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/live_mov.c",
+      "bytes": 15570,
+      "sha256": "979136e6f866dbb78edf87744e2bb68352276eb1b66b3779161cdaec58468ac9"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/live_transaction.c",
+      "bytes": 20161,
+      "sha256": "1197f52a3644f2bc8a4f752277997808538cf1b94a42faef4a9adbeb0b18d55e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/live_transaction.h",
+      "bytes": 5907,
+      "sha256": "518b4a7f987603960e198da7dda03ac33cab6e1e00ce2ff24aaf828102543220"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/live_w5_mirror.h",
+      "bytes": 3949,
+      "sha256": "c2fabce3ae3ba175102b15ae96adf9cd8468130a7293b2b7dc21bc66099800c1"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/live_w5enc.c",
+      "bytes": 63017,
+      "sha256": "b145ba769d8513a582ed3244b10d9ed5959faa7f9652cd167f51a7be87be5d25"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/minih264e.h",
+      "bytes": 410421,
+      "sha256": "6df33ce8402b41320c5f75a1eab4197fe48130f58829aecd4d67a53b19a91fa9"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/native_adapter_test.py",
+      "bytes": 4123,
+      "sha256": "45e17ae1b89c8eece4d04c9eed22e95f6a50b43ae6b6365a9e7d2ed94c05c9d6"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/native_files.c",
+      "bytes": 4894,
+      "sha256": "f85521ec5b7dd13094032ce74080d25b3743752517284d8b919914b148c06ef2"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/native_files.h",
+      "bytes": 530,
+      "sha256": "8497221cd7820b30ced02ca8e327d29bda1c9f8f8f022c9f2059f428ca33b63e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/pair_journal.c",
+      "bytes": 14349,
+      "sha256": "e7a4e90de7b53df61e128b8926f9b28c8edf98ec7952b50ee833d8bfff24f845"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/pair_journal.h",
+      "bytes": 3375,
+      "sha256": "486191766a82ddd3e6ff83ac3545552e2a8fb7d9c20f2645d8362a0443e24b83"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/preview_reader.c",
+      "bytes": 11205,
+      "sha256": "82edbae22e273254971000be915474310b77df7c8b582faa33e7437757fc9a37"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/preview_reader.h",
+      "bytes": 2474,
+      "sha256": "6443f636a77ba253bb9db3f57c19a9f7c9f2915ce5f3832ace7795b0b5c6c0a3"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/preview_writer.c",
+      "bytes": 31961,
+      "sha256": "0aa46a1c6d77089bb9ab5da6d732bd8be596f541dc02b2f2e1db1e382b4263f8"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/preview_writer.h",
+      "bytes": 3849,
+      "sha256": "a97099d3eeed2c4a1d7f5d021d375164fcab0e07cf3ea5ce5e34039371eceea2"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/test_au_ring.c",
+      "bytes": 693,
+      "sha256": "496bb4915577911af7838b1ac92cc88318bb5601afb5d3076c451e9d166a7e16"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/test_paths.c",
+      "bytes": 882,
+      "sha256": "e56b8e6c7ea52fd474480f1d742e7f1735e93760343f5ec4774bce5c69d7e351"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/transaction_test.c",
+      "bytes": 5654,
+      "sha256": "3744d146e700d5bbf0710d7409957f50f408830a661e1824c1aa3d0f324e30b7"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/twin_test.c",
+      "bytes": 6602,
+      "sha256": "044403334810a1c134a755849f2ea88d5ec22fe3bfc08bf6c07748adbfe2ea84"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/verify_artifacts.py",
+      "bytes": 1889,
+      "sha256": "332cb07b17db373a63c052a14a900a463cb820bf7ecf13ca17c39dd5d5cac339"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/driver/card_export.py",
+      "bytes": 7640,
+      "sha256": "c291f8a5d9e9980b9cbe3b36cd375719930a99752cf84404f07364dd98409aa7"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/driver/diag-runtime-offsets.json",
+      "bytes": 339,
+      "sha256": "68a05ec3bd74929e9790baf9f8c67f44aeefaf56ee56ae6d80984f9f9505bd66"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/driver/exfat_put.py",
+      "bytes": 3670,
+      "sha256": "a1dacd2482465eea009c4f4ca6d410a22e073703cac314315afb385abf893ace"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/driver/pipe_transport.py",
+      "bytes": 2931,
+      "sha256": "7f84f091b15150ced8946e9ddbe90766ad87118c04a065e9b40532fb8283489c"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/driver/run_live.py",
+      "bytes": 20031,
+      "sha256": "f732bd8ce766a71c022f41c5c172f2233e69a2beadf40ec05085e117104cf476"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/driver/test_navigation.py",
+      "bytes": 5257,
+      "sha256": "384e28f6d97dd709c3e121d5a52ac2f5de1ff1141c1d0a0e2f6887c4d0a24d53"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/driver/z8_capture_resources.py",
+      "bytes": 13618,
+      "sha256": "912aa9397859bc7efe7bc11fae9cf5fe6ffc8355d58497cdc703f815c5d594a2"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/hangfix_hooks.json",
+      "bytes": 4695,
+      "sha256": "c214d606e87ad6bd874e701695a6bf67d78c0b4e56ffdffd2f2ea19bc1737d74"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/hooks.S",
+      "bytes": 3745,
+      "sha256": "fdffae4ab1cdedecff55270ff01fdd5868c2a713510db9bcd6e279eb73cf00ad"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/offsets.c",
+      "bytes": 1943,
+      "sha256": "d2b93f97fe98cf30a5f6d724a59ba2f196e86a42b12ca43ed85e9695060047a4"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/progress.py",
+      "bytes": 1046,
+      "sha256": "ea724bb13fe370da3edbab1e9fab92625eb536bde60a7b89bc2db3eca83056a3"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/runtime-offsets.json",
+      "bytes": 1755,
+      "sha256": "1cae8092271b4e2a7c1b449a357ed13c069b36580a06c7cb5ff4f5419484ef68"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/runtime-test-offsets.json",
+      "bytes": 92,
+      "sha256": "b994feb6c7ac32752755006453c6fb2899b44958a224ef02ff4c5604bc3f0854"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/runtime.c",
+      "bytes": 87467,
+      "sha256": "3ff8c05b7555a846a4143ad8d823ecc97d7a5a4af19c2383c2ce7eb5866a63e2"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/runtime.h",
+      "bytes": 8161,
+      "sha256": "9872a7435999f6331dd98384144f838c8ace7cc5563013ff09b4e8e45c6ae763"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra.h",
+      "bytes": 4109,
+      "sha256": "d7113bdacb270d0045cd33837130a860bd81150b0df9da79fd82b47c23e70d03"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_accounting.h",
+      "bytes": 3565,
+      "sha256": "e963fb6aa7298910e4f8cdd11db314138b979ba01df7df43432de4150ec8cb88"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_accounting_sdk.h",
+      "bytes": 347,
+      "sha256": "3cf504f021f456f0a1763a46b7dc2d6c106ee948b8cebf6f29b267ad2fb72c0c"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_accounting_service.h",
+      "bytes": 743,
+      "sha256": "1fe7120983247cfafe2635bb34b6c56a7e2f1ace6f05deaa43ae38260edae128"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_allocation_observer.h",
+      "bytes": 1267,
+      "sha256": "f2c29b5ecf654820e3495bbfefdc54ad86c5e18b59be5e76432cb23fb95b0812"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_api.h",
+      "bytes": 248,
+      "sha256": "1f596e167cd446ecec20e4571814db7806e9448d60d07a647e72ae615c1fc0a7"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_binding_store.h",
+      "bytes": 3274,
+      "sha256": "70934f5a855e8be722a392a5c86216b13e0f3c8478807b7c141c329f7085aaff"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_bus_sdk.h",
+      "bytes": 2636,
+      "sha256": "dfb456d4c6a42ab7f52ef1499362aa00f040e4ab86828b5553ff94a9b1ffdf07"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_c110_capture.h",
+      "bytes": 892,
+      "sha256": "1467a27e485df323daff57587074c66882b0351dd484e211c8381881836c1d39"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_c110_capture_hooks.h",
+      "bytes": 2381,
+      "sha256": "276bdc5ea02c1d92c8110aa27d1b1bf20324fae0ef115efda643a92c90982ddc"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_c110_capture_menu.h",
+      "bytes": 2444,
+      "sha256": "b4d481f7012dd4853054a96279d85b7ccfdf949d4326bd4f2cd4fcfc689b6e1f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_c110_capture_quick.h",
+      "bytes": 1663,
+      "sha256": "acde982a4eb2095320764e786d5c7d181fb825a3f88f47772ee9dc32716d89aa"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_c110_demo.h",
+      "bytes": 1379,
+      "sha256": "76b4e962ba9e4dc1ebb0a4f1d145c2313de23f6504f1c4aca0b30136a5bbe0f5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_c110_display.h",
+      "bytes": 1387,
+      "sha256": "89f5d70046b42d09c7442e168e15967f6655928d2cfc20698913a7c86feea95e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_c110_observation.h",
+      "bytes": 709,
+      "sha256": "39a9646563d38bfe6d9c0393443e6b3231f7d5a46519f40f54146e48bfb079e8"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_c110_panic.h",
+      "bytes": 234,
+      "sha256": "500743db071c820c1fc1806f2c0420fc32185d3b78aea620d4a18b0817ea52cd"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_c110_rtos.h",
+      "bytes": 1014,
+      "sha256": "20bdab54f1c151ba30343ec2d9ee1e27ed9ca921e0e0bf0aa38cdbd195b1ce2d"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_c110_scene.h",
+      "bytes": 527,
+      "sha256": "d0821072d437736bb70f1fa6536befd06c57fe92ee134fb56c12b074113bc9f5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_c110_services.h",
+      "bytes": 1260,
+      "sha256": "12a2af85638031c678dc735518756a90401cc532942eb3fc50047ceb6a977cd1"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_c110_startup.h",
+      "bytes": 1112,
+      "sha256": "70fc26055a1159ca3fc6bcc60f8bfe0834d91dd04ea31c1621114c77af4e3120"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_c110_usb.h",
+      "bytes": 386,
+      "sha256": "f245fb2ca13108e6ae6a58e6264485a8838d71fd64d29168a21f208c68f89505"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_canvas.h",
+      "bytes": 4925,
+      "sha256": "22140f7b59cb4c5e25628a9e217ab55a0dbb6c1cd46633a5364db81f09a30efe"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_capacity.h",
+      "bytes": 3711,
+      "sha256": "a0da52fa856ef4bac912d5b3a905564bdebeef87a3379dfbc51aeb28b6186929"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_capture.h",
+      "bytes": 1336,
+      "sha256": "7d6341dc945fd70764ed8df4dbb720e5ca1576ec6c0a236189df9d5633fa55c6"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_capture_service.h",
+      "bytes": 894,
+      "sha256": "c74bf4c927c914226b612291f141823595b3fe2592a74af42476bd973fa85ae7"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_critical.h",
+      "bytes": 1364,
+      "sha256": "2034b5dbba2a500847cf0ba75246a5257654152c897497a594173d468740ae00"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_critical_sdk.h",
+      "bytes": 656,
+      "sha256": "19f3065a10e10d4bac0e74a3fb8118b54abcf6e73e059bee78d0fddd9621d461"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_debug.h",
+      "bytes": 1757,
+      "sha256": "984d5856e59c32794691a953d56979d27efa9e4694a334726bc441a058311fd5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_demo.h",
+      "bytes": 1133,
+      "sha256": "49ea942ed2778aa85d18d69068f8dae0a39c5c87d83d9ff7453f9d27e3dc06ed"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_document_sdk.h",
+      "bytes": 1492,
+      "sha256": "a0189b4a8066e0c2c0563123d715c84258431daee4e9e3eae6d38da894864057"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_events.h",
+      "bytes": 1683,
+      "sha256": "d16a533dc1f27a616643b660271d3f3c9f8577e1d54886d183ecf8358a418181"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_events_sdk.h",
+      "bytes": 436,
+      "sha256": "4402cd3810212667414407dace9ed7afb19cde6fa01a81e42900607995bb98e5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_exec.h",
+      "bytes": 2956,
+      "sha256": "cb9fedd711a5df483e4c2f62fbabbd7f68d34789287d804a72cf4f2c831967f2"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_exfat.h",
+      "bytes": 1519,
+      "sha256": "71d0817911ec59d517c7dd43747bee74d662ffdcca74aaa517c6f0531174da12"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_extension_services.h",
+      "bytes": 3449,
+      "sha256": "0246f1a1a7e20bcc0ecc185f13f285da064ae8ba5b686194b8a60c504efec86f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_fault_test.h",
+      "bytes": 339,
+      "sha256": "c2f1582b2be974736a9100e6a44ff5150e404e42c2fdedfbe444eb4d8484f3a0"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_file_card.h",
+      "bytes": 1014,
+      "sha256": "932fc976b39179c5081f9792b35e48f05560bb328e33372ff2574069cd7363ac"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_file_observer.h",
+      "bytes": 1065,
+      "sha256": "656c048148258806254e0b89149e6e62d90047c89ebce23234d3533898110ba4"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_file_sdk.h",
+      "bytes": 781,
+      "sha256": "e1716a2c41ca46911465d5d7e6352cd13373a0031333ea3568dad01fe7337853"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_hooks.h",
+      "bytes": 4033,
+      "sha256": "2c06613ca79077339f7d5df88c4dac274d01d6427136247db8c1699ae2586314"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_interrupt.h",
+      "bytes": 680,
+      "sha256": "321174bb69c145c99355fce250369388823e0549b41f5b2c409851144cc908d1"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_irq.h",
+      "bytes": 3086,
+      "sha256": "1ea985818256142af8f8607fadb81f881b58bf43fa7158cac574769f0d692da3"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_jobs.h",
+      "bytes": 2956,
+      "sha256": "fbb0dcf715dcecc02d80dd8dc064e0afcb713d5c8dc47e13373e51e0ef523e85"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_load_sequence.h",
+      "bytes": 909,
+      "sha256": "df240e9c3a6e3dbf18c0eb1ae0c14eaeb4e69b3589b4541315b5d2e6613d31de"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_loader.h",
+      "bytes": 2005,
+      "sha256": "1edd453528c126b75eaff182c321244fede097e148cb64c9528122ddae882371"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_lzss.h",
+      "bytes": 610,
+      "sha256": "a255c744e6bea5925eef43cec27b3084cedc8a9e3b42519bc4aa1b718a38380c"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_machine.h",
+      "bytes": 841,
+      "sha256": "539904686f3962a0afbea449a4206047a026214667150ba3d6bda8bc3eee9f84"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_mapping.h",
+      "bytes": 3565,
+      "sha256": "09d791d179b2852a90cc959701517a94e89d5068ba060a31e467762bbad9839f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_mapping_sdk.h",
+      "bytes": 966,
+      "sha256": "139853fd89f65901df6cca3c0f97668047a705a55d3116c4707815ccf7392df6"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_memory.h",
+      "bytes": 779,
+      "sha256": "88d25accb11aa9830da59fb55d2a5e9e2052aee570bdb445ee213d61dcb23910"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_mmu_context.h",
+      "bytes": 1513,
+      "sha256": "25e31442353418fa5a37317682455b0620c5e9be0f6cf54c2f9d4b8aaedfe4fe"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_mmu_sdk.h",
+      "bytes": 4844,
+      "sha256": "8cf362b3f71f136b4bed88dc1cef6fee0178c8fc66c4586ac1c115da24546cd9"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_module.h",
+      "bytes": 3564,
+      "sha256": "3087802fe797467c91d67bf4cdaff58ae06aee79ce0ba159f0cbf48a113519e5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_module_bus.h",
+      "bytes": 2576,
+      "sha256": "7c580ef5884457724f7a5de502d18abce9516913354c1ec09fbffcc29783650b"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_module_index.h",
+      "bytes": 1552,
+      "sha256": "bef2e1998303ba3ec12b6a42de6bdfa6e83786d7ea7300e6b0e6e724c499b65e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_module_load_buffer.h",
+      "bytes": 1248,
+      "sha256": "b03b3188a2493587d2f07d6714e70ba36e2f4389c02967ec8c62873062ed447e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_module_manager.h",
+      "bytes": 2964,
+      "sha256": "0a7835079610f8ef6f1377b8b295b02cfe8a344c1093115fa677795f5ae09308"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_mutex_sdk.h",
+      "bytes": 2160,
+      "sha256": "f97fcf2c4812a2535c2e3d7b60fb3e595702b03ee4df71a7e9df27aa07d55b12"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_native_apps.h",
+      "bytes": 4004,
+      "sha256": "56ed587d519951725a9d017c87477ad279d4904d5439fbd2974c9def66f19fef"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_native_call.h",
+      "bytes": 932,
+      "sha256": "ced7812cb3c4f5f5037069706e0f5fead97865b66e1386409934b1d70a876b5f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_native_context.h",
+      "bytes": 1078,
+      "sha256": "c6cc9148dc53ac056355e0f105beeaea2f54a0b29b8659fa2c4681a9c67c7e6c"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_native_display.h",
+      "bytes": 4528,
+      "sha256": "47e7bac4dc36af4b6e365900f1cb5425ac9a5650041117fda6fd5a84a1906ee9"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_native_editor.h",
+      "bytes": 3137,
+      "sha256": "ace14c79f00e97e133f7c52bb6da417a55d5b6ecf75e668d807eda0ce6a6c128"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_native_font.h",
+      "bytes": 2313,
+      "sha256": "20cc84cb5dfe7bb0d5a266717e8ad7c03be10b8444d8566011fa3e0849550695"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_native_linux.h",
+      "bytes": 1904,
+      "sha256": "e2d1c2e281137b823e84d2b29e36cb98491e441cb2601ffeb4f7ad5efba0c499"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_native_mapping.h",
+      "bytes": 444,
+      "sha256": "2e22ae35d92894ae59ced5c9090a689658ea6d0d16ed806a5d6c1eab644cbf3d"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_native_menu.h",
+      "bytes": 4828,
+      "sha256": "776ba744de6e9b058b3ff449364110a6767cc95a51a8d314daa29c5a668c2bca"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_native_modules.h",
+      "bytes": 908,
+      "sha256": "9cf8de7e3c65ce2bb9dda6767cfc4058ad6004fd1a0b3e882dd275d942491708"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_native_namespace.h",
+      "bytes": 621,
+      "sha256": "91e9b3bd75852b95fca9082ce9870bbf18d63d3d413fdfb76e43422bc0866aaf"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_native_panic.h",
+      "bytes": 1345,
+      "sha256": "6f7bb39d83e19427316e2043da691d9dbca758106fc6b9566b4e095f1179ddab"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_native_ptp.h",
+      "bytes": 1828,
+      "sha256": "cab699915115c698c1450e5b1d06906c7e6ebce3f4dab1344b774e0db5fe9787"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_native_rtos.h",
+      "bytes": 1824,
+      "sha256": "e476ee4f518dc55bde304ed086ac184a6094c0e3aced61b5a465c5b94bc5404f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_native_scene.h",
+      "bytes": 1165,
+      "sha256": "eab73b05d25bb68e60be682720e0316c8923cac3d32dabe93f620c52c2107c44"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_native_text.h",
+      "bytes": 677,
+      "sha256": "facb7e5b6867c785202cb25e473f32333d7153b63de7387020a480f68c4adb4d"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_native_title.h",
+      "bytes": 577,
+      "sha256": "14ba5f16401eeea435efcf6c54223965723b31c0b0fdc49f7d46e3532c4916ce"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_native_ui.h",
+      "bytes": 11583,
+      "sha256": "65510aaf2cb97e9cf5649a60702d9760dcdc477cb7778c25c956bf6fb5432b64"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_native_ui_callbacks.h",
+      "bytes": 995,
+      "sha256": "37cd69d97e8835fc653fe43468abe756777812a2ed749fcd1457eed123c99c83"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_native_ui_dispatch.h",
+      "bytes": 3073,
+      "sha256": "9c7385edc4deacb508988a11033ddaeff194fda4da284a669e3df1fbdc4a3e4c"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_native_ui_editor.h",
+      "bytes": 1241,
+      "sha256": "b52fca1c262324a6614c229b4eefe4ff172a8d78592b86608f3b247e143e3794"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_native_ui_pager.h",
+      "bytes": 2468,
+      "sha256": "a89918f7dd2a7bee687b6f30be5b5ee073f3525caeccb9ab0ba6621b840b4bbf"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_native_ui_reader.h",
+      "bytes": 1216,
+      "sha256": "f538f6e2acca0fae2efed696a4bbd0b7f1d7d828002594e5b30cdb79b5d48bc3"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_native_visibility.h",
+      "bytes": 1751,
+      "sha256": "53f5befcc09623c85e9838aa495f7a2e1dc90d69ee1bb905c5c0de76dd0101e7"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_nef_metadata.h",
+      "bytes": 722,
+      "sha256": "a1d9dacb09a848ae6e196b693a5b1c218280267a7340044b6b92d72932de54e0"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_nvme.h",
+      "bytes": 1251,
+      "sha256": "2a3947ba1ad2bc046e4d83f5e71eda8cc5c34606ce171e2c66f2685943ffc997"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_observation.h",
+      "bytes": 1647,
+      "sha256": "9474a2b04d85a20bee70293176a6cb8de1df8866db34b7db68510b95615f60f8"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_overlay.h",
+      "bytes": 5425,
+      "sha256": "8c2d63deb8a245c02ed3495e3ea674d8ab094c6fe3a7ec7bd7b9826539e925ac"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_overlay_bulk.h",
+      "bytes": 1275,
+      "sha256": "29b86b4f3ff80a1eb8869282bc7f3331846c218c5411a1617130982911bb41ed"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_panic.h",
+      "bytes": 844,
+      "sha256": "9b7c097e68a43af160bbae21b3cb49a0059d6b6b4d3992c6a0e48da2fce4e159"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_platform.h",
+      "bytes": 18479,
+      "sha256": "ba82582ea4e0e0f908daa2094160b433b1e30fa3dd6a756682d790428f4a0025"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_platform_native.h",
+      "bytes": 866,
+      "sha256": "be62ceb61d65b73ed7ca7713facaaf1c17c7da4fe8476ef454c390f7c436b994"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_plugin_menu.h",
+      "bytes": 417,
+      "sha256": "455ea53220552565aafd7ea6df75c5f8005de0cab0d47c464a467b1ffa7a5a4e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_ptp.h",
+      "bytes": 3738,
+      "sha256": "f1eb3b317ae4a91633d091e2d908c2626b0876260875d6fc0521146afe55cb39"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_records.h",
+      "bytes": 593,
+      "sha256": "40d95cdc39000d0ecc5a77deca5388454b9c9f521e3b81ecece02fc6eea53526"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_resources.h",
+      "bytes": 2154,
+      "sha256": "e8441e5ebfc9b328f3a9c889281b9c5a82cb42f31aa086cc4131546037087ab2"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_runtime_accounts.h",
+      "bytes": 992,
+      "sha256": "39bc6f986c8383c4381cbc076e678724ec9d8839aca611e6a289d35124b73455"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_scene.h",
+      "bytes": 2799,
+      "sha256": "0c304ce07c580d47f3761d856e84e95c8948f4d86d9e28bd7bcfdb2201a7b99a"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_scene_sdk.h",
+      "bytes": 2365,
+      "sha256": "e9047ff936c8149cb086cd3f1d7c912cfc39e2af9d866484e249a0065dfafdb8"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_schedule.h",
+      "bytes": 1241,
+      "sha256": "4dbe5d007a9d68cc9382d2a82e7250acd5ca0412a29fa0d013da66d9ff44d1f8"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_sdk.h",
+      "bytes": 9281,
+      "sha256": "4a3d3112de7e32d2a8a68f5c0d99ad1ba57b4f81c76c484b0266c861c10bbb8f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_semaphore_sdk.h",
+      "bytes": 2116,
+      "sha256": "432ae1c33d2d8cc83dc137c494e717c22a0708c01aaeb2d95e4485a55c58db44"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_services.h",
+      "bytes": 6856,
+      "sha256": "8e3b564955ef84e4d7d2c49ed2bda33382dcaf086bc59947066caeada5445059"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_settings.h",
+      "bytes": 2158,
+      "sha256": "3de0599a452335e0945c459dec979971d382907b997f2d9ca930719fc6eb1413"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_sha256.h",
+      "bytes": 420,
+      "sha256": "41a3ee225d05934526304f18adad32bc0e70dd4c902ce85391bf4d1401d54d41"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_shared_accounts.h",
+      "bytes": 994,
+      "sha256": "dbf9a284eab7486b03c7795dfe4a48277f49c715c5ba0f66950b3ab59fb3dce1"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_simd.h",
+      "bytes": 2676,
+      "sha256": "5dd6b001daaf036e3a0fc41b99e62d1b7f642f82ecf81aba52582bf345322ee3"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_slot_pool.h",
+      "bytes": 1461,
+      "sha256": "1fb25a88f575440ec03290b9b2d0220ce0815e169856beb626cd6a29e65c6a52"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_startup.h",
+      "bytes": 1659,
+      "sha256": "4e252850216636010c90b9e361236098d0148145d15cb29b23da9b23b8f8b85e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_startup_files.h",
+      "bytes": 916,
+      "sha256": "28ac2e28e7e0d760571096c1b59c6e8fc6c72169c151c6be854ce3087c490b67"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_startup_service.h",
+      "bytes": 1120,
+      "sha256": "842d16bbee81011c14035175c03951b642aaa80f38e2bb6a6f9a9c36f044f5be"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_tasks.h",
+      "bytes": 2486,
+      "sha256": "60d743be50db352cd403b3774ec34ae60fd0783e70b77fcfb72d8c0449bd190e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_tasks_sdk.h",
+      "bytes": 819,
+      "sha256": "4b92360501437f80fac43bc6ad5049df9ea50bd3b43ea3cf824528855ee75439"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_text.h",
+      "bytes": 1389,
+      "sha256": "55f6f14261c7db7519c41dd90dfe4bb48299bd69dde7805f97d76bd34e0f0e7b"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_text_fit.h",
+      "bytes": 486,
+      "sha256": "b5f775bfdfbd54269daa67465fece546c2404d29961277da5db270338f9fe4d5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_text_page.h",
+      "bytes": 684,
+      "sha256": "bf5eeb97c82f91cb73c3b65ae16e5010e43616397261a04c3d99efb4ad2b54f9"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_text_regions.h",
+      "bytes": 1419,
+      "sha256": "3ae0db410f362b4b6111ad76717cb42f28e6e9ab7feb87a1d39808ecd807c8d5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_transfers.h",
+      "bytes": 1990,
+      "sha256": "44e8360e8a6596fe65c5a74609b32d61ae839ca7c512927c319919ebcf713ebf"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_translation.h",
+      "bytes": 731,
+      "sha256": "2e185da44eabfb118f3e9c367f4ab9b517d8b328a328fea6aaa59679d31a0bd4"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_ui_document.h",
+      "bytes": 1317,
+      "sha256": "0a10c61e915ba63b813014463001eb03677509f528cd282d0abdc9fd9df1f1ad"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_usb.h",
+      "bytes": 1479,
+      "sha256": "0338d72d42e9acca2b042043856590c6f10c48c98ae0e62aaa0de751cf8772f7"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_video_configuration.h",
+      "bytes": 1856,
+      "sha256": "c177d6937a88fbe937aa8cb0484214e8bca4577b0763be7989b6ca0c05fa4d6f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_video_sdk.h",
+      "bytes": 2066,
+      "sha256": "008ad500e1613492adcc36af4080d4f3341c8be08d94298017644e4948060bee"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_video_service.h",
+      "bytes": 1866,
+      "sha256": "62831e0977c55e5ed96a3bdb4104f8eeb5a110092ebb7e150bd995b644bf1119"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_worker_pace.h",
+      "bytes": 988,
+      "sha256": "37e5f398ca4a183588d79f1a31c8cb318924f6b502dbe624ef829bf14fdaa3ab"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra_worker_wait.h",
+      "bytes": 1883,
+      "sha256": "31d528355f034a0fd9697c6c3630f8cb363db1dd92762dd88adfc1a951a7e1d8"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/evf_diag.h",
+      "bytes": 448,
+      "sha256": "fe8fbb1750de31632c72167c5d0b381a01517e9881079ecc53aa5216c1e9b0e6"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/existing_core.ld",
+      "bytes": 408,
+      "sha256": "51661e4a8f9e8685d46ff3c434bfde914c84c79f663761178aaa62667f471dde"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/fx_registry.h",
+      "bytes": 3929,
+      "sha256": "86b91dbba6e12a0bdfdad3fc58a6edc38ebb4d1950b9dac179ccc63e34dfb4ac"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/icon32_alpha.h",
+      "bytes": 11299,
+      "sha256": "3c101766f6f35cc70d02248998ff16d87b190ce14c7199bb8d3997f1225ac98b"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/icon32_layout.h",
+      "bytes": 2468,
+      "sha256": "b61040036aa10116cf30df9f8569c97c7daa703123a4497e4c8247ea24b00074"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/icon32_shoot.h",
+      "bytes": 9164,
+      "sha256": "516f815445a51afbddcece1093de9322c9b18f52b7715e3e17f1fd9f657f36e8"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/live_config.h",
+      "bytes": 1718,
+      "sha256": "6390b41516236f7e32d7ba5c3f82f78e445683620a12377140cfdadc735be494"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/live_ipc.h",
+      "bytes": 4686,
+      "sha256": "592c3a25983fe80cd925fb493e8277360da429b50423e28c6d930a90f24ca06b"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/live_ui.c",
+      "bytes": 38187,
+      "sha256": "0f5c72fdcede39b8011b46b6160b4b003dffcd0b0262ff180ad160d01f2d2747"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/live_ui.h",
+      "bytes": 1993,
+      "sha256": "2162da4704dcb1e511cc7dc6b2b707e187d18bf2b0c3c5bc07ff82172fbc7736"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/resolve_symbols.py",
+      "bytes": 2224,
+      "sha256": "7865db56248469136750c78c1ad636257f4dc1160d6e70e904f27bd1ca944e68"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/test.ld",
+      "bytes": 411,
+      "sha256": "073f6038d4be1aca74dbd1b361674bf297d9a61fdfd8f8497b76db5a7e2d9af0"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/test_config.c",
+      "bytes": 1245,
+      "sha256": "5bdeb0e7684aeee315c8fbdc93e8def34e829342f0ac5a00c667dd93943b65a1"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/test_ui.py",
+      "bytes": 6311,
+      "sha256": "bb5a82ab1f9b0d20f93a53bcc23ab1474d7447db0f21e338bcfc01938dbee66d"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/xm6_coexist_src/build_coexist_nikondma.py",
+      "bytes": 26420,
+      "sha256": "3f7874f5101b0532d92345fa9ed16e9edec5bbeae65b523ea35db8398c9d0ff8"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/xm6_coexist_src/ricoh_hdf_xm6_opt.cpp",
+      "bytes": 341656,
+      "sha256": "2e2a441a9d0ef34359cb7e4cd8a3ea9852a765b14baf3949aeb8618645a12faf"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/xm6_coexist_src/ricoh_hdf_xm6_v2.h",
+      "bytes": 13521,
+      "sha256": "9f49f27cb3468d4882f45812affddb56d3ac44ff99da78d4e4bec85fed4d0e3d"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/xm6_coexist_src/ricoh_hdf_xm6_v2_host.c",
+      "bytes": 169169,
+      "sha256": "dffaf9e5258acd0357970ab084a365866d0b02d88bf93d4c89afd3b4aa8f5a17"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/xm6_coexist_src/tests/dcli_nikondma_test.ld",
+      "bytes": 6320,
+      "sha256": "d056d27cebbf70632ad4799960250abf78a437634c211a89f7a49d6747ce1a85"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/xm6_coexist_src/tests/hdf_expected.h",
+      "bytes": 4694,
+      "sha256": "8d229263ab30088e694dea9a0134c76e9abfd89e918ac38cb96b69d983ddbe7d"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/xm6_coexist_src/tests/hdf_matrix_cases.h",
+      "bytes": 12074,
+      "sha256": "25f4d6e1a9e14a05aa8504b885bfaabaac5f7fc1b697d587aa09e9eb30cc7df7"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/xm6_coexist_src/tests/nikondma_mock.c",
+      "bytes": 6411,
+      "sha256": "81f35c837abd407afa13ce67a96c033602f002296d53802c587698065ee542e8"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/xm6_coexist_src/tests/nikondma_mock.h",
+      "bytes": 1054,
+      "sha256": "d9060e8b1234316e852b63022369e433e1ecf19784bbb42bbe414244938fd88b"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/xm6_coexist_src/tests/run_dcli_suite.py",
+      "bytes": 7274,
+      "sha256": "be22760dfe88bfd73cb20dd294e8651c70128bf0c22f4781e165862e969fedd9"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/xm6_coexist_src/tests/xm6_hdf_nikondma_test.c",
+      "bytes": 12728,
+      "sha256": "0965e3d9fd43c961a65a05946b1a6c7eee599c8114d144325f421e2f198055d3"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/xm6_coexist_src/xm6_cycles_port.h",
+      "bytes": 676,
+      "sha256": "62f52ff7fa6dd22205ce61bbd95e031733c1ae687aa89dcdf889821e41fdd4ba"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/xm6_coexist_src/xm6_hdf_simd.h",
+      "bytes": 19318,
+      "sha256": "5440f55d286e9c171d189f3f264b5fb747933f4bf9d19561f661b8eb7769c154"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/xm6_coexist_src/xm6_z8_target.xml",
+      "bytes": 4967,
+      "sha256": "1584940da7e0191e7552d9717db5133db86d234a5edeed306753c61852f09440"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/xm6_coexist_src/z8_elf0_coexist.ld",
+      "bytes": 2914,
+      "sha256": "90981bb4104116c15f1213734a4acc40cf297203e9517ee795dc956ec985584d"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/xm6_coexist_src/zf_grain_xm6_kernels.h",
+      "bytes": 2761,
+      "sha256": "8d229231fd874ba11fc578314ddc97d17e408f714f6deb347a754f8af0119a92"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/xm6_coexist_src/zf_grain_xm6_opt.cpp",
+      "bytes": 73943,
+      "sha256": "d31a41126b3d03db395d3d9c2dc3ea9fa08bbd5ae00abd4336f13600ca81ca86"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/xm6_coexist_src/zf_grain_xm6_ref.h",
+      "bytes": 7582,
+      "sha256": "fb44e2e2ac9cdda795089e7ac59df648716fc4b3fad83da6dcafc5894c0f17a6"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/display_profile.c",
+      "bytes": 3214,
+      "sha256": "daaed8772a5528d697de57576de02735e6a94f158d1f86ab140e77efca8d43cb"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/fx_glyph_export.c",
+      "bytes": 274,
+      "sha256": "b7ac0988aa790b565dba0becedf3ba014673f693cee1240f74e5b26b0479f284"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra.h",
+      "bytes": 4109,
+      "sha256": "d7113bdacb270d0045cd33837130a860bd81150b0df9da79fd82b47c23e70d03"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_accounting.h",
+      "bytes": 3565,
+      "sha256": "e963fb6aa7298910e4f8cdd11db314138b979ba01df7df43432de4150ec8cb88"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_accounting_sdk.h",
+      "bytes": 347,
+      "sha256": "3cf504f021f456f0a1763a46b7dc2d6c106ee948b8cebf6f29b267ad2fb72c0c"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_accounting_service.h",
+      "bytes": 743,
+      "sha256": "1fe7120983247cfafe2635bb34b6c56a7e2f1ace6f05deaa43ae38260edae128"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_allocation_observer.h",
+      "bytes": 1267,
+      "sha256": "f2c29b5ecf654820e3495bbfefdc54ad86c5e18b59be5e76432cb23fb95b0812"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_api.h",
+      "bytes": 248,
+      "sha256": "1f596e167cd446ecec20e4571814db7806e9448d60d07a647e72ae615c1fc0a7"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_binding_store.h",
+      "bytes": 3274,
+      "sha256": "70934f5a855e8be722a392a5c86216b13e0f3c8478807b7c141c329f7085aaff"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_bus_sdk.h",
+      "bytes": 2636,
+      "sha256": "dfb456d4c6a42ab7f52ef1499362aa00f040e4ab86828b5553ff94a9b1ffdf07"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_c110_capture.h",
+      "bytes": 892,
+      "sha256": "1467a27e485df323daff57587074c66882b0351dd484e211c8381881836c1d39"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_c110_capture_hooks.h",
+      "bytes": 2381,
+      "sha256": "276bdc5ea02c1d92c8110aa27d1b1bf20324fae0ef115efda643a92c90982ddc"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_c110_capture_menu.h",
+      "bytes": 2444,
+      "sha256": "b4d481f7012dd4853054a96279d85b7ccfdf949d4326bd4f2cd4fcfc689b6e1f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_c110_capture_quick.h",
+      "bytes": 1663,
+      "sha256": "acde982a4eb2095320764e786d5c7d181fb825a3f88f47772ee9dc32716d89aa"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_c110_demo.h",
+      "bytes": 1379,
+      "sha256": "76b4e962ba9e4dc1ebb0a4f1d145c2313de23f6504f1c4aca0b30136a5bbe0f5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_c110_display.h",
+      "bytes": 1387,
+      "sha256": "89f5d70046b42d09c7442e168e15967f6655928d2cfc20698913a7c86feea95e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_c110_observation.h",
+      "bytes": 709,
+      "sha256": "39a9646563d38bfe6d9c0393443e6b3231f7d5a46519f40f54146e48bfb079e8"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_c110_panic.h",
+      "bytes": 234,
+      "sha256": "500743db071c820c1fc1806f2c0420fc32185d3b78aea620d4a18b0817ea52cd"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_c110_rtos.h",
+      "bytes": 1014,
+      "sha256": "20bdab54f1c151ba30343ec2d9ee1e27ed9ca921e0e0bf0aa38cdbd195b1ce2d"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_c110_scene.h",
+      "bytes": 527,
+      "sha256": "d0821072d437736bb70f1fa6536befd06c57fe92ee134fb56c12b074113bc9f5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_c110_services.h",
+      "bytes": 1260,
+      "sha256": "12a2af85638031c678dc735518756a90401cc532942eb3fc50047ceb6a977cd1"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_c110_startup.h",
+      "bytes": 1112,
+      "sha256": "70fc26055a1159ca3fc6bcc60f8bfe0834d91dd04ea31c1621114c77af4e3120"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_c110_usb.h",
+      "bytes": 386,
+      "sha256": "f245fb2ca13108e6ae6a58e6264485a8838d71fd64d29168a21f208c68f89505"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_canvas.h",
+      "bytes": 4925,
+      "sha256": "22140f7b59cb4c5e25628a9e217ab55a0dbb6c1cd46633a5364db81f09a30efe"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_capacity.h",
+      "bytes": 3711,
+      "sha256": "a0da52fa856ef4bac912d5b3a905564bdebeef87a3379dfbc51aeb28b6186929"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_capture.h",
+      "bytes": 1336,
+      "sha256": "7d6341dc945fd70764ed8df4dbb720e5ca1576ec6c0a236189df9d5633fa55c6"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_capture_service.h",
+      "bytes": 894,
+      "sha256": "c74bf4c927c914226b612291f141823595b3fe2592a74af42476bd973fa85ae7"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_critical.h",
+      "bytes": 1364,
+      "sha256": "2034b5dbba2a500847cf0ba75246a5257654152c897497a594173d468740ae00"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_critical_sdk.h",
+      "bytes": 656,
+      "sha256": "19f3065a10e10d4bac0e74a3fb8118b54abcf6e73e059bee78d0fddd9621d461"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_debug.h",
+      "bytes": 1757,
+      "sha256": "984d5856e59c32794691a953d56979d27efa9e4694a334726bc441a058311fd5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_demo.h",
+      "bytes": 1133,
+      "sha256": "49ea942ed2778aa85d18d69068f8dae0a39c5c87d83d9ff7453f9d27e3dc06ed"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_document_sdk.h",
+      "bytes": 1492,
+      "sha256": "a0189b4a8066e0c2c0563123d715c84258431daee4e9e3eae6d38da894864057"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_events.h",
+      "bytes": 1683,
+      "sha256": "d16a533dc1f27a616643b660271d3f3c9f8577e1d54886d183ecf8358a418181"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_events_sdk.h",
+      "bytes": 436,
+      "sha256": "4402cd3810212667414407dace9ed7afb19cde6fa01a81e42900607995bb98e5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_exec.h",
+      "bytes": 2956,
+      "sha256": "cb9fedd711a5df483e4c2f62fbabbd7f68d34789287d804a72cf4f2c831967f2"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_exfat.h",
+      "bytes": 1519,
+      "sha256": "71d0817911ec59d517c7dd43747bee74d662ffdcca74aaa517c6f0531174da12"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_extension_services.h",
+      "bytes": 3449,
+      "sha256": "0246f1a1a7e20bcc0ecc185f13f285da064ae8ba5b686194b8a60c504efec86f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_fault_test.h",
+      "bytes": 339,
+      "sha256": "c2f1582b2be974736a9100e6a44ff5150e404e42c2fdedfbe444eb4d8484f3a0"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_file_card.h",
+      "bytes": 1014,
+      "sha256": "932fc976b39179c5081f9792b35e48f05560bb328e33372ff2574069cd7363ac"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_file_observer.h",
+      "bytes": 1065,
+      "sha256": "656c048148258806254e0b89149e6e62d90047c89ebce23234d3533898110ba4"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_file_sdk.h",
+      "bytes": 781,
+      "sha256": "e1716a2c41ca46911465d5d7e6352cd13373a0031333ea3568dad01fe7337853"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_hooks.h",
+      "bytes": 4033,
+      "sha256": "2c06613ca79077339f7d5df88c4dac274d01d6427136247db8c1699ae2586314"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_interrupt.h",
+      "bytes": 680,
+      "sha256": "321174bb69c145c99355fce250369388823e0549b41f5b2c409851144cc908d1"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_irq.h",
+      "bytes": 3086,
+      "sha256": "1ea985818256142af8f8607fadb81f881b58bf43fa7158cac574769f0d692da3"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_load_sequence.h",
+      "bytes": 909,
+      "sha256": "df240e9c3a6e3dbf18c0eb1ae0c14eaeb4e69b3589b4541315b5d2e6613d31de"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_loader.h",
+      "bytes": 2005,
+      "sha256": "1edd453528c126b75eaff182c321244fede097e148cb64c9528122ddae882371"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_lzss.h",
+      "bytes": 610,
+      "sha256": "a255c744e6bea5925eef43cec27b3084cedc8a9e3b42519bc4aa1b718a38380c"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_machine.h",
+      "bytes": 841,
+      "sha256": "539904686f3962a0afbea449a4206047a026214667150ba3d6bda8bc3eee9f84"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_mapping.h",
+      "bytes": 3565,
+      "sha256": "09d791d179b2852a90cc959701517a94e89d5068ba060a31e467762bbad9839f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_mapping_sdk.h",
+      "bytes": 966,
+      "sha256": "139853fd89f65901df6cca3c0f97668047a705a55d3116c4707815ccf7392df6"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_memory.h",
+      "bytes": 779,
+      "sha256": "88d25accb11aa9830da59fb55d2a5e9e2052aee570bdb445ee213d61dcb23910"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_mmu_context.h",
+      "bytes": 1513,
+      "sha256": "25e31442353418fa5a37317682455b0620c5e9be0f6cf54c2f9d4b8aaedfe4fe"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_mmu_sdk.h",
+      "bytes": 4844,
+      "sha256": "8cf362b3f71f136b4bed88dc1cef6fee0178c8fc66c4586ac1c115da24546cd9"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_module.h",
+      "bytes": 3564,
+      "sha256": "3087802fe797467c91d67bf4cdaff58ae06aee79ce0ba159f0cbf48a113519e5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_module_bus.h",
+      "bytes": 2576,
+      "sha256": "7c580ef5884457724f7a5de502d18abce9516913354c1ec09fbffcc29783650b"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_module_index.h",
+      "bytes": 1552,
+      "sha256": "bef2e1998303ba3ec12b6a42de6bdfa6e83786d7ea7300e6b0e6e724c499b65e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_module_load_buffer.h",
+      "bytes": 1248,
+      "sha256": "b03b3188a2493587d2f07d6714e70ba36e2f4389c02967ec8c62873062ed447e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_module_manager.h",
+      "bytes": 2964,
+      "sha256": "0a7835079610f8ef6f1377b8b295b02cfe8a344c1093115fa677795f5ae09308"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_mutex_sdk.h",
+      "bytes": 2160,
+      "sha256": "f97fcf2c4812a2535c2e3d7b60fb3e595702b03ee4df71a7e9df27aa07d55b12"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_native_apps.h",
+      "bytes": 4004,
+      "sha256": "56ed587d519951725a9d017c87477ad279d4904d5439fbd2974c9def66f19fef"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_native_call.h",
+      "bytes": 932,
+      "sha256": "ced7812cb3c4f5f5037069706e0f5fead97865b66e1386409934b1d70a876b5f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_native_context.h",
+      "bytes": 1078,
+      "sha256": "c6cc9148dc53ac056355e0f105beeaea2f54a0b29b8659fa2c4681a9c67c7e6c"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_native_display.h",
+      "bytes": 4528,
+      "sha256": "47e7bac4dc36af4b6e365900f1cb5425ac9a5650041117fda6fd5a84a1906ee9"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_native_editor.h",
+      "bytes": 3137,
+      "sha256": "ace14c79f00e97e133f7c52bb6da417a55d5b6ecf75e668d807eda0ce6a6c128"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_native_font.h",
+      "bytes": 2313,
+      "sha256": "20cc84cb5dfe7bb0d5a266717e8ad7c03be10b8444d8566011fa3e0849550695"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_native_linux.h",
+      "bytes": 1904,
+      "sha256": "e2d1c2e281137b823e84d2b29e36cb98491e441cb2601ffeb4f7ad5efba0c499"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_native_mapping.h",
+      "bytes": 444,
+      "sha256": "2e22ae35d92894ae59ced5c9090a689658ea6d0d16ed806a5d6c1eab644cbf3d"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_native_menu.h",
+      "bytes": 4828,
+      "sha256": "776ba744de6e9b058b3ff449364110a6767cc95a51a8d314daa29c5a668c2bca"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_native_modules.h",
+      "bytes": 908,
+      "sha256": "9cf8de7e3c65ce2bb9dda6767cfc4058ad6004fd1a0b3e882dd275d942491708"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_native_namespace.h",
+      "bytes": 621,
+      "sha256": "91e9b3bd75852b95fca9082ce9870bbf18d63d3d413fdfb76e43422bc0866aaf"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_native_panic.h",
+      "bytes": 1345,
+      "sha256": "6f7bb39d83e19427316e2043da691d9dbca758106fc6b9566b4e095f1179ddab"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_native_ptp.h",
+      "bytes": 1828,
+      "sha256": "cab699915115c698c1450e5b1d06906c7e6ebce3f4dab1344b774e0db5fe9787"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_native_rtos.h",
+      "bytes": 1824,
+      "sha256": "e476ee4f518dc55bde304ed086ac184a6094c0e3aced61b5a465c5b94bc5404f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_native_scene.h",
+      "bytes": 1165,
+      "sha256": "eab73b05d25bb68e60be682720e0316c8923cac3d32dabe93f620c52c2107c44"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_native_text.h",
+      "bytes": 677,
+      "sha256": "facb7e5b6867c785202cb25e473f32333d7153b63de7387020a480f68c4adb4d"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_native_title.h",
+      "bytes": 577,
+      "sha256": "14ba5f16401eeea435efcf6c54223965723b31c0b0fdc49f7d46e3532c4916ce"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_native_ui.h",
+      "bytes": 11583,
+      "sha256": "65510aaf2cb97e9cf5649a60702d9760dcdc477cb7778c25c956bf6fb5432b64"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_native_ui_callbacks.h",
+      "bytes": 995,
+      "sha256": "37cd69d97e8835fc653fe43468abe756777812a2ed749fcd1457eed123c99c83"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_native_ui_dispatch.h",
+      "bytes": 3073,
+      "sha256": "9c7385edc4deacb508988a11033ddaeff194fda4da284a669e3df1fbdc4a3e4c"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_native_ui_editor.h",
+      "bytes": 1241,
+      "sha256": "b52fca1c262324a6614c229b4eefe4ff172a8d78592b86608f3b247e143e3794"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_native_ui_pager.h",
+      "bytes": 2468,
+      "sha256": "a89918f7dd2a7bee687b6f30be5b5ee073f3525caeccb9ab0ba6621b840b4bbf"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_native_ui_reader.h",
+      "bytes": 1216,
+      "sha256": "f538f6e2acca0fae2efed696a4bbd0b7f1d7d828002594e5b30cdb79b5d48bc3"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_native_visibility.h",
+      "bytes": 1751,
+      "sha256": "53f5befcc09623c85e9838aa495f7a2e1dc90d69ee1bb905c5c0de76dd0101e7"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_nef_metadata.h",
+      "bytes": 722,
+      "sha256": "a1d9dacb09a848ae6e196b693a5b1c218280267a7340044b6b92d72932de54e0"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_nvme.h",
+      "bytes": 1251,
+      "sha256": "2a3947ba1ad2bc046e4d83f5e71eda8cc5c34606ce171e2c66f2685943ffc997"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_observation.h",
+      "bytes": 1647,
+      "sha256": "9474a2b04d85a20bee70293176a6cb8de1df8866db34b7db68510b95615f60f8"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_overlay.h",
+      "bytes": 5425,
+      "sha256": "8c2d63deb8a245c02ed3495e3ea674d8ab094c6fe3a7ec7bd7b9826539e925ac"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_overlay_bulk.h",
+      "bytes": 1275,
+      "sha256": "29b86b4f3ff80a1eb8869282bc7f3331846c218c5411a1617130982911bb41ed"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_panic.h",
+      "bytes": 844,
+      "sha256": "9b7c097e68a43af160bbae21b3cb49a0059d6b6b4d3992c6a0e48da2fce4e159"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_platform.h",
+      "bytes": 18395,
+      "sha256": "8506bb04a50edfe1ba1fa6d5bd2ba407dc66da003ae8e10ddaeea4d1cbbeb993"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_platform_native.h",
+      "bytes": 866,
+      "sha256": "be62ceb61d65b73ed7ca7713facaaf1c17c7da4fe8476ef454c390f7c436b994"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_plugin_menu.h",
+      "bytes": 417,
+      "sha256": "455ea53220552565aafd7ea6df75c5f8005de0cab0d47c464a467b1ffa7a5a4e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_ptp.h",
+      "bytes": 3738,
+      "sha256": "f1eb3b317ae4a91633d091e2d908c2626b0876260875d6fc0521146afe55cb39"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_records.h",
+      "bytes": 593,
+      "sha256": "40d95cdc39000d0ecc5a77deca5388454b9c9f521e3b81ecece02fc6eea53526"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_resources.h",
+      "bytes": 2154,
+      "sha256": "e8441e5ebfc9b328f3a9c889281b9c5a82cb42f31aa086cc4131546037087ab2"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_runtime_accounts.h",
+      "bytes": 992,
+      "sha256": "39bc6f986c8383c4381cbc076e678724ec9d8839aca611e6a289d35124b73455"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_scene.h",
+      "bytes": 2799,
+      "sha256": "0c304ce07c580d47f3761d856e84e95c8948f4d86d9e28bd7bcfdb2201a7b99a"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_scene_sdk.h",
+      "bytes": 2365,
+      "sha256": "e9047ff936c8149cb086cd3f1d7c912cfc39e2af9d866484e249a0065dfafdb8"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_schedule.h",
+      "bytes": 1241,
+      "sha256": "4dbe5d007a9d68cc9382d2a82e7250acd5ca0412a29fa0d013da66d9ff44d1f8"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_sdk.h",
+      "bytes": 9281,
+      "sha256": "4a3d3112de7e32d2a8a68f5c0d99ad1ba57b4f81c76c484b0266c861c10bbb8f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_semaphore_sdk.h",
+      "bytes": 2116,
+      "sha256": "432ae1c33d2d8cc83dc137c494e717c22a0708c01aaeb2d95e4485a55c58db44"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_services.h",
+      "bytes": 6681,
+      "sha256": "9e6cc1ae41fef172615e13a8e1eba0c86837387ad1a28adde5668ad372de9da7"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_settings.h",
+      "bytes": 2158,
+      "sha256": "3de0599a452335e0945c459dec979971d382907b997f2d9ca930719fc6eb1413"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_sha256.h",
+      "bytes": 420,
+      "sha256": "41a3ee225d05934526304f18adad32bc0e70dd4c902ce85391bf4d1401d54d41"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_shared_accounts.h",
+      "bytes": 994,
+      "sha256": "dbf9a284eab7486b03c7795dfe4a48277f49c715c5ba0f66950b3ab59fb3dce1"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_simd.h",
+      "bytes": 2676,
+      "sha256": "5dd6b001daaf036e3a0fc41b99e62d1b7f642f82ecf81aba52582bf345322ee3"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_slot_pool.h",
+      "bytes": 1461,
+      "sha256": "1fb25a88f575440ec03290b9b2d0220ce0815e169856beb626cd6a29e65c6a52"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_startup.h",
+      "bytes": 1659,
+      "sha256": "4e252850216636010c90b9e361236098d0148145d15cb29b23da9b23b8f8b85e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_startup_files.h",
+      "bytes": 916,
+      "sha256": "28ac2e28e7e0d760571096c1b59c6e8fc6c72169c151c6be854ce3087c490b67"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_startup_service.h",
+      "bytes": 1120,
+      "sha256": "842d16bbee81011c14035175c03951b642aaa80f38e2bb6a6f9a9c36f044f5be"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_tasks.h",
+      "bytes": 2486,
+      "sha256": "60d743be50db352cd403b3774ec34ae60fd0783e70b77fcfb72d8c0449bd190e"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_tasks_sdk.h",
+      "bytes": 819,
+      "sha256": "4b92360501437f80fac43bc6ad5049df9ea50bd3b43ea3cf824528855ee75439"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_text.h",
+      "bytes": 1389,
+      "sha256": "55f6f14261c7db7519c41dd90dfe4bb48299bd69dde7805f97d76bd34e0f0e7b"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_text_fit.h",
+      "bytes": 486,
+      "sha256": "b5f775bfdfbd54269daa67465fece546c2404d29961277da5db270338f9fe4d5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_text_page.h",
+      "bytes": 684,
+      "sha256": "bf5eeb97c82f91cb73c3b65ae16e5010e43616397261a04c3d99efb4ad2b54f9"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_text_regions.h",
+      "bytes": 1419,
+      "sha256": "3ae0db410f362b4b6111ad76717cb42f28e6e9ab7feb87a1d39808ecd807c8d5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_transfers.h",
+      "bytes": 1990,
+      "sha256": "44e8360e8a6596fe65c5a74609b32d61ae839ca7c512927c319919ebcf713ebf"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_translation.h",
+      "bytes": 731,
+      "sha256": "2e185da44eabfb118f3e9c367f4ab9b517d8b328a328fea6aaa59679d31a0bd4"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_ui_document.h",
+      "bytes": 1317,
+      "sha256": "0a10c61e915ba63b813014463001eb03677509f528cd282d0abdc9fd9df1f1ad"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_usb.h",
+      "bytes": 1479,
+      "sha256": "0338d72d42e9acca2b042043856590c6f10c48c98ae0e62aaa0de751cf8772f7"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_video_configuration.h",
+      "bytes": 1856,
+      "sha256": "c177d6937a88fbe937aa8cb0484214e8bca4577b0763be7989b6ca0c05fa4d6f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_video_sdk.h",
+      "bytes": 2066,
+      "sha256": "008ad500e1613492adcc36af4080d4f3341c8be08d94298017644e4948060bee"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_video_service.h",
+      "bytes": 1866,
+      "sha256": "62831e0977c55e5ed96a3bdb4104f8eeb5a110092ebb7e150bd995b644bf1119"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_worker_pace.h",
+      "bytes": 988,
+      "sha256": "37e5f398ca4a183588d79f1a31c8cb318924f6b502dbe624ef829bf14fdaa3ab"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/include/fenestra_worker_wait.h",
+      "bytes": 1883,
+      "sha256": "31d528355f034a0fd9697c6c3630f8cb363db1dd92762dd88adfc1a951a7e1d8"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/memory.c",
+      "bytes": 3326,
+      "sha256": "9df175d9af56fec6d3223f26398571326392372e7471aec8dfb6e60d6759a2e3"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/native_display.c",
+      "bytes": 36331,
+      "sha256": "6b453d9cdf095dce709be4a421060d513eb63ef1a3ce91a1b803bc45e364c503"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/native_vg_call.S",
+      "bytes": 378,
+      "sha256": "c1e78bd356ac9b4d5b80f3f70498f80d62acef8548e53096d304e78876b35607"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/scene.c",
+      "bytes": 4426,
+      "sha256": "0d162b83cfc72a708b701ad81bfc94d1b302a2227f8e16de607482c43a6402e5"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/z8_display_lib/slots_shutdown.c",
+      "bytes": 1965,
+      "sha256": "4ed114dc251872dc497fc729fa9629b8cf76f1cb41e553f191f134baf4f5f640"
+    },
+    {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/verification54.json",
       "bytes": 1738,
       "sha256": "0dba6db5723fbee3824e85d3964948073da9cf90a79afce04082b03359001f74"
@@ -52693,8 +56348,8 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/README.md",
-      "bytes": 3646,
-      "sha256": "4e03723939b69fb46a6a9b04388eab53ab0c7656335e315d5d32bf173122c79b"
+      "bytes": 6605,
+      "sha256": "c80d6bae017775899ec8c68412fe0602e34c3d2fa345dbd0a990260b22396d2b"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/cardslot_v71r4/build_cardslot.py",
@@ -52772,9 +56427,24 @@
       "sha256": "464883ea9c2cd0901e28627a8f5877eb81b763f0ffabce06ac0883cf59d13b89"
     },
     {
+      "path": "research/z8-live/from-stock-v71r7/assets/xm6_elf0/coexist_nikondma_nofenestra/coexist_manifest.json",
+      "bytes": 10181,
+      "sha256": "1f74729a3225c62587c5535abe4f755978462c050139e9fc4daddfcf9c687664"
+    },
+    {
+      "path": "research/z8-live/from-stock-v71r7/assets/xm6_elf0/coexist_nikondma_nofenestra/rodata_idm_0x0003bc40.bin",
+      "bytes": 1952,
+      "sha256": "82efdff95ab749be5973b3cda7d289eb759809cdd5f0ba22d0ad32fc2e752705"
+    },
+    {
+      "path": "research/z8-live/from-stock-v71r7/assets/xm6_elf0/coexist_nikondma_nofenestra/text_z8fx_0x418c4580.bin",
+      "bytes": 157088,
+      "sha256": "24c5ddc4d7dff9ffda213cf23e1aa44f055b4b616617590bbd1fba04fcfbefbd"
+    },
+    {
       "path": "research/z8-live/from-stock-v71r7/build.py",
-      "bytes": 59599,
-      "sha256": "32b36823c697319cb87e9c00fc4b3215800aab9f6b9126baa7d7700f007e3fb9"
+      "bytes": 134424,
+      "sha256": "55428c943a3a7751d975f09607495dbf5fc75606006382ba4a87da40c1da7a2a"
     },
     {
       "path": "research/z8-live/from-stock/.gitignore",
@@ -52932,14 +56602,24 @@
       "sha256": "44daf471918252cd3fbcb1a14fa64c26dc6cfd62a6d2c69cf57e2ed3d13f6684"
     },
     {
+      "path": "research/z8-live/nfp-builder/.gitattributes",
+      "bytes": 8,
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
       "path": "research/z8-live/nfp-builder/.githooks/pre-commit",
       "bytes": 66,
       "sha256": "a8c7702b9e824358f0923a6842fcec7d02da7422d4ea43cc82cc251f7970e767"
     },
     {
       "path": "research/z8-live/nfp-builder/.github/workflows/host-checks.yml",
-      "bytes": 7017,
-      "sha256": "4f500bdd625ce3ca787d8825a91732ab05291ff845b771255add94ec1f35b09f"
+      "bytes": 7158,
+      "sha256": "b5c004747799cc3c809fd0d4ce8aac0a1a989a4072808f57a0e1d7d50f070646"
+    },
+    {
+      "path": "research/z8-live/nfp-builder/.gitignore",
+      "bytes": 546,
+      "sha256": "0b77b126224d05793dd7c1af411524c3be2e554fbb3b500155ce5e345e0db9a1"
     },
     {
       "path": "research/z8-live/nfp-builder/CHANGELOG.md",
@@ -52958,8 +56638,8 @@
     },
     {
       "path": "research/z8-live/nfp-builder/README.md",
-      "bytes": 24422,
-      "sha256": "33717bf11eb596e0534b04fc033b51349ff688dc94888bbef5789f2dd5c217d0"
+      "bytes": 27173,
+      "sha256": "aa3c621c48b057c5ac8c052b957bcc7aba00422e5563fb73140c00f0ad25aa4f"
     },
     {
       "path": "research/z8-live/nfp-builder/docs/anamorphic.md",
@@ -53308,13 +56988,13 @@
     },
     {
       "path": "research/z8-live/nfp-builder/docs/known-issues.md",
-      "bytes": 25432,
-      "sha256": "aa4c5fe8f732af0c2f809928b39753415f70da9cf5e8ef8ee8c8ab2bc438616f"
+      "bytes": 33680,
+      "sha256": "5880ad191154d9dd3dbd088aa26412d7d82f56a168fe0b31e861b939b94bf285"
     },
     {
       "path": "research/z8-live/nfp-builder/docs/live-filmsim.md",
-      "bytes": 6657,
-      "sha256": "8bb76ae14c6aaf46b72214954536346b170152a287771a17491259b48c748288"
+      "bytes": 12457,
+      "sha256": "b0d2bbdf8a73739a9d629199a530f162a86a9b0abdce064da1955ff709d14fd0"
     },
     {
       "path": "research/z8-live/nfp-builder/docs/log-colour-report.en.md",
@@ -53333,8 +57013,8 @@
     },
     {
       "path": "research/z8-live/nfp-builder/docs/macos-app.md",
-      "bytes": 11896,
-      "sha256": "67bba828d0f1c04cbbd2f6df1bc2c842a6303be357e35a0c887b83f27fecbaab"
+      "bytes": 13858,
+      "sha256": "08cd192d5deeae067028c4c9a0977a81fae3045d1c061543db3eee0ef3cb81cb"
     },
     {
       "path": "research/z8-live/nfp-builder/docs/opengate-nraw.md",
@@ -53413,8 +57093,8 @@
     },
     {
       "path": "research/z8-live/nfp-builder/features.py",
-      "bytes": 11334,
-      "sha256": "bdbbd115f4027d008beeff81b06492f37694ec993cae8cde5268716e0a394e56"
+      "bytes": 12272,
+      "sha256": "08ae53dea66131b78cf617d12aab67a56fa53188c5d89441402e728c63335c5c"
     },
     {
       "path": "research/z8-live/nfp-builder/luts/README.md",
@@ -53443,13 +57123,13 @@
     },
     {
       "path": "research/z8-live/nfp-builder/macos/README.md",
-      "bytes": 9486,
-      "sha256": "5b15f5d5f894b48975fd58e62b018fd2580796376b596abc3418aaac092d7fbe"
+      "bytes": 9843,
+      "sha256": "36d021400d4375ab8b65a83ff0e838b93f82e25f37c68a2d273cb64376517ea4"
     },
     {
       "path": "research/z8-live/nfp-builder/macos/Resources/Localizable.xcstrings",
-      "bytes": 83410,
-      "sha256": "bf79b8b643e4d9e15030efa72c0c6159d8a016e474f3e69717d88d39182df033"
+      "bytes": 93449,
+      "sha256": "e5cacde60572af5b20e0a23f87a618216ad98fff3b3e616187954d31cee11744"
     },
     {
       "path": "research/z8-live/nfp-builder/macos/Resources/Python.entitlements",
@@ -53488,8 +57168,8 @@
     },
     {
       "path": "research/z8-live/nfp-builder/macos/Sources/Z8PatchBuilder/Catalog.swift",
-      "bytes": 5873,
-      "sha256": "7327a2efdd39d0a99b7a19708829f4c103615bae18da69b9372ed7e02487c65c"
+      "bytes": 6603,
+      "sha256": "dc88686802af153798575852c6e2997a1ea12532ef8d19e4efacf162e62d7a8b"
     },
     {
       "path": "research/z8-live/nfp-builder/macos/Sources/Z8PatchBuilder/GuidePlayer.swift",
@@ -53498,13 +57178,13 @@
     },
     {
       "path": "research/z8-live/nfp-builder/macos/Sources/Z8PatchBuilder/GuideScenes.swift",
-      "bytes": 47855,
-      "sha256": "fd1baa3c80563afb9c18ffb51862ff9d98cd0ec16aa145b28eff92b6b92a1889"
+      "bytes": 58434,
+      "sha256": "9f347c87f56380ac6cd91721d96ce3270fccb98b9002172fea4555f0273f9bda"
     },
     {
       "path": "research/z8-live/nfp-builder/macos/Sources/Z8PatchBuilder/InspectorView.swift",
-      "bytes": 6548,
-      "sha256": "5c98530c77f2322f2ac11a6485b21404a71981a4f3c9f5c193cbd73b95fbb3d5"
+      "bytes": 7283,
+      "sha256": "5a5a63f07eb2a318f77efc3c664afa9f9fe4e2becfac2ab0803e3fb143d068dc"
     },
     {
       "path": "research/z8-live/nfp-builder/macos/Sources/Z8PatchBuilder/Lang.swift",
@@ -53513,18 +57193,18 @@
     },
     {
       "path": "research/z8-live/nfp-builder/macos/Sources/Z8PatchBuilder/MainView.swift",
-      "bytes": 33636,
-      "sha256": "7c807166897b2db89873f966173607be85bc1e070467b48c1301218b63eb0e16"
+      "bytes": 35598,
+      "sha256": "96a585f5a96e1edc78f88030fc2c0fa8653f6a54dd42f7f871a5771f157f6965"
     },
     {
       "path": "research/z8-live/nfp-builder/macos/Sources/Z8PatchBuilder/Model.swift",
-      "bytes": 16968,
-      "sha256": "9ad2d2bdf4a810d70aa76210aa8688f985cd3d50e30c5d4265b7d525636baa9a"
+      "bytes": 17913,
+      "sha256": "03ea3246774004b9bbad1a903bf5a1a3a8396b36007efb6c49a70ce360255202"
     },
     {
       "path": "research/z8-live/nfp-builder/macos/Sources/Z8PatchBuilder/Runner.swift",
-      "bytes": 17318,
-      "sha256": "cf6d96929c89ded5c556b8325673028cc9c333c6a0cef6ca1ae119878524a5e5"
+      "bytes": 17529,
+      "sha256": "86fe864042a0b3cead47ea090e9bf545c5287b1a6e80f5c3814d04750dcb3130"
     },
     {
       "path": "research/z8-live/nfp-builder/macos/Sources/Z8PatchBuilder/SelfTest.swift",
@@ -53538,13 +57218,13 @@
     },
     {
       "path": "research/z8-live/nfp-builder/macos/Sources/Z8PatchBuilder/Sheets.swift",
-      "bytes": 19240,
-      "sha256": "763409102ac2c0354aaad6320690f1278776e69e3ae46edec6bd4d1b5d7c29bb"
+      "bytes": 22202,
+      "sha256": "96953f431481f7ff5e2889b7c2d28139754c06ee54c0c0a4d5c688574f641593"
     },
     {
       "path": "research/z8-live/nfp-builder/macos/Sources/Z8PatchBuilder/Snapshotter.swift",
-      "bytes": 27422,
-      "sha256": "bfe96099fa670b473625173b31ddc62635a9d7276ae1e22e2ddc32f3d073f3d6"
+      "bytes": 27535,
+      "sha256": "0e3fde9d18029a8bf49dc289b883b718fc8286524f3aedf74a8661074210a8b2"
     },
     {
       "path": "research/z8-live/nfp-builder/macos/Sources/Z8PatchBuilder/Toolkit.swift",
@@ -53553,13 +57233,13 @@
     },
     {
       "path": "research/z8-live/nfp-builder/macos/Tests/Z8PatchBuilderTests/BuildIntegrationTests.swift",
-      "bytes": 13978,
-      "sha256": "f72159bb9d6b306bc9a579ec83ecd4319b992221025d12692463fd433ef22224"
+      "bytes": 16598,
+      "sha256": "ee10e8c4321e05d377f494350d36e58e70e9a9b50715cee8bb1987392d4f0fbc"
     },
     {
       "path": "research/z8-live/nfp-builder/macos/Tests/Z8PatchBuilderTests/UnitTests.swift",
-      "bytes": 12364,
-      "sha256": "069d0ea79b9a82f3a51cf6866c6aa8b8583c5e3c04e26f73bed8dd4c4f9dbe84"
+      "bytes": 15390,
+      "sha256": "8398ce62343dfc3611e535d9fd9f56822d6fb411402e21a70a04828d289191b2"
     },
     {
       "path": "research/z8-live/nfp-builder/macos/runtime.json",
@@ -53568,8 +57248,8 @@
     },
     {
       "path": "research/z8-live/nfp-builder/macos/scripts/build_app.py",
-      "bytes": 20823,
-      "sha256": "d97a51614854905c6dbf1914bc1d49c0b50fac87120a9117196d652d375c73cb"
+      "bytes": 20933,
+      "sha256": "bb13119ac248feb7962f786b94026539d420ff9cc720a356ae97a3a904ca4ee2"
     },
     {
       "path": "research/z8-live/nfp-builder/macos/scripts/make_dmg_background.swift",
@@ -53588,8 +57268,8 @@
     },
     {
       "path": "research/z8-live/nfp-builder/patch.py",
-      "bytes": 8366,
-      "sha256": "c43232d8f5c78756ba9e1340eeb7006bffde19fd38d3d17e00be5a608fca3f6b"
+      "bytes": 9856,
+      "sha256": "29210de70b98d33acfcfbef8674ef0bdcd08422fbc778366edc3eba274449d3a"
     },
     {
       "path": "research/z8-live/nfp-builder/requirements.txt",
@@ -53608,8 +57288,8 @@
     },
     {
       "path": "research/z8-live/nfp-builder/resources/gui-catalog.json",
-      "bytes": 61901,
-      "sha256": "da3376f18eb9250180059d9f864e0028be66bfe82734e5baeb5a52aa82c8a7a8"
+      "bytes": 79385,
+      "sha256": "7a1506e0d564dadcfc7b26966fd5899dbb8a1db011fa4c87b0a848436a5833bb"
     },
     {
       "path": "research/z8-live/nfp-builder/resources/input.json",
@@ -53628,8 +57308,8 @@
     },
     {
       "path": "research/z8-live/nfp-builder/tests/test_compiled_paths.py",
-      "bytes": 9771,
-      "sha256": "3caafcf0a241a590e2be8935d03fcee69966d93c3668c654f7325e569dfd07e5"
+      "bytes": 9797,
+      "sha256": "592a5561ae1ea93394eef28bee20c935ae7e5ef94d4df9f10eceb1e4d0a0d093"
     },
     {
       "path": "research/z8-live/nfp-builder/tests/validate.py",
@@ -53638,8 +57318,8 @@
     },
     {
       "path": "research/z8-live/nfp-builder/tests/validate_combinations.py",
-      "bytes": 6986,
-      "sha256": "3b65f72e030dcc10701a992421929f7a3a237d8a38816af34699d96377d03e09"
+      "bytes": 8153,
+      "sha256": "e2412e5966e1df66f487646116363594f642857dbe0337c43042702524b0bf51"
     },
     {
       "path": "research/z8-live/nfp-builder/tests/validate_distribution.py",
@@ -53663,8 +57343,8 @@
     },
     {
       "path": "research/z8-live/nfp-builder/tests/validate_prebuilt_cli.py",
-      "bytes": 4719,
-      "sha256": "de18157e4812d5b78cb4d052e8663d649ef6d54cdcb549dc629c2ad8b4d76e92"
+      "bytes": 4793,
+      "sha256": "2c4353dc785970ace625ebe08b29b53f9491ca0edd9724f8dd7cfa2449080d3c"
     },
     {
       "path": "research/z8-live/nfp-builder/tools/build_f_lut.py",
@@ -53673,18 +57353,18 @@
     },
     {
       "path": "research/z8-live/nfp-builder/tools/build_release.py",
-      "bytes": 3492,
-      "sha256": "c2d617508e592ca486425b6aa4a70a5d6f1396712649775854968e24ee64a7f8"
+      "bytes": 3628,
+      "sha256": "531fdd164de7c78207e2f55be26e7aae5a65404d6f2d7a05d1e04dd9b46758c8"
     },
     {
       "path": "research/z8-live/nfp-builder/tools/check_release.py",
-      "bytes": 18508,
-      "sha256": "d3aa347f2e326e2334e269f9eabf6eee73ae56650b69c38d89fcb98db2d30048"
+      "bytes": 18598,
+      "sha256": "f9a647923b86d148d588fb5e8839f450a56e7361940566446357505dd71ea925"
     },
     {
       "path": "research/z8-live/nfp-builder/tools/check_repository.py",
-      "bytes": 11396,
-      "sha256": "c8e9a9dfaede0167e5fd1bc247ca6f815b2acfdb3325daa3282ac029acc3bbcc"
+      "bytes": 11915,
+      "sha256": "aea0ecbb87d9e66786f4c344ab98d6ec5a79fc277fcc3c0907353d17c6b74a59"
     },
     {
       "path": "research/z8-live/nfp-builder/tools/compile_units.py",
@@ -53718,8 +57398,8 @@
     },
     {
       "path": "research/z8-live/nfp-builder/verify.py",
-      "bytes": 9544,
-      "sha256": "98c8a2147701f681f0e843189aa504cd4abf99c5b7adf3d105f3ee0da9c5387a"
+      "bytes": 10258,
+      "sha256": "c77f492ab6ed0dfdfa7e9efa2e3dcf18dd9a6229cbfef6eb9ef06c00b3f45078"
     },
     {
       "path": "research/z8-live/nfp-builder/z8anamorphic/__init__.py",
@@ -54023,13 +57703,23 @@
     },
     {
       "path": "research/z8-live/nfp-builder/z8livefilmsim/__init__.py",
-      "bytes": 554,
-      "sha256": "a16f985406867b9d91e407d856b55e949bb48fa56cee1fc68c5b702e28d117e8"
+      "bytes": 826,
+      "sha256": "20cac649a6e3ba0b1e86078e7925779a9e8f0199e4013c30dcf6f0086eeaa6d0"
     },
     {
       "path": "research/z8-live/nfp-builder/z8livefilmsim/contract.py",
-      "bytes": 5255,
-      "sha256": "73dea80f91e923f80e02ac2e42e3a9f0e7574ff607bb746fc16aad06c0638ab5"
+      "bytes": 10388,
+      "sha256": "847a3223a75dfa3e588cc7e369c6725c74c95838d937a04210d641d5503fc62c"
+    },
+    {
+      "path": "research/z8-live/nfp-builder/z8livefilmsim/nofenestra_overlay.json",
+      "bytes": 1200,
+      "sha256": "c6953301cd572057807469ea49021ba101ba858b4e99ec2d2fa7eea184a8e8ee"
+    },
+    {
+      "path": "research/z8-live/nfp-builder/z8livefilmsim/nofenestra_overlay.zlib",
+      "bytes": 1659993,
+      "sha256": "04c34bb535f066800bd8dd89ed464698a355d65bde71d1be75155bbe5aa06239"
     },
     {
       "path": "research/z8-live/nfp-builder/z8livefilmsim/overlay.json",
@@ -54038,8 +57728,8 @@
     },
     {
       "path": "research/z8-live/nfp-builder/z8livefilmsim/overlay.py",
-      "bytes": 7327,
-      "sha256": "6ebbbf63a8a3cbfc722b3a178862dbb512c31f1549fefadf2fa768485e1b6014"
+      "bytes": 9171,
+      "sha256": "c13d65cd1e1826fdcde7e8c94a50240f33f918dc95b08e47366c367aa6babdfd"
     },
     {
       "path": "research/z8-live/nfp-builder/z8livefilmsim/overlay.zlib",
