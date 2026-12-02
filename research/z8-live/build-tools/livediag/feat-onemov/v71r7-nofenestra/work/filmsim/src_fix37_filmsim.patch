@@ -1,0 +1,158 @@
+--- a/ui/live_ui.h
++++ b/ui/live_ui.h
+@@ -1,6 +1,7 @@
+ #ifndef LIVE_UI_H
+ #define LIVE_UI_H
+ #include <stdint.h>
++#include <stdatomic.h>
+ /* Runtime-provided API. Set is nonblocking and must not allocate or do IO. */
+ #define LIVE_REQUESTED 1u
+ #define LIVE_READY 2u
+@@ -27,4 +28,5 @@
+ uint32_t live_ui_save_error(void);
+ struct live_runtime;
+ void live_ui_evf_flush(struct live_runtime *);
++_Atomic(void *) *live_ui_filmsim_context_slot(void);
+ #endif
+--- a/ui/live_ui.c
++++ b/ui/live_ui.c
+@@ -11,6 +11,7 @@
+ #include <stddef.h>
+ #include "runtime.h"
+ #include "evf_diag.h"
++#include "filmsim_runtime.h"
+ #define FN(a,t) ((t)(uintptr_t)(a))
+ #define TEXT 3154u
+ #define LIVE_TEXT (TEXT+23u)
+@@ -50,6 +51,7 @@
+     uint32_t target_lost; /* v44: overlay graphics target found disabled -> re-attached */
+     uint64_t load_first_us;uint32_t load_waits,load_retries; /* v45 */
+     struct evf_diag evf_diag; /* v53 passive: no earlier offset changes */
++    _Atomic(void *) filmsim_context; /* filmsim-wlm: appended; earlier offsets unchanged */
+ } UiState;
+ _Static_assert(sizeof(FxSceneImage)==24u,"image ABI");
+ _Static_assert(offsetof(UiState,badge_data)%4u==0u,"pixel alignment");
+@@ -75,6 +77,7 @@
+     UiState *u=(UiState *)p;return u->magic==UI_MAGIC?u:0;
+ }
+ void *live_ui_engine_get(void) {UiState *u=ui();return u?atomic_load_explicit(&u->engine,memory_order_acquire):0;}
++_Atomic(void *) *live_ui_filmsim_context_slot(void) {UiState *u=ui();return u?&u->filmsim_context:0;}
+ /* Called only while an explicit stock codec handoff is pending. Photo REC
+  * itself keeps its speaker; a normal playback-view hold must not call this. */
+ __attribute__((section(".live_extra"),noinline))
+@@ -576,7 +579,8 @@
+ void live_ui_poll(void) {
+     UiState *u=ui();if(!u)return;
+     live_ui_evf_sample(u);
+-    if(atomic_load(&u->shutdown)){hide(u);return;}
++    if(atomic_load(&u->shutdown)){filmsim_runtime_on_stop();hide(u);return;}
++    filmsim_runtime_ui_poll();
+     if(atomic_exchange_explicit(&u->reload,0u,memory_order_acq_rel))u->loaded=0u;
+     if(!u->loaded)load_config(u);
+     if(!u->loaded){indicator(u,live_status());return;}   /* v45: menu commands wait for the saved state */
+--- a/runtime.c
++++ b/runtime.c
+@@ -5,6 +5,7 @@
+ #include "capture/native_capture.h"
+ #include "codec/live_transaction.h"
+ #include "codec/native_files.h"
++#include "filmsim_runtime.h"
+ #define FN(a,t) ((t)(uintptr_t)(a))
+ #define LOAD(p) __atomic_load_n((p),__ATOMIC_ACQUIRE)
+ #define STORE(p,v) __atomic_store_n((p),(v),__ATOMIC_RELEASE)
+@@ -35,8 +36,8 @@
+ }
+ void live_runtime_event(uint32_t event) {
+  struct live_runtime *r=state();if(!r)return;
+- if(event==7){STORE(&r->shutdown,1);live_requested_set(0);}
+- if(event==24){live_requested_set(0);__atomic_add_fetch(&r->card_epoch,1,__ATOMIC_RELAXED);la_cancel(&r->capture);}
++ if(event==7){STORE(&r->shutdown,1);live_requested_set(0);filmsim_runtime_on_stop();}
++ if(event==24){live_requested_set(0);__atomic_add_fetch(&r->card_epoch,1,__ATOMIC_RELAXED);la_cancel(&r->capture);filmsim_runtime_on_card_change();}
+ }
+ void live_irq_notify(uint32_t event,uint64_t status) {
+  struct live_runtime *r=state();if(r)la_irq_signal(&r->capture,event,status,now_us());
+@@ -550,7 +551,16 @@
+  struct live_runtime *r=state();
+  if(r && file && ticket_lock(r)) {
+   uint32_t fd=*(uint32_t *)((uint8_t *)file+12);
+-  for(unsigned i=0;i<8;i++)if(r->tickets[i].open && r->tickets[i].fd==fd)r->tickets[i].size=size;
++  uint32_t id=*(uint32_t *)((uint8_t *)file+0x28),epoch=LOAD(&r->card_epoch),count=0;
++  struct live_ticket *match=0;
++  /* A closed JPEG remains pending while its fd can already belong to the
++   * same shot's NEF. Never overwrite that JPEG's length with the later file.
++   * Match the live file identity, and reject ambiguous ownership. */
++  for(unsigned i=0;i<8;i++) {
++   struct live_ticket *q=&r->tickets[i];
++   if(q->open && !q->closed && q->fd==fd && q->file_id==id && q->card_epoch==epoch){match=q;count++;}
++  }
++  if(count==1)match->size=size;else r->ticket_drops++;
+   ticket_unlock(r);
+  }
+  return FN(0x4085b6d4,uint32_t (*)(void *,uint64_t))(file,size);
+--- a/capture/live_stream.c
++++ b/capture/live_stream.c
+@@ -1,6 +1,7 @@
+ #include "live_stream.h"
+ #include "live_alias.h"
+ #include "../codec/preview_writer.h"
++#include "filmsim_runtime.h"
+ #include <string.h>
+ #define LOAD(p) __atomic_load_n((p),__ATOMIC_ACQUIRE)
+ #define STORE(p,v) __atomic_store_n((p),(v),__ATOMIC_RELEASE)
+@@ -382,9 +383,9 @@
+  if(live_encoder_init(&s->encoder,pm,tm,w,h)){release(c,s);return 0;}return 1;
+ }
+ /* Nearest-neighbour I420 downscale of the frame just encoded into one slot. */
+-static void preview_push(struct live_stream *s,uint64_t pts) {
+- if(!s->preview||(s->preview_last&&pts-s->preview_last<LIVE_PREVIEW_RING_STEP_US-8000u))return;
+- unsigned w=s->width,h=s->height;const uint8_t *sy=s->i420,*su=sy+(size_t)w*h,*sv=su+(size_t)w*h/4;
++static void preview_push(struct live_stream *s,uint64_t pts,const uint8_t *frame) {
++ if(!s->preview||!frame||(s->preview_last&&pts-s->preview_last<LIVE_PREVIEW_RING_STEP_US-8000u))return;
++ unsigned w=s->width,h=s->height;const uint8_t *sy=frame,*su=sy+(size_t)w*h,*sv=su+(size_t)w*h/4;
+  uint8_t *d=s->preview+(size_t)s->preview_head*LIVE_PREVIEW_FRAME,*du=d+LIVE_PREVIEW_W*LIVE_PREVIEW_H,*dv=du+LIVE_PREVIEW_W*LIVE_PREVIEW_H/4;
+  if(w==1280u){
+   unsigned yq=h/LIVE_PREVIEW_H,yr=h%LIVE_PREVIEW_H,syi=0u,rem=0u;
+@@ -697,6 +698,7 @@
+   if(valid && s->fr_drop && (fr.torn_y|fr.torn_uv)){valid=0;s->fr_dropped++;fr.flags|=1;}
+   c->ops.lease_end(c->ops.context,&source);
+   if(!valid){s->i420=kept;c->dropped++;s->copy_dropped++;goto finish;}
++  filmsim_runtime_live_submit(s->i420,s->width,s->height,stamp);
+   s->cfr_spare=kept;s->cfr_source_us=stamp;s->last_kept_y=D->y;s->log_pad=(uint32_t)(seq>>1);
+   if(!s->cfr_have){s->cfr_epoch=stamp;s->cfr_index=0;}
+   s->cfr_have=1u;
+@@ -705,18 +707,30 @@
+  finish:
+  tick=cfr_time(s,s->cfr_index);
+  if(s->cfr_have && tick<=now && (s->cfr_have==1u||now>=tick+12000u) && (!job||tick<s->clip_end) && !la_cancelled(c)){
++  int fs_live=filmsim_runtime_live_active();
++  const uint8_t *encode_frame=s->i420;
++  int fs_held=0;
++  if(fs_live){
++   encode_frame=filmsim_runtime_live_acquire(s->width,s->height,0);
++   if(!encode_frame){
++    if(!s->encoded && s->cfr_have){s->cfr_epoch=now;s->cfr_index=0;}
++    goto done;
++   }
++   fs_held=1;
++  }
+   live_encoder_set_flags(&s->encoder,(s->tune.cached_slot?2u:0u)|(s->tune.cached_bs?4u:0u));
+   uint64_t begin=clock_us();const uint8_t *au;size_t n;unsigned idr;
+-  int rc=live_encoder_frame_timed(&s->encoder,s->i420,tick,&s->last_idr_us,s->bitrate,s->idr_interval_us,&au,&n,&idr);
++  int rc=live_encoder_frame_timed(&s->encoder,encode_frame,tick,&s->last_idr_us,s->bitrate,s->idr_interval_us,&au,&n,&idr);
+   uint64_t elapsed=clock_us()-begin;s->encode_last_us=elapsed;if(fr_on)fr.enc_us=(uint32_t)elapsed;
+-  if(rc==LIVE_ENCODER_BUSY){s->diag.busy++;c->dropped++;s->copy_dropped++;goto done;}
+- if(rc){s->diag.enc_error++;live_log(s,now,EV_ENC_ERR,(uint32_t)-rc,0);s->error=-rc;STORE(&c->phase,LA_FAILED);return;}
++  if(rc==LIVE_ENCODER_BUSY){if(fs_held)filmsim_runtime_live_release();s->diag.busy++;c->dropped++;s->copy_dropped++;goto done;}
++  if(rc){if(fs_held)filmsim_runtime_live_release();s->diag.enc_error++;live_log(s,now,EV_ENC_ERR,(uint32_t)-rc,0);s->error=-rc;STORE(&c->phase,LA_FAILED);return;}
+   if(tick>s->cfr_source_us+33367u)s->cfr_repeats++;
+   s->encoded++;s->encode_total_us+=elapsed;if(elapsed>s->encode_max_us)s->encode_max_us=elapsed;
+   s->encode_avg_us=s->encode_total_us/s->encoded;
+-  if(n>UINT32_MAX||au_ring_push(&s->ring,au,n,tick,idr)){s->error=LA_OVERFLOW;STORE(&c->phase,LA_FAILED);return;}
++  if(n>UINT32_MAX||au_ring_push(&s->ring,au,n,tick,idr)){if(fs_held)filmsim_runtime_live_release();s->error=LA_OVERFLOW;STORE(&c->phase,LA_FAILED);return;}
+   s->cfr_have=2u;s->last_pts=tick;s->cfr_index++;if(!s->first_pts)s->first_pts=tick;
+-  if(job<=1)preview_push(s,tick);
++  if(job<=1)preview_push(s,tick,encode_frame);
++  if(fs_held)filmsim_runtime_live_release();
+   s->ring_fill=s->ring.used;if(s->ring_fill>s->ring_peak)s->ring_peak=s->ring_fill;c->count=s->ring.count;
+   if(tick>s->first_pts)s->effective_fps_milli=(s->cfr_index-1)*1000000000/(tick-s->first_pts);
+   s->low_fps=now>tick+100000u; /* encoder cannot currently keep up with the grid */
