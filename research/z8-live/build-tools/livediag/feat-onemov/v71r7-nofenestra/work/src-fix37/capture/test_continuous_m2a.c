@@ -795,7 +795,7 @@ static void test_4shot_overlapping_end_to_end(void) {
     printf("PASS [3] 4 overlapping shots (0.4 s spacing): zero-copy 24 MiB ring + 24 s audio + 4 distinct previews + pre_udta byte-identical + orient=6 fallback + early unpin\n");
 }
 
-/* ===================== Test 4: AF-S Phantom-Press Guard ===================== */
+/* ===================== Test 4: AF-S Phantom-Press Guard (V71.7-r29 500 ms lone drop + 350 ms burst prune) ===================== */
 static void test_afs_phantom_press_guard(void) {
     struct harness h;
     harness_init(&h, 1);
@@ -803,50 +803,84 @@ static void test_afs_phantom_press_guard(void) {
     for (unsigned i = 0; i < 65u; i++, t += 33367u) harness_tick(&h, t, (uint8_t)(i + 1u));
     assert(h.cs.ring_warm == 1u);
 
-    /* Case A: Sole unconfirmed press (QEMU compat) MUST NOT be pruned at >350 ms. */
+    /* Case A (V71.7-r29): Lone unfocused AF-S press MUST keep confirmed_work==0 for 0..499 ms
+     * and silently drop at >= 500 ms (LIVE_CONT_PHANTOM_SINGLE_US) with zero READY_TO_MUX! */
     uint64_t p1 = t;
-    assert(live_cont_press_push(&h.cs, p1, 0u, h.c.cancel_epoch) == 1);
-    for (unsigned i = 0; i < 60u; i++, t += 33367u) harness_tick(&h, t, (uint8_t)(70u + i));
-    assert(h.cs.phantom_pruned == 0u);
-    assert(live_cont_ready_jobs(&h.cs) == 1u);
-    /* Consume job 1 */
-    for (unsigned i = 0; i < 4u; i++) if (h.cs.jobs[i].state == LIVE_JOB_READY_TO_MUX) h.cs.jobs[i].state = LIVE_JOB_FREE;
+    assert(live_cont_press_push(&h.cs, p1, 0u, h.c.cancel_epoch + h.cs.exp_signal_epoch) == 1);
+    assert(live_cont_has_work(&h.cs) == 1);
+    assert(live_cont_has_confirmed_work(&h.cs) == 0);
+    for (unsigned i = 0; i < 14u; i++, t += 33367u) {
+        harness_tick(&h, t, (uint8_t)(70u + i));
+        assert(live_cont_has_confirmed_work(&h.cs) == 0);
+    }
+    assert(t < p1 + LIVE_CONT_PHANTOM_SINGLE_US);
+    assert(h.cs.phantom_pruned == 0u && live_cont_post_rolls(&h.cs) == 1u);
+    /* Crossing 500 ms -> silent drop! */
+    for (unsigned i = 0; i < 3u; i++, t += 33367u) harness_tick(&h, t, (uint8_t)(85u + i));
+    assert(t >= p1 + LIVE_CONT_PHANTOM_SINGLE_US);
+    assert(h.cs.phantom_pruned == 1u);
+    assert(live_cont_post_rolls(&h.cs) == 0u && live_cont_ready_jobs(&h.cs) == 0u);
+    assert(live_cont_has_work(&h.cs) == 0 && live_cont_has_confirmed_work(&h.cs) == 0);
 
-    /* Case B: Phantom #1 (t=p2) + Real #2 (t=p2+500ms), C0 cancels AFTER drain -> #1 pruned! */
+    /* Case B: Phantom #1 (t=p2) + Real #2 (t=p2+400ms, 350ms<dt<500ms), C0 cancels AFTER drain -> #1 pruned! */
     uint64_t p2 = t;
-    uint32_t ep0 = h.c.cancel_epoch;
+    uint32_t ep0 = h.c.cancel_epoch + h.cs.exp_signal_epoch;
     assert(live_cont_press_push(&h.cs, p2, 1u, ep0) == 1);
-    for (unsigned i = 0; i < 16u; i++, t += 33367u) harness_tick(&h, t, (uint8_t)(130u + i));
-    assert(t > p2 + LIVE_CONT_PHANTOM_US);
+    for (unsigned i = 0; i < 12u; i++, t += 33367u) harness_tick(&h, t, (uint8_t)(130u + i));
+    assert(t > p2 + LIVE_CONT_PHANTOM_US && t < p2 + LIVE_CONT_PHANTOM_SINGLE_US);
+    assert(live_cont_has_confirmed_work(&h.cs) == 0);
     assert(live_cont_press_push(&h.cs, t, 1u, ep0) == 1);
     harness_tick(&h, t + 1000u, 150u);
-    assert(h.cs.phantom_pruned == 1u);
-    assert(live_cont_post_rolls(&h.cs) == 1u);
+    assert(h.cs.phantom_pruned == 2u);
+    assert(live_cont_post_rolls(&h.cs) == 1u && live_cont_has_confirmed_work(&h.cs) == 0);
     __atomic_fetch_add(&h.c.cancel_epoch, 1u, __ATOMIC_ACQ_REL);
-    for (unsigned i = 0; i < 55u; i++, t += 33367u) harness_tick(&h, t, (uint8_t)(151u + i));
-    assert(live_cont_ready_jobs(&h.cs) == 1u);
+    harness_tick(&h, t + 33367u, 151u);
+    assert(live_cont_has_confirmed_work(&h.cs) == 1);
+    t += 33367u;
+    for (unsigned i = 1; i < 55u; i++, t += 33367u) harness_tick(&h, t, (uint8_t)(151u + i));
+    assert(live_cont_ready_jobs(&h.cs) == 1u && live_cont_has_confirmed_work(&h.cs) == 1);
     for (unsigned i = 0; i < 4u; i++) if (h.cs.jobs[i].state == LIVE_JOB_READY_TO_MUX) h.cs.jobs[i].state = LIVE_JOB_FREE;
 
-    /* Case C: Phantom #1 (t=p3) + Real #2 (t=p3+500ms) where C0 cancels BEFORE worker drains #2! */
+    /* Case C: Phantom #1 (t=p3) + Real #2 (t=p3+400ms) where C0 cancels BEFORE worker drains #2! */
     uint64_t p3 = t;
-    uint32_t ep1 = h.c.cancel_epoch;
+    uint32_t ep1 = h.c.cancel_epoch + h.cs.exp_signal_epoch;
     assert(live_cont_press_push(&h.cs, p3, 2u, ep1) == 1);
-    for (unsigned i = 0; i < 16u; i++, t += 33367u) harness_tick(&h, t, (uint8_t)(10u + i));
-    assert(t > p3 + LIVE_CONT_PHANTOM_US);
+    for (unsigned i = 0; i < 12u; i++, t += 33367u) harness_tick(&h, t, (uint8_t)(10u + i));
+    assert(t > p3 + LIVE_CONT_PHANTOM_US && t < p3 + LIVE_CONT_PHANTOM_SINGLE_US);
     assert(live_cont_press_push(&h.cs, t, 2u, ep1) == 1);
     /* Simulate C0 exposure firing BEFORE worker runs live_stream_step! */
     __atomic_fetch_add(&h.c.cancel_epoch, 1u, __ATOMIC_ACQ_REL);
     harness_tick(&h, t + 1000u, 40u);
-    assert(h.cs.phantom_pruned == 2u);
-    assert(live_cont_post_rolls(&h.cs) == 1u);
+    assert(h.cs.phantom_pruned == 3u);
+    assert(live_cont_post_rolls(&h.cs) == 1u && live_cont_has_confirmed_work(&h.cs) == 1);
     /* Remaining job must be the real Press #2 (confirmed!). */
     int confirmed = 0;
     for (unsigned i = 0; i < 4u; i++)
         if (h.cs.jobs[i].state == LIVE_JOB_POST_ROLL) { assert(h.cs.jobs[i].press_us == t); confirmed = (int)h.cs.jobs[i].exp_confirmed; }
     assert(confirmed == 1);
+    for (unsigned i = 0; i < 4u; i++) h.cs.jobs[i].state = LIVE_JOB_FREE;
+
+    /* Case D (V71.7-r28 defensive): If a short-window job froze into READY_TO_MUX while still
+     * !exp_confirmed, Real Press #2 arriving >350 ms later MUST still prune it from READY_TO_MUX! */
+    uint32_t saved_win = h.s->tune.window_us;
+    h.s->tune.window_us = 300000u;
+    for (unsigned i = 0; i < 10u; i++, t += 33367u) harness_tick(&h, t, (uint8_t)(41u + i));
+    uint64_t p4 = t;
+    uint32_t ep2 = h.c.cancel_epoch + h.cs.exp_signal_epoch;
+    assert(live_cont_press_push(&h.cs, p4, 5u, ep2) == 1);
+    for (unsigned i = 0; i < 13u; i++, t += 33367u) harness_tick(&h, t, (uint8_t)(50u + i));
+    assert(live_cont_ready_jobs(&h.cs) == 1u && live_cont_has_confirmed_work(&h.cs) == 0);
+    h.s->tune.window_us = saved_win;
+    uint64_t p5 = t;
+    assert(live_cont_press_push(&h.cs, p5, 5u, ep2) == 1);
+    __atomic_fetch_add(&h.c.cancel_epoch, 1u, __ATOMIC_ACQ_REL);
+    harness_tick(&h, p5 + 1000u, 110u);
+    assert(h.cs.phantom_pruned == 4u);
+    assert(live_cont_ready_jobs(&h.cs) == 0u);  /* Stale READY_TO_MUX phantom evicted! */
+    assert(live_cont_post_rolls(&h.cs) == 1u && live_cont_has_confirmed_work(&h.cs) == 1);
 
     harness_destroy(&h);
-    printf("PASS [4] AF-S phantom-press guard: sole-press kept (QEMU), delayed C0 pruned, pre-drain C0 race pruned\n");
+    printf("PASS [4] AF-S phantom-press guard: lone 500ms silent drop, 350ms burst prune, pre-drain C0 race, defensive READY_TO_MUX eviction\n");
 }
 
 /* ===================== Test 5: Headroom Rejection & Slow-Mux Pin Drop ===================== */
@@ -1668,23 +1702,23 @@ static void test_r16_hud_busy_indicator_lifecycle(void) {
     for (unsigned i = 0; i < 65u; i++, t += 33367u) harness_tick(&h, t, (uint8_t)(i + 1u));
     assert(h.cs.ring_warm == 1u);
 
-    /* Idle warm ring -> live_cont_has_work == 0 (HUD shows static "已就绪"). */
-    assert(live_cont_has_work(&h.cs) == 0);
+    /* Idle warm ring -> both internal has_work and HUD confirmed_work == 0. */
+    assert(live_cont_has_work(&h.cs) == 0 && live_cont_has_confirmed_work(&h.cs) == 0);
 
-    /* Press #1 pushed (in press_q before worker drains) -> live_cont_has_work == 1 ("正在加载") immediately! */
+    /* Press #1 pushed (in press_q before EV_C0): internal has_work == 1, HUD confirmed_work == 0! */
     assert(live_cont_press_push(&h.cs, t, 1u, h.c.cancel_epoch) == 1);
-    assert(live_cont_has_work(&h.cs) == 1);
+    assert(live_cont_has_work(&h.cs) == 1 && live_cont_has_confirmed_work(&h.cs) == 0);
 
-    /* Worker drains press_q into POST_ROLL -> STILL busy == 1, AND Shot #2 is still admitted continuously! */
+    /* EV_C0 fires + worker drains press_q into POST_ROLL -> HUD confirmed_work flips to 1! */
     __atomic_fetch_add(&h.c.cancel_epoch, 1u, __ATOMIC_ACQ_REL);
     harness_tick(&h, t + 1000u, 80u);
-    assert(live_cont_post_rolls(&h.cs) == 1u && live_cont_has_work(&h.cs) == 1);
+    assert(live_cont_post_rolls(&h.cs) == 1u && live_cont_has_work(&h.cs) == 1 && live_cont_has_confirmed_work(&h.cs) == 1);
     assert(live_cont_press_push(&h.cs, t + 300000u, 2u, h.c.cancel_epoch) == 1);
     __atomic_fetch_add(&h.c.cancel_epoch, 1u, __ATOMIC_ACQ_REL);
 
     /* Run until BOTH shots transition to READY_TO_MUX -> STILL busy == 1. */
     for (unsigned i = 0; i < 65u; i++, t += 33367u) harness_tick(&h, t, (uint8_t)(90u + (i & 0x3fu)));
-    assert(live_cont_ready_jobs(&h.cs) == 2u && live_cont_has_work(&h.cs) == 1);
+    assert(live_cont_ready_jobs(&h.cs) == 2u && live_cont_has_work(&h.cs) == 1 && live_cont_has_confirmed_work(&h.cs) == 1);
 
     /* Consume Shot #1 (MUXING -> FREE) -> Shot #2 remains READY_TO_MUX so STILL busy == 1! */
     struct live_cap_job *j1 = 0, *j2 = 0;
@@ -1696,18 +1730,18 @@ static void test_r16_hud_busy_indicator_lifecycle(void) {
     assert(j1 && j2);
     j1->state = LIVE_JOB_MUXING;
     __atomic_store_n(&h.cs.mux_active, 1u, __ATOMIC_RELEASE);
-    assert(live_cont_has_work(&h.cs) == 1);
+    assert(live_cont_has_work(&h.cs) == 1 && live_cont_has_confirmed_work(&h.cs) == 1);
     j1->state = LIVE_JOB_FREE;
     __atomic_store_n(&h.cs.mux_active, 0u, __ATOMIC_RELEASE);
-    assert(live_cont_has_work(&h.cs) == 1);
+    assert(live_cont_has_work(&h.cs) == 1 && live_cont_has_confirmed_work(&h.cs) == 1);
 
     /* Consume Shot #2 -> MUXING (busy == 1) -> FREE (busy == 0, HUD returns to "已就绪"!). */
     j2->state = LIVE_JOB_MUXING;
     __atomic_store_n(&h.cs.mux_active, 1u, __ATOMIC_RELEASE);
-    assert(live_cont_has_work(&h.cs) == 1);
+    assert(live_cont_has_work(&h.cs) == 1 && live_cont_has_confirmed_work(&h.cs) == 1);
     j2->state = LIVE_JOB_FREE;
     __atomic_store_n(&h.cs.mux_active, 0u, __ATOMIC_RELEASE);
-    assert(live_cont_has_work(&h.cs) == 0);
+    assert(live_cont_has_work(&h.cs) == 0 && live_cont_has_confirmed_work(&h.cs) == 0);
 
     /* Frozen ABI invariants verified. */
     assert(sizeof(struct live_runtime) == 23904u);
@@ -2369,6 +2403,86 @@ static void test_16_r24_fast_ready_ncdt_patch_and_pair_journal(void) {
     printf("PASS [16] V71.7-r24 Fast-Ready: Post-Roll NCDT patch byte-identical, defer_pair_copy EV13 fast-clear, PAIRQ.BIN/.BAK CRC32 + power-loss residue cleanup + B: stem resume + stale pruning!\n");
 }
 
+/* ===================== Test 17: V71.7-r29 EV_C0 / exp_signal_epoch Busy Gate & 500 ms Silent Drop ===================== */
+static void test_17_r29_ev_c0_confirmed_busy_and_500ms_drop(void) {
+    struct harness h;
+    harness_init(&h, 1);
+    uint64_t t = 1000000u;
+    for (unsigned i = 0; i < 65u; i++, t += 33367u) harness_tick(&h, t, (uint8_t)(i + 1u));
+    assert(h.cs.ring_warm == 1u);
+
+    /* 17a: Slow AF-S focus lock (~433 ms < 500 ms) via EV_C0: calm during hunt, spins on EV_C0, freezes cleanly! */
+    uint64_t p_slow = t;
+    assert(live_cont_press_push(&h.cs, p_slow, 0u, h.c.cancel_epoch + h.cs.exp_signal_epoch) == 1);
+    for (unsigned i = 0; i < 13u; i++, t += 33367u) {
+        harness_tick(&h, t, (uint8_t)(10u + i));
+        assert(live_cont_has_confirmed_work(&h.cs) == 0);
+    }
+    assert(t - p_slow > 400000u && t - p_slow < LIVE_CONT_PHANTOM_SINGLE_US);
+    __atomic_fetch_add(&h.c.cancel_epoch, 1u, __ATOMIC_ACQ_REL);
+    harness_tick(&h, t, 30u);
+    assert(live_cont_has_confirmed_work(&h.cs) == 1);
+    for (unsigned i = 0; i < 50u; i++, t += 33367u) harness_tick(&h, t, (uint8_t)(31u + (i & 31u)));
+    assert(live_cont_ready_jobs(&h.cs) == 1u && h.cs.phantom_pruned == 0u);
+    for (unsigned i = 0; i < 4u; i++) h.cs.jobs[i].state = LIVE_JOB_FREE;
+    assert(live_cont_has_confirmed_work(&h.cs) == 0);
+
+    /* 17b: QEMU + FilmSim path (cancel_epoch unchanged, cur_ticket_gen deferred >1.5s,
+     * confirmed at +170 ms via exp_signal_epoch from photo(m) / z8_np_hook_resize)! */
+    uint64_t p_q = t;
+    assert(live_cont_press_push(&h.cs, p_q, 0u, h.c.cancel_epoch + h.cs.exp_signal_epoch) == 1);
+    for (unsigned i = 0; i < 5u; i++, t += 33367u) {
+        harness_tick(&h, t, (uint8_t)(60u + i));
+        assert(live_cont_has_confirmed_work(&h.cs) == 0);
+    }
+    __atomic_fetch_add(&h.cs.exp_signal_epoch, 1u, __ATOMIC_ACQ_REL);
+    harness_tick(&h, t, 66u);
+    assert(live_cont_has_confirmed_work(&h.cs) == 1);
+    for (unsigned i = 0; i < 55u; i++, t += 33367u) harness_tick(&h, t, (uint8_t)(70u + (i & 31u)));
+    assert(live_cont_ready_jobs(&h.cs) == 1u && h.cs.phantom_pruned == 0u);
+    for (unsigned i = 0; i < 4u; i++) h.cs.jobs[i].state = LIVE_JOB_FREE;
+
+    /* 17c: Confirmed Shot #1 + Unfocused AF-S Shot #2 (200 ms later):
+     * Shot #2 MUST be silently pruned at 350 ms without disturbing Shot #1! */
+    uint64_t p_s1 = t;
+    assert(live_cont_press_push(&h.cs, p_s1, 10u, h.c.cancel_epoch + h.cs.exp_signal_epoch) == 1);
+    __atomic_fetch_add(&h.c.cancel_epoch, 1u, __ATOMIC_ACQ_REL);
+    for (unsigned i = 0; i < 6u; i++, t += 33367u) harness_tick(&h, t, (uint8_t)(100u + i));
+    assert(live_cont_post_rolls(&h.cs) == 1u && live_cont_has_confirmed_work(&h.cs) == 1);
+    uint64_t p_s2 = t;
+    assert(live_cont_press_push(&h.cs, p_s2, 10u, h.c.cancel_epoch + h.cs.exp_signal_epoch) == 1);
+    harness_tick(&h, t + 1000u, 110u);
+    assert(live_cont_post_rolls(&h.cs) == 2u);
+    for (unsigned i = 0; i < 12u; i++, t += 33367u) harness_tick(&h, t, (uint8_t)(111u + i));
+    /* Shot #2 >350ms with queued>=2 -> pruned silently; Shot #1 untouched! */
+    assert(h.cs.phantom_pruned == 1u && live_cont_post_rolls(&h.cs) == 1u);
+    for (unsigned i = 0; i < 40u; i++, t += 33367u) harness_tick(&h, t, (uint8_t)(130u + (i & 31u)));
+    assert(live_cont_ready_jobs(&h.cs) == 1u && live_cont_has_confirmed_work(&h.cs) == 1);
+    int found_s1 = 0;
+    for (unsigned i = 0; i < 4u; i++)
+        if (h.cs.jobs[i].state == LIVE_JOB_READY_TO_MUX && h.cs.jobs[i].press_us == p_s1) found_s1 = 1;
+    assert(found_s1 == 1);
+
+    /* 17d: Ticket confirmation path (cur_ticket_gen++ at +150ms) confirms job even if cancel_epoch==0. */
+    for (unsigned i = 0; i < 4u; i++) h.cs.jobs[i].state = LIVE_JOB_FREE;
+    uint64_t p_tk = t;
+    assert(live_cont_press_push(&h.cs, p_tk, 10u, h.c.cancel_epoch + h.cs.exp_signal_epoch) == 1);
+    for (unsigned i = 0; i < 5u; i++, t += 33367u) harness_tick(&h, t, (uint8_t)(170u + i));
+    assert(live_cont_has_confirmed_work(&h.cs) == 0);
+    __atomic_store_n(&h.cs.cur_ticket_gen, 11u, __ATOMIC_RELEASE);
+    harness_tick(&h, t, 176u);
+    assert(live_cont_has_confirmed_work(&h.cs) == 1);
+    for (unsigned i = 0; i < 55u; i++, t += 33367u) harness_tick(&h, t, (uint8_t)(180u + (i & 31u)));
+    assert(live_cont_ready_jobs(&h.cs) == 1u);
+
+    /* Zero existing offset regression check for run_nf_live_shoot.py binary probe! */
+    assert(offsetof(struct live_cont_state, pair_j) < offsetof(struct live_cont_state, exp_signal_epoch));
+    assert(sizeof(struct live_runtime) == 23904u);
+
+    harness_destroy(&h);
+    printf("PASS [17] V71.7-r29 EV_C0 / exp_signal_epoch / ticket busy gate & 500 ms silent AF-S drop (zero ABI shift)!\n");
+}
+
 int main(void) {
     test_abi_and_granules();
     test_cont_ring_wrap_and_pin();
@@ -2386,6 +2500,7 @@ int main(void) {
     test_r18_write_pair_commit_and_phase4_cancel();
     test_15_primary_100live_nef_and_pair_copy();
     test_16_r24_fast_ready_ncdt_patch_and_pair_journal();
-    puts("ALL 16 MODEL 2A + R24 FAST-READY ASAN+UBSAN SUITES PASSED!");
+    test_17_r29_ev_c0_confirmed_busy_and_500ms_drop();
+    puts("ALL 17 MODEL 2A + R29 EV_C0 BUSY GATE ASAN+UBSAN SUITES PASSED!");
     return 0;
 }

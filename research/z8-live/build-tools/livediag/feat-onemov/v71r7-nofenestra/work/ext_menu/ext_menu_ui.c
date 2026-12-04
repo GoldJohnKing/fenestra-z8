@@ -140,7 +140,11 @@ static const ExtLabel4 k_fs_style    = LABEL4("Film Grain", "胶片颗粒", "膠
 static const ExtLabel4 k_fs_int      = LABEL4("Grain Strength", "颗粒强度", "顆粒強度", "グレイン強度");
 static const ExtLabel4 k_fs_size     = LABEL4("Grain Size", "颗粒尺寸", "顆粒尺寸", "グレインサイズ");
 static const ExtLabel4 k_fs_blur     = LABEL4("Grain Sharpness", "颗粒锐度", "顆粒銳度", "グレインシャープ");
-static const ExtLabel4 k_fs_hdf      = LABEL4("Optical HDF", "光学黑柔 HDF", "光學黑柔 HDF", "HDF 効果");
+static const ExtLabel4 k_fs_hdf      = LABEL4("Optical HDF", "光学柔焦 HDF", "光學柔焦 HDF", "HDF 効果");
+static const ExtLabel4 k_fs_hdf_sty  = LABEL4("HDF Style", "光学柔焦风格", "光學柔焦風格", "HDF スタイル");
+static const ExtLabel4 k_hdf_std     = LABEL4("Standard", "标准", "標準", "標準");
+static const ExtLabel4 k_hdf_bm      = LABEL4("Black Mist", "黑柔 (通透)", "黑柔 (通透)", "ブラックミスト");
+static const ExtLabel4 k_hdf_wm      = LABEL4("White Mist", "白柔 (柔雾)", "白柔 (柔和)", "ホワイトミスト");
 static const ExtLabel4 k_fs_mode     = LABEL4("Apply Mode", "应用模式", "套用模式", "適用モード");
 static const ExtLabel4 k_fs_live     = LABEL4("Live Link", "实况视频联动", "實況影片聯動", "ライブ連動");
 static const ExtLabel4 k_fs_wysi     = LABEL4("Live View Preview", "取景实时预览", "取景即時預覽", "ライブプレビュー");
@@ -174,14 +178,29 @@ static const ExtLabel4 k_dg_reset    = LABEL4("Reset All Defaults", "恢复全�
 static const ExtLabel4 k_dg_confirm  = LABEL4("Tap OK again to Reset!", "再次按 OK 确认恢复默认!", "再次按 OK 確認恢復預設!", "もう一度 OK で初期化!");
 static const ExtLabel4 k_dg_done     = LABEL4("Defaults Restored", "已恢复默认设置", "已恢復預設值", "初期化しました");
 
-/* Slow & Quick Motion (S&Q) sub-view */
-static const ExtLabel4 k_sq_mode     = LABEL4("S&Q Mode", "S&Q 模式", "S&Q 模式", "S&Q モード");
-static const ExtLabel4 k_sq_hkey     = LABEL4("Video Shortcut Key", "视频快捷切换键", "錄影快捷切換鍵", "動画ショートカット");
-static const ExtLabel4 k_sq_mute     = LABEL4("Auto-Mute Audio", "录影自动静音", "錄影自動靜音", "録画時ミュート");
-static const ExtLabel4 k_sq_type     = LABEL4("Effect", "生效方式", "生效方式", "動作モード");
+/* Slow & Quick Motion (S&Q) sub-view (LUT-style master switch & diagnostics) */
+static const ExtLabel4 k_sq_master   = LABEL4("S&Q Master", "S&Q 总开关", "S&Q 總開關", "S&Q 全体");
+static const ExtLabel4 k_sq_mode     = LABEL4("Active Mode", "当前模式", "目前模式", "現在モード");
+static const ExtLabel4 k_sq_reset    = LABEL4("Reset Mode to Off", "重置当前模式 (关闭)", "重設目前模式 (關閉)", "S&Q を OFF に戻す");
+static const ExtLabel4 k_sq_g2_bind  = LABEL4("Hotkey (g2)", "快捷键 (g2)", "快捷鍵 (g2)", "ボタン (g2)");
+static const ExtLabel4 k_sq_g1_bind  = LABEL4("i-Menu (g1)", "i 菜单 (g1)", "i 選單 (g1)", "i メニュー (g1)");
 static const ExtLabel4 k_sq_stat     = LABEL4("Stats", "统计", "統計", "回数");
-static const ExtLabel4 k_sq_eff_slow = LABEL4("Overcrank (FPS+VUI)", "升格 (重标帧率+VUI)", "升格 (重標幀率+VUI)", "スロー (FPS+VUI)");
-static const ExtLabel4 k_sq_eff_fast = LABEL4("Undercrank (ISP Drop)", "降格 (ISP 实时抽帧)", "降格 (ISP 即時抽幀)", "クイック (間引録画)");
+
+/* Video i-menu centered banner titles for Tile 10 (text IDs 0x1F60..0x1F6B) */
+static const ExtLabel4 k_sq_imenu_banner[Z8_SQ_MODE_COUNT] = {
+    LABEL4("S&Q Motion: Off",           "慢与快动作 (S&Q): 关闭",          "慢與快動作 (S&Q): 關閉",          "S&Q: OFF"),
+    LABEL4("S&Q Motion: Slow -> 24p",   "慢与快动作 (S&Q): 升格 -> 24p",   "慢與快動作 (S&Q): 升格 -> 24p",   "S&Q: スロー -> 24p"),
+    LABEL4("S&Q Motion: Slow -> 25p",   "慢与快动作 (S&Q): 升格 -> 25p",   "慢與快動作 (S&Q): 升格 -> 25p",   "S&Q: スロー -> 25p"),
+    LABEL4("S&Q Motion: Slow -> 30p",   "慢与快动作 (S&Q): 升格 -> 30p",   "慢與快動作 (S&Q): 升格 -> 30p",   "S&Q: スロー -> 30p"),
+    LABEL4("S&Q Motion: Slow -> 50p",   "慢与快动作 (S&Q): 升格 -> 50p",   "慢與快動作 (S&Q): 升格 -> 50p",   "S&Q: スロー -> 50p"),
+    LABEL4("S&Q Motion: Slow -> 60p",   "慢与快动作 (S&Q): 升格 -> 60p",   "慢與快動作 (S&Q): 升格 -> 60p",   "S&Q: スロー -> 60p"),
+    LABEL4("S&Q Motion: Fast 2x",       "慢与快动作 (S&Q): 降格 2x",       "慢與快動作 (S&Q): 降格 2x",       "S&Q: クイック 2x"),
+    LABEL4("S&Q Motion: Fast 4x",       "慢与快动作 (S&Q): 降格 4x",       "慢與快動作 (S&Q): 降格 4x",       "S&Q: クイック 4x"),
+    LABEL4("S&Q Motion: Fast 8x",       "慢与快动作 (S&Q): 降格 8x",       "慢與快動作 (S&Q): 降格 8x",       "S&Q: クイック 8x"),
+    LABEL4("S&Q Motion: Fast 12x",      "慢与快动作 (S&Q): 降格 12x",      "慢與快動作 (S&Q): 降格 12x",      "S&Q: クイック 12x"),
+    LABEL4("S&Q Motion: Fast 24x",      "慢与快动作 (S&Q): 降格 24x",      "慢與快動作 (S&Q): 降格 24x",      "S&Q: クイック 24x"),
+    LABEL4("S&Q Motion: Fast 30x",      "慢与快动作 (S&Q): 降格 30x",      "慢與快動作 (S&Q): 降格 30x",      "S&Q: クイック 30x"),
+};
 
 static const ExtLabel4 k_sq_modes[Z8_SQ_MODE_COUNT] = {
     LABEL4("Off",               "关闭",              "關閉",              "OFF"),
@@ -230,7 +249,10 @@ int v71nf_ext_menu_lookup_text(int32_t language, uint32_t text_id,
     if (text_id == EXT_TITLE_TEXT_ID) lbl = &k_title;
     else if (text_id == EXT_HELP_TEXT_ID) lbl = &k_help;
     else if (text_id >= EXT_EMPTY_TEXT_ID && text_id <= EXT_LAST_TEXT_ID) lbl = &k_empty;
-    else return 0;
+    else if (text_id >= Z8_SQ_IMENU_TEXT_BASE && text_id <= Z8_SQ_IMENU_TEXT_LAST)
+        lbl = &k_sq_imenu_banner[text_id - Z8_SQ_IMENU_TEXT_BASE];
+    else
+        return sq_native_lookup_text(language, text_id, text_out, bytes_out);
     const uint16_t *s = pick4(lbl, (uint32_t)language);
     uint32_t n = 0u;
     while (s[n]) ++n;
@@ -439,10 +461,10 @@ static uint32_t view_row_count(uint32_t view, const ExtSnapshot *s) {
     switch (view) {
     case VIEW_ROOT:    return 8u;
     case VIEW_LIVE:    return 7u;
-    case VIEW_FILMSIM: return 11u;
+    case VIEW_FILMSIM: return 12u;
     case VIEW_LUT:     return 8u;
     case VIEW_C64:     return 6u;
-    case VIEW_SQ:      return 6u;
+    case VIEW_SQ:      return 7u;
     case VIEW_DIAG:    return 6u;
     default:           return 1u;
     }
@@ -528,8 +550,12 @@ static void format_row(const ExtUiCtx *u, const ExtSnapshot *s, uint32_t row, ui
             wb_cat_a(b, s->active_drive == 2u ? " (B:)" : " (A:)");
         } else if (row == 4u) wb_kv_lbl(b, &k_r_portrait, s->portrait_on ? &k_on : &k_off, lang);
         else if (row == 5u) {
-            uint32_t sqm = (s->sq_mode < Z8_SQ_MODE_COUNT) ? s->sq_mode : 0u;
-            wb_kv_lbl(b, &k_r_sq, &k_sq_short[sqm], lang);
+            if (!s->sq_master_on) {
+                wb_kv_lbl(b, &k_r_sq, &k_off, lang);
+            } else {
+                uint32_t sqm = (s->sq_mode < Z8_SQ_MODE_COUNT) ? s->sq_mode : 0u;
+                wb_kv_lbl(b, &k_r_sq, (sqm == 0u) ? &k_on : &k_sq_short[sqm], lang);
+            }
         } else if (row == 6u) wb_cat_w(b, pick4(&k_r_diag, lang));
         else wb_cat_w(b, pick4(&k_back, lang));
         break;
@@ -580,10 +606,14 @@ static void format_row(const ExtUiCtx *u, const ExtSnapshot *s, uint32_t row, ui
                                   (s->fs_cfg.hdf_level == 2u) ? &k_medium :
                                   (s->fs_cfg.hdf_level == 3u) ? &k_strong : &k_off;
             wb_kv_lbl(b, &k_fs_hdf, hl, lang);
-        } else if (row == 6u) wb_kv_lbl(b, &k_fs_mode, s->fs_cfg.apply_mode ? &k_per_np3 : &k_global, lang);
-        else if (row == 7u) wb_kv_lbl(b, &k_fs_live, s->fs_cfg.live_link ? &k_on : &k_off, lang);
-        else if (row == 8u) wb_kv_lbl(b, &k_fs_wysi, s->fs_cfg.wysiwyg_preview ? &k_on : &k_off, lang);
-        else if (row == 9u) wb_kv_lbl(b, &k_fs_xm6, s->fs_cfg.xm6_mode ? &k_arm_only : &k_auto, lang);
+        } else if (row == 6u) {
+            const ExtLabel4 *hs = (s->fs_cfg.hdf_style == Z8_HDF_STYLE_BLACK_MIST) ? &k_hdf_bm :
+                                  (s->fs_cfg.hdf_style == Z8_HDF_STYLE_WHITE_MIST) ? &k_hdf_wm : &k_hdf_std;
+            wb_kv_lbl(b, &k_fs_hdf_sty, hs, lang);
+        } else if (row == 7u) wb_kv_lbl(b, &k_fs_mode, s->fs_cfg.apply_mode ? &k_per_np3 : &k_global, lang);
+        else if (row == 8u) wb_kv_lbl(b, &k_fs_live, s->fs_cfg.live_link ? &k_on : &k_off, lang);
+        else if (row == 9u) wb_kv_lbl(b, &k_fs_wysi, s->fs_cfg.wysiwyg_preview ? &k_on : &k_off, lang);
+        else if (row == 10u) wb_kv_lbl(b, &k_fs_xm6, s->fs_cfg.xm6_mode ? &k_arm_only : &k_auto, lang);
         else {
             const ExtLabel4 *ds = (s->xm6_diag_state == Z8_NF_XM6_DIAG_RUNNING) ? &k_diag_busy :
                                   (s->xm6_diag_state == Z8_NF_XM6_DIAG_PASS)    ? &k_diag_pass :
@@ -631,33 +661,66 @@ static void format_row(const ExtUiCtx *u, const ExtSnapshot *s, uint32_t row, ui
 
     case VIEW_SQ:
         if (row == 0u) wb_cat_w(b, pick4(&k_back_up, lang));
-        else if (row == 1u) {
+        else if (row == 1u) wb_kv_lbl(b, &k_sq_master, s->sq_master_on ? &k_on : &k_off, lang);
+        else if (row == 2u) {
             uint32_t sqm = (s->sq_mode < Z8_SQ_MODE_COUNT) ? s->sq_mode : 0u;
             wb_kv_lbl(b, &k_sq_mode, &k_sq_modes[sqm], lang);
-        } else if (row == 2u) {
-            wb_cat_w(b, pick4(&k_sq_hkey, lang));
-            wb_cat_a(b, ": ");
-            if (s->sq_hotkey == Z8_SQ_HKEY_FN2) wb_cat_a(b, "Fn2");
-            else if (s->sq_hotkey == Z8_SQ_HKEY_FN1) wb_cat_a(b, "Fn1");
-            else if (s->sq_hotkey == Z8_SQ_HKEY_DISP) wb_cat_a(b, "DISP");
-            else wb_cat_w(b, pick4(&k_off, lang));
-        } else if (row == 3u) wb_kv_lbl(b, &k_sq_mute, s->sq_mute_on ? &k_on : &k_off, lang);
+        } else if (row == 3u) wb_cat_w(b, pick4(&k_sq_reset, lang));
         else if (row == 4u) {
-            if (z8_sq_mode_is_slow(s->sq_mode)) wb_kv_lbl(b, &k_sq_type, &k_sq_eff_slow, lang);
-            else if (z8_sq_mode_is_fast(s->sq_mode)) wb_kv_lbl(b, &k_sq_type, &k_sq_eff_fast, lang);
-            else wb_kv_lbl(b, &k_sq_type, &k_off, lang);
+            uint32_t bank = s->sq_active_bank & 3u;
+            uint32_t g2m  = s->sq_g2_btn_mask[bank] & 0xFFFFu;
+            char bk[5] = { '[', (char)('A' + bank), ']', ' ', '\0' };
+            wb_cat_w(b, pick4(&k_sq_g2_bind, lang));
+            wb_cat_a(b, ": ");
+            wb_cat_a(b, bk);
+            if (g2m == 0u) {
+                wb_cat_w(b, pick4(&k_none, lang));
+            } else {
+                uint32_t shown = 0u;
+                for (uint32_t i = 0u; i < Z8_SQ_G2_BTN_COUNT; ++i) {
+                    if ((g2m & (1u << i)) == 0u) continue;
+                    const Z8SqG2BtnInfo *bi = z8_sq_g2_btn_info(i);
+                    if (!bi) continue;
+                    if (shown > 0u) wb_cat_a(b, "/");
+                    if (shown < 3u) {
+                        wb_cat_a(b, bi->short_name);
+                    } else {
+                        wb_cat_a(b, "+");
+                        break;
+                    }
+                    ++shown;
+                }
+            }
+            if (s->sq_f6_on) wb_cat_a(b, " (f6)");
+        } else if (row == 5u) {
+            uint32_t g1m = s->sq_g1_slot_mask & 0x0FFFu;
+            wb_cat_w(b, pick4(&k_sq_g1_bind, lang));
+            wb_cat_a(b, ": ");
+            if (g1m == 0u) {
+                wb_cat_w(b, pick4(&k_none, lang));
+            } else {
+                uint32_t shown = 0u;
+                for (uint32_t s_idx = 0u; s_idx < Z8_SQ_G1_SLOT_COUNT; ++s_idx) {
+                    if ((g1m & (1u << s_idx)) == 0u) continue;
+                    if (shown > 0u) wb_cat_a(b, " ");
+                    wb_cat_a(b, "#");
+                    wb_cat_u32(b, s_idx + 1u);
+                    ++shown;
+                    if (shown >= 4u) { wb_cat_a(b, "+"); break; }
+                }
+            }
         } else {
             wb_cat_w(b, pick4(&k_sq_stat, lang));
             wb_cat_a(b, ": R "); wb_cat_u32(b, s->sq_sessions);
             wb_cat_a(b, " D "); wb_cat_u32(b, s->sq_isp_dropped);
-            wb_cat_a(b, " P "); wb_cat_u32(b, s->sq_w5_padded);
             wb_cat_a(b, " K "); wb_cat_u32(b, s->sq_hotkey_cycles);
+            wb_cat_a(b, " i "); wb_cat_u32(b, s->sq_imenu_hits);
         }
         break;
 
     case VIEW_DIAG:
         if (row == 0u) wb_cat_w(b, pick4(&k_back_up, lang));
-        else if (row == 1u) wb_kv_a(b, &k_dg_fw, "C 4.09 Pure EL1 +USB", lang);
+        else if (row == 1u) wb_kv_a(b, &k_dg_fw, "C 4.16 Pure EL1 +USB", lang);
         else if (row == 2u) {
             wb_cat_w(b, pick4(&k_dg_saves, lang));
             wb_cat_a(b, ": OK "); wb_cat_u32(b, s->cfg_saves_ok);
@@ -908,18 +971,21 @@ int ext_menu_activate(void *action_arg) {
             c.hdf_level = (uint8_t)((c.hdf_level + 1u) % (Z8_HDF_STRONG + 1u));
             ext_cfg_apply_filmsim(&c);
         } else if (row == 6u) {
-            c.apply_mode = c.apply_mode ? 0u : 1u;
+            c.hdf_style = (uint8_t)((c.hdf_style + 1u) % Z8_HDF_STYLE_COUNT);
             ext_cfg_apply_filmsim(&c);
         } else if (row == 7u) {
-            c.live_link = c.live_link ? 0u : 1u;
+            c.apply_mode = c.apply_mode ? 0u : 1u;
             ext_cfg_apply_filmsim(&c);
         } else if (row == 8u) {
-            c.wysiwyg_preview = c.wysiwyg_preview ? 0u : 1u;
+            c.live_link = c.live_link ? 0u : 1u;
             ext_cfg_apply_filmsim(&c);
         } else if (row == 9u) {
-            c.xm6_mode = c.xm6_mode ? 0u : 1u;
+            c.wysiwyg_preview = c.wysiwyg_preview ? 0u : 1u;
             ext_cfg_apply_filmsim(&c);
         } else if (row == 10u) {
+            c.xm6_mode = c.xm6_mode ? 0u : 1u;
+            ext_cfg_apply_filmsim(&c);
+        } else if (row == 11u) {
             ext_cfg_request_action(Z8_NF_ACT_XM6_DIAG);
         }
         break;
@@ -948,13 +1014,9 @@ int ext_menu_activate(void *action_arg) {
 
     case VIEW_SQ:
         if (row == 1u) {
-            uint32_t next = (s.sq_mode + 1u) % Z8_SQ_MODE_COUNT;
-            ext_cfg_apply_sq(next, s.sq_mute_on, s.sq_hotkey);
-        } else if (row == 2u) {
-            uint32_t next = (s.sq_hotkey + 1u) % Z8_SQ_HKEY_COUNT;
-            ext_cfg_apply_sq(s.sq_mode, s.sq_mute_on, next);
+            ext_cfg_apply_sq_master(s.sq_master_on ? 0u : 1u);
         } else if (row == 3u) {
-            ext_cfg_apply_sq(s.sq_mode, s.sq_mute_on ? 0u : 1u, s.sq_hotkey);
+            ext_cfg_apply_sq_reset_mode();
         }
         break;
 

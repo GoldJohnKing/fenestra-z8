@@ -128,6 +128,40 @@ extern const ExtMenuRow        v71nf_ext_child_rows[EXT_CHILD_ROWS];
 extern const void *const       v71nf_ext_child_events[EXT_CHILD_ROWS];
 extern const ExtMenuEventEntry v71nf_ext_child_event_table[15];
 
+/* Generated pure-const RO tables in sq_native_ro_tables.c (Video Menu + g2 + g1) */
+extern const ExtMenuDescriptor v71nf_video_parent_desc;
+extern const ExtMenuDescriptor v71nf_sq_video_child_desc;
+extern const ExtMenuCallback   v71nf_sq_video_child_vector[5];
+extern const ExtMenuCallback   v71nf_sq_g2_grid_vector[5];
+extern const ExtMenuCallback   v71nf_sq_g2_pick_vector[5];
+extern const ExtMenuDescriptor v71nf_sq_g2_pick_desc;
+extern const ExtMenuCallback   v71nf_sq_g1_grid_vector[5];
+extern const ExtMenuCallback   v71nf_sq_g1_pick_vector[5];
+extern const ExtMenuDescriptor v71nf_sq_g1_pick_desc;
+
+/* Native S&Q UI Callbacks (sq_native_ui.c) */
+int  sq_video_menu_entry(void *page);
+int  sq_video_menu_exit(void *page);
+int  sq_video_menu_refresh(void *page);
+int  sq_video_menu_activate(void *action);
+int  sq_video_menu_back_action(void *action);
+void sq_video_menu_timer(void);
+
+int  sq_g2_entry(void *page);
+int  sq_g2_refresh(void *page);
+int  sq_g2_pick_entry(void *page);
+int  sq_g2_pick_select_sq(void *action);
+int  sq_g2_pick_select_none(void *action);
+
+int  sq_g1_grid_entry(void *page);
+int  sq_g1_grid_refresh(void *page);
+int  sq_g1_pick_entry(void *page);
+int  sq_g1_pick_select_sq(void *action);
+int  sq_g1_pick_select_disable(void *action);
+
+int  sq_native_lookup_text(int32_t language, uint32_t text_id,
+                           const uint16_t **text_out, uint32_t *bytes_out);
+
 /* ============================================================================
  * 3. Native UI Callbacks & Text Lookup (ext_menu_ui.c)
  * ============================================================================ */
@@ -181,9 +215,13 @@ typedef struct {
     uint32_t cfg_saves_err;
     uint32_t init_dir_err;
 
+    uint32_t sq_master_on;
     uint32_t sq_mode;
     uint32_t sq_mute_on;
-    uint32_t sq_hotkey;
+    uint32_t sq_g1_slot_mask;
+    uint32_t sq_g2_btn_mask[4];
+    uint32_t sq_active_bank;
+    uint32_t sq_f6_on;
     uint32_t sq_sessions;
     uint32_t sq_vui_patched;
     uint32_t sq_audio_muted;
@@ -192,6 +230,8 @@ typedef struct {
     uint32_t sq_isp_dropped;
     uint32_t sq_w5_padded;
     uint32_t sq_hotkey_cycles;
+    uint32_t sq_dial_steps;
+    uint32_t sq_imenu_hits;
     uint32_t sq_last_cap_num;
     uint32_t sq_last_cap_den;
     uint32_t sq_last_out_num;
@@ -206,7 +246,10 @@ void ext_cfg_apply_lut(uint8_t master_on, uint8_t preview_on, uint8_t still_on, 
 void ext_cfg_clear_lut(void);
 void ext_cfg_reset_lut_preview(void);
 void ext_cfg_apply_portrait(uint32_t on);
-void ext_cfg_apply_sq(uint32_t mode, uint32_t mute_on, uint32_t hotkey);
+void ext_cfg_apply_sq_master(uint32_t master_on);
+void ext_cfg_apply_sq_mode_mute(uint32_t mode, uint32_t mute_on);
+void ext_cfg_apply_sq_reset_mode(void);
+void ext_cfg_apply_sq_reset_all(void);
 void ext_cfg_apply_c64_limit(uint32_t limit);
 void ext_cfg_apply_pref_drive(uint32_t pref_drive);
 void ext_cfg_request_action(uint32_t act_bit);

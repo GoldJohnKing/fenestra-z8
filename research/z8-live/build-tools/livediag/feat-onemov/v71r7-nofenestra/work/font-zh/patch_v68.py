@@ -97,7 +97,7 @@ def main():
     ap.add_argument('--cjk2', type=Path, default=HERE / 'fonts' / 'cjk_ext_2.hif')
     ap.add_argument('--c-src', type=Path, default=HERE / 'v68_patch_code.c')
     ap.add_argument('--version', type=str, default='v71r7-nofenestra-font-zh')
-    ap.add_argument('--identity', type=str, default='04.07.p0', choices=('04.07.p0', '04.08.p0', '04.09.p0', '04.10.p0'))
+    ap.add_argument('--identity', type=str, default='04.07.p0', choices=('04.07.p0', '04.08.p0', '04.09.p0', '04.10.p0', '04.11.p0', '04.12.p0', '04.13.p0', '04.14.p0', '04.15.p0', '04.16.p0'))
     ap.add_argument('--out-main', type=Path, required=True)
     ap.add_argument('--out-json', type=Path, required=True)
     args = ap.parse_args()
@@ -147,6 +147,12 @@ def main():
         '04.08.p0': (0x52868608, 0x72a605c8, 0x52800709),
         '04.09.p0': (0x52868608, 0x72a605c8, 0x52800729),
         '04.10.p0': (0x52868608, 0x72a625c8, 0x52800609),
+        '04.11.p0': (0x52868608, 0x72a625c8, 0x52800629),
+        '04.12.p0': (0x52868608, 0x72a625c8, 0x52800649),
+        '04.13.p0': (0x52868608, 0x72a625c8, 0x52800669),
+        '04.14.p0': (0x52868608, 0x72a625c8, 0x52800689),
+        '04.15.p0': (0x52868608, 0x72a625c8, 0x528006a9),
+        '04.16.p0': (0x52868608, 0x72a625c8, 0x528006c9),
     }
     v_new = struct.pack('<3I', *id_insns_map[args.identity])
     id_bytes = args.identity.encode('ascii')

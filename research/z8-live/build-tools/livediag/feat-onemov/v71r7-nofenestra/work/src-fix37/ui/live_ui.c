@@ -27,7 +27,10 @@ extern void v71nf_ext_cfg_on_card_change(void);
 extern void z8_nf_ptp_poll(void);
 extern void z8_nf_ptp_quiesce(void);
 extern uint32_t z8_sq_osd_status(void);
-extern void z8_sq_osd_compose_rgba(uint32_t sq_status, uint8_t *rgba_out);
+extern uint32_t z8_sq_effective_orient(void);
+extern uint32_t z8_sq_osd_pose_rot(uint32_t vw, uint32_t vh);
+extern void z8_sq_osd_compose_rotated_rgba(uint32_t sq_status, uint32_t rot_mode, uint8_t *rgba_out);
+extern void z8_sq_imenu_poll_redraw(void);
 #define FN(a,t) ((t)(uintptr_t)(a))
 #define UI_MAGIC 0x4c50554bu /* icon32 layout; cold boot required */
 /* Original core State prefix from its actual pinned build, not newer source. */
@@ -145,7 +148,7 @@ extern void photo_worker_shutdown(void);
 
 void live_ui_menu_text(int32_t language,int32_t id,const uint16_t **text,uint32_t *bytes) {
     if(id>=0x1F40&&id<=0x1F4A&&v71r7_photo_menu_lookup_text(language,(uint32_t)id,text,bytes))return;
-    if(id>=0x1F50&&id<=0x1F5F&&v71nf_ext_menu_lookup_text(language,(uint32_t)id,text,bytes))return;
+    if(id>=0x1F50&&id<=0x1F6F&&v71nf_ext_menu_lookup_text(language,(uint32_t)id,text,bytes))return;
     live_old_menu_text(language,id,text,bytes);
 }
 __attribute__((minsize))
@@ -430,12 +433,25 @@ static __attribute__((noinline,minsize)) void icon32_compose(UiState *u,uint32_t
     const uint32_t *target=u->display.target;
     int is_sq=(status&UINT32_C(0x80000000))!=0u;
     Icon32Asset asset=icon32_shoot_select(target[0],target[1],target[2]);
-    const uint32_t w=asset.w,h=asset.h;
     uint32_t vw=u->display.viewport[2]-u->display.viewport[0];
     uint32_t vh=u->display.viewport[3]-u->display.viewport[1];
-    Icon32Rect b=is_sq
-        ? icon32_shoot_rect(vw,vh,14u,asset.y,asset.dw,asset.dh,UINT32_MAX,0u,asset.w)
-        : icon32_shoot_rect(vw,vh,asset.x,asset.y,asset.dw,asset.dh,ICON32_SHOOT_CENTER_X,asset.ink_mid2,asset.w);
+    uint32_t sq_rot=is_sq?z8_sq_osd_pose_rot(vw,vh):0u;
+    int sq_vert=(sq_rot==1u||sq_rot==2u);
+    const uint32_t w=sq_vert?asset.h:asset.w,h=sq_vert?asset.w:asset.h;
+    Icon32Rect b;
+    if(is_sq) {
+        if(sq_vert) {
+            /* Rotated 90 CW / 270 CCW vertical 44x110 badge in right pure-black strip (between H.265 & [i]) */
+            b=icon32_rect(vw,vh,720u,480u,664u,194u,asset.dh,asset.dw);
+        } else if(sq_rot==3u) {
+            /* Transposed portrait surface (480x720 LCD / 960x1280 EVF): upright 110x44 at safe Row 6 */
+            b=icon32_rect(vw,vh,480u,720u,12u,232u,asset.dw,asset.dh);
+        } else {
+            b=icon32_shoot_rect(vw,vh,14u,asset.y,asset.dw,asset.dh,UINT32_MAX,0u,asset.w);
+        }
+    } else {
+        b=icon32_shoot_rect(vw,vh,asset.x,asset.y,asset.dw,asset.dh,ICON32_SHOOT_CENTER_X,asset.ink_mid2,asset.w);
+    }
     const uint16_t x=b.x,y=b.y;
     u->scene.width=vw;u->scene.height=vh;
     uint32_t n=0u;
@@ -453,7 +469,7 @@ static __attribute__((noinline,minsize)) void icon32_compose(UiState *u,uint32_t
         for(size_t j=0;j<sizeof(im);j++)u->badge_data[j]=((const uint8_t *)&im)[j];
         uint8_t *p=u->badge_data+sizeof(im);
         if(is_sq) {
-            z8_sq_osd_compose_rgba(status,p);
+            z8_sq_osd_compose_rotated_rgba(status,sq_rot,p);
         } else {
             uint32_t progress=status&(LIVE_READY|LIVE_WARM|LIVE_BUSY)?12u:(status>>LIVE_PROGRESS_SHIFT)&15u;
             for(uint32_t i=0u;i<w*h;i++) {
@@ -528,8 +544,6 @@ static __attribute__((noinline,minsize)) void indicator(UiState *u,uint32_t stat
         if(!status){hide(u);return;}
         is_sq=1u;
     }
-    if(u->display.attached&&!fx_native_display_is_current(&u->display)){u->not_current++;icon32_unlink_stale(u);return;}
-    if(overlay_target_off(u)){u->target_lost++;icon32_unlink_stale(u);return;}
     struct live_runtime *rt=atomic_load_explicit(&u->engine,memory_order_acquire);
     uint64_t t=0,f=0;__asm__ volatile("mrs %0,cntpct_el0; mrs %1,cntfrq_el0":"=r"(t),"=r"(f));t=f?t/f*1000000u+(t%f)*1000000u/f:0;
     uint32_t every=rt?rt->stream.tune.icon_refresh_ms:0u;
@@ -538,13 +552,25 @@ static __attribute__((noinline,minsize)) void indicator(UiState *u,uint32_t stat
         u->icon_busy_start=t;
     uint32_t phase=busy?(uint32_t)(((t-u->icon_busy_start)/ICON32_FRAME_US)%ICON32_PHASES):0u;
     uint32_t pose=icon32_orientation();
+    if(is_sq) {
+        uint32_t no=z8_sq_effective_orient()&15u;
+        uint32_t pg=*(const volatile uint32_t *)(uintptr_t)Z8_NF_PORTRAIT_GATE_VA?1u:0u;
+        pose|=(no<<16)|(pg<<20);
+    }
     uint32_t saved=is_sq?0u:atomic_load(&u->save_error);
     int changed=status!=u->display_status||saved!=u->icon_save_error||pose!=u->icon_pose;
     int probe=u->icon_fallback_until&&t>=u->icon_fallback_until;
     int animate=busy&&!saved&&!(status&LIVE_ERROR)&&!u->icon_fallback_until&&phase!=u->icon_phase;
     int refresh=every&&t-u->last_present_us>=(uint64_t)every*1000u;
     if(atomic_load_explicit(&u->icon_blocked,memory_order_acquire))u->icon_retry=1u;
+    /* V71.7-r28: Skip GUI-mutex liveness probes on unchanged idle ticks (recheck every ~16 polls
+     * = ~80 ms) while running immediately on any state/animation/pose change or detach. */
+    if(u->display.attached&&!changed&&!animate&&!refresh&&!probe&&!u->icon_retry&&
+       rt&&(__atomic_load_n(&rt->poll_count,__ATOMIC_RELAXED)&15u)!=0u)return;
+    if(u->display.attached&&!fx_native_display_is_current(&u->display)){u->not_current++;icon32_unlink_stale(u);return;}
+    if(overlay_target_off(u)){u->target_lost++;icon32_unlink_stale(u);return;}
     if(u->display.attached&&!changed&&!animate&&!refresh&&!probe&&!u->icon_retry)return;
+    if(is_sq&&u->display.attached&&pose!=u->icon_pose){hide(u);if(u->display.attached)return;}
     if(u->icon_retry&&t-u->last_present_us<ICON32_FRAME_US)return;
     /* Advance epoch even when a previous update left the gate disabled. */
     uint64_t epoch=(atomic_load_explicit(&u->gate,memory_order_acquire)&~UINT64_C(1))+2u;
@@ -677,8 +703,21 @@ void live_ui_poll(void) {
         if(u->display.attached||u->display_status!=UINT32_MAX)hide(u);
         return;
     }
+    if(sq_en)z8_sq_imenu_poll_redraw();
     if(lp_en&&!atomic_load(&u->standby_pause))live_ui_evf_sample(u);
     indicator(u,lp_en?live_status():0u);
+}
+
+__attribute__((minsize))
+void live_ui_poll_anim(void) {
+    UiState *u=ui();if(!u||!u->display.attached)return;
+    if(atomic_load(&u->shutdown)||atomic_load(&u->standby_pause))return;
+    if(!livephoto_is_module_loaded())return;
+    uint32_t st=live_status();
+    uint64_t t=0,f=0;__asm__ volatile("mrs %0,cntpct_el0; mrs %1,cntfrq_el0":"=r"(t),"=r"(f));
+    t=f?t/f*1000000u+(t%f)*1000000u/f:0;
+    if(st==u->display_status&&t>=u->last_present_us&&(t-u->last_present_us)<55000u)return;
+    indicator(u,st);
 }
 /* Read-only QEMU diagnostic schema, never a mutable fixed-address mailbox. */
 const uint32_t live_ui_metadata[]={UI_MAGIC,3u,(uint32_t)sizeof(UiState),

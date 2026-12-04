@@ -34,6 +34,58 @@ static const HdfLevelPreset hdf_presets[4] = {
     { 920U, 108U, 98U, 50U, 0U, 22528U, 37683U, 27853U }, /* STRONG (k=22.5%) */
 };
 
+/* Orthogonal 3-style optical HDF profiles (all w1+w2+w3 == 256 -> strict 0.00 EV neutrality).
+ * Still blur radii stay <= 6 everywhere to match XM6 Slot 41 HDF_VBLUR_RING_SLOTS == 8. */
+typedef struct {
+    uint16_t knee_q16;
+    uint16_t quad_inv_span;
+    uint16_t neutrality_q8;
+    uint8_t  skip_srgb_thr;
+    uint8_t  still_r2_num;
+    uint8_t  still_r3_num;
+    uint8_t  live_r2a;
+    uint8_t  live_r2b;
+    uint8_t  live_r3a;
+    uint8_t  live_r3b;
+    uint8_t  pad[3];
+    uint8_t  w[4][3]; /* [level 0..3][w1, w2, w3], sum == 256 for level 1..3 */
+} HdfStylePreset;
+
+static const HdfStylePreset hdf_style_presets[Z8_HDF_STYLE_COUNT] = {
+    /* 0: Standard (100% bit-exact identical to V71.5..r26 baseline) */
+    {
+        22528U, 1490U, 96U, 158U,
+        3U, 5U,
+        3U, 4U, 5U, 5U,
+        { 0U, 0U, 0U },
+        { { 0U, 0U, 0U }, { 140U, 84U, 32U }, { 124U, 92U, 40U }, { 108U, 98U, 50U } }
+    },
+    /* 1: Black Mist (clean deep shadows, vivid neon color retention, tight crisp halos) */
+    {
+        36864U, 2235U, 40U, 158U,
+        2U, 3U,
+        2U, 2U, 3U, 3U,
+        { 0U, 0U, 0U },
+        { { 0U, 0U, 0U }, { 184U, 62U, 10U }, { 172U, 72U, 12U }, { 158U, 82U, 16U } }
+    },
+    /* 2: White Mist (dreamy backlit veil, milky neutral glow, soft wide lift) */
+    {
+        14336U, 1252U, 160U, 127U,
+        4U, 6U,
+        4U, 5U, 6U, 6U,
+        { 0U, 0U, 0U },
+        { { 0U, 0U, 0U }, { 92U, 100U, 64U }, { 76U, 104U, 76U }, { 60U, 106U, 90U } }
+    }
+};
+
+static inline uint32_t hdf_calc_quad_inv_span(uint32_t knee_q16) {
+    if (knee_q16 == 22528U) return 1490U;
+    uint32_t span = (knee_q16 < 65535U) ? (65535U - knee_q16) : 1024U;
+    if (span < 1024U) span = 1024U;
+    uint32_t inv = (uint32_t)((64080430ULL + (uint64_t)(span >> 1)) / (uint64_t)span);
+    return (inv > 65535U) ? 65535U : inv;
+}
+
 typedef struct {
     uint32_t block_size;
     uint32_t gw, gh, gws;
@@ -349,10 +401,12 @@ static int build_channel_pyramid(HdfWorkspace *ws, uint16_t *grid0,
     return Z8_HDF_OK;
 }
 
-int z8_hdf_apply_ex(const z8_hdf_job *job, const z8_hdf_optics *optics,
-                    void *workspace, size_t workspace_bytes) {
+int z8_hdf_apply_styled(const z8_hdf_job *job, uint32_t style,
+                        const z8_hdf_optics *optics,
+                        void *workspace, size_t workspace_bytes) {
     if (!job) return Z8_HDF_E_ARGUMENT;
     if (job->level == Z8_HDF_OFF) return Z8_HDF_DISABLED;
+    if (style >= Z8_HDF_STYLE_COUNT) return Z8_HDF_E_ARGUMENT;
 
     uint32_t source_idx = 0;
     int rc = validate_job(job, optics, workspace, workspace_bytes, &source_idx);
@@ -389,10 +443,11 @@ int z8_hdf_apply_ex(const z8_hdf_job *job, const z8_hdf_optics *optics,
     ws->source_index = source_idx;
 
     const HdfLevelPreset *pr = &hdf_presets[job->level];
+    const HdfStylePreset *sp = &hdf_style_presets[style];
     ws->k_q12 = pr->k_q12;
-    ws->w1 = pr->w1;
-    ws->w2 = pr->w2;
-    ws->w3 = pr->w3;
+    ws->w1 = sp->w[job->level][0];
+    ws->w2 = sp->w[job->level][1];
+    ws->w3 = sp->w[job->level][2];
 
     for (uint32_t c = 0; c < 3U; ++c) {
         ws->white_scale_q8[c] = job->white[c] == 255U
@@ -408,11 +463,15 @@ int z8_hdf_apply_ex(const z8_hdf_job *job, const z8_hdf_optics *optics,
         ev_gain_q8 = (uint32_t)(256 + ((dev * 32) >> 10));
     }
 
-    ws->extract.knee_q16 = (optics && optics->knee_q16) ? optics->knee_q16 : pr->knee_q16;
+    uint32_t knee_q16 = (optics && optics->knee_q16) ? optics->knee_q16 : sp->knee_q16;
+    ws->extract.knee_q16 = knee_q16;
+    ws->extract.quad_inv_span = (knee_q16 == sp->knee_q16)
+                                    ? (uint32_t)sp->quad_inv_span
+                                    : hdf_calc_quad_inv_span(knee_q16);
     ws->extract.boost_quad_q14 = pr->boost_quad_q14;
     ws->extract.boost_core_q14 = pr->boost_core_q14;
     ws->extract.ev_gain_q8 = ev_gain_q8;
-    ws->extract.neutrality_q8 = optics ? optics->neutrality_q8 : 96U;
+    ws->extract.neutrality_q8 = optics ? optics->neutrality_q8 : (uint32_t)sp->neutrality_q8;
 
     /* ---- Stage 1: Strided (4x4 / 2x2) or Full Area-Integrating Downsample */
     uint32_t s1_step  = (b >= 12U) ? 4U : ((b >= 6U) ? 2U : 1U);
@@ -520,10 +579,12 @@ int z8_hdf_apply_ex(const z8_hdf_job *job, const z8_hdf_optics *optics,
     /* ---- Stage 2: 3-Scale Separable Optical Pyramid --------------------- */
     uint32_t max_g = gw > gh ? gw : gh;
     uint32_t r1 = 1U;
-    uint32_t r2 = (max_g * 3U + 150U) / 300U;
+    uint32_t r2 = (max_g * (uint32_t)sp->still_r2_num + 150U) / 300U;
     if (r2 < 1U) r2 = 1U;
-    uint32_t r3 = (max_g * 5U + 150U) / 300U;
+    if (r2 > 6U) r2 = 6U;
+    uint32_t r3 = (max_g * (uint32_t)sp->still_r3_num + 150U) / 300U;
     if (r3 < 2U) r3 = 2U;
+    if (r3 > 6U) r3 = 6U;
 
     rc = build_channel_pyramid(ws, ws->grid_r, r1, r2, r3, ws->white_scale_q8[0], job);
     if (rc != Z8_HDF_OK) return rc;
@@ -588,8 +649,13 @@ int z8_hdf_apply_ex(const z8_hdf_job *job, const z8_hdf_optics *optics,
     return Z8_HDF_OK;
 }
 
+int z8_hdf_apply_ex(const z8_hdf_job *job, const z8_hdf_optics *optics,
+                    void *workspace, size_t workspace_bytes) {
+    return z8_hdf_apply_styled(job, Z8_HDF_STYLE_STANDARD, optics, workspace, workspace_bytes);
+}
+
 int z8_hdf_apply(const z8_hdf_job *job, void *workspace, size_t workspace_bytes) {
-    return z8_hdf_apply_ex(job, NULL, workspace, workspace_bytes);
+    return z8_hdf_apply_styled(job, Z8_HDF_STYLE_STANDARD, NULL, workspace, workspace_bytes);
 }
 
 /* ---- V71r2 Live Fast Optical HDF (LIVE_256_YC: 1024x{680,682} NV12) ----- */
@@ -736,7 +802,8 @@ static inline void live_vcoord_next(LiveVCoordStep *st,
 }
 
 static int live_build_channel_pyramid(LiveHdfWs *ws, uint16_t *grid0, uint32_t gh,
-                                      const HdfLevelPreset *pr,
+                                      uint32_t level, const HdfLevelPreset *pr,
+                                      const HdfStylePreset *sp,
                                       int (*cancelled)(void *), void *cancel_ctx) {
     const uint32_t gw = HDF_LIVE_GW;
     const uint32_t gw1 = 128U;
@@ -752,20 +819,20 @@ static int live_build_channel_pyramid(LiveHdfWs *ws, uint16_t *grid0, uint32_t g
     hdf_live_blur_sym53_2d(grid0, (uint16_t *)ws->u.s2.htmp, gw, gh);
     if (live_is_cancelled(cancelled, cancel_ctx)) return Z8_HDF_CANCELLED;
 
-    /* Scale 2 (128x86): 2-pass pre-scaled 16-bit box r=3,4 (var=10.67);
-     * Scale 3 (64x43):  2-pass pre-scaled 16-bit box r=5,5 (var=20.00, exact match to 3x r=4).
+    /* Scale 2 (128x86) & Scale 3 (64x43): style-parameterized 2-pass pre-scaled 16-bit box blur
+     * (Standard: 3,4 / 5,5; Black Mist: 2,2 / 3,3; White Mist: 4,5 / 6,6).
      * ws->grid_y is completely unused during Stage 2 pyramid construction.
      */
-    hdf_live_blur_box16_1pass(ws->u.s2.lvl1, ws->grid_y, ws->u.s2.htmp, gw1, gh1, 3U);
-    hdf_live_blur_box16_1pass(ws->u.s2.lvl1, ws->grid_y, ws->u.s2.htmp, gw1, gh1, 4U);
-    hdf_live_blur_box16_1pass(ws->u.s2.lvl2, ws->grid_y, ws->u.s2.htmp, gw2, gh2, 5U);
-    hdf_live_blur_box16_1pass(ws->u.s2.lvl2, ws->grid_y, ws->u.s2.htmp, gw2, gh2, 5U);
+    hdf_live_blur_box16_1pass(ws->u.s2.lvl1, ws->grid_y, ws->u.s2.htmp, gw1, gh1, sp->live_r2a);
+    hdf_live_blur_box16_1pass(ws->u.s2.lvl1, ws->grid_y, ws->u.s2.htmp, gw1, gh1, sp->live_r2b);
+    hdf_live_blur_box16_1pass(ws->u.s2.lvl2, ws->grid_y, ws->u.s2.htmp, gw2, gh2, sp->live_r3a);
+    hdf_live_blur_box16_1pass(ws->u.s2.lvl2, ws->grid_y, ws->u.s2.htmp, gw2, gh2, sp->live_r3b);
     if (live_is_cancelled(cancelled, cancel_ctx)) return Z8_HDF_CANCELLED;
 
     /* Fold k_q12 into the 3-scale blend weights: w_eff = round(w * k_q12 / 8) in Q15 */
-    int16_t w1k = (int16_t)(((uint32_t)pr->w1 * (uint32_t)pr->k_q12 + 4U) >> 3);
-    int16_t w2k = (int16_t)(((uint32_t)pr->w2 * (uint32_t)pr->k_q12 + 4U) >> 3);
-    int16_t w3k = (int16_t)(((uint32_t)pr->w3 * (uint32_t)pr->k_q12 + 4U) >> 3);
+    int16_t w1k = (int16_t)(((uint32_t)sp->w[level][0] * (uint32_t)pr->k_q12 + 4U) >> 3);
+    int16_t w2k = (int16_t)(((uint32_t)sp->w[level][1] * (uint32_t)pr->k_q12 + 4U) >> 3);
+    int16_t w3k = (int16_t)(((uint32_t)sp->w[level][2] * (uint32_t)pr->k_q12 + 4U) >> 3);
 
     LiveVCoordStep vc1, vc2;
     live_vcoord_init(&vc1, gh, gh1);
@@ -787,13 +854,16 @@ static int live_build_channel_pyramid(LiveHdfWs *ws, uint16_t *grid0, uint32_t g
     return Z8_HDF_OK;
 }
 
-static void live_init_boost_lut(LiveHdfWs *ws, const HdfLevelPreset *pr) {
+static void live_init_boost_lut(LiveHdfWs *ws, const HdfLevelPreset *pr,
+                                const HdfStylePreset *sp) {
     /* Precompute 64-entry Q13 highlight boost LUT (0..24575) */
+    uint32_t knee = sp->knee_q16;
+    uint32_t inv_span = sp->quad_inv_span;
     for (uint32_t k = 0; k < 64U; ++k) {
         uint32_t ldrv = k * 1024U + 512U;
         if (ldrv > 65535U) ldrv = 65535U;
-        uint32_t over = ldrv > pr->knee_q16 ? ldrv - pr->knee_q16 : 0U;
-        uint32_t t = (over * 1490U) >> 16;
+        uint32_t over = ldrv > knee ? ldrv - knee : 0U;
+        uint32_t t = (over * inv_span) >> 16;
         uint32_t quad = (t * t) >> 10;
         uint32_t cover = ldrv > HDF_CORE_KNEE_Q16 ? ldrv - HDF_CORE_KNEE_Q16 : 0U;
         uint32_t tc = (cover * 5U) >> 6;
@@ -807,16 +877,16 @@ static void live_init_boost_lut(LiveHdfWs *ws, const HdfLevelPreset *pr) {
     }
 }
 
-int z8_hdf_live_nv12_1024(uint8_t *y, uint32_t y_stride,
-                          uint8_t *c, uint32_t c_stride,
-                          uint32_t height, uint32_t level,
-                          uint32_t monochrome,
-                          int (*cancelled)(void *), void *cancel_ctx,
-                          void *workspace, size_t workspace_bytes) {
+int z8_hdf_live_nv12_1024_ex(uint8_t *y, uint32_t y_stride,
+                             uint8_t *c, uint32_t c_stride,
+                             uint32_t height, uint32_t level,
+                             uint32_t style, uint32_t monochrome,
+                             int (*cancelled)(void *), void *cancel_ctx,
+                             void *workspace, size_t workspace_bytes) {
     if (level == Z8_HDF_OFF) {
         return Z8_HDF_DISABLED;
     }
-    if (level > Z8_HDF_STRONG || monochrome > 1U || !y || !c) {
+    if (level > Z8_HDF_STRONG || style >= Z8_HDF_STYLE_COUNT || monochrome > 1U || !y || !c) {
         return Z8_HDF_E_ARGUMENT;
     }
     if ((height != 680U && height != 682U) ||
@@ -848,10 +918,11 @@ int z8_hdf_live_nv12_1024(uint8_t *y, uint32_t y_stride,
 
     LiveHdfWs *ws = (LiveHdfWs *)workspace;
     const HdfLevelPreset *pr = &hdf_presets[level];
+    const HdfStylePreset *sp = &hdf_style_presets[style];
     const uint32_t gw = HDF_LIVE_GW;
     const uint32_t gh = (ch + 1U) >> 1;
 
-    live_init_boost_lut(ws, pr);
+    live_init_boost_lut(ws, pr, sp);
 
     /* ---- Stage 1: Fused Half-Res Q15 Extract -> 256x{170,171} Q13 Grid -- */
     for (uint32_t gy = 0; gy < gh; ++gy) {
@@ -881,17 +952,19 @@ int z8_hdf_live_nv12_1024(uint8_t *y, uint32_t y_stride,
                                 &ws->c_edge_mask[gy],
                                 &ws->y_edge_mask[gy],
                                 ws->u.s1.boost_scratch,
-                                monochrome);
+                                monochrome,
+                                sp->neutrality_q8,
+                                sp->skip_srgb_thr);
     }
 
     /* ---- Stage 2: 3-Scale Q13 Sigma-Matched Optical Pyramid + k Fold ---- */
-    int rc = live_build_channel_pyramid(ws, ws->grid_r, gh, pr, cancelled, cancel_ctx);
+    int rc = live_build_channel_pyramid(ws, ws->grid_r, gh, level, pr, sp, cancelled, cancel_ctx);
     if (rc != Z8_HDF_OK) return rc;
 
     if (!monochrome) {
-        rc = live_build_channel_pyramid(ws, ws->grid_g, gh, pr, cancelled, cancel_ctx);
+        rc = live_build_channel_pyramid(ws, ws->grid_g, gh, level, pr, sp, cancelled, cancel_ctx);
         if (rc != Z8_HDF_OK) return rc;
-        rc = live_build_channel_pyramid(ws, ws->grid_b, gh, pr, cancelled, cancel_ctx);
+        rc = live_build_channel_pyramid(ws, ws->grid_b, gh, level, pr, sp, cancelled, cancel_ctx);
         if (rc != Z8_HDF_OK) return rc;
         if (live_is_cancelled(cancelled, cancel_ctx)) return Z8_HDF_CANCELLED;
         hdf_live_build_grid_y(ws->grid_r, ws->grid_g, ws->grid_b, ws->grid_y, gw * gh);
@@ -1044,6 +1117,8 @@ typedef struct {
     uint32_t   gh;
     uint32_t   level;
     uint32_t   monochrome;
+    uint32_t   neutrality_q8;
+    uint32_t   skip_srgb_thr;
 } EvfHdfStripeJob;
 
 static void evf_hdf_s1_stripe_cb(void *opaque, uint32_t gy_begin, uint32_t gy_end, unsigned worker_idx)
@@ -1089,7 +1164,9 @@ static void evf_hdf_s1_stripe_cb(void *opaque, uint32_t gy_begin, uint32_t gy_en
                                      ws->u.s1_evf.w[widx].evf_y640,
                                      ws->u.s1_evf.w[widx].evf_cb640,
                                      ws->u.s1_evf.w[widx].evf_cr640,
-                                     j->monochrome);
+                                     j->monochrome,
+                                     j->neutrality_q8,
+                                     j->skip_srgb_thr);
     }
 }
 
@@ -1172,16 +1249,27 @@ static void evf_hdf_s3_stripe_cb(void *opaque, uint32_t gy_begin, uint32_t gy_en
     }
 }
 
-int z8_hdf_live_nv12_1280(uint8_t *y, uint32_t y_stride,
+int z8_hdf_live_nv12_1024(uint8_t *y, uint32_t y_stride,
                           uint8_t *c, uint32_t c_stride,
                           uint32_t height, uint32_t level,
                           uint32_t monochrome,
                           int (*cancelled)(void *), void *cancel_ctx,
                           void *workspace, size_t workspace_bytes) {
+    return z8_hdf_live_nv12_1024_ex(y, y_stride, c, c_stride, height, level,
+                                    Z8_HDF_STYLE_STANDARD, monochrome,
+                                    cancelled, cancel_ctx, workspace, workspace_bytes);
+}
+
+int z8_hdf_live_nv12_1280_ex(uint8_t *y, uint32_t y_stride,
+                             uint8_t *c, uint32_t c_stride,
+                             uint32_t height, uint32_t level,
+                             uint32_t style, uint32_t monochrome,
+                             int (*cancelled)(void *), void *cancel_ctx,
+                             void *workspace, size_t workspace_bytes) {
     if (level == Z8_HDF_OFF) {
         return Z8_HDF_DISABLED;
     }
-    if (level > Z8_HDF_STRONG || monochrome > 1U || !y || !c) {
+    if (level > Z8_HDF_STRONG || style >= Z8_HDF_STYLE_COUNT || monochrome > 1U || !y || !c) {
         return Z8_HDF_E_ARGUMENT;
     }
     if (height < 850U || height > 856U || (height & 1U) != 0U ||
@@ -1213,10 +1301,11 @@ int z8_hdf_live_nv12_1280(uint8_t *y, uint32_t y_stride,
 
     LiveHdfWs *ws = (LiveHdfWs *)workspace;
     const HdfLevelPreset *pr = &hdf_presets[level];
+    const HdfStylePreset *sp = &hdf_style_presets[style];
     const uint32_t gw = HDF_LIVE_GW;
     const uint32_t gh = (ch == 425U) ? 170U : 171U;
 
-    live_init_boost_lut(ws, pr);
+    live_init_boost_lut(ws, pr, sp);
 
     /* Ensure SMP pool is started lazily even when LUT is OFF (0 B Class 0x24) */
     (void)v71r7_smp_ensure_started();
@@ -1224,7 +1313,8 @@ int z8_hdf_live_nv12_1280(uint8_t *y, uint32_t y_stride,
     __atomic_store_n(&ws->evf_cancel_flag, 0U, __ATOMIC_RELAXED);
     EvfHdfStripeJob sjob = {
         ws, y, c, cancelled, cancel_ctx,
-        y_stride, c_stride, ch, gh, level, monochrome
+        y_stride, c_stride, ch, gh, level, monochrome,
+        sp->neutrality_q8, sp->skip_srgb_thr
     };
 
     /* ---- Stage 1: Fused 1280x{850..856} Q15 Extract -> 256x{170,171} Q13 Grid (SMP CPU2+CPU1) */
@@ -1237,13 +1327,13 @@ int z8_hdf_live_nv12_1280(uint8_t *y, uint32_t y_stride,
     }
 
     /* ---- Stage 2: 3-Scale Q13 Sigma-Matched Optical Pyramid + k Fold ---- */
-    int rc = live_build_channel_pyramid(ws, ws->grid_r, gh, pr, cancelled, cancel_ctx);
+    int rc = live_build_channel_pyramid(ws, ws->grid_r, gh, level, pr, sp, cancelled, cancel_ctx);
     if (rc != Z8_HDF_OK) return rc;
 
     if (!monochrome) {
-        rc = live_build_channel_pyramid(ws, ws->grid_g, gh, pr, cancelled, cancel_ctx);
+        rc = live_build_channel_pyramid(ws, ws->grid_g, gh, level, pr, sp, cancelled, cancel_ctx);
         if (rc != Z8_HDF_OK) return rc;
-        rc = live_build_channel_pyramid(ws, ws->grid_b, gh, pr, cancelled, cancel_ctx);
+        rc = live_build_channel_pyramid(ws, ws->grid_b, gh, level, pr, sp, cancelled, cancel_ctx);
         if (rc != Z8_HDF_OK) return rc;
         if (live_is_cancelled(cancelled, cancel_ctx)) return Z8_HDF_CANCELLED;
         hdf_live_build_grid_y(ws->grid_r, ws->grid_g, ws->grid_b, ws->grid_y, gw * gh);
@@ -1263,4 +1353,15 @@ int z8_hdf_live_nv12_1280(uint8_t *y, uint32_t y_stride,
     }
 
     return Z8_HDF_OK;
+}
+
+int z8_hdf_live_nv12_1280(uint8_t *y, uint32_t y_stride,
+                          uint8_t *c, uint32_t c_stride,
+                          uint32_t height, uint32_t level,
+                          uint32_t monochrome,
+                          int (*cancelled)(void *), void *cancel_ctx,
+                          void *workspace, size_t workspace_bytes) {
+    return z8_hdf_live_nv12_1280_ex(y, y_stride, c, c_stride, height, level,
+                                    Z8_HDF_STYLE_STANDARD, monochrome,
+                                    cancelled, cancel_ctx, workspace, workspace_bytes);
 }

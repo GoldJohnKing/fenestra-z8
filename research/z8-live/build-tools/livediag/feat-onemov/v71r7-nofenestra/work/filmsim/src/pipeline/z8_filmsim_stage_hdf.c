@@ -32,10 +32,15 @@ int z8_fs_stage_hdf_run(uint32_t hdf_level,
                         void *workspace, size_t workspace_bytes,
                         int (*cancelled)(void *), void *cancel_ctx)
 {
-    if (hdf_level == Z8_HDF_OFF) {
+    uint32_t lvl = hdf_level & 0x0FU;
+    uint32_t sty = (hdf_level >> 4U) & 0x0FU;
+    if ((hdf_level & ~0xFFU) != 0U) {
+        return Z8_FS_INT_E_ARGUMENT;
+    }
+    if (lvl == Z8_HDF_OFF) {
         return Z8_FS_INT_BYPASS;
     }
-    if (!planes || hdf_level > Z8_HDF_STRONG || count == 0U ||
+    if (!planes || lvl > Z8_HDF_STRONG || sty >= Z8_HDF_STYLE_COUNT || count == 0U ||
         count > Z8_HDF_MAX_PLANES || analysis_index >= count || shot_id == 0U) {
         return Z8_FS_INT_E_ARGUMENT;
     }
@@ -49,11 +54,11 @@ int z8_fs_stage_hdf_run(uint32_t hdf_level,
         planes[0].y_stride >= 1024U && planes[0].c_stride >= 1024U &&
         planes[0].y_bytes >= (size_t)planes[0].y_stride * planes[0].height &&
         planes[0].c_bytes >= (size_t)planes[0].c_stride * (planes[0].height >> 1)) {
-        int rc = z8_hdf_live_nv12_1024(planes[0].y, planes[0].y_stride,
-                                       planes[0].c, planes[0].c_stride,
-                                       planes[0].height, hdf_level, 0U,
-                                       cancelled, cancel_ctx,
-                                       workspace, workspace_bytes);
+        int rc = z8_hdf_live_nv12_1024_ex(planes[0].y, planes[0].y_stride,
+                                          planes[0].c, planes[0].c_stride,
+                                          planes[0].height, lvl, sty, 0U,
+                                          cancelled, cancel_ctx,
+                                          workspace, workspace_bytes);
         return map_hdf_rc(rc);
     }
 
@@ -64,17 +69,17 @@ int z8_fs_stage_hdf_run(uint32_t hdf_level,
         planes[0].y_stride >= 1280U && planes[0].c_stride >= 1280U &&
         planes[0].y_bytes >= (size_t)planes[0].y_stride * planes[0].height &&
         planes[0].c_bytes >= (size_t)planes[0].c_stride * (planes[0].height >> 1)) {
-        int rc = z8_hdf_live_nv12_1280(planes[0].y, planes[0].y_stride,
-                                       planes[0].c, planes[0].c_stride,
-                                       planes[0].height, hdf_level, 0U,
-                                       cancelled, cancel_ctx,
-                                       workspace, workspace_bytes);
+        int rc = z8_hdf_live_nv12_1280_ex(planes[0].y, planes[0].y_stride,
+                                          planes[0].c, planes[0].c_stride,
+                                          planes[0].height, lvl, sty, 0U,
+                                          cancelled, cancel_ctx,
+                                          workspace, workspace_bytes);
         return map_hdf_rc(rc);
     }
 
     z8_hdf_job job;
     job.abi = Z8_HDF_ABI;
-    job.level = hdf_level;
+    job.level = lvl;
     job.count = count;
     job.analysis_index = analysis_index;
     job.shot_id = shot_id;
@@ -105,6 +110,6 @@ int z8_fs_stage_hdf_run(uint32_t hdf_level,
         dp->shot_id = shot_id;
     }
 
-    int rc = z8_hdf_apply(&job, workspace, workspace_bytes);
+    int rc = z8_hdf_apply_styled(&job, sty, NULL, workspace, workspace_bytes);
     return map_hdf_rc(rc);
 }

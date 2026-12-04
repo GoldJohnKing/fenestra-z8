@@ -55,11 +55,12 @@
 #define Z8_ZF_GRAIN_PAYLOAD_BYTES       27556U  /* 2 * 13,778 B */
 #define Z8_ZF_GRAIN_FILE_BYTES          27588U  /* 32 B header + 27,556 B payload */
 
-/* V71 Live Pre-Baked Seamless Twisted-Torus Grain Tile (128 KiB, 64B aligned twist) */
+/* V71 Live Pre-Baked Seamless Twisted-Torus Grain Tile (128 KiB view / 256 KiB double-height bank) */
 #define Z8_ZF_LIVE_TILE_W               512U
 #define Z8_ZF_LIVE_TILE_H               256U
 #define Z8_ZF_LIVE_TILE_TWIST           192U    /* 64B aligned, C^inf seamless torus */
 #define Z8_ZF_LIVE_TILE_BYTES           131072U /* 512 * 256 int8_t */
+#define Z8_ZF_LIVE_TILE_BANK_BYTES      262144U /* 512 * 512 int8_t double-height seamless torus bank */
 
 /* Dual blur mode (matches enum Z8ZfBlurMode numeric values in z8_filmsim_abi.h) */
 enum z8_zf_grain_blur_mode {
@@ -230,6 +231,21 @@ int z8_zf_grain_live_bake_tile(const z8_zf_grain_preset *preset,
                                uint64_t seed,
                                int8_t *tile_out, size_t tile_bytes,
                                void *workspace, size_t workspace_bytes);
+
+/* Direct DSP-parameter variant of z8_zf_grain_live_bake_tile() (used by V71.7-r26
+ * Live/Preview unlocked Medium/Large kernel baking while leaving z8_zf_grain_resolve_preset()
+ * 100% bit-exact for Still Photo). */
+int z8_zf_grain_live_bake_tile_params(const z8_zf_grain_dsp_params *dsp,
+                                      const z8_zf_grain_maps *maps,
+                                      uint64_t seed,
+                                      int8_t *tile_out, size_t tile_bytes,
+                                      void *workspace, size_t workspace_bytes);
+
+/* Expand a baked 512x256 twisted-torus tile in bank_256k[0..131071] into a 512x512
+ * double-height seamless bank bank_256k[0..262143] where row (256+r)[x] = row r[(x+192)&511].
+ * Any 128 KiB window bank_256k + oy*512 (oy in [0..255]) is mathematically identical to
+ * shifting the infinite twisted torus by +oy rows with zero seams across 256-row wraps. */
+void z8_zf_grain_live_expand_torus_bank(int8_t *bank_256k);
 
 /* Apply pre-baked 512x256 twisted-torus int8 grain tile in-place to 8-bit luma Y
  * using row_x0 = ((y >> 8) * 192u) & 511u and standard Zf knees (32..223) with

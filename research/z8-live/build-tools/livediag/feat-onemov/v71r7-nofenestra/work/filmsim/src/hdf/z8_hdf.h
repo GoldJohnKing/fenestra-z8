@@ -27,6 +27,13 @@ enum z8_hdf_level {
     Z8_HDF_STRONG = 3
 };
 
+enum z8_hdf_style {
+    Z8_HDF_STYLE_STANDARD   = 0, /* Standard: balanced Ricoh HDF highlight diffusion (default) */
+    Z8_HDF_STYLE_BLACK_MIST = 1, /* Black Mist: clean black shadows, crisp tight colorful halos */
+    Z8_HDF_STYLE_WHITE_MIST = 2, /* White Mist: dreamy wide low-contrast milky glow */
+    Z8_HDF_STYLE_COUNT      = 3
+};
+
 enum z8_hdf_format {
     Z8_HDF_YCBCR422 = 0,
     Z8_HDF_YCBCR420 = 1
@@ -94,6 +101,10 @@ int z8_hdf_apply(const z8_hdf_job *job, void *workspace, size_t workspace_bytes)
 int z8_hdf_apply_ex(const z8_hdf_job *job, const z8_hdf_optics *optics,
                     void *workspace, size_t workspace_bytes);
 
+int z8_hdf_apply_styled(const z8_hdf_job *job, uint32_t style,
+                        const z8_hdf_optics *optics,
+                        void *workspace, size_t workspace_bytes);
+
 /* Live-specialized fast optical HDF for 1024x680 / 1024x682 NV12 frames
  * (LIVE_256_YC: 256x171/170 sigma-matched Q13 pyramid + Y + half-res Chroma).
  * OFF returns Z8_HDF_DISABLED without touching planes or workspace.
@@ -107,6 +118,13 @@ int z8_hdf_live_nv12_1024(uint8_t *y, uint32_t y_stride,
                           int (*cancelled)(void *), void *cancel_ctx,
                           void *workspace, size_t workspace_bytes);
 
+int z8_hdf_live_nv12_1024_ex(uint8_t *y, uint32_t y_stride,
+                             uint8_t *c, uint32_t c_stride,
+                             uint32_t height, uint32_t level,
+                             uint32_t style, uint32_t monochrome,
+                             int (*cancelled)(void *), void *cancel_ctx,
+                             void *workspace, size_t workspace_bytes);
+
 /* EVF-specialized fast optical HDF for 1280x{850,852,854,856} NV12 frames:
  * computes 3-scale optical halo on a 256x{170,171} Q13 grid inside the existing
  * 512 KiB workspace (0 extra Class 0x24 bytes) and NEON-bilinearly composites onto
@@ -117,5 +135,12 @@ int z8_hdf_live_nv12_1280(uint8_t *y, uint32_t y_stride,
                           uint32_t monochrome,
                           int (*cancelled)(void *), void *cancel_ctx,
                           void *workspace, size_t workspace_bytes);
+
+int z8_hdf_live_nv12_1280_ex(uint8_t *y, uint32_t y_stride,
+                             uint8_t *c, uint32_t c_stride,
+                             uint32_t height, uint32_t level,
+                             uint32_t style, uint32_t monochrome,
+                             int (*cancelled)(void *), void *cancel_ctx,
+                             void *workspace, size_t workspace_bytes);
 
 #endif /* Z8_HDF_H */

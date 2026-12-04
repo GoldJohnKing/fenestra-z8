@@ -30,6 +30,8 @@ void *live_ui_engine_get(void);
 void live_ui_engine_set(void *engine);
 /* Parent low-priority worker calls periodically, never IRQ/GUI callback. */
 void live_ui_poll(void);
+/* V71.7-r28: Rate-limited (>=55 ms) animation ticker for encode/copy yield loops. */
+void live_ui_poll_anim(void);
 uint32_t live_ui_save_error(void);
 struct live_runtime;
 void live_ui_evf_flush(struct live_runtime *);

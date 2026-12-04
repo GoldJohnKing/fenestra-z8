@@ -122,9 +122,11 @@ uint32_t live_status(void) {
   if(prog>11u)prog=11u;
   v|=prog<<LIVE_PROGRESS_SHIFT;
  }
- if(p==LA_POST || (p==LA_FROZEN && LOAD(&r->stream.job)!=4u) || p==LA_ENCODING ||
-    (!cs && LOAD(&r->capture.press_mailbox)!=0u) ||
-    (cs && live_cont_has_work(cs)) ||
+ /* V71.7-r29: In Model 2A, spin LIVE only after real exposure confirmation (EV_C0 /
+  * shutter / still resize / ticket) or active mux/twin copy so AF-S white-box blocks stay calm. */
+ if((cs ? live_cont_has_confirmed_work(cs)
+        : (p==LA_POST || (p==LA_FROZEN && LOAD(&r->stream.job)!=4u) || p==LA_ENCODING ||
+           LOAD(&r->capture.press_mailbox)!=0u)) ||
     (LIVE_TWIN->magic==LIVE_TWIN_MAGIC && LOAD(&LIVE_TWIN->state)==2u))v|=LIVE_BUSY;
  if(LOAD(&r->task_error) || p==LA_FAILED)v|=LIVE_ERROR;
  return v;
@@ -157,13 +159,20 @@ __attribute__((minsize))
 void live_irq_notify(uint32_t event,uint64_t status) {
  struct live_runtime *r=state();if(r)la_irq_signal(&r->capture,event,status,now_us());
 }
+__attribute__((minsize))
+void live_exposure_confirm_notify(void) {
+ struct live_runtime *r=state();if(!r)return;
+ struct live_cont_state *cs=LOAD(&r->cont);
+ if(cs)__atomic_add_fetch(&cs->exp_signal_epoch,1u,__ATOMIC_ACQ_REL);
+}
 static __attribute__((noinline,minsize)) void live_press_notify_cont(struct live_runtime *r,struct live_cont_state *cs,uint64_t now) {
  if(!live_ready_for_shutter(r,cs,cs,LOAD(&r->capture.phase))) {
   r->stream.ignored_presses++;return;
  }
  uint32_t prev_rg=__atomic_exchange_n(&r->review_gate,1u,__ATOMIC_ACQ_REL);
  uint32_t floor=LOAD(&r->ticket_generation);
- if(live_cont_press_push(cs,now,floor,LOAD(&r->capture.cancel_epoch))) {
+ uint32_t exp_tok=LOAD(&r->capture.cancel_epoch)+LOAD(&cs->exp_signal_epoch);
+ if(live_cont_press_push(cs,now,floor,exp_tok)) {
   uint64_t z=0u;
   (void)__atomic_compare_exchange_n(&r->capture.press_mailbox,&z,now,0,__ATOMIC_RELEASE,__ATOMIC_RELAXED);
   STORE(&r->press_ticket_floor,floor);
@@ -722,7 +731,9 @@ static __attribute__((minsize)) void mux_worker(void *arg) {
   int force_log=__atomic_exchange_n(&r->log_force_req,0u,__ATOMIC_ACQ_REL)!=0u;
   int fast_poll=0;
   if(lp_loaded) {
-   fast_poll=live_try_encode(r);live_twin_step(r);live_pair_q_step(r);
+   fast_poll=live_try_encode(r);
+   live_ui_poll();
+   live_twin_step(r);live_pair_q_step(r);
    live_pair_journal_rt_step(r);
    log_step(r,now_us(),force_log);
   } else {
@@ -1028,8 +1039,13 @@ static __attribute__((noinline,minsize)) void live_ticket_open(struct live_runti
  struct live_ticket *t=0;
  /* Native file slots are recycled: a closed ticket on this descriptor is an
   * earlier file a pending Live may still need, so only an in-flight one is reused.
-  * A full table evicts the oldest ticket opened before the oldest active press. */
- for(unsigned i=0;i<cap;i++)if(tab[i].open && !tab[i].closed && tab[i].descriptor==d){t=&tab[i];break;}
+  * V71.7-r28: If an unclosed slot on this descriptor ALREADY finalized (size && success),
+  * Nikon's reuse of descriptor d proves the previous file is closed (burst writer delayed
+  * 0x408b7c1c teardown) — mark it closed instead of overwriting & dropping its Live Photo! */
+ for(unsigned i=0;i<cap;i++)if(tab[i].open && !tab[i].closed && tab[i].descriptor==d){
+  if(tab[i].size && tab[i].success){tab[i].closed=1;continue;}
+  t=&tab[i];break;
+ }
  if(!t)for(unsigned i=0;i<cap;i++)if(!tab[i].open){t=&tab[i];break;}
  if(!t){uint32_t efloor=ticket_evict_floor(r);
   for(unsigned i=0;i<cap;i++){struct live_ticket *q=&tab[i];
@@ -1100,14 +1116,15 @@ static int live_twin_cancel(void *p){
 }
 static void live_encode_yield(void *p){
  struct live_runtime *r=p;
- /* V71.7-r25: Skip synchronous live_ui_poll() (GUI mutex + compositor submit) inside the
-  * .MOV write / pre_udta yield path — mux_worker already polls UI every 2-5 ms before and
-  * after write_pair(), eliminating 300-900 ms GUI lock contention during heavy AF + mux! */
+ /* V71.7-r28: Rate-limited (>=55 ms) animation-only poll keeps the 16 fps LIVE busy
+  * sweep smooth across pre_udta and .MOV writes without GUI-mutex contention! */
+ live_ui_poll_anim();
  if(r)__atomic_fetch_add(&r->poll_count,1u,__ATOMIC_RELAXED);
  la_native_yield();
 }
 static void live_copy_yield(void *p){
  (void)p;
+ live_ui_poll_anim();
  la_native_yield();
 }
 static __attribute__((minsize)) void live_encode_event(void *p,unsigned event) {
@@ -1254,10 +1271,15 @@ static __attribute__((section(".live_extra"),noinline,minsize)) int stem_match(c
  return stem[k]==0 && path[k+1u]=='.';
 }
 static __attribute__((section(".live_extra"),noinline,minsize)) int ticket_ready(const struct live_ticket *q,uint64_t tn,uint64_t ready_ref){
- return q && q->closed && q->size &&
-  (q->success ||
+ if(!q || !q->size)return 0;
+ if(q->closed)
+  return q->success ||
    (q->success_us && tn>=q->success_us && tn-q->success_us>=UINT64_C(1500000)) ||
-   (!q->success_us && ready_ref && tn>=ready_ref && tn-ready_ref>=UINT64_C(1500000)));
+   (!q->success_us && ready_ref && tn>=ready_ref && tn-ready_ref>=UINT64_C(1500000));
+ /* V71.7-r28: Real-Z8 burst fallback — Nikon finalized size and fired 0x04180002
+  * (write complete) but delayed 0x408b7c1c descriptor close during continuous bursts.
+  * After 500 ms post-0x04180002 grace, avoid 12 s EV_MUX_ABORT 0x544f timeouts. */
+ return q->success && q->success_us && tn>=q->success_us && tn-q->success_us>=UINT64_C(500000);
 }
 static __attribute__((section(".live_extra"),noinline,minsize)) int pair_q_has_stem(const char *path,uint32_t epoch){
  const struct live_pair_queue *pq=LIVE_PAIR_Q;
@@ -1387,7 +1409,7 @@ static __attribute__((noinline,minsize)) void live_twin_step(struct live_runtime
   unsigned k=1;while(k<32&&q->path[k]==tw->source[k]&&q->path[k])k++;
   if(k<32&&(q->path[k]||tw->source[k]))continue;
   hit=q;break;}
- if(hit&&hit->success&&hit->closed&&hit->size){t=*hit;hit->open=0;}
+ if(hit&&ticket_ready(hit,now_us(),tw->deadline_us-UINT64_C(20000000))){t=*hit;hit->open=0;}
  ticket_unlock(r);if(!t.open)return;
  twin_lock(r);
  void *work=LOAD(&r->stream.work);
@@ -1470,7 +1492,8 @@ static __attribute__((noinline,minsize)) int live_try_encode(struct live_runtime
    if(st==LIVE_JOB_READY_TO_MUX && cs->jobs[i].seq_id<min_ready){min_ready=cs->jobs[i].seq_id;cj=&cs->jobs[i];}
   }
   if(!cj || min_post<min_ready){
-   if(oldest_post && LOAD(&oldest_post->preview_valid) && cs->ncdt_job_seq!=oldest_post->seq_id)
+   if(oldest_post && LOAD(&oldest_post->exp_confirmed) &&
+      LOAD(&oldest_post->preview_valid) && cs->ncdt_job_seq!=oldest_post->seq_id)
     live_cont_preencode_ncdt(r,cs,oldest_post);
    return 0;
   }
@@ -1535,7 +1558,7 @@ static __attribute__((noinline,minsize)) int live_try_encode(struct live_runtime
   uint64_t ref_us=cs ? cj->ready_since_us : job_press_us;
   uint64_t wait_us=cs
    ? (first_seen ? (first_closed_zero ? UINT64_C(2000000) : UINT64_C(12000000))
-                 : (cj->exp_confirmed ? UINT64_C(12000000) : UINT64_C(4000000)))
+                 : (cj->exp_confirmed ? UINT64_C(12000000) : UINT64_C(2000000)))
    : (first_seen ? (first_closed_zero ? UINT64_C(4000000) : UINT64_C(15000000))
                  : UINT64_C(20000000));
   if(!wait_grace && ref_us && tn>ref_us && tn-ref_us>wait_us){

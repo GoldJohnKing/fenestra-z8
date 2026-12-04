@@ -1021,7 +1021,7 @@ void z8_nfsp_worker(struct z8_native_filmsim_photo *p)
                                                           d->roi_w, d->roi_h,
                                                           d->source.y_stride, d->source.uv_stride,
                                                           d->y_bytes, d->uv_bytes,
-                                                          p->cfg.hdf_level, Z8_XM6_FMT_NV16,
+                                                          Z8_HDF_SPEC_PACK(p->cfg.hdf_level, p->cfg.hdf_style), Z8_XM6_FMT_NV16,
                                                           p->cfg.zf_intensity, p->cfg.zf_size,
                                                           p->cfg.zf_blur_mode, reduced_res,
                                                           grain_seed, assets.xm6_zf_raw_buf, &dt_us)
@@ -1031,7 +1031,7 @@ void z8_nfsp_worker(struct z8_native_filmsim_photo *p)
                                                     d->roi_w, d->roi_h,
                                                     d->source.y_stride, d->source.uv_stride,
                                                     d->y_bytes, d->uv_bytes,
-                                                    p->cfg.hdf_level, Z8_XM6_FMT_NV16, &dt_us);
+                                                    Z8_HDF_SPEC_PACK(p->cfg.hdf_level, p->cfg.hdf_style), Z8_XM6_FMT_NV16, &dt_us);
                     source_leave(p);
 
                     if (nfsp_xm6_is_hung_dma(hrc, xm6)) {
@@ -1066,7 +1066,7 @@ void z8_nfsp_worker(struct z8_native_filmsim_photo *p)
                                                               d->roi_w, d->roi_h,
                                                               d->source.y_stride, d->source.uv_stride,
                                                               d->y_bytes, d->uv_bytes,
-                                                              p->cfg.hdf_level, Z8_XM6_FMT_NV16,
+                                                              Z8_HDF_SPEC_PACK(p->cfg.hdf_level, p->cfg.hdf_style), Z8_XM6_FMT_NV16,
                                                               p->cfg.zf_intensity, p->cfg.zf_size,
                                                               p->cfg.zf_blur_mode, reduced_res,
                                                               grain_seed, assets.xm6_zf_raw_buf, &dt_us)
@@ -1076,7 +1076,7 @@ void z8_nfsp_worker(struct z8_native_filmsim_photo *p)
                                                         d->roi_w, d->roi_h,
                                                         d->source.y_stride, d->source.uv_stride,
                                                         d->y_bytes, d->uv_bytes,
-                                                        p->cfg.hdf_level, Z8_XM6_FMT_NV16, &dt_us);
+                                                        Z8_HDF_SPEC_PACK(p->cfg.hdf_level, p->cfg.hdf_style), Z8_XM6_FMT_NV16, &dt_us);
                             if (nfsp_xm6_is_hung_dma(hrc, xm6)) {
                                 hung_dma_abort = 1;
                                 abort_reason = Z8_NFSP_TIMEOUT;
@@ -1223,7 +1223,7 @@ void z8_nfsp_worker(struct z8_native_filmsim_photo *p)
                                                                   d->roi_w, d->roi_h,
                                                                   d->source.y_stride, d->source.uv_stride,
                                                                   y_roi_span, c_roi_span,
-                                                                  p->cfg.hdf_level, Z8_XM6_FMT_NV16,
+                                                                  Z8_HDF_SPEC_PACK(p->cfg.hdf_level, p->cfg.hdf_style), Z8_XM6_FMT_NV16,
                                                                   p->cfg.zf_intensity, p->cfg.zf_size,
                                                                   p->cfg.zf_blur_mode, reduced_res,
                                                                   grain_seed, assets.xm6_zf_raw_buf, &dt_us)
@@ -1233,7 +1233,7 @@ void z8_nfsp_worker(struct z8_native_filmsim_photo *p)
                                                             d->roi_w, d->roi_h,
                                                             d->source.y_stride, d->source.uv_stride,
                                                             y_roi_span, c_roi_span,
-                                                            p->cfg.hdf_level, Z8_XM6_FMT_NV16, &dt_us);
+                                                            Z8_HDF_SPEC_PACK(p->cfg.hdf_level, p->cfg.hdf_style), Z8_XM6_FMT_NV16, &dt_us);
                             if (nfsp_xm6_is_hung_dma(hrc, xm6)) {
                                 hung_dma_abort = 1;
                                 abort_reason = Z8_NFSP_TIMEOUT;
@@ -1347,7 +1347,7 @@ void z8_nfsp_worker(struct z8_native_filmsim_photo *p)
                                                               d->roi_w, d->roi_h,
                                                               d->source.y_stride, d->source.uv_stride,
                                                               d->y_bytes, d->uv_bytes,
-                                                              p->cfg.hdf_level, Z8_XM6_FMT_NV16,
+                                                              Z8_HDF_SPEC_PACK(p->cfg.hdf_level, p->cfg.hdf_style), Z8_XM6_FMT_NV16,
                                                               p->cfg.zf_intensity, p->cfg.zf_size,
                                                               p->cfg.zf_blur_mode, reduced_res,
                                                               grain_seed, assets.xm6_zf_raw_buf, &dt_us)
@@ -1357,7 +1357,7 @@ void z8_nfsp_worker(struct z8_native_filmsim_photo *p)
                                                         d->roi_w, d->roi_h,
                                                         d->source.y_stride, d->source.uv_stride,
                                                         d->y_bytes, d->uv_bytes,
-                                                        p->cfg.hdf_level, Z8_XM6_FMT_NV16, &dt_us);
+                                                        Z8_HDF_SPEC_PACK(p->cfg.hdf_level, p->cfg.hdf_style), Z8_XM6_FMT_NV16, &dt_us);
                         }
                         if (nfsp_xm6_is_hung_dma(hrc, xm6)) {
                             hung_dma_abort = 1;
@@ -1513,7 +1513,7 @@ void z8_nfsp_worker(struct z8_native_filmsim_photo *p)
                                                               d->roi_w, d->roi_h,
                                                               d->source.y_stride, d->source.uv_stride,
                                                               y_roi_span, c_roi_span,
-                                                              p->cfg.hdf_level, Z8_XM6_FMT_NV16,
+                                                              Z8_HDF_SPEC_PACK(p->cfg.hdf_level, p->cfg.hdf_style), Z8_XM6_FMT_NV16,
                                                               p->cfg.zf_intensity, p->cfg.zf_size,
                                                               p->cfg.zf_blur_mode, reduced_res,
                                                               grain_seed, assets.xm6_zf_raw_buf, &dt_us)
@@ -1523,7 +1523,7 @@ void z8_nfsp_worker(struct z8_native_filmsim_photo *p)
                                                         d->roi_w, d->roi_h,
                                                         d->source.y_stride, d->source.uv_stride,
                                                         y_roi_span, c_roi_span,
-                                                        p->cfg.hdf_level, Z8_XM6_FMT_NV16, &dt_us);
+                                                        Z8_HDF_SPEC_PACK(p->cfg.hdf_level, p->cfg.hdf_style), Z8_XM6_FMT_NV16, &dt_us);
                         if (nfsp_xm6_is_hung_dma(hrc, xm6)) {
                             hung_dma_abort = 1;
                             abort_reason = Z8_NFSP_TIMEOUT;

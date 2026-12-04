@@ -69,7 +69,11 @@ int z8_fs_stage_grain_run(uint32_t zf_intensity,
                           void *workspace, size_t workspace_bytes,
                           int (*cancelled)(void *), void *cancel_ctx);
 
-/* V71 Live fast path: bake seamless 512x256 twisted-torus int8_t Zf grain tile (131,072 B). */
+/* V71.7-r26 Live/Preview fast path: bake seamless twisted-torus int8_t Zf grain tile(s)
+ * with unlocked Small/Medium/Large blur sizes ({3, 5, 9}) and L2-matched weights.
+ *   - tile_bytes >= 524,288 B: 2 independent-seed double-height 512x512 banks (512 phases)
+ *   - tile_bytes >= 262,144 B: 1 double-height 512x512 bank (256 phases)
+ *   - tile_bytes >= 131,072 B: legacy single 512x256 tile */
 int z8_fs_stage_grain_live_bake(uint32_t zf_intensity, uint32_t zf_size,
                                 uint32_t zf_blur_mode,
                                 const void *zf_maps, uint64_t seed,

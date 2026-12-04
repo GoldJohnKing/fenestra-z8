@@ -198,6 +198,7 @@ static void fs_cfg_finalize(Z8FilmSimConfig *c, uint32_t seq) {
     if (c->zf_size < Z8_ZF_SIZE_MIN || c->zf_size > Z8_ZF_SIZE_MAX) c->zf_size = Z8_ZF_SIZE_DEFAULT;
     if (c->zf_blur_mode > Z8_ZF_BLUR_SHARP) c->zf_blur_mode = Z8_ZF_BLUR_DEFAULT;
     if (c->hdf_level > Z8_HDF_STRONG) c->hdf_level = Z8_HDF_OFF;
+    if (c->hdf_style > Z8_HDF_STYLE_MAX) c->hdf_style = Z8_HDF_STYLE_STANDARD;
     c->live_link       = c->live_link ? 1u : 0u;
     c->apply_mode      = c->apply_mode ? 1u : 0u;
     c->xm6_mode        = c->xm6_mode ? 1u : 0u;
@@ -220,6 +221,7 @@ static int fs_cfg_valid(const Z8FilmSimConfig *c) {
     if (c->film_style > Z8_STYLE_FUJI_ZF || c->zf_intensity > Z8_ZF_INTENSITY_MAX ||
         c->zf_size < Z8_ZF_SIZE_MIN || c->zf_size > Z8_ZF_SIZE_MAX ||
         c->zf_blur_mode > 1u || c->hdf_level > Z8_HDF_STRONG ||
+        c->hdf_style > Z8_HDF_STYLE_MAX ||
         c->live_link > 1u || c->apply_mode > 1u || c->xm6_mode > 1u ||
         c->wysiwyg_preview > 1u)
         return 0;
@@ -233,12 +235,19 @@ static void fs_cfg_default(Z8FilmSimConfig *c) {
     c->zf_size         = Z8_ZF_SIZE_DEFAULT;
     c->zf_blur_mode    = Z8_ZF_BLUR_DEFAULT;
     c->hdf_level       = Z8_HDF_OFF;
+    c->hdf_style       = Z8_HDF_STYLE_STANDARD;
     c->live_link       = Z8_LIVE_LINK_OFF;
     c->apply_mode      = Z8_FS_APPLY_GLOBAL;
     c->xm6_mode        = Z8_XM6_MODE_AUTO;
     c->wysiwyg_preview = Z8_WYSIWYG_OFF;
     fs_cfg_finalize(c, 0u);
 }
+
+#ifdef V71R7_HOST_TEST
+void ext_fs_cfg_finalize_host(Z8FilmSimConfig *c, uint32_t seq) { fs_cfg_finalize(c, seq); }
+int  ext_fs_cfg_valid_host(const Z8FilmSimConfig *c)            { return fs_cfg_valid(c); }
+void ext_fs_cfg_default_host(Z8FilmSimConfig *c)                { fs_cfg_default(c); }
+#endif
 
 /* ============================================================================
  * 2. Platform ROM Bindings (bare-metal AArch64; stubbed in host codec tests)
@@ -955,7 +964,7 @@ static void load_all_configs(ExtCfgCtx *ctx, char drv) {
         hw_set_portrait(best.portrait_on);
     }
 
-    /* 4b. Slow & Quick Motion (S&Q): SQ0.CFG / SQ1.CFG (defaults Off, Auto-Mute On, Hotkey Fn2) */
+    /* 4b. Slow & Quick Motion (S&Q): SQ0.CFG / SQ1.CFG (v2 + seamless v1 migration) */
     {
         ExtSqCfg best;
         ext_sq_cfg_default(&best);
@@ -963,11 +972,12 @@ static void load_all_configs(ExtCfgCtx *ctx, char drv) {
         int found = 0;
         for (uint32_t s = 0u; s < 2u; ++s) {
             char p[64];
+            uint8_t raw[EXT_SQ_CFG_BYTES];
             ExtSqCfg tmp;
             uint32_t got = 0u;
             make_fen_path(p, drv, s ? "SQ1.CFG" : "SQ0.CFG");
-            if (read_small_file(p, &tmp, sizeof(tmp), &got) && got == sizeof(tmp) &&
-                ext_sq_cfg_valid(&tmp) && (!found || tmp.seq > best_seq)) {
+            if (read_small_file(p, raw, sizeof(raw), &got) && got == sizeof(raw) &&
+                ext_sq_cfg_decode_compat(raw, &tmp) && (!found || tmp.seq > best_seq)) {
                 best = tmp; best_seq = tmp.seq; best_slot = s; found = 1;
             }
         }
@@ -975,7 +985,7 @@ static void load_all_configs(ExtCfgCtx *ctx, char drv) {
         ctx->sq_seq = best_seq;
         ctx->sq_slot = (uint8_t)best_slot;
         if (found) loaded_bits |= Z8_NF_SAVE_SQ;
-        z8_sq_runtime_apply(best.mode, best.mute_on, best.hotkey);
+        z8_sq_runtime_apply_v2(&best);
     }
 
     __atomic_store_n(&c->boot_cfg_loaded, loaded_bits, __ATOMIC_RELEASE);
@@ -1028,7 +1038,7 @@ static void flush_dirty_saves(ExtCfgCtx *ctx) {
         ext_cfg_apply_lut(1u, 1u, 1u, 1u);
         ext_cfg_clear_lut();
         ext_cfg_apply_portrait(0u);
-        ext_cfg_apply_sq(Z8_SQ_MODE_OFF, 1u, Z8_SQ_HKEY_FN2);
+        ext_cfg_apply_sq_reset_all();
         ext_cfg_apply_pref_drive(SC_DRIVE_AUTO);
         ext_cfg_apply_c64_limit(64u);
         dirty |= Z8_NF_SAVE_LIVEPHOTO | Z8_NF_SAVE_FILMSIM | Z8_NF_SAVE_LUT |
@@ -1092,9 +1102,13 @@ static void flush_dirty_saves(ExtCfgCtx *ctx) {
     if (dirty & Z8_NF_SAVE_SQ) {
         const volatile Z8SqRuntimeState *sq = z8_sq_state();
         if (__atomic_load_n(&sq->magic, __ATOMIC_ACQUIRE) == EXT_SQ_CFG_MAGIC) {
-            ctx->sq_cfg.mode    = (uint8_t)__atomic_load_n(&sq->mode, __ATOMIC_ACQUIRE);
-            ctx->sq_cfg.mute_on = (uint8_t)__atomic_load_n(&sq->mute_on, __ATOMIC_ACQUIRE);
-            ctx->sq_cfg.hotkey  = (uint8_t)__atomic_load_n(&sq->hotkey, __ATOMIC_ACQUIRE);
+            ctx->sq_cfg.mode         = (uint8_t)__atomic_load_n(&sq->mode, __ATOMIC_ACQUIRE);
+            ctx->sq_cfg.mute_on      = (uint8_t)__atomic_load_n(&sq->mute_on, __ATOMIC_ACQUIRE);
+            ctx->sq_cfg.master_on    = (uint8_t)__atomic_load_n(&sq->master_on, __ATOMIC_ACQUIRE);
+            ctx->sq_cfg.g1_slot_mask = (uint16_t)(__atomic_load_n(&sq->g1_slot_mask, __ATOMIC_ACQUIRE) & 0x0FFFu);
+            for (uint32_t b = 0u; b < 4u; ++b) {
+                ctx->sq_cfg.g2_btn_mask[b] = (uint16_t)__atomic_load_n(&sq->g2_btn_mask[b], __ATOMIC_ACQUIRE);
+            }
         }
         uint32_t ns = ctx->sq_slot ^ 1u;
         ctx->sq_seq++;
@@ -1361,9 +1375,15 @@ void ext_cfg_snapshot(ExtSnapshot *out) {
 
     const volatile Z8SqRuntimeState *sq = z8_sq_state();
     if (__atomic_load_n(&sq->magic, __ATOMIC_ACQUIRE) == EXT_SQ_CFG_MAGIC) {
+        out->sq_master_on     = __atomic_load_n(&sq->master_on, __ATOMIC_ACQUIRE);
         out->sq_mode          = __atomic_load_n(&sq->mode, __ATOMIC_ACQUIRE);
         out->sq_mute_on       = __atomic_load_n(&sq->mute_on, __ATOMIC_ACQUIRE);
-        out->sq_hotkey        = __atomic_load_n(&sq->hotkey, __ATOMIC_ACQUIRE);
+        out->sq_g1_slot_mask  = __atomic_load_n(&sq->g1_slot_mask, __ATOMIC_ACQUIRE) & 0x0FFFu;
+        for (uint32_t b = 0u; b < 4u; ++b) {
+            out->sq_g2_btn_mask[b] = __atomic_load_n(&sq->g2_btn_mask[b], __ATOMIC_ACQUIRE) & 0xFFFFu;
+        }
+        out->sq_active_bank   = __atomic_load_n(&sq->active_bank, __ATOMIC_ACQUIRE) & 3u;
+        out->sq_f6_on         = __atomic_load_n(&sq->f6_on, __ATOMIC_ACQUIRE) ? 1u : 0u;
         out->sq_sessions      = __atomic_load_n(&sq->sessions, __ATOMIC_RELAXED);
         out->sq_vui_patched   = __atomic_load_n(&sq->vui_patched, __ATOMIC_RELAXED);
         out->sq_audio_muted   = __atomic_load_n(&sq->audio_muted, __ATOMIC_RELAXED);
@@ -1372,13 +1392,15 @@ void ext_cfg_snapshot(ExtSnapshot *out) {
         out->sq_isp_dropped   = __atomic_load_n(&sq->isp_dropped, __ATOMIC_RELAXED);
         out->sq_w5_padded     = __atomic_load_n(&sq->w5_padded, __ATOMIC_RELAXED);
         out->sq_hotkey_cycles = __atomic_load_n(&sq->hotkey_cycles, __ATOMIC_RELAXED);
+        out->sq_dial_steps    = __atomic_load_n(&sq->dial_steps, __ATOMIC_RELAXED);
+        out->sq_imenu_hits    = __atomic_load_n(&sq->imenu_hits, __ATOMIC_RELAXED);
         out->sq_last_cap_num  = __atomic_load_n(&sq->last_cap_num, __ATOMIC_RELAXED);
         out->sq_last_cap_den  = __atomic_load_n(&sq->last_cap_den, __ATOMIC_RELAXED);
         out->sq_last_out_num  = __atomic_load_n(&sq->last_out_num, __ATOMIC_RELAXED);
         out->sq_last_out_den  = __atomic_load_n(&sq->last_out_den, __ATOMIC_RELAXED);
     } else {
-        out->sq_mute_on = 1u;
-        out->sq_hotkey  = Z8_SQ_HKEY_FN2;
+        out->sq_master_on = 1u;
+        out->sq_mute_on   = 1u;
     }
 }
 
@@ -1476,16 +1498,44 @@ void ext_cfg_apply_portrait(uint32_t on) {
     ext_cfg_request_action(Z8_NF_SAVE_PORTRAIT);
 }
 
-void ext_cfg_apply_sq(uint32_t mode, uint32_t mute_on, uint32_t hotkey) {
+void ext_cfg_apply_sq_master(uint32_t master_on) {
+    uint32_t m = master_on ? 1u : 0u;
+    z8_sq_runtime_set_master(m);
+    ExtCfgCtx *ctx = cfg_ctx_get(0);
+    if (ctx) ctx->sq_cfg.master_on = (uint8_t)m;
+    ext_cfg_request_action(Z8_NF_SAVE_SQ);
+}
+
+void ext_cfg_apply_sq_mode_mute(uint32_t mode, uint32_t mute_on) {
     if (mode >= Z8_SQ_MODE_COUNT) mode = Z8_SQ_MODE_OFF;
-    if (hotkey >= Z8_SQ_HKEY_COUNT) hotkey = Z8_SQ_HKEY_FN2;
     uint32_t m = mute_on ? 1u : 0u;
-    z8_sq_runtime_apply(mode, m, hotkey);
+    z8_sq_runtime_set_mode_mute(mode, m);
     ExtCfgCtx *ctx = cfg_ctx_get(0);
     if (ctx) {
         ctx->sq_cfg.mode    = (uint8_t)mode;
         ctx->sq_cfg.mute_on = (uint8_t)m;
-        ctx->sq_cfg.hotkey  = (uint8_t)hotkey;
+    }
+    ext_cfg_request_action(Z8_NF_SAVE_SQ);
+}
+
+void ext_cfg_apply_sq_reset_mode(void) {
+    const volatile Z8SqRuntimeState *sq = z8_sq_state();
+    uint32_t mute = (__atomic_load_n(&sq->magic, __ATOMIC_ACQUIRE) == EXT_SQ_CFG_MAGIC)
+                        ? __atomic_load_n(&sq->mute_on, __ATOMIC_ACQUIRE) : 1u;
+    ext_cfg_apply_sq_mode_mute(Z8_SQ_MODE_OFF, mute);
+}
+
+void ext_cfg_apply_sq_reset_all(void) {
+    ExtSqCfg def;
+    ext_sq_cfg_default(&def);
+    z8_sq_runtime_apply_v2(&def);
+    ExtCfgCtx *ctx = cfg_ctx_get(0);
+    if (ctx) {
+        ctx->sq_cfg.mode         = def.mode;
+        ctx->sq_cfg.mute_on      = def.mute_on;
+        ctx->sq_cfg.master_on    = def.master_on;
+        ctx->sq_cfg.g1_slot_mask = def.g1_slot_mask;
+        for (uint32_t b = 0u; b < 4u; ++b) ctx->sq_cfg.g2_btn_mask[b] = def.g2_btn_mask[b];
     }
     ext_cfg_request_action(Z8_NF_SAVE_SQ);
 }

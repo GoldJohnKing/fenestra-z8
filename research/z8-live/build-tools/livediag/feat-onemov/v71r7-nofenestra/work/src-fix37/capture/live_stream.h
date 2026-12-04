@@ -22,9 +22,10 @@
 #define LIVE_CONT_MAX_JOBS      4u
 #define LIVE_CONT_MAX_TICKETS   32u
 #define LIVE_CONT_PREVIEW_ROLL  2u
-#define LIVE_CONT_DEBOUNCE_US   150000u       /* 150 ms press debounce */
-#define LIVE_CONT_PHANTOM_US    350000u       /* 350 ms AF-S phantom-press prune (>=2 queued) */
-#define LIVE_CONT_JPG_WAIT_US   6000000u      /* 6 s JPG wait timeout in READY_TO_MUX */
+#define LIVE_CONT_DEBOUNCE_US       150000u       /* 150 ms press debounce */
+#define LIVE_CONT_PHANTOM_US        350000u       /* 350 ms AF-S phantom-press prune (>=2 queued) */
+#define LIVE_CONT_PHANTOM_SINGLE_US 500000u       /* 500 ms lone unfocused AF-S silent drop (V71.7-r29) */
+#define LIVE_CONT_JPG_WAIT_US       6000000u      /* 6 s JPG wait timeout in READY_TO_MUX */
 /* I420 preview frames kept alongside the bitstream for in-camera playback.
  * v37 stores them as JPEG pictures inside the Live MOV (codec/preview_writer.h),
  * not as a separate LVP file. Frozen with the clip: no pushes during mux. */
@@ -268,6 +269,8 @@ struct live_cont_state {
  struct live_cont_ring ring;
  struct live_ticket ext_tickets[LIVE_CONT_MAX_TICKETS];
  struct live_pair_journal_rt *pair_j; /* V71.7-r24: heap-allocated PAIRQ.BIN persistent recovery state */
+ uint32_t exp_signal_epoch;           /* atomic: V71.7-r29 monotonic real-exposure confirmation counter */
+ uint32_t exp_signal_pad;
 };
 uint32_t live_cont_count_state(const struct live_cont_state *cs,uint32_t target);
 static inline uint32_t live_cont_active_jobs(const struct live_cont_state *cs) {
@@ -281,6 +284,7 @@ static inline uint32_t live_cont_ready_jobs(const struct live_cont_state *cs) {
 }
 int live_au_ring_earliest_idr(const struct au_ring *r,uint64_t max_pts,unsigned *idx_out);
 int live_cont_has_work(const struct live_cont_state *cs);
+int live_cont_has_confirmed_work(const struct live_cont_state *cs);
 int live_cont_enabled(const struct live_cont_state *cs);
 int live_cont_can_accept(const struct live_cont_state *cs);
 void live_cont_init(struct live_cont_state *cs);

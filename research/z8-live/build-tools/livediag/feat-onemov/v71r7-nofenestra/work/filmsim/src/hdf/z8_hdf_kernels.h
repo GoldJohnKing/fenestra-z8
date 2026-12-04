@@ -78,6 +78,7 @@ enum hdf_chroma_mode {
 
 typedef struct {
     uint32_t knee_q16;
+    uint32_t quad_inv_span; /* Dynamic Q16 scale so highlight peak t_max stays ~977 (Standard=1490) */
     uint32_t boost_quad_q14;
     uint32_t boost_core_q14;
     uint32_t ev_gain_q8;
@@ -177,7 +178,8 @@ void hdf_live_s1_rowpair_256(const uint8_t *y0, const uint8_t *y1, const uint8_t
                              uint16_t *gr_out, uint16_t *gg_out, uint16_t *gb_out,
                              uint8_t *r256_out, uint8_t *g256_out, uint8_t *b256_out,
                              uint32_t *c_edge_mask_out, uint32_t *y_edge_mask_out,
-                             uint8_t *boost_scratch, uint32_t monochrome);
+                             uint8_t *boost_scratch, uint32_t monochrome,
+                             uint32_t neutrality_q8, uint32_t skip_srgb_thr);
 
 void hdf_live_ds2x2_u16(const uint16_t *src, uint32_t sw, uint32_t sh,
                         uint16_t *dst, uint32_t dw, uint32_t dh);
@@ -239,7 +241,8 @@ void hdf_live_evf_s1_rowgroup_256(const uint8_t *const *y_rows,
                                   uint32_t *c_edge_mask_out, uint32_t *y_edge_mask_out,
                                   uint8_t *boost_scratch,
                                   uint8_t *evf_y640, uint8_t *evf_cb640, uint8_t *evf_cr640,
-                                  uint32_t monochrome);
+                                  uint32_t monochrome,
+                                  uint32_t neutrality_q8, uint32_t skip_srgb_thr);
 
 void hdf_live_evf_hlerp_256_to_640(const int16_t *vrow_padded, uint16_t *out_640);
 

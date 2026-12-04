@@ -951,6 +951,22 @@ int live_cont_has_work(const struct live_cont_state *cs) {
  return live_cont_active_jobs(cs)!=0u;
 }
 
+/* V71.7-r29: HUD spinner busy predicate — returns 1 ONLY after real exposure
+ * confirmation (EV_C0 / EV_POOL / shutter release / still resize / ticket) or active mux,
+ * so unfocused AF-S presses blocked by Nikon's focus-priority never spin the LIVE icon. */
+__attribute__((noinline,minsize))
+int live_cont_has_confirmed_work(const struct live_cont_state *cs) {
+ if(!cs)return 0;
+ if(LOAD(&cs->mux_active))return 1;
+ for(unsigned i=0u;i<LIVE_CONT_MAX_JOBS;i++) {
+  uint32_t st=LOAD(&cs->jobs[i].state);
+  if(st==LIVE_JOB_MUXING)return 1;
+  if((st==LIVE_JOB_POST_ROLL || st==LIVE_JOB_READY_TO_MUX) &&
+     LOAD(&cs->jobs[i].exp_confirmed))return 1;
+ }
+ return 0;
+}
+
 __attribute__((noinline,minsize))
 int live_cont_enabled(const struct live_cont_state *cs) {
  if(!cs)return 0;
@@ -1647,10 +1663,15 @@ static __attribute__((noinline,minsize)) uint8_t cont_snapshot_preview(
  return 0u;
 }
 
+static inline uint32_t cont_exp_tok(const struct la_capture *c,const struct live_cont_state *cs) {
+ return LOAD(&c->cancel_epoch)+LOAD(&cs->exp_signal_epoch);
+}
+
 static __attribute__((noinline,minsize)) int cont_prune_phantom(
  struct live_stream *s,struct live_cont_state *cs,struct live_cap_job *j,uint64_t now) {
  uint32_t exp=LIVE_JOB_POST_ROLL;
  if(__atomic_compare_exchange_n(&j->state,&exp,LIVE_JOB_FREE,0,__ATOMIC_ACQ_REL,__ATOMIC_RELAXED)) {
+  if(cs->ncdt_job_seq==j->seq_id){cs->ncdt_job_seq=0u;cs->ncdt_len=0u;}
   cs->phantom_pruned++;
   log_ev(s,now,EV_MUX_ABORT,0x5048414eu,j->press_us);
   return 1;
@@ -1667,15 +1688,23 @@ static __attribute__((noinline,minsize)) void cont_drain_presses(
   struct live_press_req req=cs->press_q[head%LIVE_CONT_MAX_JOBS];
   if(!__atomic_compare_exchange_n(&cs->press_head,&head,head+1u,0,__ATOMIC_ACQ_REL,__ATOMIC_ACQUIRE))
    break; /* Concurrent abort jumped press_head to tail. */
-  /* Prune any older AF-S phantom press unconfirmed for >350 ms at Press 2's timestamp
-   * (immune to Press 2's own C0 cancel advancing cancel_epoch before worker runs). */
+  /* V71.7-r28: Prune any older AF-S phantom press unconfirmed for >350 ms at Press 2's
+   * timestamp — covering BOTH POST_ROLL and already-frozen READY_TO_MUX jobs so a lone
+   * unfocused AF-S press can never steal the subsequent focused shot's photo ticket! */
   for(unsigned i=0u;i<LIVE_CONT_MAX_JOBS;i++) {
    struct live_cap_job *pj=&cs->jobs[i];
-   if(LOAD(&pj->state)==LIVE_JOB_POST_ROLL && !pj->exp_confirmed &&
+   uint32_t pst=LOAD(&pj->state);
+   if((pst==LIVE_JOB_POST_ROLL || pst==LIVE_JOB_READY_TO_MUX) && !LOAD(&pj->exp_confirmed) &&
       req.press_cancel_epoch==pj->press_cancel_epoch &&
       req.ticket_floor==pj->ticket_floor &&
-      req.press_us>pj->press_us+LIVE_CONT_PHANTOM_US)
-    (void)cont_prune_phantom(s,cs,pj,now);
+      req.press_us>pj->press_us+LIVE_CONT_PHANTOM_US) {
+    if(pst==LIVE_JOB_POST_ROLL) (void)cont_prune_phantom(s,cs,pj,now);
+    else if(__atomic_compare_exchange_n(&pj->state,&pst,LIVE_JOB_FREE,0,__ATOMIC_ACQ_REL,__ATOMIC_RELAXED)) {
+     if(cs->ncdt_job_seq==pj->seq_id){cs->ncdt_job_seq=0u;cs->ncdt_len=0u;}
+     cs->phantom_pruned++;
+     log_ev(s,now,EV_MUX_ABORT,0x5048414eu,pj->press_us);
+    }
+   }
   }
   unsigned slot=LIVE_CONT_MAX_JOBS;
   for(unsigned i=0u;i<LIVE_CONT_MAX_JOBS;i++)
@@ -1701,8 +1730,8 @@ static __attribute__((noinline,minsize)) void cont_drain_presses(
    j->press_us=req.press_us;j->clip_start_us=cstart;j->clip_end_us=cend;
    j->au_start_seq=start_seq;j->au_end_seq=0u;j->ready_since_us=0u;
    j->ticket_floor=req.ticket_floor;j->press_cancel_epoch=req.press_cancel_epoch;
-   j->exp_confirmed=(LOAD(&c->cancel_epoch)!=req.press_cancel_epoch ||
-                     LOAD(&cs->cur_ticket_gen)>req.ticket_floor)?1u:0u;
+   STORE(&j->exp_confirmed,(cont_exp_tok(c,cs)!=req.press_cancel_epoch ||
+                            LOAD(&cs->cur_ticket_gen)>req.ticket_floor)?1u:0u);
    j->orient=1u;j->last_duration_us=0u;j->frozen_bytes=0u;
    j->preview_slot=(uint8_t)slot;
    j->preview_valid=cont_snapshot_preview(s,cs,(uint8_t)slot,req.press_us);
@@ -1745,7 +1774,7 @@ static __attribute__((noinline,minsize)) void update_ring_phase(
 static __attribute__((noinline,minsize)) void cont_step_jobs(
  struct la_capture *c,struct live_stream *s,struct live_flip_obs *obs,
  struct live_cont_state *cs,uint64_t now) {
- uint32_t cur_epoch=LOAD(&c->cancel_epoch),cur_tgen=LOAD(&cs->cur_ticket_gen);
+ uint32_t cur_epoch=cont_exp_tok(c,cs),cur_tgen=LOAD(&cs->cur_ticket_gen);
  uint32_t queued=live_cont_active_jobs(cs);
  int flushed=0;
  uint32_t n_post=0u,n_ready=0u,n_mux=0u;
@@ -1756,9 +1785,13 @@ static __attribute__((noinline,minsize)) void cont_step_jobs(
   uint32_t st=LOAD(&j->state);
   if(st==LIVE_JOB_ABORTED){STORE(&j->state,LIVE_JOB_FREE);if(queued)queued--;continue;}
   if(st==LIVE_JOB_POST_ROLL) {
-   if(!j->exp_confirmed && (cur_epoch!=j->press_cancel_epoch || cur_tgen>j->ticket_floor))
-    j->exp_confirmed=1u;
-   if(!j->exp_confirmed && queued>=2u && now>j->press_us+LIVE_CONT_PHANTOM_US) {
+   if(!LOAD(&j->exp_confirmed) && (cur_epoch!=j->press_cancel_epoch || cur_tgen>j->ticket_floor))
+    STORE(&j->exp_confirmed,1u);
+   /* V71.7-r29: Drop unconfirmed AF-S blocked presses silently — >=2 queued at 350 ms,
+    * or any lone unconfirmed press at 500 ms — without ever freezing or spinning LIVE. */
+   if(!LOAD(&j->exp_confirmed) &&
+      ((queued>=2u && now>j->press_us+LIVE_CONT_PHANTOM_US) ||
+       now>=j->press_us+LIVE_CONT_PHANTOM_SINGLE_US)) {
     if(cont_prune_phantom(s,cs,j,now))queued--;
     continue;
    }

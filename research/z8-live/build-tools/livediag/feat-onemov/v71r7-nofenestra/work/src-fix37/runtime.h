@@ -139,6 +139,7 @@ _Static_assert(sizeof(struct live_pair_queue)==1376u && sizeof(struct live_pair_
 uint32_t live_dcf_dir_filter(const char *s,uint32_t len);
 void live_irq_notify(uint32_t event,uint64_t status);
 void live_press_notify(void);
+void live_exposure_confirm_notify(void);
 uint32_t live_review_pop(uint32_t slot,void **payload);
 void live_shutter_diag(uint32_t point,uint32_t incoming);
 uint32_t live_writer_wrap(uint32_t mode,uint32_t format,const void *record);

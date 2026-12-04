@@ -10,7 +10,7 @@
  *   0xA1171B090..0xA1171B0FF : NfControlState (112 B, strictly below LIVE_TWIN @ 0xA1171B100)
  *   0xA1171B100..0xA1171B1FF : LIVE_TWIN (256 B)
  *   0xA1171B200..0xA1171B7FF : LIVE_PAIR_Q (1,536 B, 8-slot background 100LIVE_ pairing FIFO)
- *   0xA1171B800..0xA1171B87F : Z8SqRuntimeState (128 B, Slow & Quick Motion runtime + telemetry)
+ *   0xA1171B800..0xA1171B8CF : Z8SqRuntimeState (208 B, Slow & Quick Motion + native g2/g1 + REC UI orient lock)
  */
 #ifndef Z8_NF_SHARED_H
 #define Z8_NF_SHARED_H

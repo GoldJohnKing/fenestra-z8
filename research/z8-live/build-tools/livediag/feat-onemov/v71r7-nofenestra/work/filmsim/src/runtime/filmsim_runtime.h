@@ -130,6 +130,7 @@ int            filmsim_runtime_live_push_layer0_nv12(const uint8_t *y, const uin
 int            filmsim_runtime_live_layer0_feed_active(void);
 int            filmsim_runtime_live_independent_active(void);
 int            filmsim_runtime_xm6_still_in_flight(void);
+int            filmsim_runtime_photo_active(void);
 
 /* Legacy V70 I420 stubs retained for symbol/test compatibility. */
 void           filmsim_runtime_live_submit(const uint8_t *i420, unsigned width,

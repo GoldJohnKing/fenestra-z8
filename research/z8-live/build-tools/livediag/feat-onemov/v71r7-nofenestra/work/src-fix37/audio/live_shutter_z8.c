@@ -63,7 +63,7 @@ __attribute__((noinline)) uint32_t live_shutter_request_stop(void){
 /* Native codec task dispatcher consumes the whole message synchronously under
  * its original mutex. Only output volume, DAC GO and DAC STOP are admitted;
  * no prepare/route script and no shared high-driver 109/105/108 service. */
-static SH void codec(uint32_t id,void*p){
+static __attribute__((noinline)) void codec(uint32_t id,void*p){
  struct laz8_msg m={0};m.id=id;m.payload=p;
  FN(0x40c7e658,void(*)(void*))(&m);
 }
@@ -256,6 +256,10 @@ SH void live_shutter_dispatch(void*message){
   s->held=0;replies(s);FN(0x40e32ed8,reply_fn)(0x04102000u,m);
  }else{
   uintptr_t p=photo(m);
+  if(p){
+   struct live_cont_state *cs=LOAD(&r->cont);
+   if(cs)__atomic_add_fetch(&cs->exp_signal_epoch,1u,__ATOMIC_ACQ_REL);
+  }
   if(p&&wanted(r)){
    s->wake_cancel=!allowed(r);
    if(!s->wake_cancel&&!LOAD(&s->phase)&&!word(UINT64_C(0xa038feb74))&&!ptr(UINT64_C(0xa038febb8))&&
@@ -268,6 +272,10 @@ SH void live_shutter_dispatch(void*message){
   }
   if(m->id==START+2)STORE(&s->cancel_posted,0);
   FN(DISPATCH,void(*)(void*))(m);s->wake_cancel=0;
+  /* V71.7-r28: Native START+1 (0x04100031, e.g. SoundTask rapid-press preemption) moves
+   * 0xa038feb74 to state 2 without invoking live_shutter_stop; drive hard_stop(s) so TX
+   * drains cleanly back to state 0 and never drops the subsequent rapid shutter tone. */
+  if(m->id==START+1&&LOAD(&s->phase))hard_stop(s);
   if(LOAD(&s->phase)){replies(s);queue_reply(s);}
  }
  if(LOAD(&s->phase)&&!s->held&&(LOAD(&s->wake_generation)&DONE_SENT)&&stopped(s)&&

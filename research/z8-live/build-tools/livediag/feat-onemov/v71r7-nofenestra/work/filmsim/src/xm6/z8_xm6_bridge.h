@@ -265,7 +265,8 @@ typedef struct {
     uint16_t        neutrality_q8;  /* +0x42: 0xFFFF -> default 96 */
     uint16_t        ev_gain_q8;     /* +0x44: 256 (1.0x) */
     uint8_t         white[3];       /* +0x46..+0x48: {255, 255, 255} */
-    uint8_t         reserved_49[3]; /* +0x49..+0x4b: 0 */
+    uint8_t         style;          /* +0x49: enum Z8HdfStyle (0=Standard, 1=Black Mist, 2=White Mist) */
+    uint8_t         reserved_4a[2]; /* +0x4a..+0x4b: 0 */
     uint32_t        gtile_addr_hi;  /* +0x4c..+0x4f: 0 (32-bit DSP VA high word) */
     uint64_t        ext_work_addr;  /* +0x50: MUST be non-zero 64B-aligned 32-bit DSP VA */
     uint32_t        ext_work_bytes; /* +0x58: MUST be >= 524288 (Z8_XM6_HDF_EXT_WS_BYTES) */
@@ -276,6 +277,7 @@ _Static_assert(sizeof(Z8Xm6HdfIn) == 0x60U, "Z8Xm6HdfIn must be 96 B");
 _Static_assert(offsetof(Z8Xm6HdfIn, bypass_flag) == 0x38U, "hdf.bypass_flag");
 _Static_assert(offsetof(Z8Xm6HdfIn, level) == 0x3cU, "hdf.level");
 _Static_assert(offsetof(Z8Xm6HdfIn, fused_flags) == 0x3fU, "hdf.fused_flags");
+_Static_assert(offsetof(Z8Xm6HdfIn, style) == 0x49U, "hdf.style");
 _Static_assert(offsetof(Z8Xm6HdfIn, gtile_addr_hi) == 0x4cU, "hdf.gtile_addr_hi");
 _Static_assert(offsetof(Z8Xm6HdfIn, ext_work_addr) == 0x50U, "hdf.ext_work_addr");
 _Static_assert(offsetof(Z8Xm6HdfIn, gtile_addr_lo) == 0x5cU, "hdf.gtile_addr_lo");

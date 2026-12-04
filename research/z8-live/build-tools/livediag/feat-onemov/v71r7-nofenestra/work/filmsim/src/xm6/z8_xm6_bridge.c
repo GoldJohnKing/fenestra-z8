@@ -1220,7 +1220,7 @@ static uint16_t xm6_prepare_hdf_dsp_locked(struct z8_xm6_bridge *b,
     slots->hdf_in.src.format        = fmt_code;
 
     slots->hdf_in.bypass_flag    = 0;
-    slots->hdf_in.level          = hdf_level;
+    slots->hdf_in.level          = Z8_HDF_SPEC_LEVEL(hdf_level);
     slots->hdf_in.monochrome     = 0U;
     slots->hdf_in.mode           = hdf_mode;
     slots->hdf_in.knee_q16       = 0U;
@@ -1229,6 +1229,7 @@ static uint16_t xm6_prepare_hdf_dsp_locked(struct z8_xm6_bridge *b,
     slots->hdf_in.white[0]       = 255U;
     slots->hdf_in.white[1]       = 255U;
     slots->hdf_in.white[2]       = 255U;
+    slots->hdf_in.style          = Z8_HDF_SPEC_STYLE(hdf_level);
     /* P0 Silicon Safety: ALWAYS pass dedicated 64B-aligned 512 KiB Class 0x24 workspace
      * (NEVER 0, which clobbers Nikon FreeRTOS tsk0esc/tsk1esc @ 0x41940000..0x419A0000!). */
     slots->hdf_in.ext_work_addr  = (uint64_t)ext_ws_dsp_va;
@@ -1843,10 +1844,12 @@ static int xm6_still_hdf_exec(struct z8_xm6_bridge *b, uint8_t xm6_mode,
         z8_xm6_record_fallback(b, Z8_XM6_ERR_NOT_READY);
         return Z8_XM6_STILL_FALLBACK_CLEAN;
     }
+    uint8_t h_lvl = Z8_HDF_SPEC_LEVEL(hdf_level);
+    uint8_t h_sty = Z8_HDF_SPEC_STYLE(hdf_level);
     if (!width || !height || width > 8256U || height > 8256U || (width & 3U) != 0U ||
         y_stride < width || c_stride < width ||
         (fmt_code != Z8_XM6_FMT_NV16 && fmt_code != Z8_XM6_FMT_NV12) ||
-        hdf_level < Z8_HDF_WEAK || hdf_level > Z8_HDF_STRONG) {
+        h_lvl < Z8_HDF_WEAK || h_lvl > Z8_HDF_STRONG || h_sty > Z8_HDF_STYLE_MAX) {
         return Z8_XM6_STILL_FALLBACK_CLEAN;
     }
     int is_nv12 = (fmt_code == Z8_XM6_FMT_NV12) ? 1 : 0;
@@ -2439,9 +2442,11 @@ int xm6_live_or_preview_hdf_begin_internal(struct z8_xm6_bridge *b, uint8_t xm6_
     int is_live_1024 = (width == 1024U && (height == 680U || height == 682U));
     int is_evf_1280  = (is_preview != 0 && width == 1280U &&
                         height >= 850U && height <= 856U && (height & 1U) == 0U);
+    uint8_t h_lvl = Z8_HDF_SPEC_LEVEL(hdf_level);
+    uint8_t h_sty = Z8_HDF_SPEC_STYLE(hdf_level);
     if (!y_cpu || !c_cpu || (!is_live_1024 && !is_evf_1280) ||
         y_stride < width || c_stride < width ||
-        hdf_level < Z8_HDF_WEAK || hdf_level > Z8_HDF_STRONG) {
+        h_lvl < Z8_HDF_WEAK || h_lvl > Z8_HDF_STRONG || h_sty > Z8_HDF_STYLE_MAX) {
         return Z8_XM6_LIVE_FALLBACK;
     }
     uint8_t hdf_mode = is_evf_1280 ? (uint8_t)Z8_XM6_HDF_MODE_LIVE_EVF_256_YC

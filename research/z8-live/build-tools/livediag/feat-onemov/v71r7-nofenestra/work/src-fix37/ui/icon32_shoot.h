@@ -98,9 +98,9 @@ static inline uint8_t icon32_shoot_pixel(const Icon32Asset *a,uint32_t i) {
     return icon32_shoot_palette[(packed>>(bit%8u))&31u];
 }
 #define ICON32_PHASES 24u
-/* V71.7-r18: 150 ms (6.7 Hz) reduces Nikon global GUI mutex (0xa032bbd68) software
- * rasterization contention by 2.5x during post-shutter LIVE_BUSY while keeping smooth spin. */
-#define ICON32_FRAME_US 150000u
+/* V71.7-r28: 62.5 ms (16 Hz -> 1.50 s smooth sweep matching Live post-roll); idle GUI
+ * mutex contention is eliminated separately via 16x liveness throttling in live_ui.c. */
+#define ICON32_FRAME_US 62500u
 static const uint8_t icon32_gain[56]={
 255,255,253,251,249,245,241,236,231,225,218,211,204,197,190,182,174,167,159,152,145,138,132,126,120,114,109,104,100,96,92,88,
 85,83,80,78,76,74,73,71,70,69,68,68,67,66,66,66,65,65,65,65,65,64,64,64,

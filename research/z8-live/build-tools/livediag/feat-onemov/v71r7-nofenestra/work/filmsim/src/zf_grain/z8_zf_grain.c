@@ -981,21 +981,17 @@ static void live_store_clamped_s8(const int16_t *src, int8_t *dst)
     }
 }
 
-int z8_zf_grain_live_bake_tile(const z8_zf_grain_preset *preset,
-                               const z8_zf_grain_maps *maps,
-                               uint64_t seed,
-                               int8_t *tile_out, size_t tile_bytes,
-                               void *workspace, size_t workspace_bytes)
+int z8_zf_grain_live_bake_tile_params(const z8_zf_grain_dsp_params *dsp,
+                                      const z8_zf_grain_maps *maps,
+                                      uint64_t seed,
+                                      int8_t *tile_out, size_t tile_bytes,
+                                      void *workspace, size_t workspace_bytes)
 {
-    if (!preset) return Z8_ZF_GRAIN_E_ARGUMENT;
-
-    z8_zf_grain_dsp_params dsp;
-    int rc = z8_zf_grain_resolve_preset(preset, &dsp);
-    if (rc != Z8_ZF_GRAIN_OK) return rc;
-    if (dsp.bypass) return Z8_ZF_GRAIN_DISABLED;
+    int vrc = validate_dsp_params(dsp);
+    if (vrc != Z8_ZF_GRAIN_OK) return vrc;
 
     if (!maps) return Z8_ZF_GRAIN_E_MAPS;
-    const int16_t *map_a = dsp.map_select ? maps->map1 : maps->map0;
+    const int16_t *map_a = dsp->map_select ? maps->map1 : maps->map0;
     MemRange map_range;
     if (!map_a || (((uintptr_t)map_a & 1U) != 0U) ||
         !make_range(map_a, Z8_ZF_GRAIN_MAP_BYTES, &map_range)) {
@@ -1027,7 +1023,7 @@ int z8_zf_grain_live_bake_tile(const z8_zf_grain_preset *preset,
     ZfLiveBakeScratch *bs = (ZfLiveBakeScratch *)workspace;
 
     /* 1. Scale 83x83 grain map and compute fast-path overflow guards. */
-    zf_grain_scale_map_s16(map_a, Z8_ZF_GRAIN_MAP_ELEMENTS, dsp.blend_w, bs->grain_map);
+    zf_grain_scale_map_s16(map_a, Z8_ZF_GRAIN_MAP_ELEMENTS, dsp->blend_w, bs->grain_map);
     int32_t max_abs = scan_map_max_abs(bs->grain_map);
     bs->s16_blur3_safe = (max_abs <= 2047) ? 1U : 0U;
     bs->s16_blur5_safe = (max_abs <= 4095) ? 1U : 0U;
@@ -1051,7 +1047,7 @@ int z8_zf_grain_live_bake_tile(const z8_zf_grain_preset *preset,
     }
 
     uint32_t r1 = 0U, r2 = 0U;
-    blur_radii_from_size(dsp.blur_size, &r1, &r2);
+    blur_radii_from_size(dsp->blur_size, &r1, &r2);
     int16_t *out_row = bs->out_row + ZF_LIVE_ROW_PAD;
 
     if (r1 == 0U && r2 == 0U) {
@@ -1100,4 +1096,37 @@ int z8_zf_grain_live_bake_tile(const z8_zf_grain_preset *preset,
     }
 
     return Z8_ZF_GRAIN_OK;
+}
+
+int z8_zf_grain_live_bake_tile(const z8_zf_grain_preset *preset,
+                               const z8_zf_grain_maps *maps,
+                               uint64_t seed,
+                               int8_t *tile_out, size_t tile_bytes,
+                               void *workspace, size_t workspace_bytes)
+{
+    if (!preset) return Z8_ZF_GRAIN_E_ARGUMENT;
+
+    z8_zf_grain_dsp_params dsp;
+    int rc = z8_zf_grain_resolve_preset(preset, &dsp);
+    if (rc != Z8_ZF_GRAIN_OK) return rc;
+    if (dsp.bypass) return Z8_ZF_GRAIN_DISABLED;
+
+    return z8_zf_grain_live_bake_tile_params(&dsp, maps, seed,
+                                             tile_out, tile_bytes,
+                                             workspace, workspace_bytes);
+}
+
+void z8_zf_grain_live_expand_torus_bank(int8_t *bank_256k)
+{
+    if (!bank_256k) {
+        return;
+    }
+    const uint32_t twist = Z8_ZF_LIVE_TILE_TWIST;
+    const uint32_t tail  = Z8_ZF_LIVE_TILE_W - twist;
+    for (uint32_t r = 0U; r < Z8_ZF_LIVE_TILE_H; ++r) {
+        const uint8_t *src = (const uint8_t *)(bank_256k + (size_t)r * Z8_ZF_LIVE_TILE_W);
+        uint8_t *dst = (uint8_t *)(bank_256k + (size_t)(r + Z8_ZF_LIVE_TILE_H) * Z8_ZF_LIVE_TILE_W);
+        copy_u8(dst, src + twist, tail);
+        copy_u8(dst + tail, src, twist);
+    }
 }

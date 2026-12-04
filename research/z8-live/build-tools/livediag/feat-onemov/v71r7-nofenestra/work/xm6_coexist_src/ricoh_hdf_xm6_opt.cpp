@@ -238,19 +238,72 @@ enum {
 
 typedef struct {
     uint16_t k_q12;
-    uint8_t  w1, w2, w3;
-    uint8_t  pad;
-    uint16_t knee_q16;
     uint16_t boost_quad_q14;
     uint16_t boost_core_q14;
 } HdfPreset;
 
 static const HdfPreset k_hdf_presets[4] = {
-    {   0U,   0U,  0U,  0U, 0U, 22528U,     0U,     0U },
-    { 328U, 140U, 84U, 32U, 0U, 22528U, 26214U, 19661U },
-    { 592U, 124U, 92U, 40U, 0U, 22528U, 32768U, 24576U },
-    { 920U, 108U, 98U, 50U, 0U, 22528U, 37683U, 27853U },
+    {   0U,     0U,     0U },
+    { 328U, 26214U, 19661U },
+    { 592U, 32768U, 24576U },
+    { 920U, 37683U, 27853U },
 };
+
+/* Orthogonal 3-style optical HDF profiles (100% bit-exact match to ARM64 z8_hdf.c).
+ * All w1+w2+w3 == 256 (strict 0.00 EV neutrality); Still blur radii <= 6 (HDF_VBLUR_RING_SLOTS == 8). */
+typedef struct {
+    uint16_t knee_q16;
+    uint16_t quad_inv_span;
+    uint8_t  neutrality_q8;
+    uint8_t  skip_srgb_thr;
+    uint8_t  still_r2_num;
+    uint8_t  still_r3_num;
+    uint8_t  live_r2a;
+    uint8_t  live_r2b;
+    uint8_t  live_r3a;
+    uint8_t  live_r3b;
+    uint8_t  w[3][3]; /* indexed by level - 1 (0=Weak, 1=Med, 2=Strong) */
+} HdfStylePreset;
+
+static const HdfStylePreset k_hdf_style_presets[Z8_XM6_HDF_STYLE_COUNT] = {
+    /* 0: Standard (100% bit-exact identical to V71.5..r26 baseline) */
+    {
+        22528U, 1490U, 96U, 158U,
+        3U, 5U,
+        3U, 4U, 5U, 5U,
+        { { 140U, 84U, 32U }, { 124U, 92U, 40U }, { 108U, 98U, 50U } }
+    },
+    /* 1: Black Mist (clean deep shadows, vivid neon color retention, tight crisp halos) */
+    {
+        36864U, 2235U, 40U, 158U,
+        2U, 3U,
+        2U, 2U, 3U, 3U,
+        { { 184U, 62U, 10U }, { 172U, 72U, 12U }, { 158U, 82U, 16U } }
+    },
+    /* 2: White Mist (dreamy backlit veil, milky neutral glow, soft wide lift) */
+    {
+        14336U, 1252U, 160U, 127U,
+        4U, 6U,
+        4U, 5U, 6U, 6U,
+        { { 92U, 100U, 64U }, { 76U, 104U, 76U }, { 60U, 106U, 90U } }
+    }
+};
+
+static XM6_NOINLINE uint32_t xm6_udiv32(uint32_t n, uint32_t d);
+
+static inline uint32_t hdf_calc_quad_inv_span(uint32_t knee_q16)
+{
+    if (knee_q16 == 22528U) return 1490U;
+    uint32_t span = (knee_q16 < 65535U) ? (65535U - knee_q16) : 1024U;
+    if (span < 1024U) span = 1024U;
+    uint32_t inv = xm6_udiv32(64080430U + (span >> 1), span);
+    return (inv > 65535U) ? 65535U : inv;
+}
+
+static inline short hdf_live_q15_from_q8(uint32_t q8)
+{
+    return (q8 >= 256U) ? (short)32767 : (short)(q8 << 7);
+}
 
 static const uint16_t k_srgb_to_lin_u16[256] XM6_ALIGN32 = {
         0U,    20U,    40U,    60U,    80U,    99U,   119U,   139U,
@@ -851,6 +904,7 @@ static inline ushort16 xm6_knot16_lin_16px(uchar32 vx, ushort16 lin_base, uchar3
 static inline void xm6_live_s1_energy_16(uchar32 ys_v, uchar32 cb_v, uchar32 cr_v,
                                          const int16_t * XM6_RESTRICT boost_u16,
                                          ushort16 lin_base, uchar32 lin_slp,
+                                         short c_neu, short c_src,
                                          ushort16 &er_out, ushort16 &eg_out, ushort16 &eb_out,
                                          uchar32 &r_out, uchar32 &g_out, uchar32 &b_out)
 {
@@ -888,11 +942,11 @@ static inline void xm6_live_s1_energy_16(uchar32 ys_v, uchar32 cb_v, uchar32 cr_
                                           *(const short16 *)(boost_u16 + 16U),
                                           *(const short16 *)(boost_u16 + 32U),
                                           *(const short16 *)(boost_u16 + 48U));
-    short16 nt   = xm6_sqrdmulh_s((short16)ldrv, (short)(96 << 7));
+    short16 nt   = xm6_sqrdmulh_s((short16)ldrv, c_neu);
 
-    short16 mr = vaddsats16(xm6_sqrdmulh_s((short16)lr, (short)(160 << 7)), nt);
-    short16 mg = vaddsats16(xm6_sqrdmulh_s((short16)lg, (short)(160 << 7)), nt);
-    short16 mb = vaddsats16(xm6_sqrdmulh_s((short16)lb, (short)(160 << 7)), nt);
+    short16 mr = vaddsats16(xm6_sqrdmulh_s((short16)lr, c_src), nt);
+    short16 mg = vaddsats16(xm6_sqrdmulh_s((short16)lg, c_src), nt);
+    short16 mb = vaddsats16(xm6_sqrdmulh_s((short16)lb, c_src), nt);
 
     ushort16 lr4 = (ushort16)vshiftr((ushort16)(lr + (ushort16)2U), (unsigned char)2U);
     ushort16 lg4 = (ushort16)vshiftr((ushort16)(lg + (ushort16)2U), (unsigned char)2U);
@@ -948,6 +1002,7 @@ static XM6_MINSIZE void live_s1_rowpair_mono_256(const uint8_t * XM6_RESTRICT y0
 static XM6_NOINLINE void live_s1_rowpair_slow_256(const uint8_t * XM6_RESTRICT y0, const uint8_t * XM6_RESTRICT y1, const uint8_t * XM6_RESTRICT c0,
                                                   const uint8_t * XM6_RESTRICT y2, const uint8_t * XM6_RESTRICT y3, const uint8_t * XM6_RESTRICT c1,
                                                   const int16_t * XM6_RESTRICT boost_u16,
+                                                  short c_neu, short c_src,
                                                   uint16_t * XM6_RESTRICT gr_out, uint16_t * XM6_RESTRICT gg_out, uint16_t * XM6_RESTRICT gb_out,
                                                   uint8_t * XM6_RESTRICT r256_out, uint8_t * XM6_RESTRICT g256_out, uint8_t * XM6_RESTRICT b256_out,
                                                   uint32_t slow_mask)
@@ -974,7 +1029,7 @@ static XM6_NOINLINE void live_s1_rowpair_slow_256(const uint8_t * XM6_RESTRICT y
 
         ushort16 er0, eg0, eb0;
         uchar32 r0_v = (uchar32)0U, g0_v = (uchar32)0U, b0_v = (uchar32)0U;
-        xm6_live_s1_energy_16(ys0, cb0, cr0, boost_u16, lin_base, lin_slp, er0, eg0, eb0, r0_v, g0_v, b0_v);
+        xm6_live_s1_energy_16(ys0, cb0, cr0, boost_u16, lin_base, lin_slp, c_neu, c_src, er0, eg0, eb0, r0_v, g0_v, b0_v);
 
         uint8 p0r = vintrasum(sum2, er0);
         uint8 p0g = vintrasum(sum2, eg0);
@@ -994,7 +1049,7 @@ static XM6_NOINLINE void live_s1_rowpair_slow_256(const uint8_t * XM6_RESTRICT y
             uchar32 cr1 = (uchar32)vperm(c1_32, c1_32, odd_idx);
             ushort16 er1, eg1, eb1;
             uchar32 r1_v = (uchar32)0U, g1_v = (uchar32)0U, b1_v = (uchar32)0U;
-            xm6_live_s1_energy_16(ys1, cb1, cr1, boost_u16, lin_base, lin_slp, er1, eg1, eb1, r1_v, g1_v, b1_v);
+            xm6_live_s1_energy_16(ys1, cb1, cr1, boost_u16, lin_base, lin_slp, c_neu, c_src, er1, eg1, eb1, r1_v, g1_v, b1_v);
             uint8 p1r = vintrasum(sum2, er1);
             uint8 p1g = vintrasum(sum2, eg1);
             uint8 p1b = vintrasum(sum2, eb1);
@@ -1039,7 +1094,8 @@ static XM6_NOINLINE void live_s1_rowpair_256(const uint8_t * y0, const uint8_t *
                                              uint16_t * XM6_RESTRICT gr_out, uint16_t * XM6_RESTRICT gg_out, uint16_t * XM6_RESTRICT gb_out,
                                              uint8_t * XM6_RESTRICT r256_out, uint8_t * XM6_RESTRICT g256_out, uint8_t * XM6_RESTRICT b256_out,
                                              uint32_t * XM6_RESTRICT c_edge_mask_out, uint32_t * XM6_RESTRICT y_edge_mask_out,
-                                             uint32_t monochrome)
+                                             uint32_t monochrome,
+                                             uint32_t neu_q8, uint32_t skip_srgb_thr)
 {
     if (__builtin_expect(monochrome != 0U, 0)) {
         *c_edge_mask_out = 0U;
@@ -1050,6 +1106,8 @@ static XM6_NOINLINE void live_s1_rowpair_256(const uint8_t * y0, const uint8_t *
     const uint8_t *y2_in = (y2 != NULL) ? y2 : y0;
     const uint8_t *y3_in = (y2 != NULL) ? y3 : y1;
     const uint8_t *c1_in = (y2 != NULL) ? c1 : c0;
+    const short c_neu = hdf_live_q15_from_q8(neu_q8);
+    const short c_src = hdf_live_q15_from_q8((neu_q8 < 256U) ? (256U - neu_q8) : 0U);
 
     const Xm6ConstPool *cp  = xm6_cp_ptr();
     const ushort16 lin_base = *(const ushort16 *)cp->lin_base;
@@ -1146,8 +1204,8 @@ static XM6_NOINLINE void live_s1_rowpair_256(const uint8_t * y0, const uint8_t *
         uchar32 ym1 = vmax(ym2,    (uchar32)vperm(ym2,    ym2,    red1));
         uchar32 sm1 = vmax(sm2,    (uchar32)vperm(sm2,    sm2,    red1));
         uint32_t edge_16 = (y_gt40 | c_gt16);
-        uint32_t e_lo = ((edge_16 & 0x00FFU) != 0U) & (((uint32_t)ym1[0] + 2U * (uint32_t)sm1[0]) > 158U);
-        uint32_t e_hi = ((edge_16 & 0xFF00U) != 0U) & (((uint32_t)ym1[8] + 2U * (uint32_t)sm1[8]) > 158U);
+        uint32_t e_lo = ((edge_16 & 0x00FFU) != 0U) & (((uint32_t)ym1[0] + 2U * (uint32_t)sm1[0]) > skip_srgb_thr);
+        uint32_t e_hi = ((edge_16 & 0xFF00U) != 0U) & (((uint32_t)ym1[8] + 2U * (uint32_t)sm1[8]) > skip_srgb_thr);
         slow_mask |= e_lo ? bit_lo : 0U;
         slow_mask |= e_hi ? bit_hi : 0U;
 
@@ -1180,7 +1238,7 @@ static XM6_NOINLINE void live_s1_rowpair_256(const uint8_t * y0, const uint8_t *
         ushort16 lg = xm6_knot16_lin_16px(g32, lin_base, lin_slp);
         ushort16 lb = xm6_knot16_lin_16px(b32, lin_base, lin_slp);
 
-        /* Branchless 3-cycle boost64 (exact for rgb <= 158 too since boost[0..21] == 0!) */
+        /* Branchless 3-cycle boost64 (exact for rgb <= skip_srgb_thr too since boost[0..bidx(thr)] == 0!) */
         ushort16 lmax = vmax(vmax(lr, lg), lb);
         short16 llum_s = vaddsats16(
             vaddsats16(xm6_sqrdmulh_s((short16)lr, (short)(77 << 7)),
@@ -1188,10 +1246,10 @@ static XM6_NOINLINE void live_s1_rowpair_256(const uint8_t * y0, const uint8_t *
             xm6_sqrdmulh_s((short16)lb, (short)(29 << 7)));
         ushort16 ldrv = vmax((ushort16)llum_s, (ushort16)(lmax - (ushort16)vshiftr(lmax, (unsigned char)3U)));
         short16 bh = xm6_boost64_lookup_16((ushort16)vshiftr(ldrv, (unsigned char)9U), b0, b1, b2, b3);
-        short16 nt = xm6_sqrdmulh_s((short16)ldrv, (short)(96 << 7));
-        short16 mr = vaddsats16(xm6_sqrdmulh_s((short16)lr, (short)(160 << 7)), nt);
-        short16 mg = vaddsats16(xm6_sqrdmulh_s((short16)lg, (short)(160 << 7)), nt);
-        short16 mb = vaddsats16(xm6_sqrdmulh_s((short16)lb, (short)(160 << 7)), nt);
+        short16 nt = xm6_sqrdmulh_s((short16)ldrv, c_neu);
+        short16 mr = vaddsats16(xm6_sqrdmulh_s((short16)lr, c_src), nt);
+        short16 mg = vaddsats16(xm6_sqrdmulh_s((short16)lg, c_src), nt);
+        short16 mb = vaddsats16(xm6_sqrdmulh_s((short16)lb, c_src), nt);
         const ushort16 v32767 = (ushort16)32767U;
         *(ushort16 *)(gr_out + gx0) = vmin((ushort16)((ushort16)vshiftr((ushort16)(lr + (ushort16)2U), (unsigned char)2U) + (ushort16)xm6_sqrdmulh_v(bh, mr)), v32767);
         *(ushort16 *)(gg_out + gx0) = vmin((ushort16)((ushort16)vshiftr((ushort16)(lg + (ushort16)2U), (unsigned char)2U) + (ushort16)xm6_sqrdmulh_v(bh, mg)), v32767);
@@ -1199,7 +1257,7 @@ static XM6_NOINLINE void live_s1_rowpair_256(const uint8_t * y0, const uint8_t *
     }
 
     if (__builtin_expect(slow_mask != 0U, 0)) {
-        live_s1_rowpair_slow_256(y0, y1, c0, y2, y3, c1, boost_u16,
+        live_s1_rowpair_slow_256(y0, y1, c0, y2, y3, c1, boost_u16, c_neu, c_src,
                                  gr_out, gg_out, gb_out, r256_out, g256_out, b256_out, slow_mask);
     }
     *c_edge_mask_out = c_mask;
@@ -1363,7 +1421,7 @@ static XM6_NOINLINE void live_blur_box16_1pass(uint16_t * XM6_RESTRICT grid,
                                                uint32_t w, uint32_t h, uint32_t r)
 {
     uint32_t kt   = 2U * r + 1U;
-    int16_t inv_k = (int16_t)(32767U / kt);
+    int16_t inv_k = (int16_t)xm6_udiv32(32767U, kt);
     for (uint32_t y = 0U; y < h; ++y) {
         const uint16_t * XM6_RESTRICT row = grid + (size_t)y * w;
         uint16_t * XM6_RESTRICT dst_row   = tmp_grid + (size_t)y * w;
@@ -1375,35 +1433,17 @@ static XM6_NOINLINE void live_blur_box16_1pass(uint16_t * XM6_RESTRICT grid,
         *(short16 *)(htmp + 8U + w) = (short16)last;
 
         const int16_t * XM6_RESTRICT base = htmp + 8U - r;
-        if (r == 3U) {
-            for (uint32_t x = 0U; x < w; x += 16U) {
-                const int16_t *p0 = base + x;
-                short16 a0 = (*(const short16 *)(p0 + 0) + *(const short16 *)(p0 + 1)) +
-                             (*(const short16 *)(p0 + 2) + *(const short16 *)(p0 + 3));
-                short16 a1 = (*(const short16 *)(p0 + 4) + *(const short16 *)(p0 + 5)) +
-                              *(const short16 *)(p0 + 6);
-                *(short16 *)(dst_row + x) = xm6_sqrdmulh_s((short16)(a0 + a1), inv_k);
+        XM6_NO_UNROLL
+        for (uint32_t x = 0U; x < w; x += 16U) {
+            const int16_t *p0 = base + x;
+            short16 acc = (*(const short16 *)(p0 + 0) + *(const short16 *)(p0 + 1)) +
+                          (*(const short16 *)(p0 + 2) + *(const short16 *)(p0 + 3)) +
+                           *(const short16 *)(p0 + 4);
+            XM6_NO_UNROLL
+            for (uint32_t t = 5U; t < kt; t += 2U) {
+                acc = acc + (*(const short16 *)(p0 + t) + *(const short16 *)(p0 + t + 1));
             }
-        } else if (r == 4U) {
-            for (uint32_t x = 0U; x < w; x += 16U) {
-                const int16_t *p0 = base + x;
-                short16 a0 = (*(const short16 *)(p0 + 0) + *(const short16 *)(p0 + 1)) +
-                             (*(const short16 *)(p0 + 2) + *(const short16 *)(p0 + 3));
-                short16 a1 = (*(const short16 *)(p0 + 4) + *(const short16 *)(p0 + 5)) +
-                             (*(const short16 *)(p0 + 6) + *(const short16 *)(p0 + 7));
-                *(short16 *)(dst_row + x) = xm6_sqrdmulh_s((short16)((short16)(a0 + a1) + *(const short16 *)(p0 + 8)), inv_k);
-            }
-        } else {
-            for (uint32_t x = 0U; x < w; x += 16U) {
-                const int16_t *p0 = base + x;
-                short16 a0 = (*(const short16 *)(p0 + 0) + *(const short16 *)(p0 + 1)) +
-                             (*(const short16 *)(p0 + 2) + *(const short16 *)(p0 + 3));
-                short16 a1 = (*(const short16 *)(p0 + 4) + *(const short16 *)(p0 + 5)) +
-                             (*(const short16 *)(p0 + 6) + *(const short16 *)(p0 + 7));
-                short16 a2 = (*(const short16 *)(p0 + 8) + *(const short16 *)(p0 + 9)) +
-                              *(const short16 *)(p0 + 10);
-                *(short16 *)(dst_row + x) = xm6_sqrdmulh_s((short16)((short16)(a0 + a1) + a2), inv_k);
-            }
+            *(short16 *)(dst_row + x) = xm6_sqrdmulh_s(acc, inv_k);
         }
     }
 
@@ -1530,6 +1570,7 @@ static XM6_NOINLINE void live_s2_blend_k_row_256(uint16_t * XM6_RESTRICT row0,
 
 static XM6_NOINLINE void live_build_channel_pyramid_idm(Xm6LiveV2IdmWs *idm, uint16_t *ext_grid,
                                                         uint32_t gh, const HdfPreset *pr,
+                                                        const HdfStylePreset *sp, uint32_t level,
                                                         const HdfDmaCtx *dma)
 {
     const uint32_t gw = HDF_LIVE_GW;
@@ -1543,14 +1584,15 @@ static XM6_NOINLINE void live_build_channel_pyramid_idm(Xm6LiveV2IdmWs *idm, uin
     live_ds2x2_u16(idm->s2.lvl1, gw1, gh1, idm->s2.lvl2, gw2, gh2);
 
     live_blur_sym53_2d(idm->s2.grid_ch, gw, gh);
-    live_blur_box16_1pass(idm->s2.lvl1, idm->s2.box_tmp, idm->s2.htmp, gw1, gh1, 3U);
-    live_blur_box16_1pass(idm->s2.lvl1, idm->s2.box_tmp, idm->s2.htmp, gw1, gh1, 4U);
-    live_blur_box16_1pass(idm->s2.lvl2, idm->s2.box_tmp, idm->s2.htmp, gw2, gh2, 5U);
-    live_blur_box16_1pass(idm->s2.lvl2, idm->s2.box_tmp, idm->s2.htmp, gw2, gh2, 5U);
+    live_blur_box16_1pass(idm->s2.lvl1, idm->s2.box_tmp, idm->s2.htmp, gw1, gh1, sp->live_r2a);
+    live_blur_box16_1pass(idm->s2.lvl1, idm->s2.box_tmp, idm->s2.htmp, gw1, gh1, sp->live_r2b);
+    live_blur_box16_1pass(idm->s2.lvl2, idm->s2.box_tmp, idm->s2.htmp, gw2, gh2, sp->live_r3a);
+    live_blur_box16_1pass(idm->s2.lvl2, idm->s2.box_tmp, idm->s2.htmp, gw2, gh2, sp->live_r3b);
 
-    int16_t w1k = (int16_t)(((uint32_t)pr->w1 * (uint32_t)pr->k_q12 + 4U) >> 3);
-    int16_t w2k = (int16_t)(((uint32_t)pr->w2 * (uint32_t)pr->k_q12 + 4U) >> 3);
-    int16_t w3k = (int16_t)(((uint32_t)pr->w3 * (uint32_t)pr->k_q12 + 4U) >> 3);
+    uint32_t wl = (level >= 1U && level <= 3U) ? (level - 1U) : 0U;
+    int16_t w1k = (int16_t)(((uint32_t)sp->w[wl][0] * (uint32_t)pr->k_q12 + 4U) >> 3);
+    int16_t w2k = (int16_t)(((uint32_t)sp->w[wl][1] * (uint32_t)pr->k_q12 + 4U) >> 3);
+    int16_t w3k = (int16_t)(((uint32_t)sp->w[wl][2] * (uint32_t)pr->k_q12 + 4U) >> 3);
 
     LiveVCoordStep vc1, vc2;
     live_vcoord_init(&vc1, gh, gh1);
@@ -2036,6 +2078,7 @@ static XM6_MINSIZE void live_evf_s1_mono_hi_256(Xm6LiveV2IdmWs *idm, uint32_t n_
 }
 
 static XM6_MINSIZE void live_evf_s1_mono_256(Xm6LiveV2IdmWs *idm, uint32_t n_crows,
+                                              uint32_t skip_srgb_thr,
                                               uint16_t * XM6_RESTRICT gr_out)
 {
     const Xm6ConstPool *cp   = xm6_cp_ptr();
@@ -2074,7 +2117,7 @@ static XM6_MINSIZE void live_evf_s1_mono_256(Xm6LiveV2IdmWs *idm, uint32_t n_cro
         }
         uchar32 yq_max = vmax(vmax((uchar32)vperm(ym_lo, ym_hi, q4_0), (uchar32)vperm(ym_lo, ym_hi, q4_1)),
                               vmax((uchar32)vperm(ym_lo, ym_hi, q4_2), (uchar32)vperm(ym_lo, ym_hi, q4_3)));
-        uint32_t hi16   = vcmp(gt, yq_max, (unsigned char)158U);
+        uint32_t hi16   = vcmp(gt, yq_max, (unsigned char)skip_srgb_thr);
         uint32_t bit_lo = 1U << (pair << 1);
         if (hi16 & 0x00FFU) hi_mask |= bit_lo;
         if (hi16 & 0xFF00U) hi_mask |= (bit_lo << 1);
@@ -2089,6 +2132,7 @@ static XM6_MINSIZE void live_evf_s1_mono_256(Xm6LiveV2IdmWs *idm, uint32_t n_cro
 }
 
 static XM6_NOINLINE void live_evf_s1_rowgroup_slow_256(Xm6LiveV2IdmWs *idm, uint32_t n_crows,
+                                                       short c_neu, short c_src,
                                                        uint16_t * XM6_RESTRICT gr_out,
                                                        uint16_t * XM6_RESTRICT gg_out,
                                                        uint16_t * XM6_RESTRICT gb_out,
@@ -2134,7 +2178,7 @@ static XM6_NOINLINE void live_evf_s1_rowgroup_slow_256(Xm6LiveV2IdmWs *idm, uint
             uchar32 rv0 = (uchar32)0U, gv0 = (uchar32)0U, bv0 = (uchar32)0U;
             uchar32 rv1 = (uchar32)0U, gv1 = (uchar32)0U, bv1 = (uchar32)0U;
             xm6_live_s1_energy_16(*(const uchar32 *)yp, *(const uchar32 *)cbp, *(const uchar32 *)crp,
-                                  idm->s1_evf.boost_u16, lin_base, lin_slp,
+                                  idm->s1_evf.boost_u16, lin_base, lin_slp, c_neu, c_src,
                                   er0, eg0, eb0, rv0, gv0, bv0);
             *(uchar16  *)(sr  + 0U) = rv0.lo;
             *(uchar16  *)(sg  + 0U) = gv0.lo;
@@ -2144,7 +2188,7 @@ static XM6_NOINLINE void live_evf_s1_rowgroup_slow_256(Xm6LiveV2IdmWs *idm, uint
             *(ushort16 *)(seb + 0U) = eb0;
 
             xm6_live_s1_energy_16(*(const uchar32 *)(yp + 4U), *(const uchar32 *)(cbp + 4U), *(const uchar32 *)(crp + 4U),
-                                  idm->s1_evf.boost_u16, lin_base, lin_slp,
+                                  idm->s1_evf.boost_u16, lin_base, lin_slp, c_neu, c_src,
                                   er1, eg1, eb1, rv1, gv1, bv1);
             *(uchar16  *)(sr  + 4U) = rv1.lo;
             *(uchar16  *)(sg  + 4U) = gv1.lo;
@@ -2208,16 +2252,19 @@ static XM6_NOINLINE void live_evf_s1_rowgroup_256(Xm6LiveV2IdmWs *idm, uint32_t 
                                                   uint8_t * XM6_RESTRICT b256_out,
                                                   uint32_t * XM6_RESTRICT c_edge_mask_out,
                                                   uint32_t * XM6_RESTRICT y_edge_mask_out,
-                                                  uint32_t monochrome)
+                                                  uint32_t monochrome,
+                                                  uint32_t neu_q8, uint32_t skip_srgb_thr)
 {
     live_evf_s1_unpack_640(idm->s1_evf.y_rows[bank], idm->s1_evf.c_rows[bank], n_crows, monochrome,
                            idm->s1_evf.evf_y640, idm->s1_evf.evf_cb640, idm->s1_evf.evf_cr640);
     if (__builtin_expect(monochrome != 0U, 0)) {
         *c_edge_mask_out = 0U;
         *y_edge_mask_out = 0U;
-        live_evf_s1_mono_256(idm, n_crows, gr_out);
+        live_evf_s1_mono_256(idm, n_crows, skip_srgb_thr, gr_out);
         return;
     }
+    const short c_neu = hdf_live_q15_from_q8(neu_q8);
+    const short c_src = hdf_live_q15_from_q8((neu_q8 < 256U) ? (256U - neu_q8) : 0U);
 
     const Xm6ConstPool *cp   = xm6_cp_ptr();
     const ushort16 lin_base  = *(const ushort16 *)cp->lin_base;
@@ -2334,8 +2381,8 @@ static XM6_NOINLINE void live_evf_s1_rowgroup_256(Xm6LiveV2IdmWs *idm, uint32_t 
         uchar32 ym_r1 = vmax(ym_r2,  (uchar32)vperm(ym_r2,  ym_r2,  red1));
         uchar32 sm_r1 = vmax(sm_r2,  (uchar32)vperm(sm_r2,  sm_r2,  red1));
         uint32_t edge_16 = (y_gt40 | c_gt16);
-        uint32_t e_lo = ((edge_16 & 0x00FFU) != 0U) & (((uint32_t)ym_r1[0] + 2U * (uint32_t)sm_r1[0]) > 158U);
-        uint32_t e_hi = ((edge_16 & 0xFF00U) != 0U) & (((uint32_t)ym_r1[8] + 2U * (uint32_t)sm_r1[8]) > 158U);
+        uint32_t e_lo = ((edge_16 & 0x00FFU) != 0U) & (((uint32_t)ym_r1[0] + 2U * (uint32_t)sm_r1[0]) > skip_srgb_thr);
+        uint32_t e_hi = ((edge_16 & 0xFF00U) != 0U) & (((uint32_t)ym_r1[8] + 2U * (uint32_t)sm_r1[8]) > skip_srgb_thr);
         slow_mask |= e_lo ? bit_lo : 0U;
         slow_mask |= e_hi ? bit_hi : 0U;
 
@@ -2373,10 +2420,10 @@ static XM6_NOINLINE void live_evf_s1_rowgroup_256(Xm6LiveV2IdmWs *idm, uint32_t 
             xm6_sqrdmulh_s((short16)lb, (short)(29 << 7)));
         ushort16 ldrv = vmax((ushort16)llum_s, (ushort16)(lmax - (ushort16)vshiftr(lmax, (unsigned char)3U)));
         short16 bh = xm6_boost64_lookup_16((ushort16)vshiftr(ldrv, (unsigned char)9U), b0, b1, b2, b3);
-        short16 nt = xm6_sqrdmulh_s((short16)ldrv, (short)(96 << 7));
-        short16 mr = vaddsats16(xm6_sqrdmulh_s((short16)lr, (short)(160 << 7)), nt);
-        short16 mg = vaddsats16(xm6_sqrdmulh_s((short16)lg, (short)(160 << 7)), nt);
-        short16 mb = vaddsats16(xm6_sqrdmulh_s((short16)lb, (short)(160 << 7)), nt);
+        short16 nt = xm6_sqrdmulh_s((short16)ldrv, c_neu);
+        short16 mr = vaddsats16(xm6_sqrdmulh_s((short16)lr, c_src), nt);
+        short16 mg = vaddsats16(xm6_sqrdmulh_s((short16)lg, c_src), nt);
+        short16 mb = vaddsats16(xm6_sqrdmulh_s((short16)lb, c_src), nt);
         const ushort16 v32767 = (ushort16)32767U;
         *(ushort16 *)(gr_out + gx0) = vmin((ushort16)((ushort16)vshiftr((ushort16)(lr + (ushort16)2U), (unsigned char)2U) + (ushort16)xm6_sqrdmulh_v(bh, mr)), v32767);
         *(ushort16 *)(gg_out + gx0) = vmin((ushort16)((ushort16)vshiftr((ushort16)(lg + (ushort16)2U), (unsigned char)2U) + (ushort16)xm6_sqrdmulh_v(bh, mg)), v32767);
@@ -2384,7 +2431,7 @@ static XM6_NOINLINE void live_evf_s1_rowgroup_256(Xm6LiveV2IdmWs *idm, uint32_t 
     }
 
     if (__builtin_expect(slow_mask != 0U, 0)) {
-        live_evf_s1_rowgroup_slow_256(idm, n_crows, gr_out, gg_out, gb_out,
+        live_evf_s1_rowgroup_slow_256(idm, n_crows, c_neu, c_src, gr_out, gg_out, gb_out,
                                       r256_out, g256_out, b256_out, slow_mask);
     }
     *c_edge_mask_out = c_mask;
@@ -2699,14 +2746,14 @@ static XM6_NOINLINE void live_evf_s3_comp_y_rowpair(const uint16_t * XM6_RESTRIC
 
 #endif /* __cevaxm6__ */
 
-static XM6_MINSIZE void live_init_boost_u16(int16_t *boost_u16, const HdfPreset *pr)
+static XM6_MINSIZE void live_init_boost_u16(int16_t *boost_u16, const HdfPreset *pr, const HdfStylePreset *sp)
 {
     XM6_NO_VEC_UNROLL
     for (uint32_t k = 0U; k < 64U; ++k) {
         uint32_t ldrv  = k * 1024U + 512U;
         if (ldrv > 65535U) ldrv = 65535U;
-        uint32_t over  = (ldrv > pr->knee_q16) ? (ldrv - pr->knee_q16) : 0U;
-        uint32_t t     = (over * 1490U) >> 16;
+        uint32_t over  = (ldrv > sp->knee_q16) ? (ldrv - sp->knee_q16) : 0U;
+        uint32_t t     = (over * (uint32_t)sp->quad_inv_span) >> 16;
         uint32_t quad  = (t * t) >> 10;
         uint32_t cover = (ldrv > HDF_CORE_KNEE_Q16) ? (ldrv - HDF_CORE_KNEE_Q16) : 0U;
         uint32_t tc    = (cover * 5U) >> 6;
@@ -2720,13 +2767,14 @@ static XM6_MINSIZE void live_init_boost_u16(int16_t *boost_u16, const HdfPreset 
 
 static XM6_MINSIZE void live_run_stage2_common(Xm6LiveV2IdmWs *idm, Xm6LiveV2ExtWs *ext,
                                                uint32_t gh, uint32_t mono,
-                                               const HdfPreset *pr, const HdfDmaCtx *dma)
+                                               const HdfPreset *pr, const HdfStylePreset *sp,
+                                               uint32_t level, const HdfDmaCtx *dma)
 {
     const uint32_t gw = HDF_LIVE_GW;
-    live_build_channel_pyramid_idm(idm, ext->grid_r, gh, pr, dma);
+    live_build_channel_pyramid_idm(idm, ext->grid_r, gh, pr, sp, level, dma);
     if (!mono) {
-        live_build_channel_pyramid_idm(idm, ext->grid_g, gh, pr, dma);
-        live_build_channel_pyramid_idm(idm, ext->grid_b, gh, pr, dma);
+        live_build_channel_pyramid_idm(idm, ext->grid_g, gh, pr, sp, level, dma);
+        live_build_channel_pyramid_idm(idm, ext->grid_b, gh, pr, sp, level, dma);
         for (uint32_t y = 0U; y < gh; y += HDF_LIVE_GY_BATCH) {
             uint32_t bn    = (gh - y > HDF_LIVE_GY_BATCH) ? HDF_LIVE_GY_BATCH : (gh - y);
             size_t   goff  = (size_t)y * gw;
@@ -2924,6 +2972,7 @@ static XM6_MINSIZE int32_t run_live_256_yc(const Z8Xm6HdfParams *in,
     uint32_t lvl_idx = (level >= 1U && level <= 3U) ? (level - 1U) : 0U;
     uint32_t mono    = in->monochrome ? 1U : 0U;
     const HdfPreset *pr = &k_hdf_presets[level];
+    const HdfStylePreset *sp = &k_hdf_style_presets[in->style];
 
     uint64_t sy_base = in->src.plane_addr[0], sc_base = in->src.plane_addr[1];
     uint64_t dy_base = out->plane_addr[0],    dc_base = out->plane_addr[1];
@@ -2937,13 +2986,13 @@ static XM6_MINSIZE int32_t run_live_256_yc(const Z8Xm6HdfParams *in,
         prof->gw          = gw;
         prof->gh          = gh;
         prof->r1          = 1U;
-        prof->r2          = 4U;
-        prof->r3          = 5U;
+        prof->r2          = sp->live_r2b;
+        prof->r3          = sp->live_r3b;
     }
 
     uint64_t c_s1_start = xm6_read_cycles();
 
-    live_init_boost_u16(idm->s1.boost_u16, pr);
+    live_init_boost_u16(idm->s1.boost_u16, pr, sp);
 
 #if defined(XM6_TARGET_Z8_ELF0) && defined(XM6_USE_NIKON_DMA)
     uint32_t s1_rx_tok[2] = { 0U, 0U };
@@ -3002,7 +3051,7 @@ static XM6_MINSIZE int32_t run_live_256_yc(const Z8Xm6HdfParams *in,
                             idm->s1.boost_u16,
                             idm->s1.gr_tile[slot], idm->s1.gg_tile[slot], idm->s1.gb_tile[slot],
                             idm->s1.r256_tile[slot], idm->s1.g256_tile[slot], idm->s1.b256_tile[slot],
-                            &cmask, &ymask, mono);
+                            &cmask, &ymask, mono, sp->neutrality_q8, sp->skip_srgb_thr);
 
         ext->c_edge_mask[gy] = cmask;
         ext->y_edge_mask[gy] = ymask;
@@ -3027,7 +3076,7 @@ static XM6_MINSIZE int32_t run_live_256_yc(const Z8Xm6HdfParams *in,
 
     uint64_t c_s2_start = xm6_read_cycles();
 
-    live_run_stage2_common(idm, ext, gh, mono, pr, dma);
+    live_run_stage2_common(idm, ext, gh, mono, pr, sp, level, dma);
 
     uint64_t c_s3_start = xm6_read_cycles();
 
@@ -3270,6 +3319,7 @@ static XM6_MINSIZE int32_t run_live_evf_256_yc(const Z8Xm6HdfParams *in,
     uint32_t lvl_idx = (level >= 1U && level <= 3U) ? (level - 1U) : 0U;
     uint32_t mono    = in->monochrome ? 1U : 0U;
     const HdfPreset *pr = &k_hdf_presets[level];
+    const HdfStylePreset *sp = &k_hdf_style_presets[in->style];
 
     uint64_t sy_base = in->src.plane_addr[0], sc_base = in->src.plane_addr[1];
     uint64_t dy_base = out->plane_addr[0],    dc_base = out->plane_addr[1];
@@ -3283,15 +3333,15 @@ static XM6_MINSIZE int32_t run_live_evf_256_yc(const Z8Xm6HdfParams *in,
         prof->gw          = gw;
         prof->gh          = gh;
         prof->r1          = 1U;
-        prof->r2          = 4U;
-        prof->r3          = 5U;
+        prof->r2          = sp->live_r2b;
+        prof->r3          = sp->live_r3b;
     }
 
     uint64_t c_s1_start = xm6_read_cycles();
 
     live_evf_init_perm_tbls(&idm->s1_evf.perm);
 
-    live_init_boost_u16(idm->s1_evf.boost_u16, pr);
+    live_init_boost_u16(idm->s1_evf.boost_u16, pr, sp);
 
 #if defined(XM6_TARGET_Z8_ELF0) && defined(XM6_USE_NIKON_DMA)
     uint32_t s1_rx_tok[2] = { 0U, 0U };
@@ -3346,7 +3396,7 @@ static XM6_MINSIZE int32_t run_live_evf_256_yc(const Z8Xm6HdfParams *in,
         live_evf_s1_rowgroup_256(idm, bank, n_crows,
                                  idm->s1_evf.gr_tile[slot], idm->s1_evf.gg_tile[slot], idm->s1_evf.gb_tile[slot],
                                  idm->s1_evf.r256_tile[slot], idm->s1_evf.g256_tile[slot], idm->s1_evf.b256_tile[slot],
-                                 &cmask, &ymask, mono);
+                                 &cmask, &ymask, mono, sp->neutrality_q8, sp->skip_srgb_thr);
 
         ext->c_edge_mask[gy] = cmask;
         ext->y_edge_mask[gy] = ymask;
@@ -3370,7 +3420,7 @@ static XM6_MINSIZE int32_t run_live_evf_256_yc(const Z8Xm6HdfParams *in,
 
     uint64_t c_s2_start = xm6_read_cycles();
 
-    live_run_stage2_common(idm, ext, gh, mono, pr, dma);
+    live_run_stage2_common(idm, ext, gh, mono, pr, sp, level, dma);
 
     uint64_t c_s3_start = xm6_read_cycles();
 
@@ -3895,6 +3945,7 @@ static XM6_NOINLINE void still_s1_extract_energy_row(const uint8_t * XM6_RESTRIC
                                                      uint16_t * XM6_RESTRICT lb_out,
                                                      uint32_t count,
                                                      uint32_t knee_q16,
+                                                     uint16_t quad_inv_span,
                                                      uint32_t ev_gain_q8,
                                                      uint32_t src_q8,
                                                      uint32_t neu_q8,
@@ -3924,7 +3975,7 @@ static XM6_NOINLINE void still_s1_extract_energy_row(const uint8_t * XM6_RESTRIC
         ushort16 ldrv = vmax(llum, lpeak7);
 
         ushort16 over  = vmax(ldrv, v_knee) - v_knee;
-        ushort16 t     = vmpy(over, (unsigned short)1490U, (unsigned char)16U);
+        ushort16 t     = vmpy(over, (unsigned short)quad_inv_span, (unsigned char)16U);
         ushort16 quad  = vmpy(t, t, (unsigned char)10U);
         ushort16 cover = vmax(ldrv, v_ckn) - v_ckn;
         ushort16 tc    = vmpy(cover, (unsigned short)5U, (unsigned char)6U);
@@ -3964,7 +4015,7 @@ static XM6_NOINLINE void still_s1_extract_energy_row(const uint8_t * XM6_RESTRIC
         uint32_t lpeak7 = (lmax * 7U) >> 3;
         uint32_t ldrv   = (llum >= lpeak7) ? llum : lpeak7;
         uint32_t over   = (ldrv > knee_q16) ? (ldrv - knee_q16) : 0U;
-        uint32_t t      = (over * 1490U) >> 16;
+        uint32_t t      = (over * (uint32_t)quad_inv_span) >> 16;
         uint32_t quad   = (t * t) >> 10;
         uint32_t cover  = (ldrv > HDF_CORE_KNEE_Q16) ? (ldrv - HDF_CORE_KNEE_Q16) : 0U;
         uint32_t tc     = (cover * 5U) >> 6;
@@ -5088,6 +5139,7 @@ typedef struct {
     const HdfDmaCtx          *dma;
     Z8Xm6HdfProfile          *prof;
     const HdfPreset          *pr;
+    const HdfStylePreset     *sp;
     const Z8Xm6StillSubParam *sub;
     StillPyrCfg               pyr;
     uint16_t width, height, s1_sub_w, b;
@@ -5116,7 +5168,8 @@ static XM6_MINSIZE int32_t still_load_persist_hdr(StillRunCtx *ctx)
 {
     Xm6StillPersistHdr *hdr = (Xm6StillPersistHdr *)(void *)ctx->idm;
     hdf_dma_1d_r(ctx->dma, hdr, (uint64_t)(uintptr_t)&ctx->ext->hdr, sizeof(*hdr));
-    uint32_t lm = (uint32_t)ctx->in->level | ((uint32_t)ctx->mono << 8) | ((uint32_t)ctx->is_nv12 << 16);
+    uint32_t lm = (uint32_t)ctx->in->level | ((uint32_t)ctx->mono << 8) |
+                  ((uint32_t)ctx->is_nv12 << 16) | ((uint32_t)ctx->in->style << 24);
     if (hdr->magic != Z8_XM6_HDF_STILL_EXT_MAGIC ||
         hdr->width != ctx->width || hdr->height != ctx->height ||
         hdr->gw != ctx->pyr.gw || hdr->gh != ctx->pyr.gh || hdr->gws != ctx->pyr.gws ||
@@ -5143,7 +5196,8 @@ static XM6_MINSIZE void still_store_persist_hdr(const StillRunCtx *ctx, uint32_t
     hdr->ch_nz[0]     = ctx->ch_nz[0];
     hdr->ch_nz[1]     = ctx->ch_nz[1];
     hdr->ch_nz[2]     = ctx->ch_nz[2];
-    hdr->level_mono   = (uint32_t)ctx->in->level | ((uint32_t)ctx->mono << 8) | ((uint32_t)ctx->is_nv12 << 16);
+    hdr->level_mono   = (uint32_t)ctx->in->level | ((uint32_t)ctx->mono << 8) |
+                        ((uint32_t)ctx->is_nv12 << 16) | ((uint32_t)ctx->in->style << 24);
     hdr->grain_prev_y = grain_prev_y;
     hdf_dma_1d_w(ctx->dma, (uint64_t)(uintptr_t)&ctx->ext->hdr, hdr, sizeof(*hdr));
 }
@@ -5155,6 +5209,7 @@ static XM6_MINSIZE void run_still_stage1(StillRunCtx *ctx)
     Xm6StillV2ExtWs *ext     = ctx->ext;
     const HdfDmaCtx *dma     = ctx->dma;
     const HdfPreset *pr      = ctx->pr;
+    const HdfStylePreset *sp = ctx->sp;
     uint32_t width    = ctx->width, height = ctx->height;
     uint32_t is_nv12  = ctx->is_nv12, mono = ctx->mono;
     uint32_t b        = ctx->b, gw = ctx->pyr.gw, gws = ctx->pyr.gws;
@@ -5162,11 +5217,14 @@ static XM6_MINSIZE void run_still_stage1(StillRunCtx *ctx)
     uint32_t sy_orig  = ctx->src_row_origin;
     uint32_t sc_orig  = is_nv12 ? (sy_orig >> 1) : sy_orig;
 
-    uint32_t knee_q16   = in->knee_q16 ? (uint32_t)in->knee_q16 : (uint32_t)pr->knee_q16;
-    uint32_t ev_gain_q8 = in->ev_gain_q8 ? (uint32_t)in->ev_gain_q8 : 256U;
-    uint32_t neu_q8     = (in->neutrality_q8 == 0xFFFFU) ? 96U
-                        : ((in->neutrality_q8 > 256U) ? 256U : (uint32_t)in->neutrality_q8);
-    uint32_t src_q8     = 256U - neu_q8;
+    uint32_t knee_q16      = in->knee_q16 ? (uint32_t)in->knee_q16 : (uint32_t)sp->knee_q16;
+    uint16_t quad_inv_span = (knee_q16 == (uint32_t)sp->knee_q16)
+                           ? sp->quad_inv_span
+                           : (uint16_t)hdf_calc_quad_inv_span(knee_q16);
+    uint32_t ev_gain_q8    = in->ev_gain_q8 ? (uint32_t)in->ev_gain_q8 : 256U;
+    uint32_t neu_q8        = (in->neutrality_q8 == 0xFFFFU) ? (uint32_t)sp->neutrality_q8
+                           : ((in->neutrality_q8 > 256U) ? 256U : (uint32_t)in->neutrality_q8);
+    uint32_t src_q8        = 256U - neu_q8;
 
     uint64_t sy_base = in->src.plane_addr[0], sc_base = in->src.plane_addr[1];
     uint32_t sy_st   = (uint32_t)in->src.stride[0], sc_st = (uint32_t)in->src.stride[1];
@@ -5237,7 +5295,7 @@ static XM6_MINSIZE void run_still_stage1(StillRunCtx *ctx)
                                             s1_sub_w, s1_sh, mono);
                 still_s1_extract_energy_row(idm->s1.r_row, idm->s1.g_row, idm->s1.b_row,
                                             idm->s1.lr_row, idm->s1.lg_row, idm->s1.lb_row,
-                                            s1_sub_w, knee_q16, ev_gain_q8, src_q8, neu_q8,
+                                            s1_sub_w, knee_q16, quad_inv_span, ev_gain_q8, src_q8, neu_q8,
                                             pr->boost_quad_q14, pr->boost_core_q14);
 
                 const uint16_t * XM6_RESTRICT lr = idm->s1.lr_row;
@@ -5286,7 +5344,7 @@ static XM6_MINSIZE void run_still_stage1(StillRunCtx *ctx)
                                          idm->s1.r_row, idm->s1.g_row, idm->s1.b_row, width, mono);
                 still_s1_extract_energy_row(idm->s1.r_row, idm->s1.g_row, idm->s1.b_row,
                                             idm->s1.lr_row, idm->s1.lg_row, idm->s1.lb_row,
-                                            width, knee_q16, ev_gain_q8, src_q8, neu_q8,
+                                            width, knee_q16, quad_inv_span, ev_gain_q8, src_q8, neu_q8,
                                             pr->boost_quad_q14, pr->boost_core_q14);
                 const uint16_t * XM6_RESTRICT lr = idm->s1.lr_row;
                 const uint16_t * XM6_RESTRICT lg = idm->s1.lg_row;
@@ -6265,6 +6323,7 @@ static XM6_MINSIZE int32_t run_still_general(const Z8Xm6HdfParams *in,
     uint32_t height = (uint32_t)in->src.height;
     uint32_t level  = in->level;
     const HdfPreset *pr = &k_hdf_presets[level];
+    const HdfStylePreset *sp = &k_hdf_style_presets[in->style];
 
     uint32_t b = 1U, gw, gh, gws;
     XM6_NO_VEC_UNROLL
@@ -6283,10 +6342,12 @@ static XM6_MINSIZE int32_t run_still_general(const Z8Xm6HdfParams *in,
 
     uint32_t max_g = (gw > gh) ? gw : gh;
     uint32_t r1    = 1U;
-    uint32_t r2    = xm6_udiv32(max_g * 3U + 150U, 300U);
+    uint32_t r2    = xm6_udiv32(max_g * (uint32_t)sp->still_r2_num + 150U, 300U);
     if (r2 < 1U) r2 = 1U;
-    uint32_t r3    = xm6_udiv32(max_g * 5U + 150U, 300U);
+    if (r2 > 6U) r2 = 6U;
+    uint32_t r3    = xm6_udiv32(max_g * (uint32_t)sp->still_r3_num + 150U, 300U);
     if (r3 < 2U) r3 = 2U;
+    if (r3 > 6U) r3 = 6U;
 
     uint32_t s1_step  = (b >= 12U) ? 4U : ((b >= 6U) ? 2U : 1U);
     uint32_t s1_sh    = (s1_step == 4U) ? 2U : ((s1_step == 2U) ? 1U : 0U);
@@ -6366,12 +6427,14 @@ static XM6_MINSIZE int32_t run_still_general(const Z8Xm6HdfParams *in,
     ctx.dma               = dma;
     ctx.prof              = prof;
     ctx.pr                = pr;
+    ctx.sp                = sp;
     ctx.sub               = has_sub ? &sub : NULL;
     ctx.pyr.gw            = gw;   ctx.pyr.gh   = gh;   ctx.pyr.gws  = gws;
     ctx.pyr.gw1           = gw1;  ctx.pyr.gh1  = gh1;  ctx.pyr.gws1 = gws1;
     ctx.pyr.gw2           = gw2;  ctx.pyr.gh2  = gh2;  ctx.pyr.gws2 = gws2;
     ctx.pyr.r1            = r1;   ctx.pyr.r2   = r2;   ctx.pyr.r3   = r3;
-    ctx.pyr.w1            = pr->w1; ctx.pyr.w2 = pr->w2; ctx.pyr.w3 = pr->w3;
+    uint32_t wl_s         = (level >= 1U && level <= 3U) ? (level - 1U) : 0U;
+    ctx.pyr.w1            = sp->w[wl_s][0]; ctx.pyr.w2 = sp->w[wl_s][1]; ctx.pyr.w3 = sp->w[wl_s][2];
     ctx.pyr.k_q12         = pr->k_q12;
     ctx.width             = (uint16_t)width;
     ctx.height            = (uint16_t)height;
@@ -6500,7 +6563,8 @@ XM6_MINSIZE int32_t ricoh_hdf_xm6_v2_run(const Z8Xm6HdfParams *in,
     if (in->bypass_flag == 1 || in->level == Z8_XM6_HDF_LEVEL_OFF) {
         return Z8_XM6_DSP_OK;
     }
-    if (in->level > Z8_XM6_HDF_LEVEL_STRONG || in->monochrome > 1U ||
+    if (in->level > Z8_XM6_HDF_LEVEL_STRONG || in->style >= Z8_XM6_HDF_STYLE_COUNT ||
+        in->monochrome > 1U ||
         in->mode > Z8_XM6_HDF_MODE_LIVE_EVF_256_YC ||
         (in->fused_flags & ~0x0FU) != 0U) {
         return Z8_XM6_DSP_ERR_INVALID_PARAM;

@@ -100,7 +100,8 @@ int z8_filmsim_cfg_validate(const Z8FilmSimConfig *cfg)
         cfg->live_link > Z8_LIVE_LINK_ON ||
         cfg->apply_mode > Z8_FS_APPLY_PER_NP3 ||
         cfg->xm6_mode > Z8_XM6_MODE_ARM_ONLY ||
-        cfg->wysiwyg_preview > Z8_WYSIWYG_ON) {
+        cfg->wysiwyg_preview > Z8_WYSIWYG_ON ||
+        cfg->hdf_style > Z8_HDF_STYLE_MAX) {
         return 0;
     }
     for (uint32_t i = 0U; i < (uint32_t)sizeof(cfg->reserved); ++i) {
@@ -365,7 +366,7 @@ int z8_filmsim_apply_group(const z8_filmsim_job *job,
             i420_interleaved = 1;
         }
 
-        int rc = z8_fs_stage_hdf_run(job->cfg.hdf_level,
+        int rc = z8_fs_stage_hdf_run(Z8_HDF_SPEC_PACK(job->cfg.hdf_level, job->cfg.hdf_style),
                                      job->shot_id,
                                      job->count,
                                      job->analysis_index,
@@ -544,7 +545,8 @@ int z8_filmsim_apply_live_nv12(uint8_t *y, uint32_t y_stride,
     pl.is_full_res = 0U;
 
     uint64_t shot_id = frame_id ? frame_id : 1U;
-    int rc = z8_fs_stage_hdf_run(cfg->hdf_level, shot_id, 1U, 0U, &pl,
+    int rc = z8_fs_stage_hdf_run(Z8_HDF_SPEC_PACK(cfg->hdf_level, cfg->hdf_style),
+                                 shot_id, 1U, 0U, &pl,
                                  workspace, workspace_bytes,
                                  cancelled, cancel_ctx);
     if (rc == Z8_FS_INT_OK) {

@@ -117,6 +117,7 @@ void filmsim_runtime_live_copy_nv12_smp(uint8_t *dst_y, uint8_t *dst_uv,
 __attribute__((weak)) int filmsim_runtime_live_layer0_feed_active(void) { return 0; }
 __attribute__((weak)) int filmsim_runtime_live_independent_active(void) { return 0; }
 __attribute__((weak)) int filmsim_runtime_xm6_still_in_flight(void) { return 0; }
+__attribute__((weak)) int filmsim_runtime_photo_active(void) { return 0; }
 
 /* Weak fallbacks for SMP helper telemetry when linked standalone without smp.c. */
 __attribute__((weak)) uint32_t v71r7_smp_online_helpers(void) { return 0U; }
@@ -1570,7 +1571,7 @@ static int can_substitute(Layer0Ctx *s, unsigned index, uint32_t ticket, uintptr
 
 static int keep_current(RouteState *r, const Bank *bank, uint64_t now)
 {
-    if (fx_z8_lut_frame_count(v71r7_io_gate())) {
+    if (fx_z8_lut_frame_count(v71r7_io_gate()) || filmsim_runtime_photo_active()) {
         r->jpeg_kept_ms = now;
         return now != UINT64_MAX;
     }
@@ -2293,7 +2294,8 @@ static __attribute__((noinline)) int copy_band(Layer0Ctx *s, const Stage *stage,
     if (stage->copy_mode != 1U) {
         read_addr = l0_source_cached_view(raw);
         if (v71r7_neon_sentinel_is_allowed()) {
-            int use_smp = (fx_z8_lut_frame_count(v71r7_io_gate()) == 0U) ? 1 : 0;
+            int use_smp = (fx_z8_lut_frame_count(v71r7_io_gate()) == 0U &&
+                           !filmsim_runtime_photo_active()) ? 1 : 0;
             int ivac_flags = stage->use_stnp ? 3 : 1;
             v71r7_copy_plane_smp(dst, (const uint8_t *)read_addr, width, count, ivac_flags, use_smp);
             goto verify_spot;
@@ -2810,7 +2812,8 @@ uint32_t layer0_run_lut_rows(Layer0Ctx *s, RenderCancelCtx *cancel,
     *lut_gen_io = cur_gen;
 
     uint32_t *cache_4mib = (uint32_t *)(void *)(s->view.cpu + CACHE_OFFSET);
-    int use_smp = (fx_z8_lut_frame_count(v71r7_io_gate()) == 0U) ? 1 : 0;
+    int use_smp = (fx_z8_lut_frame_count(v71r7_io_gate()) == 0U &&
+                   !filmsim_runtime_photo_active()) ? 1 : 0;
 
     if (s->cache_lut_gen != cur_gen ||
         atomic_load_explicit(&s->cache_invalidate_req, memory_order_acquire) != 0U) {
@@ -3502,7 +3505,8 @@ uint32_t layer0_render_bank(Layer0Ctx *s, const Stage *stage, const SourcePlanes
         }
     } else {
         int copy_smp = (!live_reused && neon_allowed && stage->copy_mode != 1U &&
-                        fx_z8_lut_frame_count(v71r7_io_gate()) == 0U) ? 1 : 0;
+                        fx_z8_lut_frame_count(v71r7_io_gate()) == 0U &&
+                        !filmsim_runtime_photo_active()) ? 1 : 0;
         l0_update_smp_telemetry(s, copy_smp, 1);
     }
 
@@ -3897,6 +3901,7 @@ static __attribute__((noinline)) uint32_t make_frame(Layer0Ctx *s, int lut_activ
         }
     } else {
         uint32_t cfg_sig = UINT32_C(0x80000000) |
+                           ((uint32_t)((wstate->hdf_level >> 4U) & 3U) << 29) |
                            ((uint32_t)(lut_active != 0) << 28) |
                            ((uint32_t)(wstate->active != 0U) << 27) |
                            ((uint32_t)(wstate->hdf_level & 7U) << 24) |
@@ -3991,7 +3996,9 @@ static __attribute__((noinline)) uint32_t make_frame(Layer0Ctx *s, int lut_activ
             }
             break;
         }
-        int still_grade = (fx_z8_lut_frame_count(gate) != 0U);
+        int photo_active = filmsim_runtime_photo_active();
+        int still_grade = (fx_z8_lut_frame_count(gate) != 0U) || photo_active ||
+                          filmsim_runtime_xm6_still_in_flight();
         int live_indep_raw = evf_neon && filmsim_runtime_live_independent_active();
         /* V71.7-r20: On 120 Hz EVF, 2-VSync pacing = silky 60.00 fps with 46% XM6 headroom
          * for 30 fps Live Photo. On 60 Hz EVF without 3D LUT (HDF+Grain only = 6.3 ms XM6),
@@ -4029,7 +4036,7 @@ static __attribute__((noinline)) uint32_t make_frame(Layer0Ctx *s, int lut_activ
             if (now >= last_activity_ms && (now - last_activity_ms) >= STEP_IDLE_MS) {
                 break;
             }
-            if (evf_neon && s->evf_pace_30 != 1U && !wait_src_yielded && !live_indep) {
+            if (evf_neon && s->evf_pace_30 != 1U && !wait_src_yielded && !live_indep && !photo_active) {
                 int wake = evf_fast_yield_source(s, r, lag, slice_start);
                 if (wake < 0) {
                     break;
@@ -4062,21 +4069,24 @@ static __attribute__((noinline)) uint32_t make_frame(Layer0Ctx *s, int lut_activ
             }
             continue;
         }
-        /* FIX #2 + V71.7-r19/r24: Delivery-based EVF VSync pacing:
-         * - need_vsync = 2: Mode 1 (30 fps on 60 Hz VSync, 60 fps on 120 Hz VSync) or live_indep.
+        /* FIX #2 + V71.7-r19/r24/r28: Delivery-based EVF VSync pacing:
+         * - need_vsync = 2: Mode 1 (30 fps on 60 Hz VSync, 60 fps on 120 Hz VSync), live_indep,
+         *   OR photo_active (V71.7-r28: frees ~81% CPU2 for prio-31 45MP filmsim_photo_worker
+         *   while keeping 100% LUT+HDF+Grain visible & feeding 30 fps Live post-roll, cutting
+         *   EVF Live processing time by ~1.0-1.2 s back to LCD speed without tripping evf_pace_30!).
          * - need_vsync = 1: Z8 real-silicon 120 Hz ISP enqueue on 60 Hz EVF VSync (!evf_is_120hz
          *   && evf_src_is_120hz) -> grade strictly 1 fresh frame per 60 Hz VSync (60.00 fps locked,
          *   zero wasted double-grading per VSync, zero 5-bank wait_no_bank starvation!). */
         uint32_t need_vsync = 0U;
         if (evf_neon) {
-            if (live_indep || s->evf_pace_30 == 1U) {
+            if (live_indep || s->evf_pace_30 == 1U || photo_active) {
                 need_vsync = 2U;
             } else if (evf_src_is_120hz(s) && !evf_is_120hz(s)) {
                 need_vsync = 1U;
             }
         }
         if (need_vsync > 0U) {
-            if (pend.active && live_indep) {
+            if (pend.active && (live_indep || photo_active)) {
                 if (!layer0_drain_pend_in_loop(s, r, &pend, gate, wops, has_wops, wstate,
                                                0, &graded, &last_activity_ms, &rc) ||
                     graded >= turn_frames) {
@@ -4231,7 +4241,7 @@ static __attribute__((noinline)) uint32_t make_frame(Layer0Ctx *s, int lut_activ
             timed(&s->metrics.frame_us, &s->metrics.max_frame_us, frame_us_now);
             ++graded;
             last_activity_ms = now_ms();
-            int arm_capture = (fx_z8_lut_frame_count(gate) != 0U);
+            int arm_capture = (fx_z8_lut_frame_count(gate) != 0U) || photo_active;
             if (!(!arm_capture ? preview_checkpoint(s, &slice_start)
                                : preview_delay(s, &slice_start))) {
                 break;
@@ -4330,7 +4340,7 @@ static __attribute__((noinline)) uint32_t make_frame(Layer0Ctx *s, int lut_activ
                                          &stages_applied, &lut_us);
             } else if (!eff_lut_active) {
                 int copy_smp = (v71r7_neon_sentinel_is_allowed() && direct_stage.copy_mode != 1U &&
-                                fx_z8_lut_frame_count(gate) == 0U) ? 1 : 0;
+                                fx_z8_lut_frame_count(gate) == 0U && !photo_active) ? 1 : 0;
                 l0_update_smp_telemetry(s, copy_smp, 1);
             }
         }
@@ -4359,6 +4369,7 @@ static __attribute__((noinline)) uint32_t make_frame(Layer0Ctx *s, int lut_activ
         int can_async_submit = (rc == V71R7_L0_OK) &&
                                xm6_bank_ok &&
                                !live_indep &&
+                               !photo_active &&
                                (graded + 1U < turn_frames) &&
                                !render_should_abort(&cancel);
         int submitted_async = 0;
@@ -4412,7 +4423,7 @@ static __attribute__((noinline)) uint32_t make_frame(Layer0Ctx *s, int lut_activ
         }
 
         if (submitted_async) {
-            int arm_capture = (fx_z8_lut_frame_count(gate) != 0U);
+            int arm_capture = (fx_z8_lut_frame_count(gate) != 0U) || photo_active;
             if (arm_capture) {
                 if (!layer0_drain_pend_in_loop(s, r, &pend, gate, wops, has_wops, wstate,
                                                0, &graded, &last_activity_ms, &rc)) {
@@ -4498,7 +4509,7 @@ static __attribute__((noinline)) uint32_t make_frame(Layer0Ctx *s, int lut_activ
         timed(&s->metrics.frame_us, &s->metrics.max_frame_us, eff_frame_us);
         ++graded;
         last_activity_ms = now_ms();
-        int arm_capture = (fx_z8_lut_frame_count(gate) != 0U);
+        int arm_capture = (fx_z8_lut_frame_count(gate) != 0U) || photo_active;
         if (!(!arm_capture ? preview_checkpoint(s, &slice_start)
                            : preview_delay(s, &slice_start))) {
             break;

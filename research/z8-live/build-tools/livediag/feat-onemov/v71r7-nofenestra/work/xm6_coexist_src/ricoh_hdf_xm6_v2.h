@@ -48,6 +48,12 @@ extern "C" {
 #define Z8_XM6_HDF_LEVEL_MEDIUM         2U
 #define Z8_XM6_HDF_LEVEL_STRONG         3U
 
+/* Ricoh HDF optical style profiles (exact match to enum Z8HdfStyle / enum z8_hdf_style) */
+#define Z8_XM6_HDF_STYLE_STANDARD       0U
+#define Z8_XM6_HDF_STYLE_BLACK_MIST     1U
+#define Z8_XM6_HDF_STYLE_WHITE_MIST     2U
+#define Z8_XM6_HDF_STYLE_COUNT          3U
+
 /* Engine selection mode in Z8Xm6HdfParams::mode */
 #define Z8_XM6_HDF_MODE_AUTO            0U /* 1024x{680,682} -> LIVE_256_YC; 1280x{850..856} -> LIVE_EVF_256_YC; else STILL */
 #define Z8_XM6_HDF_MODE_LIVE_256_YC     1U /* Force 1024x{680,682} NV12 Live fast path */
@@ -142,7 +148,8 @@ typedef struct {
     uint16_t        neutrality_q8;  /* +0x42: 0..256 (0xFFFF = default 96) */
     uint16_t        ev_gain_q8;     /* +0x44: 0 = default 256 (1.0x) */
     uint8_t         white[3];       /* +0x46..+0x48: WB white-point (0 -> 255) */
-    uint8_t         reserved_49[3]; /* +0x49..+0x4b: must be 0 */
+    uint8_t         style;          /* +0x49: Z8_XM6_HDF_STYLE_* (0=Standard, 1=Black Mist, 2=White Mist) */
+    uint8_t         reserved_4a[2]; /* +0x4a..+0x4b: must be 0 */
     uint32_t        gtile_addr_hi;  /* +0x4c..+0x4f: upper 32 bits of gtile ptr (0 on 32-bit XM6) */
     uint64_t        ext_work_addr;  /* +0x50..+0x57: 0 = use FW_EXT_WORKBUF (0x41930000) */
     uint32_t        ext_work_bytes; /* +0x58..+0x5b: >= 524288 when ext_work_addr != 0 */
@@ -160,6 +167,7 @@ typedef char z8_xm6_hdf_chk_img[(sizeof(Z8Xm6ImageParam) == 0x38U) ? 1 : -1];
 typedef char z8_xm6_hdf_chk_in[(sizeof(Z8Xm6HdfParams) == 0x60U) ? 1 : -1];
 typedef char z8_xm6_hdf_chk_out[(sizeof(Z8Xm6HdfOutParam) == 0x38U) ? 1 : -1];
 typedef char z8_xm6_hdf_chk_ff[(offsetof(Z8Xm6HdfParams, fused_flags) == 0x3fU) ? 1 : -1];
+typedef char z8_xm6_hdf_chk_sty[(offsetof(Z8Xm6HdfParams, style) == 0x49U) ? 1 : -1];
 typedef char z8_xm6_hdf_chk_ghi[(offsetof(Z8Xm6HdfParams, gtile_addr_hi) == 0x4cU) ? 1 : -1];
 typedef char z8_xm6_hdf_chk_glo[(offsetof(Z8Xm6HdfParams, gtile_addr_lo) == 0x5cU) ? 1 : -1];
 

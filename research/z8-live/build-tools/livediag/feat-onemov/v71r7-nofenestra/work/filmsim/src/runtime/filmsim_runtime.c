@@ -233,32 +233,70 @@ extern int   filmsim_host_read_sc_recipe(uint32_t sc_index, Z8Np3Recipe *out);
 #define FS_SLEEP_MS(ms) FN(0x40187b00, int (*)(uint32_t))((ms))
 #endif
 
-/* V71.5 Arena & Resident Grain Buffer layout:
+/* V71.5 / V71.7-r26 Arena & Resident Grain Buffer layout:
  *   - ZF_GRAIN.BIN (28,160 B = 27.5 KiB) lives permanently in kernel heap (ctx->zf_grain_buf,
  *     NEVER inside Class 0x24 arena_blk and NEVER cleared on Playback/Movie release -> 0 reloads!).
  *   - Still-only Grain / HDF (live_link == OFF): 0 B Class 0x24 arena_blk held between shots!
- *   - Live Mode 1 (Grain-only): 655,360 B (640 KiB)
- *   - Live Mode 2 (HDF / HDF+Grain): 5,632,000 B (5.37 MiB) */
+ *   - GTILE dynamic pool: 2 independent-seed 512x512 double-height twisted-torus banks
+ *     (512 KiB total -> 512 seamless 512B-aligned phases, zero XM6/NEON consumer changes).
+ *   - Live Mode 1 (Grain-only): 1,048,576 B (1.00 MiB, still 1 single Class 0x24 granule)
+ *   - Live Mode 2 (HDF / HDF+Grain): 6,025,216 B (5.75 MiB, still < 1 Class 0x24 granule) */
 #define FS_ZF_BUF_BYTES            28160U    /* >= 27,588 B, resident kernel-heap buffer */
 #define FS_ARENA_LWS_OFF           0U
 #define FS_ARENA_LWS_SIZE          524288U   /* 512 KiB shared pipeline/bake scratch */
 #define FS_ARENA_GTILE_OFF         524288U
-#define FS_ARENA_GTILE_SIZE        131072U   /* 128 KiB: baked 512x256 int8_t twisted-torus grain tile */
-#define FS_ARENA_GRAIN_LIVE_BYTES  655360U   /* Mode 1 Grain-only Live (640 KiB, 1,280 * 512) */
+#define FS_ARENA_GTILE_VIEW_BYTES  131072U   /* 128 KiB: single 512x256 consumer window */
+#define FS_ARENA_GTILE_BANK_BYTES  262144U   /* 256 KiB: 512x512 double-height twisted-torus bank */
+#define FS_ARENA_GTILE_BANKS       2U        /* 2 independent-seed banks -> 512 seamless phases */
+#define FS_ARENA_GTILE_SIZE        524288U   /* 512 KiB: 2-bank dynamic twisted-torus grain pool */
+#define FS_ARENA_GRAIN_LIVE_BYTES  1048576U  /* Mode 1 Grain-only Live (1.00 MiB, 2,048 * 512) */
 
 #define FS_ARENA_LFRAME_SIZE       1658880U  /* 1280 * 864 * 3 / 2, multiple of 512 */
-#define FS_ARENA_LBUF0_OFF         655360U   /* Triple-buffer NV12 Slot 0 */
-#define FS_ARENA_LBUF1_OFF         2314240U  /* Triple-buffer NV12 Slot 1 */
-#define FS_ARENA_LBUF2_OFF         3973120U  /* Triple-buffer NV12 Slot 2 */
-#define FS_ARENA_FULL_BYTES        5632000U  /* Mode 2 HDF / HDF+Grain Live (5.37 MiB, 11,000 * 512) */
+#define FS_ARENA_LBUF0_OFF         1048576U  /* Triple-buffer NV12 Slot 0 */
+#define FS_ARENA_LBUF1_OFF         2707456U  /* Triple-buffer NV12 Slot 1 */
+#define FS_ARENA_LBUF2_OFF         4366336U  /* Triple-buffer NV12 Slot 2 */
+#define FS_ARENA_FULL_BYTES        6025216U  /* Mode 2 HDF / HDF+Grain Live (5.75 MiB, 11,768 * 512) */
+
+/* Encoded in ctx->wy_gtile_ready (preserving sizeof(filmsim_runtime_context) == 9544 ABI) */
+#define FS_WY_GTILE_READY_BIT      UINT32_C(0x80000000)
+#define FS_WY_GTILE_CAP_MASK       UINT32_C(0x7FFFFFFF)
+#define FS_WY_GRAIN_CADENCE_US     UINT64_C(33333) /* ~30 Hz organic film cadence for LCD/EVF */
 
 _Static_assert((FS_ARENA_LWS_OFF & 511U) == 0U, "LWS 512B align");
 _Static_assert((FS_ARENA_GTILE_OFF & 511U) == 0U && FS_ARENA_GTILE_OFF == FS_ARENA_LWS_OFF + FS_ARENA_LWS_SIZE, "GTILE 512B align");
+_Static_assert(FS_ARENA_GTILE_SIZE == FS_ARENA_GTILE_BANKS * FS_ARENA_GTILE_BANK_BYTES &&
+               FS_ARENA_GTILE_BANK_BYTES == 2U * FS_ARENA_GTILE_VIEW_BYTES, "GTILE pool geometry");
 _Static_assert((FS_ARENA_GRAIN_LIVE_BYTES & 511U) == 0U && FS_ARENA_GRAIN_LIVE_BYTES == FS_ARENA_GTILE_OFF + FS_ARENA_GTILE_SIZE, "GRAIN_LIVE 512B align");
 _Static_assert(FS_ARENA_LBUF0_OFF == FS_ARENA_GRAIN_LIVE_BYTES &&
                FS_ARENA_LBUF1_OFF == FS_ARENA_LBUF0_OFF + FS_ARENA_LFRAME_SIZE &&
                FS_ARENA_LBUF2_OFF == FS_ARENA_LBUF1_OFF + FS_ARENA_LFRAME_SIZE &&
                FS_ARENA_FULL_BYTES == FS_ARENA_LBUF2_OFF + FS_ARENA_LFRAME_SIZE, "LBUF layout");
+
+static inline uint32_t filmsim_gtile_phase_offset(uint32_t pool_bytes, uint32_t phase_key)
+{
+    uint32_t banks = pool_bytes / FS_ARENA_GTILE_BANK_BYTES;
+    if (banks == 0u) {
+        return 0u;
+    }
+    uint32_t bank = 0u;
+    uint32_t step = phase_key;
+    if (banks >= 2u) {
+        bank = phase_key & 1u;
+        step = phase_key >> 1;
+    }
+    /* Full-period coprime row stride (97 mod 256, gcd(97,256)==1): strictly alternates
+     * independent noise banks on every frame and steps >= 97 rows apart on the same bank
+     * (> 10x max blur=9 kernel width), giving 512 unique seamless phases (~17.1s @ 30fps). */
+    uint32_t oy = ((step * 97u) + ((step >> 8) * 37u)) & 255u;
+    return bank * FS_ARENA_GTILE_BANK_BYTES + oy * 512u;
+}
+
+static inline const int8_t *filmsim_gtile_pick_slice(const int8_t *pool,
+                                                     uint32_t pool_bytes,
+                                                     uint32_t phase_key)
+{
+    return pool + filmsim_gtile_phase_offset(pool_bytes, phase_key);
+}
 
 #define FS_LIVE_MAX_W         1280U
 #define FS_LIVE_MAX_H         864U
@@ -723,13 +761,15 @@ static __attribute__((minsize)) int filmsim_resolve_np3_recipe(const struct film
 }
 
 static void filmsim_cfg_from_recipe(const Z8Np3Recipe *r, uint8_t apply_mode,
-                                    uint8_t xm6_mode, uint8_t wysiwyg_preview, uint32_t seq,
+                                    uint8_t xm6_mode, uint8_t wysiwyg_preview,
+                                    uint8_t hdf_style, uint32_t seq,
                                     Z8FilmSimConfig *out)
 {
     z8_filmsim_cfg_default(out);
     out->apply_mode = apply_mode;
     out->xm6_mode = (xm6_mode <= Z8_XM6_MODE_ARM_ONLY) ? xm6_mode : (uint8_t)Z8_XM6_MODE_AUTO;
     out->wysiwyg_preview = (wysiwyg_preview <= Z8_WYSIWYG_ON) ? wysiwyg_preview : (uint8_t)Z8_WYSIWYG_OFF;
+    out->hdf_style = (hdf_style <= Z8_HDF_STYLE_MAX) ? hdf_style : (uint8_t)Z8_HDF_STYLE_STANDARD;
     if (r && (r->flags & Z8_NP3_RECIPE_FLAG_ENABLED)) {
         out->film_style = r->film_style;
         out->zf_intensity = (r->film_style == Z8_STYLE_NIKON_ZF) ? r->zf_intensity : 0u;
@@ -759,12 +799,15 @@ static void filmsim_resolve_effective_cfg(const struct filmsim_runtime_context *
         Z8Np3Recipe rec;
         if (filmsim_resolve_np3_recipe(ctx, sel, &rec, &src, &bound)) {
             filmsim_cfg_from_recipe(&rec, Z8_FS_APPLY_PER_NP3, base_cfg->xm6_mode,
-                                    base_cfg->wysiwyg_preview, base_cfg->seq, eff_out);
+                                    base_cfg->wysiwyg_preview, base_cfg->hdf_style,
+                                    base_cfg->seq, eff_out);
         } else {
             z8_filmsim_cfg_default(eff_out);
             eff_out->apply_mode = Z8_FS_APPLY_PER_NP3;
             eff_out->xm6_mode = base_cfg->xm6_mode;
             eff_out->wysiwyg_preview = base_cfg->wysiwyg_preview;
+            eff_out->hdf_style = (base_cfg->hdf_style <= Z8_HDF_STYLE_MAX)
+                                     ? base_cfg->hdf_style : (uint8_t)Z8_HDF_STYLE_STANDARD;
             z8_filmsim_cfg_finalize(eff_out, base_cfg->seq);
         }
     } else {
@@ -815,7 +858,8 @@ static __attribute__((minsize)) void filmsim_publish_cfg(struct filmsim_runtime_
     rt_lut_bind_xm6(&ctx->xm6, cfg->xm6_mode);
     int wy_en = (active && cfg->wysiwyg_preview == Z8_WYSIWYG_ON) ? 1 : 0;
     rt_layer0_notify_wysiwyg(
-        (wy_en && z8_filmsim_cfg_needs_hdf(cfg)) ? (int)cfg->hdf_level : 0,
+        (wy_en && z8_filmsim_cfg_needs_hdf(cfg))
+            ? (int)Z8_HDF_SPEC_PACK(cfg->hdf_level, cfg->hdf_style) : 0,
         (wy_en && z8_filmsim_cfg_needs_grain(cfg)) ? (int)cfg->zf_intensity : 0,
         (uint32_t)ctx->cfg_updates);
 }
@@ -1703,7 +1747,8 @@ static int filmsim_live_worker_step(struct filmsim_runtime_context *ctx)
     if (!hung_dma && want_fs_live && z8_filmsim_cfg_needs_hdf(&cfg)) {
         int xrc = z8_xm6_live_hdf_nv12(&ctx->xm6, cfg.xm6_mode,
                                        y_ptr, c_ptr, y_dma, c_dma,
-                                       w, h, w, w, cfg.hdf_level);
+                                       w, h, w, w,
+                                       Z8_HDF_SPEC_PACK(cfg.hdf_level, cfg.hdf_style));
         if (xrc == Z8_XM6_LIVE_OK) {
             rc = Z8_FS_OK;
             stages |= Z8_FS_STAGE_HDF;
@@ -1763,7 +1808,8 @@ static int filmsim_live_worker_step(struct filmsim_runtime_context *ctx)
                 ctx->lcd_shared.stride = w;
                 ctx->lcd_shared.uv_off = uv_off;
                 ctx->lcd_shared.lut_gen = (l0_stages & FS_L0_STAGE_LUT) ? applied_lut_gen : 0u;
-                ctx->lcd_shared.hdf_level = (l0_stages & FS_L0_STAGE_HDF) ? cfg.hdf_level : 0u;
+                ctx->lcd_shared.hdf_level = (l0_stages & FS_L0_STAGE_HDF)
+                                                ? Z8_HDF_SPEC_PACK(cfg.hdf_level, cfg.hdf_style) : 0u;
                 ctx->lcd_shared.stages_applied = l0_stages;
                 ctx->lcd_shared.valid = 1u;
                 atomic_store_explicit(&ctx->lcd_shared.seqlock, s + 2u, memory_order_release);
@@ -1821,7 +1867,8 @@ static int filmsim_wysiwyg_query_state(void *opaque, V71r7WysiwygState *out)
     if (cfg.wysiwyg_preview != Z8_WYSIWYG_ON) {
         return 0;
     }
-    uint8_t hdf = (active && z8_filmsim_cfg_needs_hdf(&cfg)) ? cfg.hdf_level : 0u;
+    uint8_t hdf = (active && z8_filmsim_cfg_needs_hdf(&cfg))
+                      ? Z8_HDF_SPEC_PACK(cfg.hdf_level, cfg.hdf_style) : 0u;
     uint8_t grain = (active && z8_filmsim_cfg_needs_grain(&cfg) && ctx->zf_maps_loaded)
                         ? cfg.zf_intensity : 0u;
     if (!hdf && !grain) {
@@ -1843,19 +1890,13 @@ static int filmsim_wysiwyg_is_still_capturing(void *opaque)
     if (!ctx) {
         return 0;
     }
-    /* V71.7-r16: Z8 Class 0x24 holds 1,627 MiB (149 granules) while Layer 0 workspace
-     * takes only 2 granules (21.84 MiB, 1.3%). Keep Layer 0 WYSIWYG (LUT+HDF+Grain)
-     * continuously visible during normal single/spaced still capture (~30 fps NEON
-     * fallback via fx_z8_lut_frame_count), retiring photo_workspace ONLY under true
-     * Class 0x24 pressure: double-slot burst saturation (both slots non-IDLE with
-     * Class 0x24 busy) OR active Z8_NFSP_POOL allocation failure. */
-    uint32_t p0 = __atomic_load_n(&ctx->photo.phase, __ATOMIC_ACQUIRE);
-    uint32_t p1 = __atomic_load_n(&ctx->photo_slot1.phase, __ATOMIC_ACQUIRE);
+    /* V71.7-r28: Z8 Class 0x24 holds 1,627 MiB (149 granules), Layer 0 workspace uses
+     * only 21.84 MiB (1.3%), and photo + photo_slot1 already serialize Class 0x24 usage.
+     * NEVER disable Layer 0 substitution on normal 2-slot burst queuing (which caused
+     * visible 1-4 frame ungraded stock flashes on real Z8 during rapid shooting and
+     * backlog drain); retire workspace ONLY on genuine Z8_NFSP_POOL allocation failure! */
     int b0 = z8_nfsp_class24_busy(&ctx->photo);
     int b1 = z8_nfsp_class24_busy(&ctx->photo_slot1);
-    if (p0 != Z8_NFSP_IDLE && p1 != Z8_NFSP_IDLE && (b0 == 1 || b1 == 1)) {
-        return 1;
-    }
     if ((b0 == 1 && __atomic_load_n(&ctx->photo.reason, __ATOMIC_ACQUIRE) == Z8_NFSP_POOL) ||
         (b1 == 1 && __atomic_load_n(&ctx->photo_slot1.reason, __ATOMIC_ACQUIRE) == Z8_NFSP_POOL)) {
         return 1;
@@ -1875,7 +1916,10 @@ static int filmsim_wysiwyg_apply_hdf_nv12(void *opaque,
 {
     struct filmsim_runtime_context *ctx = (struct filmsim_runtime_context *)opaque;
     (void)monochrome;
-    if (!ctx || !y_cpu || !uv_cpu || hdf_level == 0u) {
+    uint8_t h_lvl = Z8_HDF_SPEC_LEVEL(hdf_level);
+    uint8_t h_sty = Z8_HDF_SPEC_STYLE(hdf_level);
+    if (!ctx || !y_cpu || !uv_cpu || h_lvl == 0u || h_lvl > Z8_HDF_STRONG ||
+        h_sty > Z8_HDF_STYLE_MAX) {
         return 1;
     }
 
@@ -1906,7 +1950,8 @@ static int filmsim_wysiwyg_apply_hdf_nv12(void *opaque,
     }
     Z8FilmSimConfig tmp;
     z8_filmsim_cfg_default(&tmp);
-    tmp.hdf_level = hdf_level;
+    tmp.hdf_level = h_lvl;
+    tmp.hdf_style = h_sty;
     tmp.live_link = Z8_LIVE_LINK_ON;
     z8_filmsim_cfg_finalize(&tmp, 1u);
 
@@ -1930,9 +1975,10 @@ static int filmsim_wysiwyg_apply_hdf_nv12(void *opaque,
 #endif /* FS_HAS_V71R7 */
 
 #if FS_HAS_V71R7 || defined(FILMSIM_HOST_TEST)
-/* Ensure heap-cached 128 KiB WYSIWYG GTILE is baked/copied for (cfg, zf_epoch) and
- * cleaned ONCE to DRAM so XM6 Slot 41 always reads fresh grain with 0 per-frame civac.
- * Caller MUST hold filmsim_reader_enter(ctx). */
+/* Ensure heap-cached WYSIWYG dynamic GTILE pool (512 KiB 2-bank seamless double-height
+ * twisted torus, gracefully falling back to 256 KiB 1-bank or 128 KiB static if heap is
+ * tight) is baked/copied for (cfg, zf_epoch) and cleaned ONCE to DRAM so XM6 Slot 41 always
+ * reads fresh dynamic phases with 0 per-frame civac. Caller MUST hold filmsim_reader_enter(ctx). */
 static __attribute__((noinline))
 int filmsim_ensure_wy_gtile_ready(struct filmsim_runtime_context *ctx,
                                   const Z8FilmSimConfig *cfg)
@@ -1941,13 +1987,32 @@ int filmsim_ensure_wy_gtile_ready(struct filmsim_runtime_context *ctx,
                     ((uint32_t)cfg->zf_size << 4) |
                     ((uint32_t)cfg->zf_blur_mode << 8);
     uint32_t zepoch = ctx->zf_epoch;
+    uint32_t cap = ctx->wy_gtile_ready & FS_WY_GTILE_CAP_MASK;
     if (!ctx->wy_gtile_buf) {
         ctx->wy_gtile_buf = (int8_t *)FS_ALLOC(FS_ARENA_GTILE_SIZE);
+        if (ctx->wy_gtile_buf) {
+            cap = FS_ARENA_GTILE_SIZE;
+        } else {
+            ctx->wy_gtile_buf = (int8_t *)FS_ALLOC(FS_ARENA_GTILE_BANK_BYTES);
+            if (ctx->wy_gtile_buf) {
+                cap = FS_ARENA_GTILE_BANK_BYTES;
+            } else {
+                ctx->wy_gtile_buf = (int8_t *)FS_ALLOC(FS_ARENA_GTILE_VIEW_BYTES);
+                if (ctx->wy_gtile_buf) {
+                    cap = FS_ARENA_GTILE_VIEW_BYTES;
+                }
+            }
+        }
+        ctx->wy_gtile_ready = cap;
+    } else if (cap == 0u || cap > FS_ARENA_GTILE_SIZE) {
+        /* Pre-allocated host-test buffer with wy_gtile_ready == 0 */
+        cap = FS_ARENA_GTILE_SIZE;
     }
-    if (!ctx->wy_gtile_buf) {
+    if (!ctx->wy_gtile_buf || cap < FS_ARENA_GTILE_VIEW_BYTES) {
         return 0;
     }
-    if (!ctx->wy_gtile_ready || ctx->wy_gtile_key != gkey || ctx->wy_gtile_epoch != zepoch) {
+    if ((ctx->wy_gtile_ready & FS_WY_GTILE_READY_BIT) == 0u ||
+        ctx->wy_gtile_key != gkey || ctx->wy_gtile_epoch != zepoch) {
         int ready = 0;
         if (ctx->arena_blk.cpu &&
             atomic_load_explicit(&ctx->gtile_ready, memory_order_acquire)) {
@@ -1956,7 +2021,7 @@ int filmsim_ensure_wy_gtile_ready(struct filmsim_runtime_context *ctx,
                 ctx->gtile_baked_key == gkey && ctx->gtile_baked_epoch == zepoch) {
                 memcpy(ctx->wy_gtile_buf,
                        ctx->arena_blk.cpu + FS_ARENA_GTILE_OFF,
-                       FS_ARENA_GTILE_SIZE);
+                       cap);
                 ready = 1;
             }
             atomic_fetch_sub_explicit(&ctx->gtile_readers, 1u, memory_order_release);
@@ -1968,7 +2033,7 @@ int filmsim_ensure_wy_gtile_ready(struct filmsim_runtime_context *ctx,
                                                       cfg->zf_blur_mode,
                                                       (const void *)ctx->zf_maps_box.storage,
                                                       FILMSIM_LIVE_GRAIN_SEED,
-                                                      ctx->wy_gtile_buf, FS_ARENA_GTILE_SIZE,
+                                                      ctx->wy_gtile_buf, cap,
                                                       tmp_ws, Z8_ZF_GRAIN_WORKSPACE_BYTES);
                 FS_FREE(tmp_ws);
                 if (brc == Z8_FS_INT_OK) {
@@ -1977,12 +2042,13 @@ int filmsim_ensure_wy_gtile_ready(struct filmsim_runtime_context *ctx,
             }
         }
         if (!ready) {
+            ctx->wy_gtile_ready = cap;
             return 0;
         }
-        z8_xm6_dcache_civac(&ctx->xm6, ctx->wy_gtile_buf, FS_ARENA_GTILE_SIZE);
+        z8_xm6_dcache_civac(&ctx->xm6, ctx->wy_gtile_buf, cap);
         ctx->wy_gtile_key = gkey;
         ctx->wy_gtile_epoch = zepoch;
-        ctx->wy_gtile_ready = 1u;
+        ctx->wy_gtile_ready = FS_WY_GTILE_READY_BIT | cap;
     }
     return 1;
 }
@@ -2044,10 +2110,14 @@ void filmsim_wysiwyg_prep_fused(struct filmsim_runtime_context *ctx,
         filmsim_resolve_live_cfg(ctx, &cfg, &active, 0);
         if (active && z8_filmsim_cfg_needs_grain(&cfg) && ctx->zf_maps_loaded &&
             filmsim_reader_enter(ctx)) {
-            if (filmsim_ensure_wy_gtile_ready(ctx, &cfg) &&
-                z8_xm6_core0_arm_to_dsp32(xm6, (uint64_t)(uintptr_t)ctx->wy_gtile_buf,
-                                          FS_ARENA_GTILE_SIZE, &out->gtile_dsp)) {
-                aflags |= V71R7_XM6_FUSED_OUT_GRAIN;
+            if (filmsim_ensure_wy_gtile_ready(ctx, &cfg)) {
+                uint32_t pool_bytes = ctx->wy_gtile_ready & FS_WY_GTILE_CAP_MASK;
+                uint32_t phase_key = (uint32_t)(z8_fs_plat_time_us() / FS_WY_GRAIN_CADENCE_US);
+                const int8_t *gtile = filmsim_gtile_pick_slice(ctx->wy_gtile_buf, pool_bytes, phase_key);
+                if (z8_xm6_core0_arm_to_dsp32(xm6, (uint64_t)(uintptr_t)gtile,
+                                              FS_ARENA_GTILE_VIEW_BYTES, &out->gtile_dsp)) {
+                    aflags |= V71R7_XM6_FUSED_OUT_GRAIN;
+                }
             }
             filmsim_reader_leave(ctx);
         }
@@ -2229,11 +2299,14 @@ static int filmsim_wysiwyg_apply_grain_and_tee_nv12(void *opaque,
 
     int ret = 1;
     if (filmsim_ensure_wy_gtile_ready(ctx, &cfg)) {
+        uint32_t pool_bytes = ctx->wy_gtile_ready & FS_WY_GTILE_CAP_MASK;
+        uint32_t phase_key = (uint32_t)(z8_fs_plat_time_us() / FS_WY_GRAIN_CADENCE_US);
+        const int8_t *gtile = filmsim_gtile_pick_slice(ctx->wy_gtile_buf, pool_bytes, phase_key);
         int tee_post_grain = tee_y_dst ? filmsim_evf_tee_post_grain_ok(ctx, &cfg, width, height) : 0;
         FsGrainStripeJob job = {
             .y_cpu          = y_cpu,
             .uv_cpu         = uv_cpu,
-            .gtile          = ctx->wy_gtile_buf,
+            .gtile          = gtile,
             .tee_y_dst      = tee_y_dst,
             .tee_uv_dst     = tee_uv_dst,
             .width          = width,
@@ -2670,7 +2743,8 @@ struct z8_native_filmsim_photo *filmsim_runtime_photo(void)
 
 /* --- V71 Non-blocking Native-NV12 Triple-Buffer Live API for CPU0 live_stream.c --- */
 
-static const int8_t *filmsim_try_acquire_gtile_locked(struct filmsim_runtime_context *ctx)
+static const int8_t *filmsim_try_acquire_gtile_locked(struct filmsim_runtime_context *ctx,
+                                                      uint32_t phase_key)
 {
     if (!atomic_load_explicit(&ctx->gtile_ready, memory_order_acquire)) {
         return 0;
@@ -2681,7 +2755,8 @@ static const int8_t *filmsim_try_acquire_gtile_locked(struct filmsim_runtime_con
         return 0;
     }
     atomic_store_explicit(&ctx->lv_cpu0_gtile_held, 1u, memory_order_release);
-    return (const int8_t *)(const void *)(ctx->arena_blk.cpu + FS_ARENA_GTILE_OFF);
+    const int8_t *pool = (const int8_t *)(const void *)(ctx->arena_blk.cpu + FS_ARENA_GTILE_OFF);
+    return filmsim_gtile_pick_slice(pool, FS_ARENA_GTILE_SIZE, phase_key);
 }
 
 int filmsim_runtime_live_mode(void)
@@ -2971,7 +3046,7 @@ int filmsim_runtime_live_acquire_nv12(const uint8_t **y_out, const uint8_t **uv_
         uint32_t active = 0u;
         filmsim_snapshot_cfg(ctx, &cfg, &active, 0);
         if (active && cfg.live_link == Z8_LIVE_LINK_ON && z8_filmsim_cfg_needs_grain(&cfg)) {
-            *grain_tile_out = filmsim_try_acquire_gtile_locked(ctx);
+            *grain_tile_out = filmsim_try_acquire_gtile_locked(ctx, (uint32_t)gen);
         }
     }
     return 1;
@@ -2995,7 +3070,8 @@ const int8_t *filmsim_runtime_live_acquire_grain_tile(void)
         filmsim_reader_leave(ctx);
         return 0;
     }
-    const int8_t *tile = filmsim_try_acquire_gtile_locked(ctx);
+    uint32_t phase_key = atomic_load_explicit(&ctx->live_applied, memory_order_relaxed);
+    const int8_t *tile = filmsim_try_acquire_gtile_locked(ctx, phase_key);
     if (!tile) {
         filmsim_reader_leave(ctx);
         return 0;
@@ -3269,7 +3345,7 @@ int filmsim_runtime_live_begin_layer0_push(uint32_t w, uint32_t h,
     filmsim_resolve_live_cfg(ctx, &cfg, &active, &ver);
     uint8_t want_live_hdf = (active && cfg.live_link == Z8_LIVE_LINK_ON &&
                              z8_filmsim_cfg_needs_hdf(&cfg))
-                                ? cfg.hdf_level
+                                ? Z8_HDF_SPEC_PACK(cfg.hdf_level, cfg.hdf_style)
                                 : 0u;
     if ((!want_live_lut && want_live_hdf == 0u) ||
         lut_gen != (want_live_lut ? want_live_lut_gen : 0u) ||
@@ -3449,6 +3525,18 @@ int filmsim_runtime_xm6_still_in_flight(void)
         return 0;
     }
     return __atomic_load_n(&ctx->xm6.still_in_flight, __ATOMIC_ACQUIRE) != 0u ? 1 : 0;
+}
+
+int filmsim_runtime_photo_active(void)
+{
+    struct filmsim_runtime_context *ctx = filmsim_ctx_get();
+    if (!ctx || atomic_load_explicit(&ctx->stopped, memory_order_acquire)) {
+        return 0;
+    }
+    uint32_t p0 = __atomic_load_n(&ctx->photo.phase, __ATOMIC_ACQUIRE);
+    uint32_t p1 = __atomic_load_n(&ctx->photo_slot1.phase, __ATOMIC_ACQUIRE);
+    return (p0 == Z8_NFSP_PENDING || p0 == Z8_NFSP_COPY || p0 == Z8_NFSP_PROCESS ||
+            p1 == Z8_NFSP_PENDING || p1 == Z8_NFSP_COPY || p1 == Z8_NFSP_PROCESS) ? 1 : 0;
 }
 
 /* Legacy V70 I420 stubs retained for compatibility. */

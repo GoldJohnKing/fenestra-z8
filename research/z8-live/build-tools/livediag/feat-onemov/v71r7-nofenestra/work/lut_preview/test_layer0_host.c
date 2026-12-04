@@ -168,6 +168,7 @@ typedef struct {
     /* V71.7-r8 Demand-driven Layer0->Live push & independent Live pacing mocks */
     int      live_independent_active;
     int      xm6_still_in_flight;
+    int      photo_active;
     int      live_push_enable;
     uint8_t *live_push_dst_y;
     uint8_t *live_push_dst_uv;
@@ -537,6 +538,11 @@ int filmsim_runtime_live_independent_active(void)
 int filmsim_runtime_xm6_still_in_flight(void)
 {
     return g_env.xm6_still_in_flight;
+}
+
+int filmsim_runtime_photo_active(void)
+{
+    return g_env.photo_active;
 }
 
 /* --- PhotoWorkspace Host Mocks --- */
@@ -7145,6 +7151,128 @@ static void test_suite24_r25_evf_halfpress_af_3dlut_overlap_and_60hz_lock(void)
            d_grd, d_ov, d_sub, g_s24_min_if_ms);
 }
 
+/* ============================================================================
+ * Suite 25: V71.7-r28 EVF photo_active 30 fps CPU2 Yield + LUT Non-Dropout
+ *   25a: When filmsim_runtime_photo_active() == 1 on EVF, Layer 0 paces cleanly
+ *        to 30 fps (need_vsync == 2), disables 2-bank async overlap & SMP helper
+ *        stealing, yields SLEEP_MS(1) after each frame so prio-31 photo0 finishes
+ *        at LCD speed, keeps LUT+HDF+Grain visible, and NEVER trips evf_pace_30!
+ *   25b: Across a 400 ms shutter blackout (> 250 ms SOURCE_MAX_AGE_MS) while
+ *        photo_active == 1, display_hook keeps the already-graded previous bank
+ *        with ZERO disp_stock_pass (no ungraded stock LUT flash-off!).
+ * ============================================================================ */
+static void test_suite25_r28_photo_active_evf_yield_and_lut_keep(void)
+{
+    printf("[Suite 25] V71.7-r28 EVF photo_active 30fps yield + LUT non-dropout...\n");
+    env_reset();
+    env_set_route_evf();
+    assert(v71r7_layer0_init() == 0);
+    g_env.lut_active = 1;
+    g_env.lut_gen = 42U;
+    v71r7_layer0_notify_lut_changed(42U, 1);
+
+    MockFilmSim fs;
+    memset(&fs, 0, sizeof(fs));
+    fs.state = (V71r7WysiwygState){
+        .active = 1U, .hdf_level = 2U, .zf_intensity = 3U, .xm6_mode = 0U, .cfg_version = 9U
+    };
+    V71r7WysiwygOps wops = {
+        .ctx = &fs,
+        .query_state = mock_fs_query_state,
+        .is_still_capturing = mock_fs_is_still_capturing,
+        .apply_hdf_nv12 = mock_fs_apply_hdf,
+        .apply_grain_nv12 = mock_fs_apply_grain,
+        .begin_hdf_nv12 = mock_fs_begin_hdf,
+        .poll_hdf_done = mock_fs_poll_hdf,
+        .finish_hdf_nv12 = mock_fs_finish_hdf,
+        .apply_grain_and_tee_nv12 = mock_fs_apply_grain_and_tee,
+    };
+    assert(v71r7_layer0_set_wysiwyg_ops(&wops) == 0);
+    assert(step_bounded(1U) == V71R7_L0_OK);
+
+    uint8_t *src = alloc_aligned_512(0x1C2000U);
+    fill_source_frame(src, 1280U, 852U, 40U, 100U);
+    _Alignas(8) uint8_t evf_desc[0x140];
+    build_display_desc(evf_desc, 1280U, 852U, 1, 0xA05000000ULL, 0xA0512C000ULL);
+    const Layer0Metrics *m = v71r7_layer0_metrics_ptr();
+
+    for (int i = 0; i < 6; ++i) {
+        env_advance_us(16667U);
+        v71r7_layer0_vsync_hook(3U);
+    }
+
+    /* Warmup normal 60 fps EVF frame -> substituted into HW */
+    s10_enqueue_evf_frame(src);
+    s10_enqueue_evf_frame(src);
+    assert(step_bounded(1U) == V71R7_L0_OK);
+    assert(v71r7_layer0_display_hook(2U, evf_desc) == 1U);
+    assert(atomic_load(&m->evf_substituted) == 1U);
+    assert(g_env.lut_last_use_smp == 1);
+
+    /* 25b: Simulate 400 ms shutter blackout (> 250 ms SOURCE_MAX_AGE_MS) while photo_active == 1 */
+    g_env.photo_active = 1;
+    uint32_t sp_before = atomic_load(&m->disp_stock_pass);
+    uint32_t kept_before = atomic_load(&m->disp_kept_current);
+    for (int k = 0; k < 24; ++k) { /* 24 * 16.67 ms = 400 ms > 250 ms! */
+        env_advance_us(16667U);
+        v71r7_layer0_vsync_hook(3U);
+        assert(v71r7_layer0_display_hook(2U, evf_desc) == 1U);
+    }
+    assert(atomic_load(&m->disp_stock_pass) == sp_before); /* ZERO ungraded stock LUT flash-off! */
+    assert(atomic_load(&m->disp_kept_current) == kept_before + 24U);
+
+    /* 25a: During photo_active == 1, EVF paces to 30 fps (need_vsync == 2), single-core LUT,
+     *      synchronous XM6 (no 2-bank async overlap), yields SLEEP_MS(1), evf_pace_30 stays 0! */
+    /* Enqueue 1 prime frame after 400ms blackout so head-lag (source_lag=1) points to a fresh frame! */
+    env_advance_us(16667U);
+    v71r7_layer0_vsync_hook(3U);
+    s10_enqueue_evf_frame(src);
+    uint32_t grd0 = atomic_load(&m->grades);
+    uint32_t slp0 = g_env.sleep_ms1_calls;
+    env_advance_us(16667U);
+    v71r7_layer0_vsync_hook(3U);
+    s10_enqueue_evf_frame(src);
+    assert(step_bounded(1U) == V71R7_L0_OK);
+    assert(atomic_load(&m->grades) == grd0 + 1U);
+    assert(g_env.lut_last_use_smp == 0);      /* Freed CPU1 SMP helper for photo0! */
+    assert(g_env.sleep_ms1_calls > slp0);     /* Yielded CPU2 via preview_delay SLEEP_MS(1)! */
+    assert(fs.async_in_flight == 0);       /* Synchronous drain, zero 2-bank async overlap! */
+    assert(v71r7_layer0_last_stages_applied() ==
+           (V71R7_L0_STAGE_LUT | V71R7_L0_STAGE_HDF | V71R7_L0_STAGE_GRAIN));
+
+    /* +1 VSync only -> paced (need_vsync == 2 -> does NOT grade on odd VSync!) */
+    uint32_t grd1 = atomic_load(&m->grades);
+    env_advance_us(16667U);
+    v71r7_layer0_vsync_hook(3U);
+    s10_enqueue_evf_frame(src);
+    assert(step_bounded(1U) == V71R7_L0_OK);
+    assert(atomic_load(&m->grades) == grd1); /* Skipped odd VSync -> clean 30 fps! */
+
+    /* +2nd VSync -> grades immediately! */
+    env_advance_us(16667U);
+    v71r7_layer0_vsync_hook(3U);
+    s10_enqueue_evf_frame(src);
+    assert(step_bounded(1U) == V71R7_L0_OK);
+    assert(atomic_load(&m->grades) == grd1 + 1U);
+
+    uint8_t p30 = 99U;
+    v71r7_host_test_get_r11_state(&p30, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+    assert(p30 == 0U); /* NEVER falsely tripped evf_pace_30 = 1! */
+
+    /* Photo finishes -> photo_active drops to 0 -> instant return to 60 fps + SMP! */
+    g_env.photo_active = 0;
+    uint32_t grd2 = atomic_load(&m->grades);
+    env_advance_us(16667U);
+    v71r7_layer0_vsync_hook(3U);
+    s10_enqueue_evf_frame(src);
+    assert(step_bounded(1U) == V71R7_L0_OK);
+    assert(atomic_load(&m->grades) == grd2 + 1U);
+    assert(g_env.lut_last_use_smp == 1);
+
+    free(src);
+    printf("  PASS (25a EVF photo_active=1 -> 30fps sync+yield+SMP=0, evf_pace_30=0, instant 60fps recovery; 25b 400ms blackout disp_stock_pass=0)\n");
+}
+
 int main(void)
 {
     test_suite1_dormant_and_early_boot();
@@ -7171,8 +7299,9 @@ int main(void)
     test_suite22_r20_evf_120hz_and_live_indep();
     test_suite23_r24_evf_120hz_isp_on_60hz_vsync();
     test_suite24_r25_evf_halfpress_af_3dlut_overlap_and_60hz_lock();
+    test_suite25_r28_photo_active_evf_yield_and_lut_keep();
 
     env_reset(); /* Final clean teardown for LeakSanitizer */
-    printf("\nALL 24 V71.7-r25 LAYER 0 HOST SUITES PASSED (0 errors, 0 leaks)!\n");
+    printf("\nALL 25 V71.7-r28 LAYER 0 HOST SUITES PASSED (0 errors, 0 leaks)!\n");
     return 0;
 }

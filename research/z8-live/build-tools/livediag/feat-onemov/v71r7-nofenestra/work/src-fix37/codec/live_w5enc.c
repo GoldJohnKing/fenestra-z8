@@ -37,9 +37,10 @@ void la_native_yield(void);
 #endif
 #define W5_CODEC (LIVE_W5_HEVC ? 1u : 0u)
 #define W5_CLIENT 4u                    /* no stock caller uses it */
-/* V71.7-r18: 8 Mbps HEVC 1280x852@30fps (matches LIVE_BITRATE=8000000; halves MOV size &
- * SD write latency and doubles Model 2A continuous video ring burst capacity!). */
-#define W5_KBPS 8000u
+/* V71.7-r26: 12 Mbps HEVC 1280x852@30fps (matches LIVE_BITRATE=12000000; ~0.367 bpp
+ * preserves crisp dynamic Zf film grain without HEVC high-QP smearing while keeping 3.1s
+ * MOV ~4.4 MiB, comfortably inside the 24 MiB continuous video ring). */
+#define W5_KBPS 12000u
 #define W5_ARENA 0x1000000u
 #define W5_SLOTS 4u
 #define W5_AU_CAP (512u * 1024u)

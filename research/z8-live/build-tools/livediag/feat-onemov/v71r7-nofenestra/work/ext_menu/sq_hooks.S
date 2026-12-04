@@ -4,13 +4,26 @@
  * Linked strictly inside .ext_menu (0x401B0000..0x401E2000).
  * ZERO FP/SIMD instructions, ZERO Q-spills, ZERO Split LL/SC, ZERO writable globals.
  *
- * 6 Stock-Exact Hook Sites (disjoint from all 37 Fenestra hooks and all Stage 0/1/2/3 hooks):
- *   1. 0x40D09094 (29bf40b9: ldr w9, [x25, #0xbc])  -> sq_muxer_fps_entry
- *   2. 0x402F6FF8 (6cb200b9: str w12, [x19, #0xb0]) -> sq_vui_fps_entry
- *   3. 0x407269BC (5f050071: cmp w10, #0x1)         -> sq_audio_mute_entry
- *   4. 0x40D08514 (79040034: cbz w25, 0x40d085a0)   -> sq_isp_gate_entry
- *   5. 0x402F66F4 (3d0740f9: ldr x29, [x25, #0x8])  -> sq_w5_tail_pad_entry
- *   6. 0x41020F80 (ab220029: stp w11, w8, [x21])    -> sq_key_hook_entry
+ * 18 Stock-Exact Hook Sites (disjoint from all 37 Fenestra hooks and all Stage 0/1/2/3 hooks;
+ * Hooks 10 & 11 cleanly chain directly to Stage 0 C64 BMP hooks 0x40B69150 / 0x40B691B0):
+ *    1. 0x40D09094 (29bf40b9: ldr w9, [x25, #0xbc])      -> sq_muxer_fps_entry      (Pipeline A H.264/H.265)
+ *    2. 0x402F72F8 (f37b48a9: ldp x19, x30, [sp, #0x80]) -> sq_vui_fps_entry        (Wave5 VPS + SPS VUI)
+ *    3. 0x407269BC (5f050071: cmp w10, #0x1)             -> sq_audio_mute_entry     (Pipeline A audio mute)
+ *    4. 0x40D08514 (79040034: cbz w25, 0x40d085a0)       -> sq_isp_gate_entry       (Pipeline A ISP decimation)
+ *    5. 0x402F66F4 (3d0740f9: ldr x29, [x25, #0x8])      -> sq_w5_tail_pad_entry    (Wave5 4-frame tail-pad)
+ *    6. 0x41020F80 (ab220029: stp w11, w8, [x21])        -> sq_key_hook_entry
+ *    7. 0x404D8CD4 (09250839: strb w9, [x8, #521])       -> sq_imenu_enable_entry
+ *    8. 0x404CC4C8 (55d94029: ldp w21, w22, [x10,#4])    -> sq_imenu_tile0_entry
+ *    9. 0x404D3128 (150940b9: ldr w21, [x8, #8])         -> sq_imenu_banner_entry
+ *   10. 0x4032DC80 (34ed2014: b 0x40b69150)              -> sq_bmp_desc_entry       (0x8100..0x810C)
+ *   11. 0x4032DD60 (14ed2014: b 0x40b691b0)              -> sq_bmp_ptr_entry        (0x8100..0x810C)
+ *   12. 0x4038D510 (f75bbda9: stp x23,x22,[sp,#-0x30]!)  -> sq_rec_orient_lock_entry
+ *   13. 0x40D212A4 (a20640f9: ldr x2, [x21, #0x8])       -> sq_muxer_b_fps_entry    (Pipeline B ProRes/N-RAW)
+ *   14. 0x40727C0C (083140b9: ldr w8, [x8, #0x30])       -> sq_audio_mute_b_entry   (Pipeline B audio mute)
+ *   15. 0x40D201DC (bd080034: cbz w29, 0x40d202f0)       -> sq_isp_gate_b_entry     (Pipeline B ISP decimation)
+ *   16. 0x406D2900 (28a41029: stp w8, w9, [x1, #0x84])   -> sq_nctg_fps_entry       (NCTG Tag 0x0016 FPS)
+ *   17. 0x4053C728 (e103162a: mov w1, w22)               -> sq_g2_focus_text_entry  (g2 Page 0x1F6 focus label)
+ *   18. 0x40523ED8 (61620091: add x1, x19, #24)          -> sq_g1_banner_text_entry (g1 Page 0x1F4 focus banner)
  */
     .section .text.sq_hooks, "ax", %progbits
     .align 2
@@ -47,9 +60,6 @@
 
 /* ============================================================================
  * Hook 1: 0x40D09094 (ldr w9, [x25, #0xbc]) — Muxer Open FPS & Session Init
- *   x21 = muxer open params ([+0x28]=fps_den, [+0x2C]=fps_num)
- *   x20 = encoder table row ([+0x00]=codec, [+0x06]=w, [+0x08]=h, [+0x0C]=num, [+0x10]=den)
- *   x25 = movie config ([+0xB4]=rate_mode)
  * ============================================================================ */
     .global sq_muxer_fps_entry
     .type sq_muxer_fps_entry, %function
@@ -64,28 +74,23 @@ sq_muxer_fps_entry:
     b   sq_muxer_fps_resume
 
 /* ============================================================================
- * Hook 2: 0x402F6FF8 (str w12, [x19, #0xb0]) — Wave5 SPS VUI Timing Override
- *   x19 = Wave5 open params ([+0xB0]=vui_num_units_in_tick, [+0xB4]=vui_time_scale)
- *   x20 = encoder table row ([+0x0C]=fps_num, [+0x10]=fps_den)
- *   w8, w9, w10, w11, w12, x2 are LIVE across 0x402F6FF8 -> preserved via SQ_SAVE_CALLER.
+ * Hook 2: 0x402F72F8 (ldp x19, x30, [sp, #0x80]) — Wave5 VPS + SPS VUI Override
+ *   Runs at epilogue of 0x402f6c10 after BOTH VPS (+0xB0/+0xB4) and SPS VUI
+ *   (+0x1F0/+0x1F4) have been written; x19 (w5_param) & x20 (enc_row) are live.
  * ============================================================================ */
     .global sq_vui_fps_entry
     .type sq_vui_fps_entry, %function
 sq_vui_fps_entry:
-    str w12, [x19, #0xb0]
     SQ_SAVE_CALLER
     mov x0, x19
     mov x1, x20
     bl  sq_on_vui_setup
     SQ_RESTORE_CALLER
+    ldp x19, x30, [sp, #0x80]
     b   sq_vui_fps_resume
 
 /* ============================================================================
  * Hook 3: 0x407269BC (cmp w10, #0x1) — Master Audio Format Auto-Mute
- *   w9 = validated audio format (0=OFF, 1=LPCM16, 2=LPCM24, 3/4=AAC) written
- *        at 0x407269D8 to [sp+0xc8] (-> mov_cfg[+0xc0]).
- *   Zeroing w9 disables LPCM/AAC capture, mux_open audio track, AND writer
- *   [0xa031b9328+0x8b] audio-queue gate cleanly. NZCV is dead on entry.
  * ============================================================================ */
     .global sq_audio_mute_entry
     .type sq_audio_mute_entry, %function
@@ -93,15 +98,13 @@ sq_audio_mute_entry:
     SQ_SAVE_CALLER
     mov w0, w9
     bl  sq_on_audio_mute
-    str x0, [sp, #72]        /* replace saved x9 (zero-extended w0) leaving x8 intact */
+    str x0, [sp, #72]        /* replace saved x9 leaving x8 intact */
     SQ_RESTORE_CALLER
     cmp w10, #0x1
     b   sq_audio_mute_resume
 
 /* ============================================================================
  * Hook 4: 0x40D08514 (cbz w25, 0x40d085a0) — ISP->Wave5 Frame Decimation Gate
- *   Runs BEFORE queue-0 enqueue (0x40ca1ab4) AND BEFORE [x27+0x8]++ pushed counter!
- *   Keep -> resume 0x40D08518; Drop -> branch 0x40D085A0.
  * ============================================================================ */
     .global sq_isp_gate_entry
     .type sq_isp_gate_entry, %function
@@ -110,7 +113,7 @@ sq_isp_gate_entry:
     SQ_SAVE_CALLER
     bl  sq_on_isp_frame
     cmp w0, #0
-    SQ_RESTORE_CALLER        /* ldp/ldr/add do NOT modify NZCV flags */
+    SQ_RESTORE_CALLER
     b.eq .Lsq_isp_drop
     b   sq_isp_keep_resume
 .Lsq_isp_drop:
@@ -118,8 +121,6 @@ sq_isp_gate_entry:
 
 /* ============================================================================
  * Hook 5: 0x402F66F4 (ldr x29, [x25, #0x8]) — Wave5 4-Frame Batch Flush Tail-Pad
- *   In active undercrank (stride >= 2), repeat last valid frame pointers cleanly
- *   and jump straight to 0x402F675C, bypassing error log & 0x400 error flag.
  * ============================================================================ */
     .global sq_w5_tail_pad_entry
     .type sq_w5_tail_pad_entry, %function
@@ -127,7 +128,7 @@ sq_w5_tail_pad_entry:
     SQ_SAVE_CALLER
     bl  sq_on_w5_tail_pad
     cmp w0, #0
-    SQ_RESTORE_CALLER        /* restores original x29 & all caller regs; NZCV intact */
+    SQ_RESTORE_CALLER
     b.ne .Lsq_w5_clean_pad
     ldr x29, [x25, #8]
     b   sq_w5_err_resume
@@ -137,10 +138,7 @@ sq_w5_tail_pad_entry:
     b   sq_w5_pad_resume
 
 /* ============================================================================
- * Hook 6: 0x41020F80 (stp w11, w8, [x21]) — Video-Mode Physical Hotkey Intercept
- *   x20 = raw 124-byte MCU key body (Fn1=+0x3b, Fn2=+0x1c, DISP=+0x53)
- *   x21 = decoded key words ([+0x00]=w11, [+0x04]=w8, [+0x08]=word2)
- *   x9, w10 are LIVE across 0x41020F80 -> preserved via SQ_SAVE_CALLER.
+ * Hook 6: 0x41020F80 (stp w11, w8, [x21]) — Hotkey + Fn+Dial + Video i-Menu Input
  * ============================================================================ */
     .global sq_key_hook_entry
     .type sq_key_hook_entry, %function
@@ -152,3 +150,228 @@ sq_key_hook_entry:
     bl  sq_on_key_decode
     SQ_RESTORE_CALLER
     b   sq_key_hook_resume
+
+/* ============================================================================
+ * Hook 7: 0x404D8CD4 (strb w9, [x8, #521]) — Video i-Menu Slot 10 Enable
+ *   x22 = 0xA032F82A4 ([x22] = mode_id: 165 / 0xA5 = Video i-menu)
+ *   w21 = slot_idx (0..11)
+ *   w9  = disabled flag (0 = enabled, 1 = greyed out)
+ * ============================================================================ */
+    .global sq_imenu_enable_entry
+    .type sq_imenu_enable_entry, %function
+sq_imenu_enable_entry:
+    SQ_SAVE_CALLER
+    mov w0, w9
+    ldr w1, [x22]
+    mov w2, w21
+    bl  sq_imenu_override_disable
+    str x0, [sp, #72]        /* replace saved x9 */
+    SQ_RESTORE_CALLER
+    strb w9, [x8, #521]
+    b   sq_imenu_enable_resume
+
+/* ============================================================================
+ * Hook 8: 0x404CC4C8 (ldp w21, w22, [x10, #4]) — Video i-Menu Slot 10 Icon
+ *   On entry: w21 = slot_idx (0..11), x10 = matched 24B descriptor entry.
+ *   If Video i-menu Slot 10 is active: w21 = 1 (PNG kind), w22 = 0x8100 + mode.
+ * ============================================================================ */
+    .global sq_imenu_tile0_entry
+    .type sq_imenu_tile0_entry, %function
+sq_imenu_tile0_entry:
+    SQ_SAVE_CALLER
+    mov w0, w21
+    bl  sq_imenu_override_tile_bmp
+    cbz w0, .Lsq_tile0_stock
+    mov w22, w0
+    mov w21, #1
+    SQ_RESTORE_CALLER
+    b   sq_imenu_tile0_resume
+.Lsq_tile0_stock:
+    SQ_RESTORE_CALLER
+    ldp w21, w22, [x10, #4]
+    b   sq_imenu_tile0_resume
+
+/* ============================================================================
+ * Hook 9: 0x404D3128 (ldr w21, [x8, #8]) — Video i-Menu Slot 10 Banner Title
+ *   On entry: x8 = matched 24B entry, x19 = banner text widget.
+ *   Replaces w21 with 0x1F60 + mode when Video i-menu Slot 10 is focused.
+ * ============================================================================ */
+    .global sq_imenu_banner_entry
+    .type sq_imenu_banner_entry, %function
+sq_imenu_banner_entry:
+    ldr w21, [x8, #8]
+    SQ_SAVE_CALLER
+    mov w0, w21
+    mov x1, x19
+    bl  sq_imenu_override_banner_text
+    mov w21, w0
+    SQ_RESTORE_CALLER
+    b   sq_imenu_banner_resume
+
+/* ============================================================================
+ * Hook 10: 0x4032DC80 (b 0x40B69150) — BMP Descriptor Provider Chain (0x8100..0x810B)
+ *   Matches C64 hook_c64_bmp_desc (0x40B69150) ABI verbatim:
+ *     w8 = bmp_id, x1 = output struct ([+0]=u16 type 0x0100, [+4]=u32 size, [+16]=u64 ptr)
+ *     Non-matching IDs tail-branch directly into C64 (0x40B69150)!
+ * ============================================================================ */
+    .global sq_bmp_desc_entry
+    .type sq_bmp_desc_entry, %function
+sq_bmp_desc_entry:
+    mov w10, #0x8100
+    sub w11, w8, w10
+    cmp w11, #13
+    b.hs .Lsq_bmp_desc_chain
+    stp x19, x30, [sp, #-32]!
+    mov x19, x1
+    mov w0, w8
+    add x1, sp, #16
+    bl  sq_bmp_lookup
+    mov w8, #0x0100
+    ldr w9, [sp, #16]
+    strh w8, [x19]
+    str  w9, [x19, #4]
+    str  x0, [x19, #16]
+    ldp x19, x30, [sp], #32
+    ret
+.Lsq_bmp_desc_chain:
+    b   sq_c64_bmp_desc_chain
+
+/* ============================================================================
+ * Hook 11: 0x4032DD60 (b 0x40B691B0) — BMP Pointer Provider Chain (0x8100..0x810B)
+ *   Matches C64 hook_c64_bmp_ptr (0x40B691B0) ABI verbatim:
+ *     w0 = bmp_id, x1 = uint32_t *size_out, x2 = const uint8_t **ptr_out
+ *     Non-matching IDs tail-branch directly into C64 (0x40B691B0)!
+ * ============================================================================ */
+    .global sq_bmp_ptr_entry
+    .type sq_bmp_ptr_entry, %function
+sq_bmp_ptr_entry:
+    mov w11, #0x8100
+    sub w12, w0, w11
+    cmp w12, #13
+    b.hs .Lsq_bmp_ptr_chain
+    stp x19, x20, [sp, #-32]!
+    str x30, [sp, #16]
+    mov x19, x1
+    mov x20, x2
+    bl  sq_bmp_lookup
+    str x0, [x20]
+    ldr x30, [sp, #16]
+    ldp x19, x20, [sp], #32
+    ret
+.Lsq_bmp_ptr_chain:
+    b   sq_c64_bmp_ptr_chain
+
+/* ============================================================================
+ * Hook 12: 0x4038D510 (stp x23, x22, [sp, #-0x30]!) — ● REC Screen UI Orientation Lock
+ *   When [0xA031B6038] != 0 in Movie Mode, freezes [0xA03228244] and returns w0 = 0
+ *   ("UI orientation unchanged") so viewfinder HUD never flips mid-recording!
+ * ============================================================================ */
+    .global sq_rec_orient_lock_entry
+    .type sq_rec_orient_lock_entry, %function
+sq_rec_orient_lock_entry:
+    SQ_SAVE_CALLER
+    bl  sq_on_ui_pose_update_block
+    cmp w0, #0
+    SQ_RESTORE_CALLER
+    b.ne .Lsq_rec_orient_blocked
+    stp x23, x22, [sp, #-0x30]!
+    b   sq_rec_orient_lock_resume
+.Lsq_rec_orient_blocked:
+    mov w0, #0
+    ret
+
+/* ============================================================================
+ * Hook 13: 0x40D212A4 (ldr x2, [x21, #0x8]) — Pipeline B (ProRes / N-RAW) Muxer Open
+ *   x21 = mux_param_b (0xA031C3D40: [+0x10]=W, [+0x14]=H, [+0x18]=den, [+0x1C]=num)
+ *   x20 = mov_cfg_b   (0xA031C13C8: [+0x6C]=codec_b: 0=ProRes422HQ, 1=ProResRAW, 2=N-RAW)
+ * ============================================================================ */
+    .global sq_muxer_b_fps_entry
+    .type sq_muxer_b_fps_entry, %function
+sq_muxer_b_fps_entry:
+    SQ_SAVE_CALLER
+    mov x0, x21
+    mov x1, x20
+    bl  sq_on_muxer_open_b
+    SQ_RESTORE_CALLER
+    ldr x2, [x21, #0x8]
+    b   sq_muxer_b_fps_resume
+
+/* ============================================================================
+ * Hook 14: 0x40727C0C (ldr w8, [x8, #0x30]) — Pipeline B (ProRes / N-RAW) Audio Auto-Mute
+ *   Caller sp+0x78 holds clamped audio_fmt (0=OFF, 1=AAC, 2=LPCM) just stored by 0x40727C08.
+ *   After SQ_SAVE_CALLER (sp -= 176), caller sp+0x78 is at [sp + 176 + 0x78] = [sp + 0x128].
+ * ============================================================================ */
+    .global sq_audio_mute_b_entry
+    .type sq_audio_mute_b_entry, %function
+sq_audio_mute_b_entry:
+    SQ_SAVE_CALLER
+    add x0, sp, #0x128
+    bl  sq_on_audio_mute_ptr
+    SQ_RESTORE_CALLER
+    ldr w8, [x8, #0x30]
+    b   sq_audio_mute_b_resume
+
+/* ============================================================================
+ * Hook 15: 0x40D201DC (cbz w29, 0x40d202f0) — Pipeline B (ProRes / N-RAW) ISP Frame Gate
+ *   Exact All-I mirror of Hook 4 (0x40D08514); uses independent st->isp_seen_b counter.
+ * ============================================================================ */
+    .global sq_isp_gate_b_entry
+    .type sq_isp_gate_b_entry, %function
+sq_isp_gate_b_entry:
+    cbz w29, .Lsq_isp_b_drop
+    SQ_SAVE_CALLER
+    bl  sq_on_isp_frame_b
+    cmp w0, #0
+    SQ_RESTORE_CALLER
+    b.eq .Lsq_isp_b_drop
+    b   sq_isp_b_keep_resume
+.Lsq_isp_b_drop:
+    b   sq_isp_b_drop_resume
+
+/* ============================================================================
+ * Hook 16: 0x406D2900 (stp w8, w9, [x1, #0x84]) — Nikon NCTG Tag 0x0016 Playback FPS
+ *   Writes stock (w8=num, w9=den) to [x1+0x84], then overrides with (out_num, out_den)
+ *   when S&Q SLOW mode is active (matching Nikon factory slow-motion Tag 0x0016).
+ * ============================================================================ */
+    .global sq_nctg_fps_entry
+    .type sq_nctg_fps_entry, %function
+sq_nctg_fps_entry:
+    stp w8, w9, [x1, #0x84]
+    SQ_SAVE_CALLER
+    add x0, x1, #0x84
+    bl  sq_on_nctg_fps
+    SQ_RESTORE_CALLER
+    b   sq_nctg_fps_resume
+
+/* ============================================================================
+ * Hook 17: 0x4053C728 (mov w1, w22) — g2 Custom Controls (Page 0x1F6) Focus Label
+ *   On entry: x0 = x25 (text widget), w20 = focused btn_row_idx (0..25), w22 = orig text_id.
+ *   Replaces saved x1 with sq_g2_override_focus_text(w22, w20) before bl 0x403f645c.
+ * ============================================================================ */
+    .global sq_g2_focus_text_entry
+    .type sq_g2_focus_text_entry, %function
+sq_g2_focus_text_entry:
+    SQ_SAVE_CALLER
+    mov w0, w22
+    mov w1, w20
+    bl  sq_g2_override_focus_text
+    str x0, [sp, #8]         /* replace saved x1 (leaving x0=x25 & w22 intact) */
+    SQ_RESTORE_CALLER
+    b   sq_g2_focus_text_resume
+
+/* ============================================================================
+ * Hook 18: 0x40523ED8 (add x1, x19, #24) — g1 Custom i-Menu (Page 0x1F4) Focus Banner
+ *   On entry: x19 = page ptr ([x19+2]==0x1F4 for Video g1, 0x1CF for Photo f1), w20 = text_id.
+ *   Replaces w20 with sq_g1_override_banner_text(w20, x19), then executes add x1, x19, #24.
+ * ============================================================================ */
+    .global sq_g1_banner_text_entry
+    .type sq_g1_banner_text_entry, %function
+sq_g1_banner_text_entry:
+    SQ_SAVE_CALLER
+    mov w0, w20
+    mov x1, x19
+    bl  sq_g1_override_banner_text
+    mov w20, w0
+    SQ_RESTORE_CALLER
+    add x1, x19, #24
+    b   sq_g1_banner_text_resume

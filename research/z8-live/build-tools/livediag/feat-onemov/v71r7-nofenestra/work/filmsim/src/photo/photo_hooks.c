@@ -15,9 +15,11 @@
 extern uint64_t z8_np_original_resize(uint64_t);
 extern uint64_t z8_np_original_thumbnail(uint64_t);
 extern uint64_t z8_np_original_cleanup(uint64_t);
+extern void live_exposure_confirm_notify(void);
 
 uint64_t z8_np_hook_resize(uint64_t ctx)
 {
+    live_exposure_confirm_notify();
     struct z8_native_filmsim_photo *s0 = filmsim_runtime_photo_slot(0u);
     struct z8_native_filmsim_photo *s1 = filmsim_runtime_photo_slot(1u);
     Z8FilmSimConfig cfg;

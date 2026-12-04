@@ -58,6 +58,7 @@ PILL_LABELS = [
 
 GOLD_RGB = (255, 210, 46)   # Nikon Z8 warm yellow-gold
 CYAN_RGB = (96, 232, 255)   # Crisp cinema cyan
+OFF_RGB  = (220, 224, 230)  # Clean Nikon silver-white for OFF dial-hold header
 
 
 def make_outlined_layer(fg_mask: Image.Image, outline_px: int = 2) -> tuple[Image.Image, Image.Image]:
@@ -160,31 +161,24 @@ def render_left_sq() -> Image.Image:
 
 
 def render_header(kind: str) -> Image.Image:
-    """Render 52x16 header strip: 'slow' (<< SLOW in gold) or 'fast' (FAST >> in cyan)."""
+    """Render 52x16 header strip: 'slow' (<< SLOW in gold), 'fast' (FAST >> in cyan), or 'off' (< DIAL >)."""
     W, H = W_RIGHT * SS, H_HDR * SS
     fg = Image.new("L", (W, H), 0)
     d = ImageDraw.Draw(fg)
 
     f_txt = ImageFont.truetype(FONT_COND, 13 * SS)
-    txt = "SLOW" if kind == "slow" else "FAST"
+    txt = "SLOW" if kind == "slow" else ("FAST" if kind == "fast" else "DIAL")
 
     tmp = Image.new("L", (W, H * 2), 0)
     ImageDraw.Draw(tmp).text((2 * SS, 2 * SS), txt, font=f_txt, fill=255)
     gt = tmp.crop(tmp.getbbox())
 
-    # Draw crisp geometric twin chevrons (Sony/cinema style)
-    ch_w = 10 * SS
-    ch_h = 8 * SS
-    gap = 3 * SS
-    total_w = ch_w + gap + gt.width
-    x0 = (W - total_w) // 2
     cy = H // 2 + SS // 2
 
-    def draw_chevrons(cx0: int, direction: int):
-        # 2 crisp filled triangles pointing left (-1) or right (+1)
+    def draw_chevrons(cx0: int, direction: int, count: int = 2):
         tw = 5 * SS
         hh = 4 * SS
-        for k in range(2):
+        for k in range(count):
             bx = cx0 + k * (5 * SS)
             if direction < 0:
                 pts = [(bx, cy), (bx + tw, cy - hh), (bx + tw, cy + hh)]
@@ -192,15 +186,31 @@ def render_header(kind: str) -> Image.Image:
                 pts = [(bx + tw, cy), (bx, cy - hh), (bx, cy + hh)]
             d.polygon(pts, fill=255)
 
-    if kind == "slow":
-        draw_chevrons(x0, -1)
+    if kind == "off":
+        aw = 5 * SS
+        gap = 3 * SS
+        total_w = aw + gap + gt.width + gap + aw
+        x0 = (W - total_w) // 2
+        draw_chevrons(x0, -1, count=1)
+        fg.paste(gt, (x0 + aw + gap, cy - gt.height // 2), gt)
+        draw_chevrons(x0 + aw + gap + gt.width + gap, +1, count=1)
+    elif kind == "slow":
+        ch_w = 10 * SS
+        gap = 3 * SS
+        total_w = ch_w + gap + gt.width
+        x0 = (W - total_w) // 2
+        draw_chevrons(x0, -1, count=2)
         fg.paste(gt, (x0 + ch_w + gap, cy - gt.height // 2), gt)
     else:
+        ch_w = 10 * SS
+        gap = 3 * SS
+        total_w = ch_w + gap + gt.width
+        x0 = (W - total_w) // 2
         fg.paste(gt, (x0, cy - gt.height // 2), gt)
-        draw_chevrons(x0 + gt.width + gap, +1)
+        draw_chevrons(x0 + gt.width + gap, +1, count=2)
 
     fg_m, tot_a = make_outlined_layer(fg, outline_px=2)
-    rgb = GOLD_RGB if kind == "slow" else CYAN_RGB
+    rgb = GOLD_RGB if kind == "slow" else (CYAN_RGB if kind == "fast" else OFF_RGB)
     out_ss = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     px_fg, px_ta, px_o = fg_m.load(), tot_a.load(), out_ss.load()
     for y in range(H):
@@ -350,11 +360,61 @@ def fmt_c_array(name: str, data: list[int]) -> str:
     return "\n".join(lines)
 
 
+def render_menu_icon_72x36() -> Image.Image:
+    """Render 72x36 8-bit grayscale Nikon native menu icon (matching 0x1159 / 0x1204 / 0x0fde):
+    pure black (0) background, white (255) 35mm filmstrip sprocket rails framing bold 'S&Q'."""
+    mw, mh = 72, 36
+    W, H = mw * SS, mh * SS
+    fg = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(fg)
+
+    # Top and bottom 35mm filmstrip bars matching Nikon's 72x36 menu icon proportions (x=4..68, y=2..34)
+    bx0, bx1 = 5 * SS, (mw - 5) * SS
+    ty0, ty1 = 2 * SS, 6 * SS
+    by0, by1 = (mh - 6) * SS, (mh - 2) * SS
+    d.rectangle([bx0, ty0, bx1, ty1], fill=255)
+    d.rectangle([bx0, by0, bx1, by1], fill=255)
+
+    # Punch 6 crisp sprocket holes in each rail
+    hw, hh, step = 4 * SS, 2 * SS, 9 * SS
+    sx0 = 9 * SS
+    for i in range(6):
+        hx0 = sx0 + i * step
+        if hx0 + hw <= bx1 - 2 * SS:
+            d.rectangle([hx0, ty0 + SS, hx0 + hw, ty0 + SS + hh], fill=0)
+            d.rectangle([hx0, by0 + SS, hx0 + hw, by0 + SS + hh], fill=0)
+
+    # Bold condensed S&Q centered cleanly between rails
+    f_sq = ImageFont.truetype(FONT_COND, 22 * SS)
+    f_amp = ImageFont.truetype(FONT_ALT, 16 * SS)
+
+    def gcrop(ch: str, font: ImageFont.FreeTypeFont) -> Image.Image:
+        tmp = Image.new("L", (40 * SS, 40 * SS), 0)
+        ImageDraw.Draw(tmp).text((4 * SS, 2 * SS), ch, font=font, fill=255)
+        return tmp.crop(tmp.getbbox())
+
+    gs = gcrop("S", f_sq)
+    ga = gcrop("&", f_amp)
+    gq = gcrop("Q", f_sq)
+    g1, g2 = int(2.2 * SS), int(2.0 * SS)
+    tw = gs.width + g1 + ga.width + g2 + gq.width
+    cx = (W - tw) // 2
+    mid_y = (ty1 + by0) // 2
+    fg.paste(gs, (cx, mid_y - gs.height // 2), gs)
+    ax = cx + gs.width + g1
+    fg.paste(ga, (ax, mid_y - ga.height // 2 + int(0.6 * SS)), ga)
+    qx = ax + ga.width + g2
+    fg.paste(gq, (qx, mid_y - gq.height // 2 + int(0.4 * SS)), gq)
+
+    return fg.resize((mw, mh), Image.Resampling.LANCZOS)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out-header", type=Path, required=True)
     ap.add_argument("--preview-dir", type=Path, required=True)
     ap.add_argument("--bg-png", type=Path, default=None)
+    ap.add_argument("--out-menu-png", type=Path, default=None)
     args = ap.parse_args()
 
     args.preview_dir.mkdir(parents=True, exist_ok=True)
@@ -362,12 +422,20 @@ def main() -> None:
     im_left = render_left_sq()
     im_slow = render_header("slow")
     im_fast = render_header("fast")
+    im_off_hdr = render_header("off")
     left_b = pack_gray_alpha(im_left)
     slow_b = pack_tint_alpha(im_slow, GOLD_RGB)
     fast_b = pack_tint_alpha(im_fast, CYAN_RGB)
+    off_hdr_b = pack_tint_alpha(im_off_hdr, OFF_RGB)
+    off_pill_b = pack_gray_alpha(render_pill("OFF"))
+
+    if args.out_menu_png:
+        im_menu = render_menu_icon_72x36()
+        im_menu.save(args.out_menu_png, format="PNG", optimize=True)
+        print(f"Saved 72x36 native menu icon PNG: {args.out_menu_png} ({args.out_menu_png.stat().st_size} B)")
 
     pill_bytes: list[list[int]] = []
-    previews: list[tuple[str, Image.Image]] = []
+    previews: list[tuple[str, Image.Image]] = [("OFF", decode_preview(left_b, off_hdr_b, OFF_RGB, off_pill_b))]
     for idx, (lbl, sym) in enumerate(PILL_LABELS):
         im_p = render_pill(lbl)
         pb = pack_gray_alpha(im_p)
@@ -410,7 +478,7 @@ def main() -> None:
         bg_fast.save(args.preview_dir / "sq_on_z8_video_fast4x.png")
 
     # Emit pure-const C header
-    total_bytes = len(left_b) + len(slow_b) + len(fast_b) + sum(len(p) for p in pill_bytes)
+    total_bytes = len(left_b) + len(slow_b) + len(fast_b) + len(off_hdr_b) + len(off_pill_b) + sum(len(p) for p in pill_bytes)
     hdr = [
         "/* Auto-generated by gen_sq_icons.py — Sony S&Q x Nikon Z8 110x44 RGBA8 OSD assets.",
         " * Pure const .rodata, zero writable statics, strict scalar decode.",
@@ -433,12 +501,19 @@ def main() -> None:
         f"#define SQ_ICON_CYAN_R  {CYAN_RGB[0]}u",
         f"#define SQ_ICON_CYAN_G  {CYAN_RGB[1]}u",
         f"#define SQ_ICON_CYAN_B  {CYAN_RGB[2]}u",
+        f"#define SQ_ICON_OFF_R   {OFF_RGB[0]}u",
+        f"#define SQ_ICON_OFF_G   {OFF_RGB[1]}u",
+        f"#define SQ_ICON_OFF_B   {OFF_RGB[2]}u",
         "",
         fmt_c_array("k_sq_icon_left", left_b),
         "",
         fmt_c_array("k_sq_icon_hdr_slow", slow_b),
         "",
         fmt_c_array("k_sq_icon_hdr_fast", fast_b),
+        "",
+        fmt_c_array("k_sq_icon_hdr_off", off_hdr_b),
+        "",
+        fmt_c_array("k_sq_icon_pill_off", off_pill_b),
         "",
         f"static const uint8_t k_sq_icon_pills[{len(pill_bytes)}][{W_RIGHT * H_PILL}] = {{",
     ]

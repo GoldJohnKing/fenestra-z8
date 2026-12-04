@@ -46,12 +46,24 @@ extern int z8_hdf_live_nv12_1024(uint8_t *y, uint32_t y_stride,
                                  uint32_t monochrome,
                                  int (*cancelled)(void *), void *cancel_ctx,
                                  void *workspace, size_t workspace_bytes);
+extern int z8_hdf_live_nv12_1024_ex(uint8_t *y, uint32_t y_stride,
+                                    uint8_t *c, uint32_t c_stride,
+                                    uint32_t height, uint32_t level,
+                                    uint32_t style, uint32_t monochrome,
+                                    int (*cancelled)(void *), void *cancel_ctx,
+                                    void *workspace, size_t workspace_bytes);
 extern int z8_hdf_live_nv12_1280(uint8_t *y, uint32_t y_stride,
                                  uint8_t *c, uint32_t c_stride,
                                  uint32_t height, uint32_t level,
                                  uint32_t monochrome,
                                  int (*cancelled)(void *), void *cancel_ctx,
                                  void *workspace, size_t workspace_bytes);
+extern int z8_hdf_live_nv12_1280_ex(uint8_t *y, uint32_t y_stride,
+                                    uint8_t *c, uint32_t c_stride,
+                                    uint32_t height, uint32_t level,
+                                    uint32_t style, uint32_t monochrome,
+                                    int (*cancelled)(void *), void *cancel_ctx,
+                                    void *workspace, size_t workspace_bytes);
 #include "../src/photo/z8_native_photo_platform.h"
 
 /* Strong host mocks overriding weak live_ipc_service_call / v71r7_lut_ipc_service_call
@@ -3254,7 +3266,15 @@ static void test_group_i_v71r7_r7_fluency_fixes(const uint8_t *zf_raw,
         g_plat_clock_us = st_us + 45000ULL;
         assert(filmsim_photo_should_defer(rt, st_us) == 0);
         atomic_store_explicit(&rt->lv_tb_state, old_tb, memory_order_release);
+        /* V71.7-r28: filmsim_runtime_photo_active() covers PENDING/COPY/PROCESS on both slots */
+        __atomic_store_n(&rt->photo.phase, Z8_NFSP_COPY, __ATOMIC_RELEASE);
+        __atomic_store_n(&rt->photo_slot1.phase, Z8_NFSP_PENDING, __ATOMIC_RELEASE);
+        assert(filmsim_runtime_photo_active() == 1);
         __atomic_store_n(&rt->photo.phase, Z8_NFSP_IDLE, __ATOMIC_RELEASE);
+        assert(filmsim_runtime_photo_active() == 1);
+        __atomic_store_n(&rt->photo_slot1.phase, Z8_NFSP_READY, __ATOMIC_RELEASE);
+        assert(filmsim_runtime_photo_active() == 0);
+        __atomic_store_n(&rt->photo_slot1.phase, Z8_NFSP_IDLE, __ATOMIC_RELEASE);
     }
 
     /* (i4) Fused grain clean kernel 0-diff parity */
@@ -4562,7 +4582,10 @@ static void test_group_m_v71r12_fused_grain_tee_and_30fps_throttle(const uint8_t
         assert(env.last_hdf_in.fused_flags == (Z8_XM6_HDF_FLAG_FUSED_GTILE |
                                                Z8_XM6_HDF_FLAG_TEE_LBUF |
                                                Z8_XM6_HDF_FLAG_TEE_POST_GRAIN));
-        assert(env.last_hdf_in.gtile_addr_lo == 0x42000000U);
+        assert(env.last_hdf_in.gtile_addr_lo >= 0x42000000U &&
+               env.last_hdf_in.gtile_addr_lo <= 0x42000000U + FS_ARENA_GTILE_SIZE - FS_ARENA_GTILE_VIEW_BYTES &&
+               ((env.last_hdf_in.gtile_addr_lo - 0x42000000U) & 511U) == 0U);
+        uint32_t first_gtile_dsp = env.last_hdf_in.gtile_addr_lo;
         assert(env.last_hdf_in.src.plane_addr[2] ==
                (uint64_t)(HOST_DRAM_DSP_BASE + (uint32_t)(rt->arena_blk.dma - HOST_DRAM_DMA_BASE) +
                           fs_arena_lbuf_off((unsigned)pslot)));
@@ -4602,6 +4625,10 @@ static void test_group_m_v71r12_fused_grain_tee_and_30fps_throttle(const uint8_t
                                               w, h, w, w, Z8_HDF_STRONG, Z8_XM6_MODE_AUTO,
                                               &tok, (uint32_t)sizeof(tok)) == 0);
         assert(sum_dcache_range(&env, 0U, rt->wy_gtile_buf, FS_ARENA_GTILE_SIZE) == 0U);
+        /* Dynamic 30 Hz grain shifts gtile_addr_lo on the next 30 Hz frame with 0 B civac! */
+        assert(env.last_hdf_in.gtile_addr_lo != first_gtile_dsp);
+        assert(env.last_hdf_in.gtile_addr_lo >= 0x42000000U &&
+               env.last_hdf_in.gtile_addr_lo <= 0x42000000U + FS_ARENA_GTILE_SIZE - FS_ARENA_GTILE_VIEW_BYTES);
         assert(filmsim_wysiwyg_finish_hdf_nv12(rt, &tok, (uint32_t)sizeof(tok)) == 0);
         filmsim_runtime_live_commit_layer0_push(&push, w, h, g_plat_clock_us, 0U, Z8_HDF_STRONG, 1);
 
@@ -6000,6 +6027,445 @@ static void test_group_p_v71r19_interleave_fused_mirror(const uint8_t *zf_raw,
     printf("  PASS (p)\n");
 }
 
+/* ============================================================================
+ * Test Group (q): V71.7-r26 Dynamic Seamless Twisted-Torus Grain (Preview + Live)
+ *                 & Unlocked Live Medium (K5) / Large (K9) Grain Sizes
+ * ============================================================================ */
+static void test_group_q_v71r26_dynamic_grain_and_live_sizes(const z8_zf_grain_maps *zf_maps)
+{
+    printf("[Test (q)] V71.7-r26: Dynamic 2-bank twisted-torus grain (Preview+Live, 0-seam XM6+NEON) & Live Small/Med/Large sizes...\n");
+
+    /* (q1) 512 consecutive phases visit 512 strictly distinct 512B-aligned slices & alternate banks */
+    {
+        uint8_t seen[512];
+        memset(seen, 0, sizeof(seen));
+        uint32_t prev_bank = 99U;
+        for (uint32_t k = 0U; k < 512U; ++k) {
+            uint32_t off = filmsim_gtile_phase_offset(FS_ARENA_GTILE_SIZE, k);
+            assert((off & 511U) == 0U);
+            assert(off + FS_ARENA_GTILE_VIEW_BYTES <= FS_ARENA_GTILE_SIZE);
+            uint32_t bank = off / FS_ARENA_GTILE_BANK_BYTES;
+            uint32_t oy   = (off % FS_ARENA_GTILE_BANK_BYTES) / 512U;
+            assert(bank < 2U && oy < 256U);
+            if (k > 0U) {
+                assert(bank != prev_bank); /* Adjacent frames strictly alternate independent banks */
+            }
+            prev_bank = bank;
+            uint32_t id = bank * 256U + oy;
+            assert(seen[id] == 0U);
+            seen[id] = 1U;
+        }
+        /* 1-bank (256 KiB) fallback visits 256 unique slices cleanly inside 256 KiB */
+        memset(seen, 0, sizeof(seen));
+        for (uint32_t k = 0U; k < 256U; ++k) {
+            uint32_t off = filmsim_gtile_phase_offset(FS_ARENA_GTILE_BANK_BYTES, k);
+            assert((off & 511U) == 0U && off + FS_ARENA_GTILE_VIEW_BYTES <= FS_ARENA_GTILE_BANK_BYTES);
+            uint32_t oy = off / 512U;
+            assert(oy < 256U && seen[oy] == 0U);
+            seen[oy] = 1U;
+        }
+        /* 128 KiB legacy fallback always returns offset 0 */
+        for (uint32_t k = 0U; k < 16U; ++k) {
+            assert(filmsim_gtile_phase_offset(FS_ARENA_GTILE_VIEW_BYTES, k) == 0U);
+        }
+    }
+
+    /* (q2) Mathematical seamlessness across 256-row wraps (255->256, 511->512, 767->768)
+     *      for shifted double-height torus banks on BOTH ARM NEON & XM6 Slot 41! */
+    {
+        int8_t *pool = (int8_t *)filmsim_host_alloc(FS_ARENA_GTILE_SIZE);
+        uint8_t *ws  = (uint8_t *)filmsim_host_alloc(FS_ARENA_LWS_SIZE);
+        assert(z8_fs_stage_grain_live_bake(5U, 3U, Z8_ZF_GRAIN_BLUR_SHARP,
+                                           zf_maps, FILMSIM_LIVE_GRAIN_SEED,
+                                           pool, FS_ARENA_GTILE_SIZE,
+                                           ws, FS_ARENA_LWS_SIZE) == Z8_FS_INT_OK);
+        /* Verify Bank 0 and Bank 1 are truly distinct independent noise fields */
+        assert(memcmp(pool, pool + FS_ARENA_GTILE_BANK_BYTES, FS_ARENA_GTILE_VIEW_BYTES) != 0);
+
+        const uint32_t w = 1280U, h = 852U;
+        uint8_t *src_y = (uint8_t *)malloc(w * h);
+        uint8_t *got_y = (uint8_t *)malloc(w * h);
+        uint8_t *ref_y = (uint8_t *)malloc(w * h);
+        for (uint32_t i = 0U; i < w * h; ++i) {
+            src_y[i] = (uint8_t)(48U + ((i * 37U + (i >> 7) * 13U) & 159U));
+        }
+        const uint32_t test_oys[] = { 0U, 1U, 63U, 97U, 128U, 199U, 255U };
+        for (uint32_t bank = 0U; bank < 2U; ++bank) {
+            const int8_t *base_bank = pool + (size_t)bank * FS_ARENA_GTILE_BANK_BYTES;
+            for (size_t ti = 0U; ti < sizeof(test_oys) / sizeof(test_oys[0]); ++ti) {
+                uint32_t oy = test_oys[ti];
+                const int8_t *slice = base_bank + (size_t)oy * 512U;
+                memcpy(got_y, src_y, w * h);
+                z8_zf_grain_live_apply_tile_y_rows_clean_tee(got_y, w, w, 0U, h, slice, 0, NULL, 0U, 0);
+
+                /* Direct mathematical ground truth: T_bank(x, y + oy) */
+                for (uint32_t y = 0U; y < h; ++y) {
+                    uint32_t sy = y + oy;
+                    uint32_t ty = sy & 255U;
+                    uint32_t rx0 = ((sy >> 8) * Z8_ZF_LIVE_TILE_TWIST) & 511U;
+                    const int8_t *trow = base_bank + (size_t)ty * 512U;
+                    for (uint32_t x = 0U; x < w; ++x) {
+                        int8_t g = trow[(x + rx0) & 511U];
+                        ref_y[(size_t)y * w + x] = scalar_live_grain_ref(src_y[(size_t)y * w + x], g);
+                    }
+                }
+                assert(memcmp(got_y, ref_y, w * h) == 0);
+            }
+        }
+        free(src_y); free(got_y); free(ref_y);
+        filmsim_host_free(pool); filmsim_host_free(ws);
+    }
+
+    /* (q3) Unlocked Live/Preview Sizes: Small (K3) < Medium (K5) < Large (K9) spatial correlation
+     *      with L2-matched visibility RMS, while Still Photo z8_zf_grain_resolve_preset() is untouched! */
+    {
+        /* Still Photo reduced_res==1 & reduced_res==0 presets remain 100% Nikon Zf C3.01 bit-exact */
+        for (uint8_t sz = 1U; sz <= 3U; ++sz) {
+            z8_zf_grain_preset p_full = { 5U, sz, Z8_ZF_GRAIN_BLUR_SHARP, 0U };
+            z8_zf_grain_preset p_red  = { 5U, sz, Z8_ZF_GRAIN_BLUR_SHARP, 1U };
+            z8_zf_grain_dsp_params df, dr;
+            assert(z8_zf_grain_resolve_preset(&p_full, &df) == Z8_ZF_GRAIN_OK);
+            assert(z8_zf_grain_resolve_preset(&p_red,  &dr) == Z8_ZF_GRAIN_OK);
+            const uint8_t exp_full_blur[3] = { 3U, 5U, 9U };
+            assert(df.blur_size == exp_full_blur[sz - 1U] && df.blend_w == 16U);
+            assert(dr.blur_size == 3U && dr.blend_w == 6U);
+        }
+
+        int8_t *tiles[3];
+        uint8_t *ws = (uint8_t *)filmsim_host_alloc(FS_ARENA_LWS_SIZE);
+        double var[3]   = { 0.0, 0.0, 0.0 };
+        double rho_h[3] = { 0.0, 0.0, 0.0 };
+        double rho_v[3] = { 0.0, 0.0, 0.0 };
+        double rho2_h[3]= { 0.0, 0.0, 0.0 };
+        for (uint32_t s = 0U; s < 3U; ++s) {
+            tiles[s] = (int8_t *)filmsim_host_alloc(FS_ARENA_GTILE_VIEW_BYTES);
+            assert(z8_fs_stage_grain_live_bake(5U, s + 1U, Z8_ZF_GRAIN_BLUR_SHARP,
+                                               zf_maps, FILMSIM_LIVE_GRAIN_SEED,
+                                               tiles[s], FS_ARENA_GTILE_VIEW_BYTES,
+                                               ws, FS_ARENA_LWS_SIZE) == Z8_FS_INT_OK);
+            double sum2 = 0.0, sum_h = 0.0, sum_v = 0.0, sum_h2 = 0.0;
+            for (uint32_t y = 0U; y < 256U; ++y) {
+                for (uint32_t x = 0U; x < 512U; ++x) {
+                    double v0  = (double)tiles[s][y * 512U + x];
+                    double vh  = (double)tiles[s][y * 512U + ((x + 1U) & 511U)];
+                    double vh2 = (double)tiles[s][y * 512U + ((x + 2U) & 511U)];
+                    double vv  = (y + 1U < 256U)
+                                     ? (double)tiles[s][(y + 1U) * 512U + x]
+                                     : (double)tiles[s][(x + Z8_ZF_LIVE_TILE_TWIST) & 511U];
+                    sum2   += v0 * v0;
+                    sum_h  += v0 * vh;
+                    sum_h2 += v0 * vh2;
+                    sum_v  += v0 * vv;
+                }
+            }
+            var[s]    = sum2 / (512.0 * 256.0);
+            rho_h[s]  = sum_h / sum2;
+            rho_v[s]  = sum_v / sum2;
+            rho2_h[s] = sum_h2 / sum2;
+            /* Matched visibility variance at Intensity 5: RMS in [7.5, 11.0] -> var in [56, 121] */
+            assert(var[s] >= 56.0 && var[s] <= 121.0);
+        }
+        printf("    Live Int=5 var=[%.1f, %.1f, %.1f] rho1_h=[%.3f, %.3f, %.3f] rho2_h=[%.3f, %.3f, %.3f]\n",
+               var[0], var[1], var[2], rho_h[0], rho_h[1], rho_h[2], rho2_h[0], rho2_h[1], rho2_h[2]);
+        /* Strictly larger spatial grain size: Small (K3) < Medium (K5) < Large (K9) */
+        assert(memcmp(tiles[0], tiles[1], FS_ARENA_GTILE_VIEW_BYTES) != 0);
+        assert(memcmp(tiles[1], tiles[2], FS_ARENA_GTILE_VIEW_BYTES) != 0);
+        assert(rho_h[0] + 0.08 < rho_h[1] && rho_h[1] + 0.08 < rho_h[2]);
+        assert(rho_v[0] + 0.08 < rho_v[1] && rho_v[1] + 0.08 < rho_v[2]);
+        assert(rho2_h[0] + 0.15 < rho2_h[1] && rho2_h[1] + 0.15 < rho2_h[2]);
+        for (uint32_t s = 0U; s < 3U; ++s) filmsim_host_free(tiles[s]);
+        filmsim_host_free(ws);
+    }
+
+    /* (q4) Live Mode 1 & Mode 2 + Preview XM6/NEON dynamic per-frame phase advancement */
+    {
+        MockXm6Env env;
+        mock_env_init(&env);
+        Z8Xm6HwOps hw = mock_hw_ops(&env);
+        struct filmsim_runtime_context *rt =
+            (struct filmsim_runtime_context *)filmsim_host_alloc((uint32_t)sizeof(*rt));
+        rt->magic = FILMSIM_RUNTIME_MAGIC;
+        rt->size  = (uint32_t)sizeof(*rt);
+        z8_xm6_bridge_init(&rt->xm6, &hw);
+        mock_env_bind_host_win(&env, 0x28U, rt, (uint32_t)sizeof(*rt), 0x41000000U);
+        reset_host_dram_bump(&rt->xm6, 0U);
+        atomic_store_explicit(&g_ctx_slot, rt, memory_order_release);
+        atomic_store_explicit(&rt->live_worker_ready, 1U, memory_order_release);
+        assert(filmsim_ensure_arena(rt, FS_ARENA_FULL_BYTES) == 1);
+        rt->live_ws_ready = 1U;
+        memcpy(rt->zf_maps_box.storage, zf_maps, sizeof(*zf_maps));
+        rt->zf_maps_loaded = 1U;
+        rt->zf_epoch = 1U;
+
+        Z8FilmSimConfig lcfg;
+        z8_filmsim_cfg_default(&lcfg);
+        lcfg.film_style      = Z8_STYLE_NIKON_ZF;
+        lcfg.zf_intensity    = 5U;
+        lcfg.zf_size         = 3U; /* Large (K9) */
+        lcfg.zf_blur_mode    = Z8_ZF_BLUR_SHARP;
+        lcfg.hdf_level       = Z8_HDF_OFF;
+        lcfg.live_link       = Z8_LIVE_LINK_ON;
+        lcfg.wysiwyg_preview = Z8_WYSIWYG_ON;
+        lcfg.xm6_mode        = Z8_XM6_MODE_AUTO;
+        z8_filmsim_cfg_finalize(&lcfg, 1U);
+        filmsim_publish_cfg(rt, &lcfg, 1U, 1U, 1U);
+        assert(filmsim_live_bake_locked(rt, &lcfg) == 1);
+
+        /* Mode 1 Grain-only Live: consecutive calls return strictly distinct slices across both banks */
+        const int8_t *t0 = filmsim_runtime_live_acquire_grain_tile();
+        assert(t0 != NULL);
+        filmsim_runtime_live_release();
+        const int8_t *t1 = filmsim_runtime_live_acquire_grain_tile();
+        assert(t1 != NULL && t1 != t0);
+        filmsim_runtime_live_release();
+        const int8_t *t2 = filmsim_runtime_live_acquire_grain_tile();
+        assert(t2 != NULL && t2 != t0 && t2 != t1);
+        filmsim_runtime_live_release();
+        const int8_t *pool_base = (const int8_t *)(const void *)(rt->arena_blk.cpu + FS_ARENA_GTILE_OFF);
+        assert((size_t)(t0 - pool_base) < FS_ARENA_GTILE_BANK_BYTES);
+        assert((size_t)(t1 - pool_base) >= FS_ARENA_GTILE_BANK_BYTES);
+        assert((size_t)(t2 - pool_base) < FS_ARENA_GTILE_BANK_BYTES);
+
+        /* Preview ARM NEON dynamic cadence: +5 ms (same 30 Hz bucket) identical, +34 ms distinct */
+        uint32_t pw = 256U, ph = 64U;
+        uint8_t *base_y = (uint8_t *)malloc(pw * ph);
+        uint8_t *f0_y   = (uint8_t *)malloc(pw * ph);
+        uint8_t *f1_y   = (uint8_t *)malloc(pw * ph);
+        uint8_t *f2_y   = (uint8_t *)malloc(pw * ph);
+        memset(base_y, 128, pw * ph);
+        memcpy(f0_y, base_y, pw * ph);
+        memcpy(f1_y, base_y, pw * ph);
+        memcpy(f2_y, base_y, pw * ph);
+
+        g_plat_clock_us = 3333300ULL; /* exact start of 30 Hz bucket 100 */
+        assert(filmsim_wysiwyg_apply_grain_and_tee_nv12(rt, f0_y, NULL, pw, ph, pw, 0U, NULL, NULL) == 0);
+        g_plat_clock_us = 3338000ULL; /* +4.7 ms, still in bucket 100 -> identical grain */
+        assert(filmsim_wysiwyg_apply_grain_and_tee_nv12(rt, f1_y, NULL, pw, ph, pw, 0U, NULL, NULL) == 0);
+        g_plat_clock_us = 3367000ULL; /* bucket 101 -> fresh independent-bank grain */
+        assert(filmsim_wysiwyg_apply_grain_and_tee_nv12(rt, f2_y, NULL, pw, ph, pw, 0U, NULL, NULL) == 0);
+        assert(memcmp(f0_y, base_y, pw * ph) != 0);
+        assert(memcmp(f0_y, f1_y, pw * ph) == 0);
+        assert(memcmp(f0_y, f2_y, pw * ph) != 0);
+
+        /* Verify wy_gtile_buf graceful 256 KiB & 128 KiB capacity modes (ASan clean) */
+        filmsim_host_free(rt->wy_gtile_buf);
+        rt->wy_gtile_buf = (int8_t *)filmsim_host_alloc(FS_ARENA_GTILE_BANK_BYTES);
+        rt->wy_gtile_ready = FS_ARENA_GTILE_BANK_BYTES;
+        memcpy(f0_y, base_y, pw * ph);
+        memcpy(f2_y, base_y, pw * ph);
+        g_plat_clock_us = 3333300ULL;
+        assert(filmsim_wysiwyg_apply_grain_and_tee_nv12(rt, f0_y, NULL, pw, ph, pw, 0U, NULL, NULL) == 0);
+        g_plat_clock_us = 3367000ULL;
+        assert(filmsim_wysiwyg_apply_grain_and_tee_nv12(rt, f2_y, NULL, pw, ph, pw, 0U, NULL, NULL) == 0);
+        assert(memcmp(f0_y, f2_y, pw * ph) != 0);
+
+        filmsim_host_free(rt->wy_gtile_buf);
+        rt->wy_gtile_buf = (int8_t *)filmsim_host_alloc(FS_ARENA_GTILE_VIEW_BYTES);
+        rt->wy_gtile_ready = FS_ARENA_GTILE_VIEW_BYTES;
+        memcpy(f0_y, base_y, pw * ph);
+        assert(filmsim_wysiwyg_apply_grain_and_tee_nv12(rt, f0_y, NULL, pw, ph, pw, 0U, NULL, NULL) == 0);
+        assert(memcmp(f0_y, base_y, pw * ph) != 0);
+
+        free(base_y); free(f0_y); free(f1_y); free(f2_y);
+        filmsim_host_free(rt->wy_gtile_buf);
+        rt->wy_gtile_buf = NULL;
+        atomic_store_explicit(&g_ctx_slot, NULL, memory_order_release);
+        z8_xm6_release_ext_ws(&rt->xm6);
+        filmsim_host_free(rt);
+        mock_env_destroy(&env);
+    }
+
+    printf("  PASS (q)\n");
+}
+
+/* ============================================================================
+ * Group (r): V71.7-r27 3-Style Optical HDF (Standard / Black Mist / White Mist)
+ *            End-to-End Parity: Still XM6 == ARM, Live 1024 XM6 == ARM,
+ *            EVF 1280 XM6 == ARM, Layer 0 WYSIWYG spec packing & cache invalidation
+ * ============================================================================ */
+static void test_group_r_v71r27_hdf_3styles(uint8_t *zf_raw, const z8_zf_grain_maps *zf_maps)
+{
+    printf("[Test (r)] V71.7-r27: 3-Style HDF (Standard/BlackMist/WhiteMist) Still + Live + EVF + Layer0 0-diff...\n");
+
+    /* (r1) Z8_HDF_SPEC_PACK round-trip & backward compatibility */
+    assert(Z8_HDF_SPEC_PACK(0U, 0U) == 0U);
+    assert(Z8_HDF_SPEC_PACK(0U, 2U) == 0U);
+    for (uint32_t lvl = 1U; lvl <= 3U; ++lvl) {
+        assert(Z8_HDF_SPEC_PACK(lvl, Z8_HDF_STYLE_STANDARD) == lvl);
+        for (uint32_t sty = 0U; sty <= Z8_HDF_STYLE_MAX; ++sty) {
+            uint8_t spec = Z8_HDF_SPEC_PACK(lvl, sty);
+            assert(Z8_HDF_SPEC_LEVEL(spec) == lvl);
+            assert(Z8_HDF_SPEC_STYLE(spec) == sty);
+        }
+    }
+
+    /* (r2) Still NV16 end-to-end (XM6 Slot 41 == ARM NEON/Scalar 0-diff, distinct per style) */
+    {
+        MockXm6Env env;
+        mock_env_init(&env);
+        Z8Xm6HwOps hw = mock_hw_ops(&env);
+        struct z8_xm6_bridge *b = (struct z8_xm6_bridge *)filmsim_host_alloc((uint32_t)sizeof(*b));
+        z8_xm6_bridge_init(b, &hw);
+        mock_env_bind_host_win(&env, 0x28U, b, (uint32_t)sizeof(*b), 0x41000000U);
+        reset_host_dram_bump(b, 0U);
+        env.core0_state = 2U;
+
+        const uint32_t w = 128U, h = 128U, yb = w * h, cb = w * h;
+        uint32_t src_y_off = 0U, src_c_off = yb;
+        g_host_dram_bump = 2U * yb;
+        fill_scene_nv(g_host_dram + src_y_off, g_host_dram + src_c_off, w, h, w, w, 0, 27U);
+
+        PhotoPlaneSpec sp = {
+            .role = Z8_PHOTO_MAIN, .w = (uint16_t)w, .h = (uint16_t)h,
+            .sw = (uint16_t)w, .sh = (uint16_t)h, .y_st = (uint16_t)w, .c_st = (uint16_t)w,
+            .ox = 0U, .oy = 0U,
+            .y_dma = HOST_DRAM_DMA_BASE + src_y_off, .c_dma = HOST_DRAM_DMA_BASE + src_c_off,
+            .block_base = HOST_DRAM_DMA_BASE, .block_actual = 2U * yb
+        };
+        uint8_t *sty_y[3] = { NULL, NULL, NULL };
+        uint8_t *sty_c[3] = { NULL, NULL, NULL };
+
+        for (uint8_t sty = 0U; sty <= Z8_HDF_STYLE_MAX; ++sty) {
+            Z8FilmSimConfig cfg;
+            z8_filmsim_cfg_default(&cfg);
+            cfg.film_style = Z8_STYLE_OFF;
+            cfg.hdf_level  = Z8_HDF_STRONG;
+            cfg.hdf_style  = sty;
+            cfg.xm6_mode   = Z8_XM6_MODE_AUTO;
+            z8_filmsim_cfg_finalize(&cfg, 10U + sty);
+
+            PhotoSim psim;
+            memset(&psim, 0, sizeof(psim));
+            psim.xm6 = b; psim.zf_maps = zf_maps; psim.zf_raw_buf = zf_raw;
+            psim_build_shot(&psim, &sp, 1U);
+
+            struct z8_native_filmsim_photo ph_xm6;
+            b->still_ok = 0U; b->fallback_cnt = 0U;
+            run_nfsp_shot(&ph_xm6, &psim, &cfg, 100U + sty);
+            assert(b->still_ok == 1U && b->fallback_cnt == 0U);
+            assert(z8_xm6_dma_slots(b)->hdf_in.style == sty);
+            assert(z8_xm6_dma_slots(b)->hdf_in.level == Z8_HDF_STRONG);
+
+            sty_y[sty] = (uint8_t *)malloc(yb);
+            sty_c[sty] = (uint8_t *)malloc(cb);
+            memcpy(sty_y[sty], ph_xm6.planes[0].y, yb);
+            memcpy(sty_c[sty], ph_xm6.planes[0].uv, cb);
+            z8_nfsp_retire(&ph_xm6, psim.outer_addr);
+
+            /* Compare 0-diff vs ARM_ONLY path */
+            cfg.xm6_mode = Z8_XM6_MODE_ARM_ONLY;
+            z8_filmsim_cfg_finalize(&cfg, 20U + sty);
+            struct z8_native_filmsim_photo ph_arm;
+            run_nfsp_shot(&ph_arm, &psim, &cfg, 200U + sty);
+            assert(memcmp(ph_arm.planes[0].y, sty_y[sty], yb) == 0);
+            assert(memcmp(ph_arm.planes[0].uv, sty_c[sty], cb) == 0);
+            z8_nfsp_retire(&ph_arm, psim.outer_addr);
+        }
+        /* All 3 styles MUST produce distinct outputs! */
+        assert(memcmp(sty_y[0], sty_y[1], yb) != 0);
+        assert(memcmp(sty_y[0], sty_y[2], yb) != 0);
+        assert(memcmp(sty_y[1], sty_y[2], yb) != 0);
+        for (int i = 0; i < 3; ++i) { free(sty_y[i]); free(sty_c[i]); }
+        z8_xm6_release_ext_ws(b);
+        filmsim_host_free(b);
+        mock_env_destroy(&env);
+    }
+
+    /* (r3) Runtime config publish + LCD 1024 + EVF 1280 XM6 == ARM 0-diff across all 3 styles */
+    {
+        MockXm6Env env;
+        mock_env_init(&env);
+        Z8Xm6HwOps hw = mock_hw_ops(&env);
+        struct filmsim_runtime_context *rt =
+            (struct filmsim_runtime_context *)filmsim_host_alloc((uint32_t)sizeof(*rt));
+        rt->magic = FILMSIM_RUNTIME_MAGIC;
+        rt->size  = (uint32_t)sizeof(*rt);
+        z8_xm6_bridge_init(&rt->xm6, &hw);
+        mock_env_bind_host_win(&env, 0x28U, rt, (uint32_t)sizeof(*rt), 0x41000000U);
+        reset_host_dram_bump(&rt->xm6, 0U);
+        atomic_store_explicit(&g_ctx_slot, rt, memory_order_release);
+        atomic_store_explicit(&rt->live_worker_ready, 1U, memory_order_release);
+        assert(filmsim_ensure_arena(rt, FS_ARENA_FULL_BYTES) == 1);
+        rt->live_ws_ready = 1U;
+        env.core0_state = 2U;
+
+        const uint32_t W = 1024U, H = 682U, CH = H >> 1;
+        const uint32_t EW = 1280U, EH = 852U, ECH = EH >> 1;
+        uint32_t sy_off = g_host_dram_bump; g_host_dram_bump += EW * EH;
+        uint32_t sc_off = g_host_dram_bump; g_host_dram_bump += EW * ECH;
+        uint32_t ly_off = g_host_dram_bump; g_host_dram_bump += EW * EH;
+        uint32_t lc_off = g_host_dram_bump; g_host_dram_bump += EW * ECH;
+
+        void *arm_ws = filmsim_host_alloc(524288U);
+        uint8_t *arm_y = (uint8_t *)malloc(EW * EH);
+        uint8_t *arm_c = (uint8_t *)malloc(EW * ECH);
+        uint8_t *prev_y = (uint8_t *)malloc(EW * EH);
+        memset(prev_y, 0, EW * EH);
+
+        /* LCD 1024x682 */
+        fill_scene_nv(g_host_dram + sy_off, g_host_dram + sc_off, W, H, W, W, 1, 91U);
+        for (uint8_t sty = 0U; sty <= Z8_HDF_STYLE_MAX; ++sty) {
+            Z8FilmSimConfig cfg;
+            z8_filmsim_cfg_default(&cfg);
+            cfg.hdf_level = Z8_HDF_MEDIUM;
+            cfg.hdf_style = sty;
+            cfg.wysiwyg_preview = Z8_WYSIWYG_ON;
+            cfg.xm6_mode = Z8_XM6_MODE_AUTO;
+            z8_filmsim_cfg_finalize(&cfg, 30U + sty);
+            filmsim_publish_cfg(rt, &cfg, 1U, 1U, 0ULL);
+            assert(rt->cfg.hdf_style == sty);
+            uint8_t spec = Z8_HDF_SPEC_PACK(cfg.hdf_level, cfg.hdf_style);
+
+            memcpy(g_host_dram + ly_off, g_host_dram + sy_off, W * H);
+            memcpy(g_host_dram + lc_off, g_host_dram + sc_off, W * CH);
+            assert(z8_xm6_live_hdf_nv12(&rt->xm6, Z8_XM6_MODE_AUTO,
+                                        g_host_dram + ly_off, g_host_dram + lc_off,
+                                        HOST_DRAM_DMA_BASE + ly_off, HOST_DRAM_DMA_BASE + lc_off,
+                                        W, H, W, W, spec) == Z8_XM6_LIVE_OK);
+            assert(z8_xm6_dma_slots(&rt->xm6)->hdf_in.style == sty);
+
+            memcpy(arm_y, g_host_dram + sy_off, W * H);
+            memcpy(arm_c, g_host_dram + sc_off, W * CH);
+            assert(z8_hdf_live_nv12_1024_ex(arm_y, W, arm_c, W, H, Z8_HDF_MEDIUM, sty, 0U, NULL, NULL, arm_ws, 524288U) == 0);
+            assert(memcmp(arm_y, g_host_dram + ly_off, W * H) == 0);
+            assert(memcmp(arm_c, g_host_dram + lc_off, W * CH) == 0);
+            if (sty > 0U) assert(memcmp(arm_y, prev_y, W * H) != 0);
+            memcpy(prev_y, arm_y, W * H);
+        }
+
+        /* EVF 1280x852 */
+        fill_scene_nv(g_host_dram + sy_off, g_host_dram + sc_off, EW, EH, EW, EW, 1, 92U);
+        memset(prev_y, 0, EW * EH);
+        for (uint8_t sty = 0U; sty <= Z8_HDF_STYLE_MAX; ++sty) {
+            uint8_t spec = Z8_HDF_SPEC_PACK(Z8_HDF_STRONG, sty);
+            memcpy(g_host_dram + ly_off, g_host_dram + sy_off, EW * EH);
+            memcpy(g_host_dram + lc_off, g_host_dram + sc_off, EW * ECH);
+            assert(z8_xm6_preview_hdf_nv12(&rt->xm6, Z8_XM6_MODE_AUTO,
+                                           g_host_dram + ly_off, g_host_dram + lc_off,
+                                           HOST_DRAM_DMA_BASE + ly_off, HOST_DRAM_DMA_BASE + lc_off,
+                                           EW, EH, EW, EW, spec) == Z8_XM6_LIVE_OK);
+            assert(z8_xm6_dma_slots(&rt->xm6)->hdf_in.style == sty);
+
+            memcpy(arm_y, g_host_dram + sy_off, EW * EH);
+            memcpy(arm_c, g_host_dram + sc_off, EW * ECH);
+            assert(z8_hdf_live_nv12_1280_ex(arm_y, EW, arm_c, EW, EH, Z8_HDF_STRONG, sty, 0U, NULL, NULL, arm_ws, 524288U) == 0);
+            assert(memcmp(arm_y, g_host_dram + ly_off, EW * EH) == 0);
+            assert(memcmp(arm_c, g_host_dram + lc_off, EW * ECH) == 0);
+            if (sty > 0U) assert(memcmp(arm_y, prev_y, EW * EH) != 0);
+            memcpy(prev_y, arm_y, EW * EH);
+        }
+
+        free(arm_y); free(arm_c); free(prev_y);
+        filmsim_host_free(arm_ws);
+        atomic_store_explicit(&g_ctx_slot, NULL, memory_order_release);
+        z8_xm6_release_ext_ws(&rt->xm6);
+        filmsim_host_free(rt);
+        mock_env_destroy(&env);
+    }
+
+    printf("  PASS (r)\n");
+}
+
 int main(void)
 {
     assert(posix_memalign((void **)&g_host_dram, 512U, HOST_DRAM_SIZE) == 0);
@@ -6025,10 +6491,12 @@ int main(void)
     test_group_n_v71r13_perf_and_cadence_fixes(zf_raw, &zf_maps);
     test_group_o_v71r17_pool_suspend_and_quarantine(zf_raw, &zf_maps);
     test_group_p_v71r19_interleave_fused_mirror(zf_raw, &zf_maps);
+    test_group_q_v71r26_dynamic_grain_and_live_sizes(&zf_maps);
+    test_group_r_v71r27_hdf_3styles(zf_raw, &zf_maps);
 
     filmsim_host_free(zf_raw);
     free(g_host_dram);
 
-    printf("\n=== ALL 16 XM6 BRIDGE + V71.7-r19 TEST GROUPS (a..p) PASSED (0-DIFF, ASan+UBSan CLEAN) ===\n");
+    printf("\n=== ALL 18 XM6 BRIDGE + V71.7-r27 TEST GROUPS (a..r) PASSED (0-DIFF, ASan+UBSan CLEAN) ===\n");
     return 0;
 }
