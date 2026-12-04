@@ -2,7 +2,7 @@
 
 Supports both:
 - 'live-filmsim' (Fenestra 5-plugin edition, V71.7-r17)
-- 'live-filmsim-nofenestra' (No-Fenestra Pure EL1 + native Page 0x5D5, V71.7-r25)
+- 'live-filmsim-nofenestra' (No-Fenestra Pure EL1 + native Page 0x5D5 & Native S&Q, V71.7-r31)
 
 Uses only Python stdlib modules included in macos/runtime.json.
 """
@@ -156,9 +156,11 @@ def verify_contract(old_eg, new_eg, variant=FEATURE_ID):
         for sig in FORBIDDEN_FENESTRA_SIGS:
             pos = new_eg.find(sig)
             _need(pos == -1, label, f'forbidden Fenestra signature {sig!r} found at {pos:#x}')
-        # Legacy Fenestra bootguard cave & r17 version string offset remain zero.
+        # Legacy Fenestra bootguard cave remains zero; r17 version string is not stamped at VERSION_STR_AT
+        # (which sits inside live_primary 0x401E2000..0x401FCD00 on r28+ builds).
         _need(not any(new_eg[0x401FE000 - BASE:0x401FE060 - BASE]), label, '0x401FE000..0x401FE060 must remain zero')
-        _need(not any(new_eg[VERSION_STR_AT:VERSION_STR_AT + 5]), label, f'{VERSION_STR_AT:#x} must remain zero')
+        _need(new_eg[VERSION_STR_AT:VERSION_STR_AT + 5] != identity[:5],
+              label, f'{VERSION_STR_AT:#x} must not carry Fenestra r17 version string')
         # Stock 0x403DB694 stays pure stock (no Fenestra menu-context hook).
         _need(new_eg[0x403DB694 - BASE:0x403DB694 - BASE + 4] == bytes.fromhex('1f180071'),
               label, '0x403DB694 must remain stock')

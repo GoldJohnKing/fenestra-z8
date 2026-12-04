@@ -1104,30 +1104,30 @@
         "zh-Hant": "純淨 EL1 套件（無 Fenestra）"
       },
       "summary": {
-        "en": "Recommended V71.7-r25 (C 4.10) Pure EL1: zero .wlm, native Z8 Extensions menu, XM6 Grain/HDF, Live Photo, LUT, S&Q & NFP v0.5.1",
-        "zh-Hans": "推荐 V71.7-r25（C 4.10）纯净 EL1：零 .wlm、原生扩展菜单、XM6 颗粒／HDF、实况、LUT、S&Q 与重定位 NFP v0.5.1",
-        "zh-Hant": "推薦 V71.7-r25（C 4.10）純淨 EL1：零 .wlm、原生擴充選單、XM6 顆粒／HDF、實況、LUT、S&Q 與重定位 NFP v0.5.1"
+        "en": "Recommended V71.7-r31 (C 4.16) Pure EL1: zero .wlm, native Z8 Extensions & Video S&Q menus, 3-style HDF, dynamic Grain, Live Photo, LUT & NFP v0.5.1",
+        "zh-Hans": "推荐 V71.7-r31（C 4.16）纯净 EL1：零 .wlm、原生扩展与视频 S&Q 菜单、三风格 HDF、动态颗粒、实况、LUT 与重定位 NFP v0.5.1",
+        "zh-Hant": "推薦 V71.7-r31（C 4.16）純淨 EL1：零 .wlm、原生擴充與短片 S&Q 選單、三風格 HDF、動態顆粒、實況、LUT 與重定位 NFP v0.5.1"
       },
       "intro": {
-        "en": "Recommended V71.7-r25 (C 4.10) No-Fenestra Pure EL1 edition with zero .wlm plugins and zero STARTUP-Z8.0. Integrates Live Photo (Primary 100LIVE_ with PAIRQ power-loss resume), CEVA-XM6 hardware Film Grain and optical HDF, real-time 3D LUT grading, C64 slots, Portrait Video, Slow & Quick Motion (S&Q) and read-only WinLab USB PTP diagnostics natively in Setup Menu Row 0 (Z8 Extensions, Page 0x5D5) and Photo Menu Row 47 (Select LUT, Page 0x5D6). Automatically includes all four relocated NFP v0.5.1 groups and exports only Z_8_NNNN.bin. Mutually exclusive with the Fenestra edition.",
-        "zh-Hans": "推荐的 V71.7-r25（C 4.10）无 Fenestra 纯净 EL1 版，无需任何 .wlm 插件与 STARTUP-Z8.0。将实况照片（主卡 100LIVE_ 与 PAIRQ 断电续传）、CEVA-XM6 硬件胶片颗粒与光学黑柔 HDF、实时 3D LUT 调色、C64 滤镜槽、竖屏录像、慢与快动作（S&Q）及只读 WinLab USB PTP 诊断全部原生集成至「设定菜单 第 0 项 › Z8 扩展设置」（Page 0x5D5）与「照片菜单 第 47 项 › 选择 LUT」（Page 0x5D6）。自动包含重定位后的全部四组 NFP v0.5.1 功能，仅导出单固件 .bin。与 Fenestra 版互斥。",
-        "zh-Hant": "推薦的 V71.7-r25（C 4.10）無 Fenestra 純淨 EL1 版，無須任何 .wlm 外掛與 STARTUP-Z8.0。將實況相片（主卡 100LIVE_ 與 PAIRQ 斷電續傳）、CEVA-XM6 硬體底片顆粒與光學黑柔 HDF、即時 3D LUT 調色、C64 濾鏡槽、直式錄影、慢與快動作（S&Q）及唯讀 WinLab USB PTP 診斷全數原生整合至「設定選單 第 0 項 › Z8 擴展設定」（Page 0x5D5）與「相片選單 第 47 項 › 選擇 LUT」（Page 0x5D6）。自動包含重定位後的全部四組 NFP v0.5.1 功能，僅匯出單一韌體 .bin。與 Fenestra 版互斥。"
+        "en": "Recommended V71.7-r31 (C 4.16) No-Fenestra Pure EL1 edition with zero .wlm plugins and zero STARTUP-Z8.0. Integrates 12 Mbps Live Photo (Primary 100LIVE_, PAIRQ power-loss resume, AF-S EV_C0 gate), CEVA-XM6 dynamic Film Grain & 3-style optical HDF (Standard / Black Mist / White Mist), real-time 3D LUT grading, C64 slots, Portrait Video, dual-pipeline ProRes/N-RAW/H.265/H.264 Slow & Quick Motion (S&Q) with native Video Menu Row 45 (Page 0x551) / g2 / g1 bindings, and read-only WinLab USB PTP diagnostics. Automatically includes all four relocated NFP v0.5.1 groups and exports only Z_8_NNNN.bin. Mutually exclusive with the Fenestra edition.",
+        "zh-Hans": "推荐的 V71.7-r31（C 4.16）无 Fenestra 纯净 EL1 版，无需任何 .wlm 插件与 STARTUP-Z8.0。原生集成 12 Mbps 实况照片（主卡 100LIVE_、PAIRQ 断电续传、AF-S EV_C0 门控）、CEVA-XM6 动态胶片颗粒与三风格光学柔焦 HDF（标准／黑柔／白柔）、实时 3D LUT 调色、C64 滤镜槽、竖屏录像、全编码管线 ProRes／N-RAW／H.265／H.264 慢与快动作（S&Q，含视频菜单第 45 项 Page 0x551 与 g2／g1 原生入口）及只读 WinLab USB PTP 诊断。自动包含重定位后的全部四组 NFP v0.5.1 功能，仅导出单固件 .bin。与 Fenestra 版互斥。",
+        "zh-Hant": "推薦的 V71.7-r31（C 4.16）無 Fenestra 純淨 EL1 版，無須任何 .wlm 外掛與 STARTUP-Z8.0。原生整合 12 Mbps 實況相片（主卡 100LIVE_、PAIRQ 斷電續傳、AF-S EV_C0 門控）、CEVA-XM6 動態底片顆粒與三風格光學柔焦 HDF（標準／黑柔／白柔）、即時 3D LUT 調色、C64 濾鏡槽、直式錄影、全編碼管線 ProRes／N-RAW／H.265／H.264 慢與快動作（S&Q，含短片選單第 45 項 Page 0x551 與 g2／g1 原生入口）及唯讀 WinLab USB PTP 診斷。自動包含重定位後的全部四組 NFP v0.5.1 功能，僅匯出單一韌體 .bin。與 Fenestra 版互斥。"
       },
       "includes": [
         {
-          "en": "Zero Fenestra / zero .wlm: native Setup Menu Row 0 (Z8 Extensions, Page 0x5D5) & Safe Bypass",
-          "zh-Hans": "零 Fenestra／零 .wlm：原生设定菜单第 0 项（Z8 扩展设置，Page 0x5D5）与安全旁路",
-          "zh-Hant": "零 Fenestra／零 .wlm：原生設定選單第 0 項（Z8 擴展設定，Page 0x5D5）與安全旁路"
+          "en": "Zero Fenestra / zero .wlm: native Setup Row 0 (Page 0x5D5), Video S&Q Row 45 (Page 0x551) & g2/g1 controls",
+          "zh-Hans": "零 Fenestra／零 .wlm：原生设定第 0 项（Page 0x5D5）、视频 S&Q 第 45 项（Page 0x551）与 g2／g1 自定义",
+          "zh-Hant": "零 Fenestra／零 .wlm：原生設定第 0 項（Page 0x5D5）、短片 S&Q 第 45 項（Page 0x551）與 g2／g1 自訂"
         },
         {
-          "en": "Live Photo (100LIVE_ + PAIRQ power-loss resume) & r25 EVF hold_60hz + pre-encoded NCDT",
-          "zh-Hans": "实况照片（100LIVE_ 与 PAIRQ 断电续传）、r25 EVF hold_60hz 与预编码 NCDT",
-          "zh-Hant": "實況相片（100LIVE_ 與 PAIRQ 斷電續傳）、r25 EVF hold_60hz 與預編碼 NCDT"
+          "en": "12 Mbps Live Photo (100LIVE_ + PAIRQ resume + AF-S EV_C0 gate) & EVF hold_60hz + pre-encoded NCDT",
+          "zh-Hans": "12 Mbps 实况照片（100LIVE_ + PAIRQ 续传 + AF-S EV_C0 门控）、EVF hold_60hz 与预编码 NCDT",
+          "zh-Hant": "12 Mbps 實況相片（100LIVE_ + PAIRQ 續傳 + AF-S EV_C0 門控）、EVF hold_60hz 與預編碼 NCDT"
         },
         {
-          "en": "CEVA-XM6 Film Grain & HDF (~8.43 ms avg), 3D LUT (Photo Menu Row 47), C64, Portrait Video & S&Q",
-          "zh-Hans": "CEVA-XM6 胶片颗粒与 HDF（平均约 8.43 ms）、3D LUT（照片菜单第 47 项）、C64、竖屏录像与 S&Q",
-          "zh-Hant": "CEVA-XM6 底片顆粒與 HDF（平均約 8.43 ms）、3D LUT（相片選單第 47 項）、C64、直式錄影與 S&Q"
+          "en": "CEVA-XM6 dynamic Zf Grain & 3-style HDF (Standard/BlackMist/WhiteMist), 3D LUT, C64, Portrait & dual-pipeline S&Q",
+          "zh-Hans": "CEVA-XM6 动态 Zf 颗粒与三风格 HDF（标准／黑柔／白柔）、3D LUT、C64、竖屏录像与双管线 S&Q",
+          "zh-Hant": "CEVA-XM6 動態 Zf 顆粒與三風格 HDF（標準／黑柔／白柔）、3D LUT、C64、直式錄影與雙管線 S&Q"
         },
         {
           "en": "All four relocated NFP v0.5.1 groups + single .bin export (no FENESTRA/ directory exported)",
@@ -1136,9 +1136,9 @@
         }
       ],
       "camera_entry": {
-        "en": "Setup Menu Row 0 › Z8 Extensions (Page 0x5D5) · Photo Menu Row 47 › Select LUT (Page 0x5D6)",
-        "zh-Hans": "设定菜单 第 0 项 › Z8 扩展设置（Page 0x5D5） · 照片菜单 第 47 项 › 选择 LUT（Page 0x5D6）",
-        "zh-Hant": "設定選單 第 0 項 › Z8 擴展設定（Page 0x5D5） · 相片選單 第 47 項 › 選擇 LUT（Page 0x5D6）"
+        "en": "Setup Row 0 › Z8 Extensions (0x5D5) · Photo Row 47 › Select LUT (0x5D6) · Video Row 45 › S&Q (0x551) · g2/g1",
+        "zh-Hans": "设定第 0 项 › Z8 扩展设置（0x5D5） · 照片第 47 项 › 选择 LUT（0x5D6） · 视频第 45 项 › 慢与快动作（0x551） · g2／g1",
+        "zh-Hant": "設定第 0 項 › Z8 擴展設定（0x5D5） · 相片第 47 項 › 選擇 LUT（0x5D6） · 短片第 45 項 › 慢與快動作（0x551） · g2／g1"
       },
       "limits": [
         {
@@ -1166,13 +1166,13 @@
             "zh-Hant": "不含 3D LUT 時 HDF + 顆粒 + 實況保持流暢"
           },
           "detail": {
-            "en": "Without 3D LUT, CEVA-XM6 hardware DSP averages ~8.43 ms (inside the 16.67 ms 60 Hz budget) for smooth ~60 fps LCD/EVF framing. Adding Live Photo uses reverse single-pass Layer 0 → Live sharing, r25 EVF hold_60hz, pre-encoded NCDT and PAIRQ background copy for ~29.97 fps Live .MOV clips.",
-            "zh-Hans": "关闭 3D LUT 时，CEVA-XM6 硬件 DSP 平均仅约 8.43 ms（低于 60 Hz 16.67 ms 预算），HDF／颗粒在 LCD 与 EVF 均保持约 60 fps 流畅；叠加实况采用反向单次 Layer 0 → Live 共享、r25 hold_60hz、预编码 NCDT 与 PAIRQ 后台复制，输出约 29.97 fps 实况 .MOV。",
-            "zh-Hant": "關閉 3D LUT 時，CEVA-XM6 硬體 DSP 平均僅約 8.43 ms（低於 60 Hz 16.67 ms 預算），HDF／顆粒在 LCD 與 EVF 皆保持約 60 fps 流暢；疊加實況採用反向單次 Layer 0 → Live 共用、r25 hold_60hz、預編碼 NCDT 與 PAIRQ 背景複製，輸出約 29.97 fps 實況 .MOV。"
+            "en": "Without 3D LUT, CEVA-XM6 hardware DSP averages ~8.43 ms (inside the 16.67 ms 60 Hz budget) for smooth ~60 fps LCD/EVF framing with 3-style HDF and dynamic Zf grain. Adding Live Photo uses reverse single-pass Layer 0 → Live sharing, EVF hold_60hz, AF-S EV_C0 gating, pre-encoded NCDT and PAIRQ background copy for 12 Mbps / ~29.97 fps Live .MOV clips.",
+            "zh-Hans": "关闭 3D LUT 时，CEVA-XM6 硬件 DSP 平均仅约 8.43 ms（低于 60 Hz 16.67 ms 预算），三风格 HDF 与动态颗粒在 LCD 与 EVF 均保持约 60 fps 流畅；叠加实况采用反向单次 Layer 0 → Live 共享、hold_60hz、AF-S EV_C0 门控、预编码 NCDT 与 PAIRQ 后台复制，输出 12 Mbps / 29.97 fps 实况 .MOV。",
+            "zh-Hant": "關閉 3D LUT 時，CEVA-XM6 硬體 DSP 平均僅約 8.43 ms（低於 60 Hz 16.67 ms 預算），三風格 HDF 與動態顆粒在 LCD 與 EVF 皆保持約 60 fps 流暢；疊加實況採用反向單次 Layer 0 → Live 共用、hold_60hz、AF-S EV_C0 門控、預編碼 NCDT 與 PAIRQ 背景複製，輸出 12 Mbps / 29.97 fps 實況 .MOV。"
           },
           "source": {
             "path": "docs/known-issues.md",
-            "quote": "HDF + 胶片颗粒 + 实况照片组合表现（不含 3D LUT）"
+            "quote": "HDF（标准／黑柔／白柔三风格）+ 动态胶片颗粒 + 实况照片组合表现（不含 3D LUT）"
           }
         },
         {
@@ -1212,18 +1212,18 @@
         {
           "level": "note",
           "title": {
-            "en": "Diagnostics shows cosmetic C 4.09 text; USB PTP is read-only",
-            "zh-Hans": "诊断页 C 4.09 为外观标签；USB PTP 严格只读",
-            "zh-Hant": "診斷頁 C 4.09 為外觀標籤；USB PTP 嚴格唯讀"
+            "en": "Native dual-pipeline S&Q (60p/120p for slow-mo); USB PTP is read-only",
+            "zh-Hans": "原生全编码管线 S&Q（慢动作建议 60p/120p）；USB PTP 严格只读",
+            "zh-Hant": "原生全編碼管線 S&Q（慢動作建議 60p/120p）；USB PTP 嚴格唯讀"
           },
           "detail": {
-            "en": "Diagnostics & Reset still displays cosmetic 'C 4.09 Pure EL1 +USB' on C 4.10; the authoritative version is Setup Menu › Firmware Version (C 4.10, Build ID 0xd5be0a7a). The WinLab USB PTP diagnostic boundary is strictly read-only.",
-            "zh-Hans": "在 C 4.10 上「诊断与恢复默认」仍显示外观字串 C 4.09 Pure EL1 +USB，权威版本请以「设定菜单 › 固件版本」C 4.10 与构建 ID 0xd5be0a7a 为准；内置 WinLab USB PTP 诊断接口严格只读。",
-            "zh-Hant": "在 C 4.10 上「診斷與恢復預設」仍顯示外觀字串 C 4.09 Pure EL1 +USB，權威版本請以「設定選單 › 韌體版本」C 4.10 與建置 ID 0xd5be0a7a 為準；內建 WinLab USB PTP 診斷介面嚴格唯讀。"
+            "en": "V71.7-r31 (C 4.16, Build ID 0xb99c5ff2) supports S&Q across H.265, H.264, ProRes 422 HQ, ProRes RAW HQ and N-RAW with dual VPS/SPS VUI + NCTG Tag 0x0016 + auto-mute, plus native Video Menu Row 45 / g2 / g1 controls. Set video frame rate to 60p (2.5x) or 120p (5x) for obvious slow motion. WinLab USB PTP is strictly read-only.",
+            "zh-Hans": "V71.7-r31（C 4.16，构建 ID 0xb99c5ff2）在 H.265、H.264、ProRes 422 HQ、ProRes RAW HQ 与 N-RAW 全管线支持 S&Q（同步双层 VPS/SPS VUI + NCTG Tag 0x0016 并自动静音），并提供原生视频菜单第 45 项与 g2／g1 快捷控制。拍摄明显慢动作请设为 60p（2.5×）或 120p（5×）；WinLab USB PTP 严格只读。",
+            "zh-Hant": "V71.7-r31（C 4.16，建置 ID 0xb99c5ff2）在 H.265、H.264、ProRes 422 HQ、ProRes RAW HQ 與 N-RAW 全管線支援 S&Q（同步雙層 VPS/SPS VUI + NCTG Tag 0x0016 並自動靜音），並提供原生短片選單第 45 項與 g2／g1 快捷控制。拍攝明顯慢動作請設為 60p（2.5×）或 120p（5×）；WinLab USB PTP 嚴格唯讀。"
           },
           "source": {
             "path": "docs/known-issues.md",
-            "quote": "诊断页显示 `C 4.09 Pure EL1 +USB` 为外观文字标签，且 USB 诊断接口严格只读"
+            "quote": "原生 S&Q 全编码管线与只读 USB 诊断边界"
           }
         },
         {
@@ -1234,9 +1234,9 @@
             "zh-Hant": "與 Fenestra 互斥、自動含 NFP v0.5.1、退回前改回 FX"
           },
           "detail": {
-            "en": "Cannot be combined with the Fenestra edition; automatically includes all four relocated NFP v0.5.1 groups. Physical-camera tested on C 4.10 (Z_8_0410.bin), yet still experimental unofficial firmware — do not use for irreplaceable work, and return Image Area to FX before flashing stock firmware.",
-            "zh-Hans": "与 Fenestra 版互斥，自动整合重定位后的全部四组 NFP v0.5.1 功能。C 4.10（Z_8_0410.bin）已完成真机验证，但仍属非官方实验固件，请勿用于不可替代的工作；刷回原厂固件前请先把图像区域改回 FX。",
-            "zh-Hant": "與 Fenestra 版互斥，自動整合重定位後的全部四組 NFP v0.5.1 功能。C 4.10（Z_8_0410.bin）已完成實機驗證，但仍屬非官方實驗韌體，請勿用於不可取代的工作；退回原廠韌體前請先將影像區域改回 FX。"
+            "en": "Cannot be combined with the Fenestra edition; automatically includes all four relocated NFP v0.5.1 groups. Prior r25/r29 builds were physical-camera tested; current V71.7-r31 (C 4.16, Z_8_0416.bin) awaits physical-camera sign-off — do not use for irreplaceable work, and return Image Area to FX before flashing stock firmware.",
+            "zh-Hans": "与 Fenestra 版互斥，自动整合重定位后的全部四组 NFP v0.5.1 功能。前序 r25／r29 已完成真机验证，当前 V71.7-r31（C 4.16，Z_8_0416.bin）尚待真机签收，请勿用于不可替代的工作；刷回原厂固件前请先把图像区域改回 FX。",
+            "zh-Hant": "與 Fenestra 版互斥，自動整合重定位後的全部四組 NFP v0.5.1 功能。前序 r25／r29 已完成實機驗證，目前 V71.7-r31（C 4.16，Z_8_0416.bin）尚待實機簽收，請勿用於不可取代的工作；退回原廠韌體前請先將影像區域改回 FX。"
           },
           "source": {
             "path": "docs/known-issues.md",

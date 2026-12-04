@@ -120,7 +120,7 @@ enum Snapshotter {
         await shot("07-risk-expanded", width: 1300) { WindowMock(model: model, height: 1000, sheet: AnyView(RiskConfirmView(model: model))) }
 
         if stock != nil {
-            // A real build of the default all-in-one selection as 04.10.p0 (the README example), into the temporary folder.
+            // A real build of the default all-in-one selection as 04.16.p0 (the README example), into the temporary folder.
             await ready(model, BuilderModel.selectAllFeatures, focus: .videoRecording, stock: stock)
             model.beginBuild()
             model.showFlow = false

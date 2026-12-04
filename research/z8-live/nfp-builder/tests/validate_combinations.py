@@ -60,10 +60,10 @@ def main():
         source,_=build(pkg.eg,'00.00','t0',list(NFP_FEATURES),a.compiler,'source')
         need(source==eg,'Source/prebuilt mismatch')
         rows.append(dict(test='all NFP features source/prebuilt equivalence',result='PASS',payload_sha256=sha(source)))
-        # Verify both V71.7 live suites (Fenestra r17 and No-Fenestra Pure EL1 r25) and mutual exclusion.
+        # Verify both V71.7 live suites (Fenestra r17 and No-Fenestra Pure EL1 r31) and mutual exclusion.
         for variant,ver,ref_sha in (
                 ('live-filmsim','04.06','e9f84e16b3778e806f2b8f6a376ad0e876cbfce5ca02565a58c6273ca426e27a'),
-                ('live-filmsim-nofenestra','04.10','ba27c84407c6a924e570aee7e95064380f338d3d5a528b8a527d8e975486bf91')):
+                ('live-filmsim-nofenestra','04.16','f3805d446033e5410eb499588ac8458c433aa52f6d2c2101512173ede89ac3f5')):
             v_eg,v_meta=build(pkg.eg,ver,'p0',[variant])
             v_pkt,_=pkg.replace_eg(v_eg,'eg2070_'+ver.replace('.','')+'p0.bi')
             need(sha(v_pkt)==ref_sha,f'{variant} reference SHA-256 mismatch')

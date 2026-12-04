@@ -1,4 +1,4 @@
-"""Deterministic V71.7 compressed delta overlays (Fenestra r17 & No-Fenestra Pure EL1 r25).
+"""Deterministic V71.7 compressed delta overlays (Fenestra r17 & No-Fenestra Pure EL1 r31).
 
 Uses only Python stdlib modules included in macos/runtime.json.
 """
@@ -60,7 +60,7 @@ VARIANTS = {
         'dynamic_sites': NOFENESTRA_DYNAMIC_SITES,
         'stamp_version_str': False,
         'has_fenestra': False,
-        'label': 'V71.7-r25',
+        'label': 'V71.7-r31',
     },
 }
 
@@ -85,7 +85,7 @@ def dynamic_sites_for(variant=FEATURE_ID):
 
 def public_words(version):
     _need(bool(re.fullmatch(r'[0-9]{2}\.[0-9]{2}', version)),
-          'Version must be two digits, a dot and two digits, e.g. 04.10')
+          'Version must be two digits, a dot and two digits, e.g. 04.16')
     raw = version.encode('ascii')
     return struct.pack(
         '<3I',

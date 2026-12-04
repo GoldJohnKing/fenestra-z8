@@ -418,7 +418,7 @@ enum CamStr {
     static let zhUI = CamText("Chinese UI", "中文界面", "中文介面")
     static let allInOne = CamText("All-in-One · NFP v0.5.1", "全功能整合 · NFP v0.5.1", "全功能整合 · NFP v0.5.1")
     static let fenestraReady = CamText("FENESTRA/ Ready", "FENESTRA/ 就绪", "FENESTRA/ 就緒")
-    // No-Fenestra Pure EL1 (V71.7-r25 / C 4.10) native Setup Menu Page 0x5D5 & Photo Menu Row 47 strings.
+    // No-Fenestra Pure EL1 (V71.7-r31 / C 4.16) native Setup Menu Page 0x5D5 & Photo Menu Row 47 strings.
     static let setupMenu = CamText("SETUP MENU", "设定菜单", "設定選單")
     static let z8Extensions = CamText("Z8 Extensions", "Z8 扩展设置", "Z8 擴展設定")
     static let formatCard = CamText("Format memory card", "格式化存储卡", "格式化記憶卡")
@@ -450,7 +450,7 @@ enum CamStr {
     static let fsPass = CamText("PASS 4/4", "通过 4/4", "通過 4/4")
     static let selectLut = CamText("Select LUT", "选择 LUT", "選擇 LUT")
     static let lutLoaded = CamText("Loaded", "已载入", "已載入")
-    static let pureEL1Title = CamText("Pure EL1 · C 4.10 · NFP v0.5.1", "纯净模式 EL1 · C 4.10 · NFP v0.5.1", "純淨模式 EL1 · C 4.10 · NFP v0.5.1")
+    static let pureEL1Title = CamText("Pure EL1 · C 4.16 · NFP v0.5.1", "纯净模式 EL1 · C 4.16 · NFP v0.5.1", "純淨模式 EL1 · C 4.16 · NFP v0.5.1")
     static let singleBinZeroWlm = CamText("Single .bin · Zero .wlm", "单 .bin 部署 · 零 .wlm 插件", "單 .bin 部署 · 零 .wlm 外掛")
     static let emptyFenestraHint = CamText("Empty FENESTRA/ · SAFE.FLAG Bypass", "空 FENESTRA/ 激活 · SAFE.FLAG 安全旁路", "空 FENESTRA/ 啟用 · SAFE.FLAG 安全旁路")
 }
@@ -963,7 +963,7 @@ struct GuideScene: View {
         }
     }
 
-    // No-Fenestra Pure EL1 (V71.7-r25 / C 4.10): Setup Menu Row 0 (Z8 Extensions) → native Page 0x5D5
+    // No-Fenestra Pure EL1 (V71.7-r31 / C 4.16): Setup Menu Row 0 (Z8 Extensions) → native Page 0x5D5
     // → native sub-views (Live Photo 100LIVE_, FilmSim/XM6 HDF & Zf Grain, 3D LUT, C64, Portrait, S&Q)
     // → Photo Menu Row 47 Select LUT & Live View with steady ◎ LIVE badge → Single .bin + empty FENESTRA/.
     @ViewBuilder private var liveFilmsimNoFenestra: some View {
@@ -975,7 +975,7 @@ struct GuideScene: View {
                             CamRow(text: CamStr.formatCard(lang), value: ""),
                             CamRow(text: CamStr.saveUserSettings(lang), value: ""),
                             CamRow(text: CamStr.languageMenu(lang), value: ""),
-                            CamRow(text: CamStr.firmwareVersion(lang), value: "C 4.10"),
+                            CamRow(text: CamStr.firmwareVersion(lang), value: "C 4.16"),
                         ],
                         cursor: 0, press: flash(t, 1.25), rail: 4, back: false)
             } second: {

@@ -54,7 +54,7 @@ def main():
             for label, features, version in (
                     ('video-photo', ['video-recording', 'still-photo-tools'], '00.01'),
                     ('all', ['video-recording', 'log-colour', 'still-photo-tools', 'raw-precapture'], args.all_version),
-                    ('nofenestra', ['live-filmsim-nofenestra'], '04.10')):
+                    ('nofenestra', ['live-filmsim-nofenestra'], '04.16')):
                 check = json.loads(run(ROOT / 'patch.py', stock, '--features', *features, '--check'))
                 if check['status'] != 'COMPATIBLE':
                     raise ValueError('Input compatibility check failed')

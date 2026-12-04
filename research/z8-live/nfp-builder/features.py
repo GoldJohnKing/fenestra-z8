@@ -28,7 +28,7 @@ def selected_features(features):
     require(features and len(features)==len(set(features)) and set(features)<=set(FEATURES),
             'Select one or more supported features, without duplicates')
     require(not ('live-filmsim' in features and 'live-filmsim-nofenestra' in features),
-            'live-filmsim (Fenestra V71.7-r17) and live-filmsim-nofenestra (No-Fenestra Pure EL1 V71.7-r25) are mutually exclusive; select only one')
+            'live-filmsim (Fenestra V71.7-r17) and live-filmsim-nofenestra (No-Fenestra Pure EL1 V71.7-r31) are mutually exclusive; select only one')
     return [f for f in FEATURES if f in features]
 
 

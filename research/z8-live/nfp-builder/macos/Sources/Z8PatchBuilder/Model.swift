@@ -139,8 +139,8 @@ final class BuilderModel {
         return false
     }
 
-    /// The README example identity of this release (C 4.10 No-Fenestra Pure EL1).
-    static let defaultVersion = "04.10"
+    /// The README example identity of this release (C 4.16 No-Fenestra Pure EL1).
+    static let defaultVersion = "04.16"
 
     /// Default "Select All" set: all 4 NFP v0.5.1 groups plus the recommended No-Fenestra Pure EL1
     /// edition (never selects `.liveFilmsim` and `.liveFilmsimNoFenestra` together).
@@ -174,7 +174,7 @@ final class BuilderModel {
         return "Z8-\(versionValid ? version : "NN.NN").\(tag)" + (parts.isEmpty ? "" : "-" + parts.joined(separator: "+"))
     }
 
-    /// First free name: `Z8-04.10.p0-video`, then `… 2`, `… 3`; never an existing folder.
+    /// First free name: `Z8-04.16.p0-video`, then `… 2`, `… 3`; never an existing folder.
     func refreshOutputName() {
         let base = baseFolderName
         guard let parent = outputParent else { outputFolderName = base; return }

@@ -29,7 +29,7 @@ Nikon Z8 C 3.11 实验补丁的离线构建工具。提供四组可独立选择�
 | `still-photo-tools` | SDR HEIF（10 位 `.HIF`）、4:3／2.39:1／65:24 照片裁切、机内像素位移合成 |
 | `raw-precapture` | C15/C30 RAW 预拍（FX/DX，HE／HE★，画质沿用普通菜单） |
 | `live-filmsim` | Fenestra 5 插件版实况照片与胶片模拟套件（`V71.7-r17`，自动含重定位 NFP v0.5.1 四组，导出 6 个 `FENESTRA/` 文件；与 `live-filmsim-nofenestra` 互斥） |
-| `live-filmsim-nofenestra` | **推荐**：无 Fenestra 纯净 EL1 版实况照片与胶片模拟套件（`V71.7-r25` / C 4.10，零 `.wlm`，原生设定菜单 Page `0x5D5` + 照片菜单 Page `0x5D6` + S&Q + `PAIRQ` 断电续传 + 自动含重定位 NFP v0.5.1 四组，仅导出 `.bin`；与 `live-filmsim` 互斥） |
+| `live-filmsim-nofenestra` | **推荐**：无 Fenestra 纯净 EL1 版实况照片与胶片模拟套件（`V71.7-r31` / C 4.16，零 `.wlm`，原生设定菜单 Page `0x5D5` + 照片菜单 Page `0x5D6` + 原生视频 S&Q Page `0x551`/`g2`/`g1` + 三风格 HDF + 动态 Zf 颗粒 + AF-S `EV_C0` + `PAIRQ` 断电续传 + 自动含重定位 NFP v0.5.1 四组，仅导出 `.bin`；与 `live-filmsim` 互斥） |
 
 N-RAW 3:2 是单独的视频文件类型，ProRes 与 H.265 仍为 16:9；反挤压可关闭。SDR HEIF 与新增画幅用于普通照片。SDR HEIF 的写法针对 macOS、iPhone、Windows 11 照片和小米相册做了适配，见 [SDR HEIF 兼容性](docs/sdr-heif.md#兼容性)；新增画幅在照片菜单、i 菜单和指定的 Fn 键中均可选择。C15 至 C120 的压缩照片使用 JPEG，C15/C30 预拍沿用原有 FX/DX 和 NEF／JPEG 输出。像素位移合成需要完整的 FX 无损 NEF 组，预拍输出不适用。Log 录像使用经实拍标定的矩阵与常量 Cpxs；S-Log3 沿用原厂截零，Log3G10 录像不含 RED 的 F 映射。刷入其他固件之前，请先把照片的图像区域改回 FX。
 
@@ -85,10 +85,10 @@ python patch.py Z_8_0311.bin --check
 以下命令使用工具包的默认预编译模式。直接从 Git 源码构建时，在构建命令末尾加 `--code-source source --compiler clang`；已核对的编译器为 Apple clang 21.0.0（clang-2100.1.1.101）。其他编译器须产生相同字节、符号与入口地址。缺少或损坏预编译单元时工具会停止。
 
 ```sh
-# 推荐：构建无 Fenestra 纯净 EL1 套件（V71.7-r25 / C 4.10，自动包含重定位四组 NFP v0.5.1，零 .wlm）。
-python patch.py Z_8_0311.bin --features live-filmsim-nofenestra --version 04.10 --tag p0 --output build/nofenestra
-# V71.7-r25 无 Fenestra 纯净版、版本 04.10、tag p0：build/nofenestra/Z_8_0410.bin 的 SHA-256（Build ID 0xd5be0a7a）
-# ba27c84407c6a924e570aee7e95064380f338d3d5a528b8a527d8e975486bf91
+# 推荐：构建无 Fenestra 纯净 EL1 套件（V71.7-r31 / C 4.16，自动包含重定位四组 NFP v0.5.1，零 .wlm）。
+python patch.py Z_8_0311.bin --features live-filmsim-nofenestra --version 04.16 --tag p0 --output build/nofenestra
+# V71.7-r31 无 Fenestra 纯净版、版本 04.16、tag p0：build/nofenestra/Z_8_0416.bin 的 SHA-256（Build ID 0xb99c5ff2）
+# f3805d446033e5410eb499588ac8458c433aa52f6d2c2101512173ede89ac3f5
 
 # 单独构建视频录制组。
 python patch.py Z_8_0311.bin --features video-recording --version 04.08 --tag p0 --output build/video
@@ -99,7 +99,7 @@ python patch.py Z_8_0311.bin --features video-recording log-colour still-photo-t
 # 73a151f7ce1f033a5eaadb44cfcf5e37c74bc250addc7841061a3a606fc4bab5
 
 # 交互选择功能组；预编译工具包默认不调用编译器。
-python patch.py Z_8_0311.bin --interactive --version 04.10 --tag p0 --output build/chosen
+python patch.py Z_8_0311.bin --interactive --version 04.16 --tag p0 --output build/chosen
 ```
 
 构建输出为 `.bin`、`manifest.json` 和 `SHA256SUMS.txt`（仅勾选 `live-filmsim` Fenestra 版时额外导出 `FENESTRA/` 目录；勾选 `live-filmsim-nofenestra` 纯净版不导出 `FENESTRA/`）。输出目录必须不存在；输入原件不会被覆盖。不同功能组合可能使用相同文件名；保留各自的输出目录，按 manifest 中的功能清单和 SHA-256 区分。实际上机时建议给不同内容分配不同身份。`00.xx.t0` 仅用于离线测试，不能作为上机包。
@@ -107,7 +107,7 @@ python patch.py Z_8_0311.bin --interactive --version 04.10 --tag p0 --output bui
 独立核验示例：
 
 ```sh
-python verify.py Z_8_0311.bin build/nofenestra/Z_8_0410.bin --features live-filmsim-nofenestra --version 04.10 --tag p0
+python verify.py Z_8_0311.bin build/nofenestra/Z_8_0416.bin --features live-filmsim-nofenestra --version 04.16 --tag p0
 python verify.py Z_8_0311.bin build/all/Z_8_0408.bin --features video-recording log-colour still-photo-tools raw-precapture --version 04.08 --tag p0
 ```
 
@@ -122,7 +122,7 @@ python verify.py Z_8_0311.bin build/all/Z_8_0408.bin --features video-recording 
 - [ProRes](docs/prores.md)、[H.265](docs/h265.md)
 - [Log 设置与后期流程](docs/log-colour.md)、[色彩报告：中文](docs/log-colour-report.md)／[English](docs/log-colour-report.en.md)、[后期 F LUT](luts/README.md)
 - [SDR HEIF](docs/sdr-heif.md)、[照片裁切比例](docs/photo-crop.md)、[像素位移合成](docs/pixelshift.md)
-- [实况照片与胶片模拟套件（无 Fenestra 纯净 EL1 V71.7-r25 & Fenestra V71.7-r17）](docs/live-filmsim.md)
+- [实况照片与胶片模拟套件（无 Fenestra 纯净 EL1 V71.7-r31 & Fenestra V71.7-r17）](docs/live-filmsim.md)
 - [RAW 预拍](docs/raw-precapture.md)
 - [当前验证](docs/validation.md)、[已知问题](docs/known-issues.md)、[更新日志](CHANGELOG.md)
 
@@ -151,7 +151,7 @@ This offline toolkit builds experimental patches for the original Nikon Z8 C 3.1
 | `still-photo-tools` | SDR HEIF (10-bit `.HIF`), 4:3 / 2.39:1 / 65:24 still crops and in-camera pixel-shift merge |
 | `raw-precapture` | C15/C30 RAW pre-capture in FX/DX with HE/HE★, using the ordinary quality menu |
 | `live-filmsim` | Fenestra 5-plugin Live Photo & FilmSim suite (`V71.7-r17`, includes all 4 relocated NFP v0.5.1 groups and exports 6 `FENESTRA/` files; mutually exclusive with `live-filmsim-nofenestra`) |
-| `live-filmsim-nofenestra` | **Recommended**: No-Fenestra Pure EL1 Live Photo & FilmSim suite (`V71.7-r25` / C 4.10, zero `.wlm`, native Setup Menu Page `0x5D5` + Photo Menu Page `0x5D6` + S&Q + `PAIRQ` resume + all 4 relocated NFP v0.5.1 groups, exports `.bin` only; mutually exclusive with `live-filmsim`) |
+| `live-filmsim-nofenestra` | **Recommended**: No-Fenestra Pure EL1 Live Photo & FilmSim suite (`V71.7-r31` / C 4.16, zero `.wlm`, native Setup Page `0x5D5` + Photo Page `0x5D6` + native Video S&Q Page `0x551`/`g2`/`g1` + 3-style HDF + dynamic Zf grain + AF-S `EV_C0` + `PAIRQ` resume + all 4 relocated NFP v0.5.1 groups, exports `.bin` only; mutually exclusive with `live-filmsim`) |
 
 N-RAW 3:2 is a separate movie file type; ProRes and H.265 stay 16:9, and desqueeze can be turned off. SDR HEIF and the added image areas apply to ordinary photos. SDR HEIF is written to display correctly in macOS, iPhone, Windows 11 Photos and the Xiaomi gallery; see [SDR HEIF compatibility](docs/sdr-heif.md#compatibility). The added areas are available in the photo menu, the i menu and an assigned Fn button. C15 through C120 use JPEG for compressed photos, and C15/C30 pre-capture keeps its FX/DX and NEF/JPEG output. Pixel-shift merging requires a complete group of lossless FX NEFs, which excludes pre-capture output. Log recording uses camera-calibrated matrices and constant chroma compensation (Cpxs). S-Log3 retains stock clipping at zero; Log3G10 recording omits RED’s F mapping. Return the photo image area to FX before installing other firmware.
 
@@ -207,10 +207,10 @@ python patch.py Z_8_0311.bin --check
 The commands below use the toolkit’s default prebuilt mode. When building directly from Git source, append `--code-source source --compiler clang` to the build command. The reviewed compiler is Apple clang 21.0.0 (clang-2100.1.1.101). Any other compiler must reproduce the pinned bytes, symbols and entry addresses. Missing or damaged prebuilt units stop the build.
 
 ```sh
-# Recommended: build the No-Fenestra Pure EL1 suite (V71.7-r25 / C 4.10, includes all 4 relocated NFP v0.5.1 groups, zero .wlm).
-python patch.py Z_8_0311.bin --features live-filmsim-nofenestra --version 04.10 --tag p0 --output build/nofenestra
-# SHA-256 of build/nofenestra/Z_8_0410.bin with V71.7-r25 No-Fenestra, version 04.10 and tag p0 (Build ID 0xd5be0a7a)
-# ba27c84407c6a924e570aee7e95064380f338d3d5a528b8a527d8e975486bf91
+# Recommended: build the No-Fenestra Pure EL1 suite (V71.7-r31 / C 4.16, includes all 4 relocated NFP v0.5.1 groups, zero .wlm).
+python patch.py Z_8_0311.bin --features live-filmsim-nofenestra --version 04.16 --tag p0 --output build/nofenestra
+# SHA-256 of build/nofenestra/Z_8_0416.bin with V71.7-r31 No-Fenestra, version 04.16 and tag p0 (Build ID 0xb99c5ff2)
+# f3805d446033e5410eb499588ac8458c433aa52f6d2c2101512173ede89ac3f5
 
 # Build only the video recording group.
 python patch.py Z_8_0311.bin --features video-recording --version 04.08 --tag p0 --output build/video
@@ -221,7 +221,7 @@ python patch.py Z_8_0311.bin --features video-recording log-colour still-photo-t
 # 73a151f7ce1f033a5eaadb44cfcf5e37c74bc250addc7841061a3a606fc4bab5
 
 # Choose groups interactively; prebuilt mode runs without a compiler.
-python patch.py Z_8_0311.bin --interactive --version 04.10 --tag p0 --output build/chosen
+python patch.py Z_8_0311.bin --interactive --version 04.16 --tag p0 --output build/chosen
 ```
 
 Each build produces a firmware `.bin`, `manifest.json` and `SHA256SUMS.txt` (plus `FENESTRA/` only when `live-filmsim` is selected; `live-filmsim-nofenestra` exports no `FENESTRA/` directory). Choose an output directory that does not already exist. The original input is preserved. Different selections can produce the same filename if given the same version; keep their output directories separate and identify each package by the feature list and SHA-256 in its manifest. Assign distinct identities to different packages for camera use. Reserve `00.xx.t0` for offline testing.
@@ -229,7 +229,7 @@ Each build produces a firmware `.bin`, `manifest.json` and `SHA256SUMS.txt` (plu
 Independently verify the example builds.
 
 ```sh
-python verify.py Z_8_0311.bin build/nofenestra/Z_8_0410.bin --features live-filmsim-nofenestra --version 04.10 --tag p0
+python verify.py Z_8_0311.bin build/nofenestra/Z_8_0416.bin --features live-filmsim-nofenestra --version 04.16 --tag p0
 python verify.py Z_8_0311.bin build/all/Z_8_0408.bin --features video-recording log-colour still-photo-tools raw-precapture --version 04.08 --tag p0
 ```
 
@@ -244,7 +244,7 @@ The version format is `NN.NN`; the internal tag is one lowercase letter followed
 - [ProRes](docs/prores.md) and [H.265](docs/h265.md)
 - [Log settings and grading workflow](docs/log-colour.md#english), colour report in [Chinese](docs/log-colour-report.md) or [English](docs/log-colour-report.en.md), and [F LUT for post](luts/README.md)
 - [SDR HEIF](docs/sdr-heif.md#english), [still crop ratios](docs/photo-crop.md#english) and [pixel-shift merge](docs/pixelshift.md#english)
-- [Live Photo & FilmSim suites (No-Fenestra Pure EL1 V71.7-r25 & Fenestra V71.7-r17)](docs/live-filmsim.md#english)
+- [Live Photo & FilmSim suites (No-Fenestra Pure EL1 V71.7-r31 & Fenestra V71.7-r17)](docs/live-filmsim.md#english)
 - [RAW pre-capture](docs/raw-precapture.md#english)
 - [Current validation](docs/validation.md), [known limits](docs/known-issues.md) and [changelog](CHANGELOG.md)
 

@@ -1,4 +1,4 @@
-"""V71.7 Live Photo, FilmSim, LUT Preview & XM6 overlay package (Fenestra r17 & No-Fenestra r25)."""
+"""V71.7 Live Photo, FilmSim, LUT Preview & XM6 overlay package (Fenestra r17 & No-Fenestra r31)."""
 from .overlay import (
     DYNAMIC_SITES,
     FEATURE_ID,

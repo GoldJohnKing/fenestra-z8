@@ -182,7 +182,7 @@ class CompiledPathTests(unittest.TestCase):
                             path.write_bytes(self.code[name])
 
     def test_revision_release_tag_is_explicit(self):
-        for value in ('v0.3.0', 'v0.3.0-rc.1', 'v0.3.0-r1', 'v0.3.0-r12', 'v71.7-r17', 'v71.7-r25'):
+        for value in ('v0.3.0', 'v0.3.0-rc.1', 'v0.3.0-r1', 'v0.3.0-r12', 'v71.7-r17', 'v71.7-r25', 'v71.7-r31'):
             with self.subTest(tag=value):
                 self.assertIsNotNone(re.fullmatch(TAG, value))
         for value in ('v0.3.0-r0', 'v0.3.0-r01', 'v0.3.0-r', 'v0.3.0-other'):

@@ -39,7 +39,7 @@ def main():
             '3: Still photo tools / SDR HEIF＋照片裁切＋像素位移\n'
             '4: RAW pre-capture / RAW 预拍摄\n'
             '5: Live Photo & FilmSim (Fenestra V71.7-r17, requires FENESTRA/ .wlm) / 实况照片与胶片模拟（Fenestra 5插件版）\n'
-            '6: Live Photo & FilmSim — No-Fenestra Pure EL1 (V71.7-r25 / C 4.10, recommended, zero .wlm) / 实况照片与胶片模拟（无 Fenestra 纯净 EL1 版，推荐）\n'
+            '6: Live Photo & FilmSim — No-Fenestra Pure EL1 (V71.7-r31 / C 4.16, recommended, zero .wlm) / 实况照片与胶片模拟（无 Fenestra 纯净 EL1 版，推荐）\n'
             '7: All (4 NFP groups + No-Fenestra Pure EL1) / 全选（四组 NFP + 无 Fenestra 纯净版）'
         )
         choice=input('Select numbers separated by commas / 用逗号分隔 [1..6 or 7 for all; 5 and 6 are mutually exclusive]: ').strip()

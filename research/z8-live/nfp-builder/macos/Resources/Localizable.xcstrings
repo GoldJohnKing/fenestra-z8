@@ -1166,18 +1166,18 @@
         }
       }
     },
-    "Enter NN.NN, e.g. 04.10. Give different selections different versions so they are distinguishable on the camera." : {
+    "Enter NN.NN, e.g. 04.16. Give different selections different versions so they are distinguishable on the camera." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "填写 NN.NN，例如 04.10。不同的功能组合请使用不同的版本号，便于在相机菜单中区分。"
+            "value" : "填写 NN.NN，例如 04.16。不同的功能组合请使用不同的版本号，便于在相机菜单中区分。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "輸入 NN.NN，例如 04.10。不同的功能組合請使用不同的版本號碼，方便在相機選單中區分。"
+            "value" : "輸入 NN.NN，例如 04.16。不同的功能組合請使用不同的版本號碼，方便在相機選單中區分。"
           }
         }
       }
@@ -3148,18 +3148,18 @@
         }
       }
     },
-    "Use two digits, a dot and two digits, e.g. 04.10" : {
+    "Use two digits, a dot and two digits, e.g. 04.16" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "应为两位数字、点、两位数字，例如 04.10"
+            "value" : "应为两位数字、点、两位数字，例如 04.16"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "應為兩位數字、點、兩位數字，例如 04.10"
+            "value" : "應為兩位數字、點、兩位數字，例如 04.16"
           }
         }
       }
