@@ -1,0 +1,79 @@
+{
+  "version": "v71r7-nofenestra-stage2-portraitpb",
+  "baseline_main_sha256": "b1769f7d812fb2c50a34aa417b67b52a49e6522a6a8caeb6808a660f6e3ba817",
+  "pre_build_id_sha256": "07ea243f2fa1300a48518cb291e640b5660adabea28ac6818428db2e9d5a08c4",
+  "final_main_sha256": "948dfad5aec69e5f314c9a4a6dae00b3c1efc04d4ef67f50b3bc77d9e57e27fb",
+  "old_build_id": "0x6b878f40",
+  "build_id": "0x57e1059a",
+  "gate_addr": "0xa116d3480",
+  "latch_addr": "0xa116d3484",
+  "live_payload_end": "0x401fc960",
+  "cave": {
+    "start": "0x401fcd00",
+    "end_exclusive": "0x401fce8c",
+    "limit": "0x401fcf40",
+    "bytes": 396,
+    "free_before_menu_helper": 180
+  },
+  "entries": {
+    "tkhd_latch": "0x401fcd00",
+    "nctg_0018": "0x401fcd28",
+    "dcf_mov": "0x401fcd8c",
+    "item_orient": "0x401fcdbc",
+    "backend_rot": "0x401fcdf8",
+    "backend_rot_2": "0x401fce18",
+    "thumb_orient": "0x401fce38",
+    "ui_orient": "0x401fce6c"
+  },
+  "hooks": {
+    "tkhd_latch": {
+      "address": "0x401fe280",
+      "entry": "0x401fcd00",
+      "before": "5cd62b14",
+      "after": "a0faff17"
+    },
+    "nctg_0018": {
+      "address": "0x406d2a60",
+      "entry": "0x401fcd28",
+      "before": "e8030032",
+      "after": "b2a8ec17"
+    },
+    "dcf_mov": {
+      "address": "0x406bff7c",
+      "entry": "0x401fcd8c",
+      "before": "35f1ff97",
+      "after": "84f3ec97"
+    },
+    "item_orient": {
+      "address": "0x407b5ae8",
+      "entry": "0x401fcdbc",
+      "before": "f37b42a9",
+      "after": "b51ce917"
+    },
+    "backend_rot": {
+      "address": "0x4079f738",
+      "entry": "0x401fcdf8",
+      "before": "f313931a",
+      "after": "b075e917"
+    },
+    "backend_rot_2": {
+      "address": "0x4079f798",
+      "entry": "0x401fce18",
+      "before": "81010037",
+      "after": "a075e917"
+    },
+    "thumb_orient": {
+      "address": "0x407cadf4",
+      "entry": "0x401fce38",
+      "before": "e80a0012",
+      "after": "11c8e817"
+    },
+    "ui_orient": {
+      "address": "0x4068d658",
+      "entry": "0x401fce6c",
+      "before": "60000054",
+      "after": "05beed17"
+    }
+  },
+  "changed_byte_count": 379
+}

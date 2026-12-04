@@ -41,6 +41,19 @@ def pack_stage0_sources() -> tuple[bytes, dict[str, str]]:
             arc = 'cardslot_v71r4/' + rel_name
             files[arc] = sha(p.read_bytes())
             tf.add(p, arcname=arc, recursive=False)
+        p_xm6 = HERE / 'patch_xm6_elf0_stage0.py'
+        files['patch_xm6_elf0_stage0.py'] = sha(p_xm6.read_bytes())
+        tf.add(p_xm6, arcname='patch_xm6_elf0_stage0.py', recursive=False)
+        for rel_name in (
+            'coexist_manifest.json',
+            'text_z8fx_0x418c4580.bin',
+            'text_z8fx_0x418c4580_raw_le.bin',
+            'rodata_idm_0x0003bc40.bin',
+        ):
+            p = HERE / 'xm6_elf0/coexist_nikondma' / rel_name
+            arc = 'xm6_elf0/coexist_nikondma/' + rel_name
+            files[arc] = sha(p.read_bytes())
+            tf.add(p, arcname=arc, recursive=False)
     return buf.getvalue(), files
 
 
@@ -397,6 +410,18 @@ llsc_disp = audit_split_llsc(disp_bin, 0x401A0000)
 llsc_cs = audit_split_llsc(cs_cave, 0x401FE300)
 assert not llsc_pb and not llsc_disp and not llsc_cs, (llsc_pb, llsc_disp, llsc_cs)
 
+# 9b. Inject & verify fresh CEVA-XM6 Core 0 coexist_nikondma ELF0 over stock ELF0!
+import sys as _sys
+_sys.path.insert(0, str(SRC))
+import patch_xm6_elf0_stage0
+_e0_lo = patch_xm6_elf0_stage0.ELF0_MAIN_OFFSET
+_e0_hi = patch_xm6_elf0_stage0.ELF0_MAIN_END
+image[_e0_lo:_e0_hi] = stock[_e0_lo:_e0_hi]
+xm6_elf0_meta = patch_xm6_elf0_stage0.apply(image, payload_dir=SRC / 'xm6_elf0/coexist_nikondma')
+patch_xm6_elf0_stage0.verify(image, xm6_elf0_meta)
+_xm6_segs = {{s['name']: s['size_bytes'] for s in xm6_elf0_meta['added_segments']}}
+print(f"Injected & verified fresh CEVA-XM6 ELF0 (segs={{_xm6_segs}}, sha={{xm6_elf0_meta['elf0_patched_sha256'][:16]}})!", flush=True)
+
 # 10. Stamp build_id at 0x401FE060
 struct.pack_into('<I', image, BUILD_ID_VA - BASE, 0)
 bid = struct.unpack('<I', hashlib.sha256(image).digest()[:4])[0] | 0x01000000
@@ -426,6 +451,7 @@ meta = dict(
     disp_sha256=sha(disp_bin),
     pb_hooks=pb_hooks_meta,
     cardslot_v71r4=cs_man,
+    xm6_elf0=xm6_elf0_meta,
     exported_symbols=exported_syms,
     audits=dict(
         zero_fenestra_signatures=True,

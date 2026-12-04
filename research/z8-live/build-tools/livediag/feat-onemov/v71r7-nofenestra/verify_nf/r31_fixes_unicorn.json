@@ -1,0 +1,40 @@
+{
+  "schema": "v71r7r29.fixes-arm64-unicorn/v1",
+  "main_sha256": "34ab1a4d092601ce8db1abd3220200e6d7bb481e1d6a32c2dc63c28869e31609",
+  "build_id": "0xb99c5ff2",
+  "passed": true,
+  "cases_passed": 4,
+  "cases_total": 4,
+  "results": {
+    "case1_ticket_ready_cl0_500ms_burst_fallback": {
+      "ok": true,
+      "before": 0,
+      "at": 1,
+      "after": 1,
+      "no_ev": 0,
+      "closed": 1
+    },
+    "case2_shutter_dispatch_start1_and_photo_exp_signal": {
+      "ok": true,
+      "cancel_posted": 1,
+      "exp_after_start1": 0,
+      "exp_after_photo": 1
+    },
+    "case3_live_status_and_confirmed_work_busy_gate": {
+      "ok": true,
+      "st_idle": "0xc03",
+      "st_press_q_unconfirmed": "0xc03",
+      "st_post_roll_unconfirmed_la_post": "0xb01",
+      "st_confirmed": "0xc07",
+      "st_legacy_null_cont": "0xb05"
+    },
+    "case4_live_exposure_confirm_notify": {
+      "ok": true,
+      "seq": [
+        41,
+        42,
+        43
+      ]
+    }
+  }
+}

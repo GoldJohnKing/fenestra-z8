@@ -1,0 +1,464 @@
+{
+  "schema": "v71r7r22-nofenestra.evf-full-unicorn/v1",
+  "main_sha256": "34ab1a4d092601ce8db1abd3220200e6d7bb481e1d6a32c2dc63c28869e31609",
+  "build_id": "0xb99c5ff2",
+  "passed": true,
+  "cases_passed": 27,
+  "cases_total": 27,
+  "checks": {
+    "A1_LCD_match": {
+      "ok": true,
+      "detail": {
+        "hw": 1,
+        "surf": 1,
+        "valid": 1
+      }
+    },
+    "A2_EVF_match": {
+      "ok": true,
+      "detail": {
+        "hw": 4,
+        "surf": 4,
+        "valid": 1
+      }
+    },
+    "A3_EVF_vs_LCD": {
+      "ok": true,
+      "detail": {
+        "hw": 1,
+        "surf": 4,
+        "valid": 0
+      }
+    },
+    "A4_LCD_vs_EVF": {
+      "ok": true,
+      "detail": {
+        "hw": 4,
+        "surf": 1,
+        "valid": 0
+      }
+    },
+    "A5_HDMI_reject": {
+      "ok": true,
+      "detail": {
+        "hw": 1,
+        "surf": 2,
+        "valid": 0
+      }
+    },
+    "A6_ZERO_reject": {
+      "ok": true,
+      "detail": {
+        "hw": 4,
+        "surf": 0,
+        "valid": 0
+      }
+    },
+    "B1_backing_rect_LCD": {
+      "ok": true,
+      "detail": {
+        "rc": 1,
+        "rect": [
+          0,
+          0,
+          720,
+          480
+        ],
+        "calls": [
+          [
+            "backing_rect",
+            1,
+            1,
+            4
+          ]
+        ]
+      }
+    },
+    "B2_backing_rect_EVF": {
+      "ok": true,
+      "detail": {
+        "rc": 1,
+        "rect": [
+          0,
+          0,
+          720,
+          480
+        ],
+        "calls": [
+          [
+            "backing_rect",
+            4,
+            1,
+            4
+          ]
+        ]
+      }
+    },
+    "B3_backing_rect_mismatch_EVF_on_LCD": {
+      "ok": true,
+      "detail": {
+        "rc": 0,
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "calls": []
+      }
+    },
+    "B4_backing_rect_mismatch_LCD_on_EVF": {
+      "ok": true,
+      "detail": {
+        "rc": 0,
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "calls": []
+      }
+    },
+    "B5_target_enable_disable_EVF_arg_swap": {
+      "ok": true,
+      "detail": {
+        "en_evf": 1,
+        "dis_evf": 0,
+        "calls": [
+          [
+            "target_enable",
+            4,
+            1,
+            4,
+            1
+          ],
+          [
+            "target_enabled",
+            4,
+            1,
+            4
+          ],
+          [
+            "target_enable",
+            4,
+            1,
+            4,
+            0
+          ],
+          [
+            "target_enabled",
+            4,
+            1,
+            4
+          ]
+        ]
+      }
+    },
+    "C1_init_cold_LCD": {
+      "ok": true,
+      "detail": {
+        "rc": 0,
+        "id": "0x7fdf",
+        "tuple": [
+          1,
+          1,
+          4
+        ]
+      }
+    },
+    "C2_rebind_LCD_to_EVF": {
+      "ok": true,
+      "detail": {
+        "rc": 0,
+        "tuple": [
+          1,
+          4,
+          4
+        ],
+        "calls": [
+          [
+            "backing_rect",
+            4,
+            1,
+            4
+          ],
+          [
+            "set_bounds",
+            [
+              0,
+              0,
+              720,
+              480
+            ]
+          ]
+        ]
+      }
+    },
+    "C3_reject_rebind_when_busy": {
+      "ok": true,
+      "detail": {
+        "rc": 5,
+        "tuple": [
+          1,
+          4,
+          4
+        ]
+      }
+    },
+    "C4_rebind_EVF_to_LCD": {
+      "ok": true,
+      "detail": {
+        "rc": 0,
+        "tuple": [
+          1,
+          1,
+          4
+        ]
+      }
+    },
+    "C5_foreign_root_preserved": {
+      "ok": true,
+      "detail": {
+        "rc": 0,
+        "unchanged": true
+      }
+    },
+    "D1_shoot_attach_LCD": {
+      "ok": true,
+      "detail": {
+        "rc": 0,
+        "target": [
+          1,
+          1,
+          4
+        ],
+        "is_current": 1
+      }
+    },
+    "D2_shoot_detect_LCD_stale_on_EVF": {
+      "ok": true,
+      "detail": {
+        "is_current": 0,
+        "locked": 0,
+        "owner": 0
+      }
+    },
+    "D3_shoot_reattach_EVF": {
+      "ok": true,
+      "detail": {
+        "rc": 0,
+        "target": [
+          1,
+          4,
+          4
+        ],
+        "root_tuple": [
+          1,
+          4,
+          4
+        ],
+        "viewport": [
+          0,
+          0,
+          720,
+          480
+        ],
+        "is_current": 1,
+        "owner": 1,
+        "evf_enabled": 1
+      }
+    },
+    "E1_icon32_compose_EVF": {
+      "ok": true,
+      "detail": {
+        "scene_wh": [
+          720,
+          480
+        ],
+        "count": 3,
+        "rect_cmd": [
+          3,
+          0,
+          98,
+          110,
+          44,
+          0
+        ],
+        "img_cmd": [
+          4,
+          0,
+          98,
+          110,
+          44,
+          0
+        ]
+      }
+    },
+    "E2_shoot_present_EVF_full_draw_and_submit": {
+      "ok": true,
+      "detail": {
+        "rc": 0,
+        "error": 0,
+        "frames": 1,
+        "callbacks": 1,
+        "evf_draws": 1,
+        "evf_result": 1,
+        "evf_submits": 1,
+        "icon_backing": "0xa1c47da00",
+        "desc_lookup": [
+          [
+            "desc_lookup",
+            1,
+            4,
+            4
+          ]
+        ],
+        "vg_select": [
+          [
+            "vg_select",
+            1,
+            4,
+            4,
+            1
+          ]
+        ],
+        "submits": [
+          [
+            "0x403efe74",
+            3,
+            7
+          ]
+        ],
+        "vg_calls": [
+          [
+            "vgCreateImage",
+            193,
+            110,
+            44,
+            103
+          ],
+          [
+            "vgImageSubData",
+            103,
+            110,
+            44
+          ],
+          [
+            "vgDrawImage",
+            103
+          ],
+          [
+            "vgDestroyImage",
+            103
+          ]
+        ]
+      }
+    },
+    "E3_overlay_target_off_EVF": {
+      "ok": true,
+      "detail": {
+        "when_on": 0,
+        "when_off": 1
+      }
+    },
+    "D4_shoot_return_EVF_to_LCD": {
+      "ok": true,
+      "detail": {
+        "stale": 0,
+        "att_rc": 0,
+        "pres_rc": 0,
+        "target": [
+          1,
+          1,
+          4
+        ],
+        "backing": "0xa1c17da00",
+        "submits": 2
+      }
+    },
+    "F1_pb_scene_badge_bitmap": {
+      "ok": true,
+      "detail": {
+        "rc": 0
+      }
+    },
+    "F2_pb_attach_and_present_EVF": {
+      "ok": true,
+      "detail": {
+        "att_rc": 0,
+        "is_current": 1,
+        "pres_rc": 0,
+        "target": [
+          1,
+          4,
+          4
+        ],
+        "vg_select": [
+          [
+            "vg_select",
+            1,
+            4,
+            4,
+            1
+          ]
+        ],
+        "submits": [
+          [
+            "0x403efe74",
+            3,
+            7
+          ]
+        ],
+        "vg_calls": [
+          [
+            "vgCreateImage",
+            193,
+            110,
+            44,
+            103
+          ],
+          [
+            "vgImageSubData",
+            103,
+            110,
+            44
+          ],
+          [
+            "vgDrawImage",
+            103
+          ],
+          [
+            "vgDestroyImage",
+            103
+          ]
+        ]
+      }
+    },
+    "F3_pb_EVF_to_LCD_detach_reattach": {
+      "ok": true,
+      "detail": {
+        "stale": 0,
+        "detached": true,
+        "children_after_detach": 0,
+        "stale_evf_vg_untouched": true,
+        "reatt_rc": 0,
+        "repres_rc": 0,
+        "target": [
+          1,
+          1,
+          4
+        ]
+      }
+    },
+    "G1_evf_pool6_sizer_0x1c2000": {
+      "ok": true,
+      "detail": {
+        "0x40cf4620": "0x5284000d",
+        "0x40cf4630": "0x72a0038d",
+        "slot_bytes": "0x001c2000 (1280x960x1.5)"
+      }
+    }
+  },
+  "scope": "Real ARM64 r22 instructions on Unicorn with native GUI/OpenVG ABI mocks; physical EVF panel timing not proved."
+}

@@ -199,7 +199,7 @@ for rel in live_units:
         '-ffunction-sections', '-fdata-sections',
         '-mgeneral-regs-only', '-mstrict-align', '-mno-outline-atomics',
         '-DLA_WIDTH=1024', '-DLA_HEIGHT=680', '-DLA_RING_CAPACITY=96', '-DLA_SAMPLE_INTERVAL_US=25000',
-        '-DLIVE_BITRATE=8000000', '-DLIVE_IDR_US=500000', '-DLIVE_ENCODE_SPEED=9',
+        '-DLIVE_BITRATE=12000000', '-DLIVE_IDR_US=500000', '-DLIVE_ENCODE_SPEED=9',
         '-DLIVE_FILMSIM_POOL_HOOKS=1',
         '-Wall', '-Wextra', '-Werror',
         '-I', str(nf_inc),
@@ -300,12 +300,18 @@ subprocess.run([clang, '--target=aarch64-none-elf', '-c', str(SRC / 'nf_ptp/z8_n
 o_sq_c = OBJ / 'v71nf_ext_sq_engine.c.o'
 ext_objs.append(o_sq_c)
 subprocess.run([clang, '-mno-outline', *ext_flags, '-c', str(ext_menu_src / 'sq_engine.c'), '-o', str(o_sq_c)], check=True)
+o_sq_ui = OBJ / 'v71nf_ext_sq_native_ui.c.o'
+ext_objs.append(o_sq_ui)
+subprocess.run([clang, '-mno-outline', *ext_flags, '-c', str(ext_menu_src / 'sq_native_ui.c'), '-o', str(o_sq_ui)], check=True)
+o_sq_ro = OBJ / 'v71nf_ext_sq_native_ro_tables.c.o'
+ext_objs.append(o_sq_ro)
+subprocess.run([clang, *ext_flags, '-c', str(ext_menu_src / 'sq_native_ro_tables.c'), '-o', str(o_sq_ro)], check=True)
 o_sq_s = OBJ / 'v71nf_ext_sq_hooks.S.o'
 ext_objs.append(o_sq_s)
 subprocess.run([clang, '--target=aarch64-none-elf', '-c', str(ext_menu_src / 'sq_hooks.S'), '-o', str(o_sq_s)], check=True)
 
-assert len(b1_objs) == 12 and len(b2_objs) == 5 and len(ext_objs) == 9
-print(f"Compiled 21 src-fix37 + 16 .filmsim + 12 Bank 1 + 5 Bank 2 + 9 .ext_menu(+pair_journal+nf_ptp+sq) (63 total) cleanly!", flush=True)
+assert len(b1_objs) == 12 and len(b2_objs) == 5 and len(ext_objs) == 11
+print(f"Compiled 21 src-fix37 + 16 .filmsim + 12 Bank 1 + 5 Bank 2 + 11 .ext_menu(+pair_journal+nf_ptp+sq_native) (65 total) cleanly!", flush=True)
 
 # 4. Build Zero-Fenestra payload.ld strictly from Stage 0 exported symbols + stock ROM addresses
 s0_meta = json.loads(STAGE0_JSON.read_text())
@@ -334,13 +340,26 @@ defs.update(
     live_stock_shutter_prepare=0x40f9cccc,
     live_stock_shutter_fire=0x40f9cd54,
     sq_muxer_fps_resume=0x40d09098,
-    sq_vui_fps_resume=0x402f6ffc,
+    sq_vui_fps_resume=0x402f72fc,
     sq_audio_mute_resume=0x407269c0,
     sq_isp_keep_resume=0x40d08518,
     sq_isp_drop_resume=0x40d085a0,
     sq_w5_err_resume=0x402f66f8,
     sq_w5_pad_resume=0x402f675c,
     sq_key_hook_resume=0x41020f84,
+    sq_imenu_enable_resume=0x404d8cd8,
+    sq_imenu_tile0_resume=0x404cc4cc,
+    sq_imenu_banner_resume=0x404d312c,
+    sq_c64_bmp_desc_chain=0x40b69150,
+    sq_c64_bmp_ptr_chain=0x40b691b0,
+    sq_rec_orient_lock_resume=0x4038d514,
+    sq_muxer_b_fps_resume=0x40d212a8,
+    sq_audio_mute_b_resume=0x40727c10,
+    sq_isp_b_keep_resume=0x40d201e0,
+    sq_isp_b_drop_resume=0x40d202f0,
+    sq_nctg_fps_resume=0x406d2904,
+    sq_g2_focus_text_resume=0x4053c72c,
+    sq_g1_banner_text_resume=0x40523edc,
 )
 
 filmsim_inc_body = (SRC / 'filmsim/filmsim_section.ld.inc').read_text()
@@ -421,7 +440,7 @@ total_fp = 0
 non_kernel_simd = 0
 q_spills = []
 all_objs = sorted(OBJ.glob('*.o'))
-assert len(all_objs) == 63, len(all_objs)
+assert len(all_objs) == 65, len(all_objs)
 for o in all_objs:
     dis = subprocess.check_output(['llvm-objdump', '-d', str(o)], text=True)
     fp_cnt = simd_cnt = insns = 0
@@ -533,7 +552,7 @@ for req_call in ('filmsim_runtime_ui_poll', 'filmsim_runtime_on_stop', 'filmsim_
                  'v71r7_photo_menu_boot_once', 'v71r7_photo_menu_lookup_text',
                  'v71nf_ext_menu_lookup_text', 'v71nf_ext_cfg_on_card_change',
                  'z8_nf_ptp_poll', 'z8_nf_ptp_quiesce',
-                 'z8_sq_osd_status', 'z8_sq_osd_compose_rgba'):
+                 'z8_sq_osd_status', 'z8_sq_effective_orient', 'z8_sq_osd_pose_rot', 'z8_sq_osd_compose_rotated_rgba', 'z8_sq_imenu_poll_redraw'):
     assert f'<{{req_call}}>' in dis_text, f'Missing call to {{req_call}} in .text!'
 assert '<v71nf_ext_cfg_worker_step>' in dis_b2, 'Missing call to v71nf_ext_cfg_worker_step in .v71r7_lut_menu!'
 for req_ext in ('v71nf_setup_parent_desc', 'v71nf_ext_child_vector', 'v71nf_ext_child_desc',
@@ -543,7 +562,14 @@ for req_ext in ('v71nf_setup_parent_desc', 'v71nf_ext_child_vector', 'v71nf_ext_
                 'z8_nf_ptp_poll', 'z8_nf_ptp_quiesce', 'z8_nf_ptp_status_ui',
                 'sq_muxer_fps_entry', 'sq_vui_fps_entry', 'sq_audio_mute_entry',
                 'sq_isp_gate_entry', 'sq_w5_tail_pad_entry', 'sq_key_hook_entry',
-                'z8_sq_osd_status', 'z8_sq_osd_compose_rgba'):
+                'sq_imenu_enable_entry', 'sq_imenu_tile0_entry', 'sq_imenu_banner_entry',
+                'sq_bmp_desc_entry', 'sq_bmp_ptr_entry', 'sq_rec_orient_lock_entry',
+                'sq_muxer_b_fps_entry', 'sq_audio_mute_b_entry', 'sq_isp_gate_b_entry', 'sq_nctg_fps_entry',
+                'sq_g2_focus_text_entry', 'sq_g1_banner_text_entry',
+                'v71nf_video_parent_desc', 'v71nf_sq_video_child_vector', 'v71nf_sq_video_child_desc',
+                'v71nf_sq_g2_grid_vector', 'v71nf_sq_g2_pick_vector', 'v71nf_sq_g2_pick_desc',
+                'v71nf_sq_g1_grid_vector', 'v71nf_sq_g1_pick_vector', 'v71nf_sq_g1_pick_desc',
+                'z8_sq_osd_status', 'z8_sq_effective_orient', 'z8_sq_osd_pose_rot', 'z8_sq_osd_compose_rotated_rgba', 'z8_sq_imenu_poll_redraw'):
     assert req_ext in symbols and 0x401b0000 <= symbols[req_ext] < 0x401e2000, (req_ext, hex(symbols.get(req_ext, 0)))
 
 # 6. Patch stage0-base.main -> stage1.main
@@ -715,14 +741,26 @@ for at, exp_hex, sname, is_call, purpose in NF_PTP_HOOKS:
     nf_ptp_facts.append(rec)
     hook_records.append(rec)
 
-# 6h2c. 6 Slow & Quick Motion (S&Q) hooks (C3.11 stock preimages verified)
+# 6h2c. 18 Slow & Quick Motion (S&Q) hooks (PipeA + PipeB + VPS/SPS VUI + NCTG + Native g2/g1/i-Menu)
 SQ_HOOKS = [
-    (0x40d09094, '29bf40b9', 'sq_muxer_fps_entry',   False, 'S&Q muxer fps & session latch'),
-    (0x402f6ff8, '6cb200b9', 'sq_vui_fps_entry',     False, 'S&Q Wave5 SPS VUI fps override'),
-    (0x407269bc, '5f050071', 'sq_audio_mute_entry',  False, 'S&Q master audio format auto-mute'),
-    (0x40d08514, '79040034', 'sq_isp_gate_entry',    False, 'S&Q ISP->Wave5 frame decimation gate'),
-    (0x402f66f4, '3d0740f9', 'sq_w5_tail_pad_entry', False, 'S&Q Wave5 4-frame batch clean tail-pad'),
-    (0x41020f80, 'ab220029', 'sq_key_hook_entry',    False, 'S&Q Video-mode physical hotkey cycler'),
+    (0x40d09094, '29bf40b9', 'sq_muxer_fps_entry',       False, 'S&Q Pipeline A (H.264/H.265) muxer fps & session latch'),
+    (0x402f72f8, 'f37b48a9', 'sq_vui_fps_entry',         False, 'S&Q Wave5 VPS (+0xB0/+0xB4) & SPS VUI (+0x1F0/+0x1F4) override'),
+    (0x407269bc, '5f050071', 'sq_audio_mute_entry',      False, 'S&Q Pipeline A master audio format auto-mute'),
+    (0x40d08514, '79040034', 'sq_isp_gate_entry',        False, 'S&Q Pipeline A ISP->Wave5 frame decimation gate'),
+    (0x402f66f4, '3d0740f9', 'sq_w5_tail_pad_entry',     False, 'S&Q Wave5 4-frame batch clean tail-pad'),
+    (0x41020f80, 'ab220029', 'sq_key_hook_entry',        False, 'S&Q native g2 Press+Dial (16 btns + f6) & multi-slot Video i-menu input'),
+    (0x404d8cd4, '09250839', 'sq_imenu_enable_entry',    False, 'S&Q Video i-menu g1-bound slot enable override'),
+    (0x404cc4c8, '55d94029', 'sq_imenu_tile0_entry',     False, 'S&Q Video i-menu g1-bound slot native PNG icon'),
+    (0x404d3128, '150940b9', 'sq_imenu_banner_entry',    False, 'S&Q Video i-menu g1-bound slot multilingual banner'),
+    (0x4032dc80, '34ed2014', 'sq_bmp_desc_entry',        False, 'S&Q 0x8100..0x810C BMP desc chain -> C64'),
+    (0x4032dd60, '14ed2014', 'sq_bmp_ptr_entry',         False, 'S&Q 0x8100..0x810C BMP ptr chain -> C64'),
+    (0x4038d510, 'f75bbda9', 'sq_rec_orient_lock_entry', False, 'REC-active (PipeA|PipeB != 0) screen UI orientation lock'),
+    (0x40d212a4, 'a20640f9', 'sq_muxer_b_fps_entry',     False, 'S&Q Pipeline B (ProRes/N-RAW) muxer fps & session latch'),
+    (0x40727c0c, '083140b9', 'sq_audio_mute_b_entry',    False, 'S&Q Pipeline B (ProRes/N-RAW) audio format auto-mute'),
+    (0x40d201dc, 'bd080034', 'sq_isp_gate_b_entry',      False, 'S&Q Pipeline B (ProRes/N-RAW) ISP frame decimation gate'),
+    (0x406d2900, '28a41029', 'sq_nctg_fps_entry',        False, 'S&Q Nikon NCTG Tag 0x0016 playback fps override'),
+    (0x4053c728, 'e103162a', 'sq_g2_focus_text_entry',   False, 'S&Q native g2 Page 0x1F6 focus label override'),
+    (0x40523ed8, '61620091', 'sq_g1_banner_text_entry',  False, 'S&Q native g1 Page 0x1F4 focus banner override'),
 ]
 sq_facts = []
 for at, exp_hex, sname, is_call, purpose in SQ_HOOKS:
@@ -735,10 +773,10 @@ for at, exp_hex, sname, is_call, purpose in SQ_HOOKS:
     sq_facts.append(rec)
     hook_records.append(rec)
 
-# 6h3. 4 RAM init patches: 2 Photo Shooting Menu (Row 47 -> 0x5D6) + 2 Setup Menu (Row 0 -> 0x5D5)
+# 6h3. 12 RAM init patches: 2 Photo LUT + 2 Setup Ext + 8 Native S&Q (Video Menu 0x0FE/0x551 + g2 + g1)
 sys.path.insert(0, str(SRC / 'lut_menu'))
 sys.path.insert(0, str(SRC / 'ext_menu'))
-import gen_photo_menu_tables, gen_ext_menu_tables
+import gen_photo_menu_tables, gen_ext_menu_tables, gen_sq_native_tables
 ram_init_patches_photo = gen_photo_menu_tables.build_ram_init_patches(
     stage0_bytes,
     parent_desc_va=symbols['v71r7_photo_parent_desc'],
@@ -751,8 +789,9 @@ ram_init_patches_ext = gen_ext_menu_tables.build_ram_init_patches(
     ext_vector_va=symbols['v71nf_ext_child_vector'],
     ext_desc_va=symbols['v71nf_ext_child_desc'],
 )
-ram_init_patches = ram_init_patches_photo + ram_init_patches_ext
-assert len(ram_init_patches) == 4
+ram_init_patches_sq = gen_sq_native_tables.build_ram_init_patches(stage0_bytes, symbols)
+ram_init_patches = ram_init_patches_photo + ram_init_patches_ext + ram_init_patches_sq
+assert len(ram_init_patches) == 12
 for rp in ram_init_patches:
     foff = int(rp['file_offset'], 16)
     sz = int(rp['bytes'])
@@ -762,7 +801,7 @@ for rp in ram_init_patches:
     assert bytes(v71r7_img[foff:foff + sz]) == old_b, f"RAM init patch {{rp['name']}} preimage mismatch at {{foff:#x}}"
     v71r7_img[foff:foff + sz] = new_b
 
-assert len(hook_records) == 70, f"Expected 70 Stage 1 Zero-Fenestra (+RO USB PTP +S&Q) ROM hooks, got {{len(hook_records)}}"
+assert len(hook_records) == 82, f"Expected 82 Stage 1 Zero-Fenestra ROM hooks, got {{len(hook_records)}}"
 
 # 6i. Stamp Stage 1 Build ID at 0x401fe060
 final_img = v71r7_img

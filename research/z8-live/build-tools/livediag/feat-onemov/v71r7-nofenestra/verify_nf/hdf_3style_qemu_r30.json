@@ -1,0 +1,51 @@
+{
+  "schema": "v71r7r30.hdf-3style-qemu-e2e/v1",
+  "main_sha256": "e2ba197f50e1d58100bcc75fa7caa8dc769fc058b77936cb9d95964f3565cf20",
+  "build_id": "0x834b413a",
+  "identity": "04.15.p0",
+  "passed": true,
+  "z8_unk": 0,
+  "z9_unk": 0,
+  "panics": 0,
+  "cfg_saves_ok": 7,
+  "cfg_saves_err": 0,
+  "layer0_grades_std": 13,
+  "layer0_grades_bm": 18,
+  "layer0_grades_wm": 26,
+  "diff_off_vs_standard": {
+    "changed_frac": 1.0,
+    "rms_rgb": 31.11,
+    "max_diff": 145,
+    "mean_dy_b_minus_a": 10.929
+  },
+  "diff_off_vs_blackmist": {
+    "changed_frac": 1.0,
+    "rms_rgb": 26.726,
+    "max_diff": 145,
+    "mean_dy_b_minus_a": 10.078
+  },
+  "diff_off_vs_whitemist": {
+    "changed_frac": 1.0,
+    "rms_rgb": 39.302,
+    "max_diff": 174,
+    "mean_dy_b_minus_a": 17.281
+  },
+  "diff_standard_vs_blackmist": {
+    "changed_frac": 0.9992,
+    "rms_rgb": 25.294,
+    "max_diff": 141,
+    "mean_dy_b_minus_a": -0.851
+  },
+  "diff_standard_vs_whitemist": {
+    "changed_frac": 0.9991,
+    "rms_rgb": 25.793,
+    "max_diff": 132,
+    "mean_dy_b_minus_a": 6.352
+  },
+  "diff_blackmist_vs_whitemist": {
+    "changed_frac": 1.0,
+    "rms_rgb": 31.086,
+    "max_diff": 136,
+    "mean_dy_b_minus_a": 7.203
+  }
+}

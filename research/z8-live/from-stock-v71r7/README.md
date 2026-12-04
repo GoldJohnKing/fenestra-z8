@@ -1,8 +1,8 @@
-# Reconstructing `V71.7-r25` (No-Fenestra Pure EL1) & `V71.7-r17` (Fenestra) Directly from Official Nikon Z8 `C3.11` (`Z_8_0311.bin`)
+# Reconstructing `V71.7-r31` (No-Fenestra Pure EL1) & `V71.7-r17` (Fenestra) Directly from Official Nikon Z8 `C3.11` (`Z_8_0311.bin`)
 
 `build.py` in this directory is a **single-machine, clean-room reconstruction entry point** supporting both verified Nikon Z8 `V71.7` firmware tracks:
 
-- **`--variant nofenestra` (default, recommended)**: **`V71.7-r25` No-Fenestra Pure EL1** (`v71r7-nofenestra`, internal `04.10.p0`, `Z_8_0410.bin`, Build ID `0xd5be0a7a`). Zero Fenestra Core, zero `.wlm` plugins, native Setup Menu Row 0 (`Page 0x5D5`), read-only WinLab USB PTP diagnostics, Slow & Quick Motion (S&Q), r24+r25 EVF 120Hz/60Hz `hold_60hz` + async XM6 overlap, pre-encoded NCDT + `PAIRQ.BIN/.BAK` power-loss resume.
+- **`--variant nofenestra` (default, recommended)**: **`V71.7-r31` No-Fenestra Pure EL1** (`v71r7-nofenestra`, internal `04.16.p0`, `Z_8_0416.bin`, Build ID `0xb99c5ff2`). Zero Fenestra Core, zero `.wlm` plugins, native Setup Menu Row 0 (`Page 0x5D5`), read-only WinLab USB PTP diagnostics, 3-style Optical HDF (`Standard` / `Black Mist` / `White Mist`), dynamic twisted-torus Nikon Zf Film Grain + 12 Mbps HEVC Live Photo, AF-S `EV_C0` real-exposure HUD gate, dual-pipeline ProRes/N-RAW/H.265/H.264 S&Q with dual VPS/SPS VUI + NCTG Tag `0x0016`, and native Nikon S&Q UX integration (Video Shooting Menu Row 45 → Page `0x551`, `g2` Custom Controls Row 94, `g1` Video `i`-Menu Row 39).
 - **`--variant fenestra`**: **`V71.7-r17` Fenestra 5-plugin SDK edition** (`v71r7-lut-preview`, internal `04.06.p0`, `Z_8_0406.bin`, Build ID `0x03492697`).
 
 Starting **only** from the user's own official Nikon Z8 `C3.11` update file (`Z_8_0311.bin`, SHA-256 `d67413c2ede6b9ce8887175f20700bd9fbad2a973a4820968c45503d15d80d96`) plus the public `fenestra-z8` and `z8-qemu` repositories, `build.py` executes Stages 0 through 4 locally with **zero private intermediate `.main` images** and **zero remote SSH hosts**.
@@ -19,14 +19,14 @@ Starting **only** from the user's own official Nikon Z8 `C3.11` update file (`Z_
 
 ## Quick Start
 
-### 1. Reconstruct `V71.7-r25` No-Fenestra Pure EL1 (`Z_8_0410.bin`, default)
+### 1. Reconstruct `V71.7-r31` No-Fenestra Pure EL1 (`Z_8_0416.bin`, default)
 
 ```bash
 python3 research/z8-live/from-stock-v71r7/build.py \
   --variant nofenestra \
   --stock /path/to/Z_8_0311.bin \
   --qemu-root /path/to/z8-qemu \
-  --output-dir /path/to/out_v71r7_r25
+  --output-dir /path/to/out_v71r7_r31
 ```
 
 ### 2. Reconstruct `V71.7-r17` Fenestra 5-Plugin Edition (`Z_8_0406.bin`)
@@ -43,11 +43,11 @@ python3 research/z8-live/from-stock-v71r7/build.py \
 
 | Flag | Description |
 | :--- | :--- |
-| `--variant {nofenestra,fenestra}` | Select firmware track: `nofenestra` (`V71.7-r25` Pure EL1 `C 4.10`, default) or `fenestra` (`V71.7-r17` 5-plugin SDK `C 4.06`). |
+| `--variant {nofenestra,fenestra}` | Select firmware track: `nofenestra` (`V71.7-r31` Pure EL1 `C 4.16`, default) or `fenestra` (`V71.7-r17` 5-plugin SDK `C 4.06`). |
 | `--font <path>` | Explicit `.ttc`/`.ttf` font path for Stage 3 `FontCJK-ZhUI` (reproduces exact pinned hashes when using `msyh.ttc`). |
-| `--skip-fontzh` | Skip Stage 3 `FontCJK-ZhUI` (no `fonttools` or CJK font required; produces English UI image while still stamping `04.10.p0` identity for `nofenestra`). |
+| `--skip-fontzh` | Skip Stage 3 `FontCJK-ZhUI` (no `fonttools` or CJK font required; produces English UI image while still stamping `04.16.p0` identity for `nofenestra`). |
 | `--no-xm6` | Skip the EXPEED 7 CEVA-XM6 DSP overlay for a **100% `clang`-only** build (all HDF & Grain paths run cleanly on ARM NEON). |
-| `--main-only` | Emit `main.main` only (for `z8-qemu` testing) and skip `Z_8_0410.bin` / `Z_8_0406.bin` update container packing. |
+| `--main-only` | Emit `main.main` only (for `z8-qemu` testing) and skip `Z_8_0416.bin` / `Z_8_0406.bin` update container packing. |
 | `--check-paths` | Dry-check that all required public source/asset paths exist for the selected `--variant` and exit. |
 
 ## Bundled Open-Source / Third-Party Patch Assets (`assets/`)
@@ -58,17 +58,17 @@ Zero Nikon firmware bytes, zero Nikon keys, and zero `ZF_GRAIN.BIN` tables are i
 - `assets/legacy_steps/*.py` & `assets/portrait_pb/*.py` — pure Python / inline ARM64 assembly overlays applied live during Stage 0 & Stage 2.
 - `assets/nfp_v050/` — GPL-3.0-only relocated patch bundle for upstream `NikonFirmwarePatch v0.5.1` (`25fefa1`), accompanied by its reproducible builder `build_nfp_v050_bundle.py`.
 - `assets/xm6_elf0/coexist_nikondma/` — 100% self-authored CEVA-XM6 Core 0 DSP kernels for `V71.7-r17` Fenestra (C source in `../build-tools/livediag/feat-onemov/v71r7-lut-preview/work/xm6_coexist_src/`).
-- `assets/xm6_elf0/coexist_nikondma_nofenestra/` — 100% self-authored updated CEVA-XM6 Core 0 DSP kernels for `V71.7-r25` No-Fenestra Pure EL1 (C source in `../build-tools/livediag/feat-onemov/v71r7-nofenestra/work/xm6_coexist_src/`). Pre-compiled with CEVA-ToolBox V18.0.3 because no open-source CEVA-XM6 compiler exists; omit anytime via `--no-xm6`.
+- `assets/xm6_elf0/coexist_nikondma_nofenestra/` — 100% self-authored updated CEVA-XM6 Core 0 DSP kernels for `V71.7-r26`–`r31` No-Fenestra Pure EL1 (3-style Optical HDF + dynamic twisted-torus Zf Grain; C++ source in `../build-tools/livediag/feat-onemov/v71r7-nofenestra/work/xm6_coexist_src/`). Pre-compiled with CEVA-ToolBox V18.0.3 (`69/69` `dcli.exe` zero-diff + `rcheck` 0 violations) because no open-source CEVA-XM6 compiler exists; omit anytime via `--no-xm6`.
 
 ## Pinned Reference SHA-256 Hashes (Full Build with `msyh.ttc` + XM6 + `clang-18` + `clang-21`)
 
-### `V71.7-r25` No-Fenestra Pure EL1 (`--variant nofenestra`, `04.10.p0` / `Z_8_0410.bin`)
+### `V71.7-r31` No-Fenestra Pure EL1 (`--variant nofenestra`, `04.16.p0` / `Z_8_0416.bin`)
 
-- **Stage 0 (`stage0-base.main`)**: `01607cc9b8fb1afb878964972121248484255f23ff4f3dce2b15db31b1460229` (`build_id 0x83bf0ef8`)
-- **Stage 1 (`stage1.main`)**: `719785ac90eaba7661a8781ab95b68de2fb5119242155b673759bd2fa801e9be` (`build_id 0xcf5b5237`)
-- **Stage 2 (`stage2.main`)**: `f62c1be4d25553e4389338b2ad18d3554d64bd7bc5c35fe8538eba8bab6c1c7e` (`build_id 0x5d8413a8`)
-- **Final `main.main`**: `6bf348f22b6242e208047367c528f5af514c3e9167f04ff3940bba4c800e31b3` (`build_id 0xd5be0a7a`)
-- **Final `Z_8_0410.bin`**: `ba27c84407c6a924e570aee7e95064380f338d3d5a528b8a527d8e975486bf91`
+- **Stage 0 (`stage0-base.main`)**: `8a7339ed7480e82ec7bfc2de1e968dd36858f7efcc1401794de28dad60f18749` (`build_id 0x5f4e60d6`)
+- **Stage 1 (`stage1.main`)**: `b1769f7d812fb2c50a34aa417b67b52a49e6522a6a8caeb6808a660f6e3ba817`
+- **Stage 2 (`stage2.main`)**: `948dfad5aec69e5f314c9a4a6dae00b3c1efc04d4ef67f50b3bc77d9e57e27fb`
+- **Final `main.main`**: `34ab1a4d092601ce8db1abd3220200e6d7bb481e1d6a32c2dc63c28869e31609` (`build_id 0xb99c5ff2`)
+- **Final `Z_8_0416.bin`**: `f3805d446033e5410eb499588ac8458c433aa52f6d2c2101512173ede89ac3f5`
 
 ### `V71.7-r17` Fenestra 5-Plugin Edition (`--variant fenestra`, `04.06.p0` / `Z_8_0406.bin`)
 

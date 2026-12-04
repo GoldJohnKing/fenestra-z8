@@ -52,16 +52,16 @@
       "sha256": "fb44e2e2ac9cdda795089e7ac59df648716fc4b3fad83da6dcafc5894c0f17a6"
     },
     "ricoh_hdf_xm6_opt.cpp": {
-      "bytes": 341656,
-      "sha256": "2e2a441a9d0ef34359cb7e4cd8a3ea9852a765b14baf3949aeb8618645a12faf"
+      "bytes": 344427,
+      "sha256": "9707c4b6097f91a9b81ecc2d5f91fd60a451dbc654f928304b725dd5b161106c"
     },
     "xm6_hdf_simd.h": {
       "bytes": 19318,
       "sha256": "5440f55d286e9c171d189f3f264b5fb747933f4bf9d19561f661b8eb7769c154"
     },
     "ricoh_hdf_xm6_v2.h": {
-      "bytes": 13521,
-      "sha256": "9f49f27cb3468d4882f45812affddb56d3ac44ff99da78d4e4bec85fed4d0e3d"
+      "bytes": 13981,
+      "sha256": "9c0aba2d2fa8cf9e82f0fb699aa21cd7faed269adc9c45606478b4226d94b2e4"
     },
     "z8_elf0_coexist.ld": {
       "bytes": 2914,
@@ -132,30 +132,30 @@
       "p_flags": "0x5",
       "p_align": 32,
       "vma": "0x418c4580",
-      "end_vma": "0x418eab20",
-      "size_bytes": 157088,
+      "end_vma": "0x418ea180",
+      "size_bytes": 154624,
       "budget_bytes": 158336,
-      "headroom_bytes": 1248,
+      "headroom_bytes": 3712,
       "byte_order": "expeed7_16byte_reversed",
       "expeed7_reversed_file": "text_z8fx_0x418c4580.bin",
-      "expeed7_reversed_sha256": "24c5ddc4d7dff9ffda213cf23e1aa44f055b4b616617590bbd1fba04fcfbefbd",
+      "expeed7_reversed_sha256": "f90cddcd2faaebdba773ed134bd4f8e4d40557adbe52c484eb590fc878f79f09",
       "raw_le_file": "text_z8fx_0x418c4580_raw_le.bin",
-      "raw_le_sha256": "4f7a784134a37d9e5c62ac7de7136155dac07e4936fc507872a01f012bc7f6d9"
+      "raw_le_sha256": "eb44a1a8515f05bc3c713d5b229a3945ea99e2b254471cee3249a243fc5e8286"
     },
     ".rodata.z8fx": {
       "phdr_idx": 15,
       "p_flags": "0x4",
       "p_align": 32,
       "vma": "0x0003bc40",
-      "end_vma": "0x0003c3e0",
-      "size_bytes": 1952,
+      "end_vma": "0x0003c400",
+      "size_bytes": 1984,
       "target_budget_bytes": 2048,
-      "headroom_to_2kib_bytes": 96,
+      "headroom_to_2kib_bytes": 64,
       "idm_gap_budget_bytes": 5056,
-      "headroom_to_stack_0x3d000_bytes": 3104,
+      "headroom_to_stack_0x3d000_bytes": 3072,
       "byte_order": "little_endian",
       "file": "rodata_idm_0x0003bc40.bin",
-      "sha256": "82efdff95ab749be5973b3cda7d289eb759809cdd5f0ba22d0ad32fc2e752705"
+      "sha256": "08f31e8eb77f766223109093b28eef4797329cf12f28e2c88912194c1e5caac3"
     },
     ".data": {
       "size_bytes": 0
@@ -199,7 +199,7 @@
         "violation_lines": [],
         "output_tail": [],
         "text_bit_identical_to_shipped_elf": true,
-        "verified_text_sha256": "4f7a784134a37d9e5c62ac7de7136155dac07e4936fc507872a01f012bc7f6d9"
+        "verified_text_sha256": "eb44a1a8515f05bc3c713d5b229a3945ea99e2b254471cee3249a243fc5e8286"
       }
     },
     "obj_unresolved_symbols": [

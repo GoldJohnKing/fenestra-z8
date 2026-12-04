@@ -141,15 +141,15 @@ python3 "$ROOT/src/patch_portrait_pb.py" \
 
 python3 -c "import hashlib, pathlib; s=hashlib.sha256(pathlib.Path('$ROOT/out/stage2.main').read_bytes()).hexdigest(); assert s == '{stage2_sha}', (s, '{stage2_sha}'); print('Verified WSL Stage 2 SHA-256:', s)"
 
-# Apply Zero-Fenestra Stage 3 FontCJK + 04.10.p0 identity
+# Apply Zero-Fenestra Stage 3 FontCJK + 04.16.p0 identity
 python3 "$ROOT/src/font-zh/patch_v68.py" \
   --base-main "$ROOT/out/stage2.main" \
   --expected-base-sha256 {stage2_sha} \
   --cjk1 "$ROOT/src/font-zh/fonts/cjk_ext_1.hif" \
   --cjk2 "$ROOT/src/font-zh/fonts/cjk_ext_2.hif" \
   --c-src "$ROOT/src/font-zh/v68_patch_code.c" \
-  --version v71r7r25-nofenestra-winlab \
-  --identity 04.10.p0 \
+  --version v71r7r31-nofenestra-winlab \
+  --identity 04.16.p0 \
   --out-main "$ROOT/out/main.main" \
   --out-json "$ROOT/out/main.json"
 '''
@@ -296,10 +296,15 @@ python3 "$ROOT/src/font-zh/patch_v68.py" \
     assert not bad_sys, f"tlbi/at/ttbr/eret found in custom banks: {bad_sys}"
     assert not split_llsc_custom, f"Split LL/SC found in custom banks: {split_llsc_custom}"
 
-    # Also verify ALL 04.10.p0 identity sites + all Stage 1/2/3 hooks intact
-    assert main_bytes[0xEB29FC:0xEB2A08] == struct.pack('<3I', 0x52868608, 0x72a625c8, 0x52800609)
-    assert main_bytes[0x14EAA90:0x14EAA98] == b'04.10.p0'
-    assert main_bytes[-9:-1] == b'04.10.p0'
+    # Also verify ALL 04.16.p0 identity sites + all Stage 1/2/3 hooks + CEVA-XM6 ELF0 intact
+    assert main_bytes[0xEB29FC:0xEB2A08] == struct.pack('<3I', 0x52868608, 0x72a625c8, 0x528006c9)
+    assert main_bytes[0x14EAA90:0x14EAA98] == b'04.16.p0'
+    assert main_bytes[-9:-1] == b'04.16.p0'
+    if 'xm6_elf0' in stage0_meta:
+        sys.path.insert(0, str(HERE))
+        import patch_xm6_elf0_stage0
+        patch_xm6_elf0_stage0.verify(main_bytes, stage0_meta['xm6_elf0'])
+        print("CEVA-XM6 Core 0 ELF0 loader + SRAM verification PASSED!", flush=True)
     assert decode_branch(main_bytes, 0x40880D74) == ('B', int(stage3_meta['overlay']['symbols']['v68_set_primary_font'], 16))
     assert struct.unpack_from('<I', main_bytes, 0x41184D8C - BASE)[0] == 0xD2800008
     assert struct.unpack_from('<I', main_bytes, 0x41184D90 - BASE)[0] == 0xF2A81808
@@ -325,8 +330,8 @@ python3 "$ROOT/src/font-zh/patch_v68.py" \
 
     print("Whole-image 81.8 MB audits ALL PASSED!", flush=True)
 
-    # ── Stage 4: Pack & 3-Way Verify final/Z_8_0410.bin ───────────────────────
-    print("== Stage 4: Packing & 3-Way Verifying final/Z_8_0410.bin ==", flush=True)
+    # ── Stage 4: Pack & 3-Way Verify final/Z_8_0416.bin ───────────────────────
+    print("== Stage 4: Packing & 3-Way Verifying final/Z_8_0416.bin ==", flush=True)
     original = ORIGINAL_BIN.read_bytes()
     assert sha(original) == 'd67413c2ede6b9ce8887175f20700bd9fbad2a973a4820968c45503d15d80d96'
 
@@ -341,7 +346,7 @@ python3 "$ROOT/src/font-zh/patch_v68.py" \
     eg_with_crc = main_bytes + binascii.crc_hqx(main_bytes, 0).to_bytes(2, 'big')
     assert len(eg_with_crc) == 81807711 and binascii.crc_hqx(eg_with_crc, 0) == 0
     body = bytearray(orig_pkg.body)
-    body[112:128] = b'eg2070_0410p0.bi'
+    body[112:128] = b'eg2070_0416p0.bi'
     body[581844:581844 + len(eg_with_crc)] = eg_with_crc
     body[-16:-14] = binascii.crc_hqx(body[:-16], 0).to_bytes(2, 'big')
     body_bytes = bytes(body)
@@ -384,19 +389,19 @@ python3 "$ROOT/src/font-zh/patch_v68.py" \
         assert p_xor == b_xor, f"Keystream mismatch in {off:#x}..{end:#x}"
 
     assert old[:112] == new[:112] and old[128:581844] == new[128:581844] and old[82389555:-16] == new[82389555:-16]
-    assert new[112:128] == b'eg2070_0410p0.bi'
+    assert new[112:128] == b'eg2070_0416p0.bi'
     assert new[581844:82389553] == main_bytes
     assert new[82389553:82389555] == binascii.crc_hqx(main_bytes, 0).to_bytes(2, 'big')
 
-    pkg_path = FINAL / 'Z_8_0410.bin'
+    pkg_path = FINAL / 'Z_8_0416.bin'
     pkg_path.write_bytes(packet)
     pkg_sha = sha(packet)
 
     audit_report = {
-        'schema': 'v71r7r25-nofenestra-winlab.final-audit/v1',
-        'version': 'v71r7r25-nofenestra-winlab',
-        'identity': '04.10.p0',
-        'package_filename': 'Z_8_0410.bin',
+        'schema': 'v71r7r31-nofenestra-winlab.final-audit/v1',
+        'version': 'v71r7r31-nofenestra-winlab',
+        'identity': '04.16.p0',
+        'package_filename': 'Z_8_0416.bin',
         'package_bytes': len(packet),
         'package_sha256': pkg_sha,
         'main_bytes': len(main_bytes),

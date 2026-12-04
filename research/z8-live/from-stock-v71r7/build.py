@@ -3,11 +3,14 @@
 
 Reconstructs either:
   - `--variant nofenestra` (default, recommended):
-      V71.7-r25 No-Fenestra Pure EL1 (`main.main` and `Z_8_0410.bin`, internal `04.10.p0`,
-      Build ID `0xd5be0a7a`, MAIN SHA-256 `6bf348f2...`, Package SHA-256 `ba27c844...`).
+      V71.7-r31 No-Fenestra Pure EL1 (`main.main` and `Z_8_0416.bin`, internal `04.16.p0`,
+      Build ID `0xb99c5ff2`, MAIN SHA-256 `34ab1a4d...`, Package SHA-256 `f3805d44...`).
       Zero Fenestra Core, zero `.wlm` plugins, native Setup Menu Row 0 (`Page 0x5D5`),
-      read-only WinLab USB PTP diagnostics, S&Q Slow & Quick Motion, and r24/r25 EVF +
-      Live Photo PAIRQ improvements.
+      read-only WinLab USB PTP diagnostics, 3-style Optical HDF (Standard / Black Mist /
+      White Mist), dynamic twisted-torus Nikon Zf Film Grain + 12 Mbps HEVC Live Photo,
+      AF-S EV_C0 real-exposure HUD gate, dual-pipeline ProRes/N-RAW/H.265/H.264 S&Q
+      with dual VPS/SPS VUI + NCTG Tag 0x0016, and native Nikon S&Q UX integration
+      (Video Shooting Menu Row 45 -> Page 0x551, g2 Custom Controls Row 94, g1 Video i-Menu Row 39).
   - `--variant fenestra`:
       V71.7-r17 Fenestra 5-plugin SDK edition (`main.main` and `Z_8_0406.bin`, internal
       `04.06.p0`, Build ID `0x03492697`, MAIN SHA-256 `9be010ef...`, Package SHA-256
@@ -22,7 +25,7 @@ Usage:
       --variant nofenestra \\
       --stock /path/to/Z_8_0311.bin \\
       --qemu-root /path/to/z8-qemu \\
-      --output-dir /path/to/out_v71r7_r25
+      --output-dir /path/to/out_v71r7_r31
 
 Optional flags:
   --variant {nofenestra,fenestra} # Firmware variant to build (default: nofenestra)
@@ -31,7 +34,7 @@ Optional flags:
                                   #  or system Noto Sans CJK if omitted)
   --skip-fontzh                   # Skip Stage 3 FontCJK-ZhUI (English UI only)
   --no-xm6                        # Skip CEVA-XM6 DSP overlay (100% clang-only ARM NEON)
-  --main-only                     # Emit main.main only (skip Z_8_0410.bin / Z_8_0406.bin packing)
+  --main-only                     # Emit main.main only (skip Z_8_0416.bin / Z_8_0406.bin packing)
   --check-paths                   # Verify all required public repo paths exist and exit
 """
 from __future__ import annotations
@@ -63,7 +66,7 @@ V71_ROOT = LIVEDIAG / 'feat-onemov/v71r7-lut-preview'
 V71_WORK = V71_ROOT / 'work'
 V71_BUILD = V71_ROOT / 'build'
 
-# No-Fenestra Pure EL1 V71.7-r25 source tree
+# No-Fenestra Pure EL1 V71.7-r31 source tree
 V71_NF_ROOT = LIVEDIAG / 'feat-onemov/v71r7-nofenestra'
 V71_NF_WORK = V71_NF_ROOT / 'work'
 V71_NF_BUILD = V71_NF_ROOT / 'build'
@@ -83,12 +86,12 @@ EXPECTED_STAGE0_SHA = '1f093eddb1a0a9863ca5282552e997840bace1ad6e64aedd0862405a5
 EXPECTED_R17_MAIN_SHA = '9be010efd0c1db2026857287717d5586577c23e5809f7c37c53ca949a562678b'
 EXPECTED_R17_PKG_SHA = 'e9f84e16b3778e806f2b8f6a376ad0e876cbfce5ca02565a58c6273ca426e27a'
 
-# Pinned No-Fenestra Pure EL1 V71.7-r25 (04.10.p0 / Z_8_0410.bin) reference hashes
-EXPECTED_NF_STAGE0_SHA = '01607cc9b8fb1afb878964972121248484255f23ff4f3dce2b15db31b1460229'
-EXPECTED_NF_STAGE1_SHA = '719785ac90eaba7661a8781ab95b68de2fb5119242155b673759bd2fa801e9be'
-EXPECTED_NF_STAGE2_SHA = 'f62c1be4d25553e4389338b2ad18d3554d64bd7bc5c35fe8538eba8bab6c1c7e'
-EXPECTED_NF_MAIN_SHA = '6bf348f22b6242e208047367c528f5af514c3e9167f04ff3940bba4c800e31b3'
-EXPECTED_NF_PKG_SHA = 'ba27c84407c6a924e570aee7e95064380f338d3d5a528b8a527d8e975486bf91'
+# Pinned No-Fenestra Pure EL1 V71.7-r31 (04.16.p0 / Z_8_0416.bin) reference hashes
+EXPECTED_NF_STAGE0_SHA = '8a7339ed7480e82ec7bfc2de1e968dd36858f7efcc1401794de28dad60f18749'
+EXPECTED_NF_STAGE1_SHA = 'b1769f7d812fb2c50a34aa417b67b52a49e6522a6a8caeb6808a660f6e3ba817'
+EXPECTED_NF_STAGE2_SHA = '948dfad5aec69e5f314c9a4a6dae00b3c1efc04d4ef67f50b3bc77d9e57e27fb'
+EXPECTED_NF_MAIN_SHA = '34ab1a4d092601ce8db1abd3220200e6d7bb481e1d6a32c2dc63c28869e31609'
+EXPECTED_NF_PKG_SHA = 'f3805d446033e5410eb499588ac8458c433aa52f6d2c2101512173ede89ac3f5'
 
 DEPENDENCIES = {
     'r1': ('v0.3.0-r1', 1022549,
@@ -450,8 +453,11 @@ def check_repo_paths(variant: str, qemu_root: Path | None = None) -> list[str]:
             V71_NF_WORK / 'ext_menu/ext_menu_ro_tables.c',
             V71_NF_WORK / 'ext_menu/slotcard.c',
             V71_NF_WORK / 'ext_menu/sq_engine.c',
+            V71_NF_WORK / 'ext_menu/sq_native_ui.c',
+            V71_NF_WORK / 'ext_menu/sq_native_ro_tables.c',
             V71_NF_WORK / 'ext_menu/sq_hooks.S',
             V71_NF_WORK / 'ext_menu/gen_ext_menu_tables.py',
+            V71_NF_WORK / 'ext_menu/gen_sq_native_tables.py',
             V71_NF_WORK / 'nf_ptp/z8_nf_ptp.c',
             V71_NF_WORK / 'nf_ptp/z8_nf_ptp_trampoline.S',
             V71_NF_WORK / 'font-zh/build_cjk_hif.py',
@@ -940,7 +946,7 @@ def build_stage1(stage0_path: Path, seed_manifest_path: Path, out: Path, live_cl
             '-fno-stack-protector', '-fno-unwind-tables', '-fno-asynchronous-unwind-tables',
             '-ffunction-sections', '-fdata-sections', '-mgeneral-regs-only', '-mstrict-align',
             '-DLA_WIDTH=1024', '-DLA_HEIGHT=680', '-DLA_RING_CAPACITY=96', '-DLA_SAMPLE_INTERVAL_US=25000',
-            '-DLIVE_BITRATE=8000000', '-DLIVE_IDR_US=500000', '-DLIVE_ENCODE_SPEED=9',
+            '-DLIVE_BITRATE=12000000', '-DLIVE_IDR_US=500000', '-DLIVE_ENCODE_SPEED=9',
             '-DLIVE_FILMSIM_POOL_HOOKS=1', '-Wall', '-Wextra', '-Werror',
             '-I', str(neon_scale), '-I', str(src_fix37), '-I', str(src_fix37 / 'ui/core/include'),
             '-I', str(src_fix37 / 'codec/freestanding'),
@@ -1496,7 +1502,7 @@ def build_stage0_nofenestra(
         patch_xm6_elf0_stage0 = load_mod('patch_xm6_elf0_stage0_nf', V71_NF_BUILD / 'patch_xm6_elf0_stage0.py')
         xm6_meta = patch_xm6_elf0_stage0.apply(img, payload_dir=ASSETS / 'xm6_elf0/coexist_nikondma_nofenestra')
         patch_xm6_elf0_stage0.verify(img, xm6_meta)
-        print('  [0.5] Applied EVF Pool #6 + C64 UI + NFP v0.5.1 + CEVA-XM6 DSP (r25 coexist)', flush=True)
+        print('  [0.5] Applied EVF Pool #6 + C64 UI + NFP v0.5.1 + CEVA-XM6 DSP (r31 3-style HDF + dynamic grain coexist)', flush=True)
     else:
         print('  [0.5] Applied EVF Pool #6 + C64 UI + NFP v0.5.1 (--no-xm6 ARM-only)', flush=True)
 
@@ -1732,7 +1738,7 @@ SECTIONS {
     ), indent=2) + '\n')
     print(f'  [Stage 0 DONE] stage0-base.main SHA-256 = {s0_sha} (build_id={bid:#010x})', flush=True)
     if not no_xm6 and s0_sha == EXPECTED_NF_STAGE0_SHA:
-        print('  [EXACT MATCH] stage0-base.main matches pinned V71.7-r25 Stage 0 byte-for-byte!', flush=True)
+        print('  [EXACT MATCH] stage0-base.main matches pinned V71.7-r31 Stage 0 byte-for-byte!', flush=True)
     return stage0_path, stage0_json_path, stock_path
 
 
@@ -1742,8 +1748,8 @@ def build_stage1_nofenestra(
     out: Path,
     live_clang: str,
 ) -> tuple[Path, Path, Path]:
-    """Compile all 63 V71.7-r25 No-Fenestra Pure EL1 units locally and patch stage0-base.main -> stage1.main."""
-    print('=== [Stage 1 / No-Fenestra Pure EL1] Compiling 63 V71.7-r25 EL1 units (58 scalar + 5 NEON) ===', flush=True)
+    """Compile all 65 V71.7-r31 No-Fenestra Pure EL1 units locally and patch stage0-base.main -> stage1.main."""
+    print('=== [Stage 1 / No-Fenestra Pure EL1] Compiling 65 V71.7-r31 EL1 units (60 scalar + 5 NEON) ===', flush=True)
     s1 = out / 'stage1'
     obj = s1 / 'objects'
     obj.mkdir(parents=True, exist_ok=True)
@@ -1808,7 +1814,7 @@ def build_stage1_nofenestra(
             '-ffunction-sections', '-fdata-sections',
             '-mgeneral-regs-only', '-mstrict-align', '-mno-outline-atomics',
             '-DLA_WIDTH=1024', '-DLA_HEIGHT=680', '-DLA_RING_CAPACITY=96', '-DLA_SAMPLE_INTERVAL_US=25000',
-            '-DLIVE_BITRATE=8000000', '-DLIVE_IDR_US=500000', '-DLIVE_ENCODE_SPEED=9',
+            '-DLIVE_BITRATE=12000000', '-DLIVE_IDR_US=500000', '-DLIVE_ENCODE_SPEED=9',
             '-DLIVE_FILMSIM_POOL_HOOKS=1', '-Wall', '-Wextra', '-Werror',
             '-I', str(nf_inc), '-I', str(neon_scale), '-I', str(src_fix37),
             '-I', str(src_fix37 / 'ui/core/include'), '-I', str(src_fix37 / 'codec/freestanding'),
@@ -1865,7 +1871,7 @@ def build_stage1_nofenestra(
         b2_objs.append(o)
         subprocess.run([live_clang, *b2_flags, '-c', str(lut_menu_src / rel), '-o', str(o)], check=True)
 
-    # 6. Build 9 .ext_menu units (native Page 0x5D5 + pair_journal + RO USB PTP + S&Q Motion)
+    # 6. Build 11 .ext_menu units (native Page 0x5D5 + pair_journal + RO USB PTP + Native S&Q)
     ext_flags = [
         '--target=aarch64-none-elf', '-Oz', '-std=c11', '-ffreestanding', '-fno-builtin',
         '-fno-pic', '-fno-stack-protector', '-fno-unwind-tables', '-fno-asynchronous-unwind-tables',
@@ -1893,12 +1899,18 @@ def build_stage1_nofenestra(
     o_sq_c = obj / 'v71nf_ext_sq_engine.c.o'
     ext_objs.append(o_sq_c)
     subprocess.run([live_clang, '-mno-outline', *ext_flags, '-c', str(ext_menu_src / 'sq_engine.c'), '-o', str(o_sq_c)], check=True)
+    o_sq_ui = obj / 'v71nf_ext_sq_native_ui.c.o'
+    ext_objs.append(o_sq_ui)
+    subprocess.run([live_clang, '-mno-outline', *ext_flags, '-c', str(ext_menu_src / 'sq_native_ui.c'), '-o', str(o_sq_ui)], check=True)
+    o_sq_ro = obj / 'v71nf_ext_sq_native_ro_tables.c.o'
+    ext_objs.append(o_sq_ro)
+    subprocess.run([live_clang, *ext_flags, '-c', str(ext_menu_src / 'sq_native_ro_tables.c'), '-o', str(o_sq_ro)], check=True)
     o_sq_s = obj / 'v71nf_ext_sq_hooks.S.o'
     ext_objs.append(o_sq_s)
     subprocess.run([live_clang, '--target=aarch64-none-elf', '-c', str(ext_menu_src / 'sq_hooks.S'), '-o', str(o_sq_s)], check=True)
-    assert len(b1_objs) == 12 and len(b2_objs) == 5 and len(ext_objs) == 9
+    assert len(b1_objs) == 12 and len(b2_objs) == 5 and len(ext_objs) == 11
 
-    # 7. Link unified 63-unit Zero-Fenestra ELF strictly from Stage 0 exported symbols + stock ROM
+    # 7. Link unified 65-unit Zero-Fenestra ELF strictly from Stage 0 exported symbols + stock ROM
     s0_meta = json.loads(stage0_json_path.read_text())
     s0_syms = {k: int(v, 16) for k, v in s0_meta['exported_symbols'].items()}
     req_s0 = [
@@ -1925,13 +1937,26 @@ def build_stage1_nofenestra(
         live_stock_shutter_prepare=0x40F9CCCC,
         live_stock_shutter_fire=0x40F9CD54,
         sq_muxer_fps_resume=0x40D09098,
-        sq_vui_fps_resume=0x402F6FFC,
+        sq_vui_fps_resume=0x402F72FC,
         sq_audio_mute_resume=0x407269C0,
         sq_isp_keep_resume=0x40D08518,
         sq_isp_drop_resume=0x40D085A0,
         sq_w5_err_resume=0x402F66F8,
         sq_w5_pad_resume=0x402F675C,
         sq_key_hook_resume=0x41020F84,
+        sq_imenu_enable_resume=0x404D8CD8,
+        sq_imenu_tile0_resume=0x404CC4CC,
+        sq_imenu_banner_resume=0x404D312C,
+        sq_c64_bmp_desc_chain=0x40B69150,
+        sq_c64_bmp_ptr_chain=0x40B691B0,
+        sq_rec_orient_lock_resume=0x4038D514,
+        sq_muxer_b_fps_resume=0x40D212A8,
+        sq_audio_mute_b_resume=0x40727C10,
+        sq_isp_b_keep_resume=0x40D201E0,
+        sq_isp_b_drop_resume=0x40D202F0,
+        sq_nctg_fps_resume=0x406D2904,
+        sq_g2_focus_text_resume=0x4053C72C,
+        sq_g1_banner_text_resume=0x40523EDC,
     )
     filmsim_inc_body = (filmsim_dir / 'filmsim_section.ld.inc').read_text()
     ld_body = """
@@ -1993,7 +2018,7 @@ __FILMSIM__
     undef = [l for l in subprocess.check_output(['llvm-nm', '-u', str(elf_path)], text=True).splitlines() if l.strip()]
     assert not undef, f'Undefined symbols: {undef}'
 
-    # 8. Per-object FP / non-kernel SIMD / Q-spill audit (63 objects: 58 scalar + 5 NEON kernels)
+    # 8. Per-object FP / non-kernel SIMD / Q-spill audit (65 objects: 60 scalar + 5 NEON kernels)
     fp_re = re.compile(r'\b(?:fadd|fsub|fmul|fdiv|fmadd|fmsub|fnmadd|fnmsub|fneg|fabs|fsqrt|fcmp|fcmpe|fccmp|fcsel|fcvt[a-z]*|scvtf|ucvtf|frint[a-z]*|fmax[a-z]*|fmin[a-z]*|frecp[a-z]*|frsq[a-z]*)\b')
     simd_re = re.compile(r'\b(?:v\d+\.|[bhsdq]\d+\b|fmov|fadd|fsub|fmul|fdiv|scvtf|ucvtf|fcvtz|fcvt|fcmp|fmadd|fmsub|dup\s|ushll|sshll|uaddw|usubw|uqadd|uqsub|shrn|ld[1-4]\s*\{|st[1-4]\s*\{|movi\s+v)')
     q_spill_re = re.compile(r'\b(?:str|stp|ldr|ldp)\b.*\bq\d+\b.*\[sp\b')
@@ -2005,7 +2030,7 @@ __FILMSIM__
         'v71r7_b1_layer0_color_neon.c.o',
     }
     all_objs = sorted(obj.glob('*.o'))
-    assert len(all_objs) == 63, len(all_objs)
+    assert len(all_objs) == 65, len(all_objs)
     total_fp = non_kernel_simd = 0
     q_spills = []
     for o in all_objs:
@@ -2084,7 +2109,7 @@ __FILMSIM__
         blobs[rname] = bytes(data)
         assert not audit_split_llsc_raw(blobs[rname], lo), f'Split LL/SC in {rname}'
 
-    # 10. Patch stage0-base.main -> stage1.main (7 banks + 70 ROM hooks + 4 RAM init patches)
+    # 10. Patch stage0-base.main -> stage1.main (7 banks + 82 ROM hooks + 12 RAM init patches)
     stage0_bytes = stage0_path.read_bytes()
     img = bytearray(stage0_bytes)
     for rname, (lo, hi) in bounds.items():
@@ -2190,24 +2215,37 @@ __FILMSIM__
         (0x407DEA74, '099c9cd2', 'z8_nf_ptp_lookup',          False),
         (0x407DD4A0, '888e9cd2', 'z8_nf_ptp_session',         False),
         (0x40356A74, 'f60f1df8', 'z8_nf_ptp_operations',      False),
-        # 6 Slow & Quick Motion (S&Q) hooks
+        # 18 Slow & Quick Motion (S&Q) hooks (PipeA + PipeB + VPS/SPS VUI + NCTG + Native g2/g1/i-Menu)
         (0x40D09094, '29bf40b9', 'sq_muxer_fps_entry',        False),
-        (0x402F6FF8, '6cb200b9', 'sq_vui_fps_entry',          False),
+        (0x402F72F8, 'f37b48a9', 'sq_vui_fps_entry',          False),
         (0x407269BC, '5f050071', 'sq_audio_mute_entry',       False),
         (0x40D08514, '79040034', 'sq_isp_gate_entry',         False),
         (0x402F66F4, '3d0740f9', 'sq_w5_tail_pad_entry',      False),
         (0x41020F80, 'ab220029', 'sq_key_hook_entry',         False),
+        (0x404D8CD4, '09250839', 'sq_imenu_enable_entry',     False),
+        (0x404CC4C8, '55d94029', 'sq_imenu_tile0_entry',      False),
+        (0x404D3128, '150940b9', 'sq_imenu_banner_entry',     False),
+        (0x4032DC80, '34ed2014', 'sq_bmp_desc_entry',         False),
+        (0x4032DD60, '14ed2014', 'sq_bmp_ptr_entry',          False),
+        (0x4038D510, 'f75bbda9', 'sq_rec_orient_lock_entry',  False),
+        (0x40D212A4, 'a20640f9', 'sq_muxer_b_fps_entry',      False),
+        (0x40727C0C, '083140b9', 'sq_audio_mute_b_entry',     False),
+        (0x40D201DC, 'bd080034', 'sq_isp_gate_b_entry',       False),
+        (0x406D2900, '28a41029', 'sq_nctg_fps_entry',         False),
+        (0x4053C728, 'e103162a', 'sq_g2_focus_text_entry',    False),
+        (0x40523ED8, '61620091', 'sq_g1_banner_text_entry',   False),
     ]:
         assert v71_img[at - BASE:at - BASE + 4].hex() == exp_hex, (hex(at), sname)
         v71_img[at - BASE:at - BASE + 4] = enc_branch(at, symbols[sname], link=is_call)
         hook_records.append(dict(address=hex(at), size=4, instruction='BL' if is_call else 'B',
                                  symbol=sname, target=hex(symbols[sname])))
 
-    assert len(hook_records) == 70, f'Expected 70 Stage 1 No-Fenestra hooks, got {len(hook_records)}'
+    assert len(hook_records) == 82, f'Expected 82 Stage 1 No-Fenestra hooks, got {len(hook_records)}'
 
-    # 4 RAM init patches: Photo Shooting Menu Row 47 -> 0x5D6 + Setup Menu Row 0 -> 0x5D5
+    # 12 RAM init patches: Photo LUT (2) + Setup Ext (2) + Native S&Q Video Menu/g2/g1 (8)
     gen_photo_menu_tables = load_mod('gen_photo_menu_tables_nf', lut_menu_src / 'gen_photo_menu_tables.py')
     gen_ext_menu_tables = load_mod('gen_ext_menu_tables_nf', ext_menu_src / 'gen_ext_menu_tables.py')
+    gen_sq_native_tables = load_mod('gen_sq_native_tables_nf', ext_menu_src / 'gen_sq_native_tables.py')
     ram_patches = (
         gen_photo_menu_tables.build_ram_init_patches(
             stage0_bytes,
@@ -2221,8 +2259,9 @@ __FILMSIM__
             ext_vector_va=symbols['v71nf_ext_child_vector'],
             ext_desc_va=symbols['v71nf_ext_child_desc'],
         )
+        + gen_sq_native_tables.build_ram_init_patches(stage0_bytes, symbols)
     )
-    assert len(ram_patches) == 4
+    assert len(ram_patches) == 12
     for rp in ram_patches:
         foff = int(rp['file_offset'], 16)
         sz = int(rp['bytes'])
@@ -2282,20 +2321,20 @@ __FILMSIM__
     s1_sha = sha(s1_bytes)
     print(f'  [Stage 1 DONE] stage1.main SHA-256 = {s1_sha} (build_id={bid:#010x})', flush=True)
     if s1_sha == EXPECTED_NF_STAGE1_SHA:
-        print('  [EXACT MATCH] stage1.main matches pinned V71.7-r25 Stage 1 byte-for-byte!', flush=True)
+        print('  [EXACT MATCH] stage1.main matches pinned V71.7-r31 Stage 1 byte-for-byte!', flush=True)
     return s1_main, s1_build_json, s1_ranges_json
 
 
-def stamp_nofenestra_identity_0410(img: bytearray) -> int:
-    """Stamp 04.10.p0 at all 3 MAIN identity sites and recompute Build ID (used for --skip-fontzh)."""
+def stamp_nofenestra_identity_0416(img: bytearray) -> int:
+    """Stamp 04.16.p0 at all 3 MAIN identity sites and recompute Build ID (used for --skip-fontzh)."""
     v0406_old = struct.pack('<3I', 0x52868608, 0x72A605C8, 0x528006C9)
-    v0410_new = struct.pack('<3I', 0x52868608, 0x72A625C8, 0x52800609)
+    v0416_new = struct.pack('<3I', 0x52868608, 0x72A625C8, 0x528006C9)
     assert bytes(img[0xEB29FC:0xEB2A08]) == v0406_old, '0xEB29FC preimage mismatch'
     assert bytes(img[0x14EAA90:0x14EAA98]) == b'04.06.p0'
     assert bytes(img[-9:-1]) == b'04.06.p0'
-    img[0xEB29FC:0xEB2A08] = v0410_new
-    img[0x14EAA90:0x14EAA98] = b'04.10.p0'
-    img[-9:-1] = b'04.10.p0'
+    img[0xEB29FC:0xEB2A08] = v0416_new
+    img[0x14EAA90:0x14EAA98] = b'04.16.p0'
+    img[-9:-1] = b'04.16.p0'
     return stamp_build_id(img)
 
 
@@ -2348,10 +2387,10 @@ def audit_nofenestra_final(
             assert not (is_tlbi or is_at_s1 or is_ttbr_wr or is_eret), (bname, hex(blo + i * 4), hex(w))
         assert not audit_split_llsc_raw(raw, blo), f'Split LL/SC in {bname}'
 
-    # 3. Verify 04.10.p0 identity at all 3 MAIN sites + Stage 1/2/3 hooks + Build ID
-    assert main_bytes[0xEB29FC:0xEB2A08] == struct.pack('<3I', 0x52868608, 0x72A625C8, 0x52800609)
-    assert main_bytes[0x14EAA90:0x14EAA98] == b'04.10.p0'
-    assert main_bytes[-9:-1] == b'04.10.p0'
+    # 3. Verify 04.16.p0 identity at all 3 MAIN sites + Stage 1/2/3 hooks + Build ID
+    assert main_bytes[0xEB29FC:0xEB2A08] == struct.pack('<3I', 0x52868608, 0x72A625C8, 0x528006C9)
+    assert main_bytes[0x14EAA90:0x14EAA98] == b'04.16.p0'
+    assert main_bytes[-9:-1] == b'04.16.p0'
     for hr in stage1_ranges['hooks']:
         va = int(hr['address'], 16)
         if hr['instruction'] == 'PTR64':
@@ -2394,7 +2433,7 @@ def audit_nofenestra_final(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--variant', choices=('nofenestra', 'fenestra'), default='nofenestra',
-                        help='Firmware variant: nofenestra = V71.7-r25 Pure EL1 C 4.10 (default, recommended); '
+                        help='Firmware variant: nofenestra = V71.7-r31 Pure EL1 C 4.16 (default, recommended); '
                              'fenestra = V71.7-r17 5-plugin SDK edition C 4.06')
     parser.add_argument('--stock', type=Path, help='Path to official Nikon Z8 C3.11 Z_8_0311.bin')
     parser.add_argument('--qemu-root', type=Path, default=REPO.parent / 'z8-qemu', help='Path to companion z8-qemu repository')
@@ -2406,7 +2445,7 @@ def main() -> None:
     parser.add_argument('--font', type=Path, help='CJK TrueType font (.ttc/.ttf) for Stage 3 FontCJK-ZhUI')
     parser.add_argument('--skip-fontzh', action='store_true', help='Skip Stage 3 FontCJK-ZhUI (English UI only)')
     parser.add_argument('--no-xm6', action='store_true', help='Skip CEVA-XM6 DSP overlay (100%% pure-clang ARM NEON)')
-    parser.add_argument('--main-only', action='store_true', help='Skip final Z_8_0410.bin / Z_8_0406.bin update container packing')
+    parser.add_argument('--main-only', action='store_true', help='Skip final Z_8_0416.bin / Z_8_0406.bin update container packing')
     parser.add_argument('--check-paths', action='store_true', help='Verify all required public repository paths exist and exit')
     args = parser.parse_args()
 
@@ -2471,7 +2510,7 @@ def main() -> None:
         os.environ['PATH'] = str(shim_dir) + os.pathsep + os.environ['PATH']
 
     if args.variant == 'nofenestra':
-        # Stage 0 & Stage 1 (No-Fenestra Pure EL1 V71.7-r25)
+        # Stage 0 & Stage 1 (No-Fenestra Pure EL1 V71.7-r31)
         stage0_main, stage0_json, stock_main = build_stage0_nofenestra(
             stock_pkg, qemu_root, out, core_clang, live_clang, packages, args.no_xm6,
         )
@@ -2496,16 +2535,16 @@ def main() -> None:
         s2_sha = file_sha(s2_main)
         print(f'  [Stage 2 DONE] stage2.main SHA-256 = {s2_sha}', flush=True)
         if s2_sha == EXPECTED_NF_STAGE2_SHA:
-            print('  [EXACT MATCH] stage2.main matches pinned V71.7-r25 Stage 2 byte-for-byte!', flush=True)
+            print('  [EXACT MATCH] stage2.main matches pinned V71.7-r31 Stage 2 byte-for-byte!', flush=True)
 
-        # Stage 3: Zero-Fenestra FontCJK-ZhUI + 04.10.p0 identity
+        # Stage 3: Zero-Fenestra FontCJK-ZhUI + 04.16.p0 identity
         final_main = out / 'main.main'
         stage3_meta = None
         if args.skip_fontzh:
             img_s3 = bytearray(s2_main.read_bytes())
-            bid_s3 = stamp_nofenestra_identity_0410(img_s3)
+            bid_s3 = stamp_nofenestra_identity_0416(img_s3)
             final_main.write_bytes(img_s3)
-            print(f'=== [Stage 3 / No-Fenestra] Skipped FontCJK-ZhUI (--skip-fontzh); stamped 04.10.p0 (build_id={bid_s3:#010x}) ===', flush=True)
+            print(f'=== [Stage 3 / No-Fenestra] Skipped FontCJK-ZhUI (--skip-fontzh); stamped 04.16.p0 (build_id={bid_s3:#010x}) ===', flush=True)
         else:
             font_path = args.font.resolve() if args.font else find_default_font()
             if not font_path or not font_path.is_file():
@@ -2513,7 +2552,7 @@ def main() -> None:
                     'No CJK TrueType font found for Stage 3 FontCJK-ZhUI. '
                     'Pass --font /path/to/msyh.ttc (or NotoSansCJK-Regular.ttc), or use --skip-fontzh.'
                 )
-            print(f'=== [Stage 3 / No-Fenestra] Building FontCJK-ZhUI + 04.10.p0 from {font_path.name} ===', flush=True)
+            print(f'=== [Stage 3 / No-Fenestra] Building FontCJK-ZhUI + 04.16.p0 from {font_path.name} ===', flush=True)
             s3 = out / 'stage3'
             s3_fonts = s3 / 'fonts'
             s3_fonts.mkdir(parents=True, exist_ok=True)
@@ -2528,8 +2567,8 @@ def main() -> None:
                 '--cjk1', str(s3_fonts / 'cjk_ext_1.hif'),
                 '--cjk2', str(s3_fonts / 'cjk_ext_2.hif'),
                 '--c-src', str(font_zh / 'v68_patch_code.c'),
-                '--version', 'v71r7r25-nofenestra-winlab',
-                '--identity', '04.10.p0',
+                '--version', 'v71r7r31-nofenestra-winlab',
+                '--identity', '04.16.p0',
                 '--out-main', str(final_main), '--out-json', str(s3 / 'main.json'),
             ], check=True)
             stage3_meta = json.loads((s3 / 'main.json').read_text())
@@ -2545,21 +2584,21 @@ def main() -> None:
         )
         print('  [Audit DONE] Whole-image 81.8 MB Zero-Fenestra audit PASSED!', flush=True)
 
-        # Stage 4: Pack Z_8_0410.bin
+        # Stage 4: Pack Z_8_0416.bin
         final_main_sha = file_sha(final_main)
         pkg_sha = None
         if not args.main_only:
-            print('=== [Stage 4 / No-Fenestra] Packing Z_8_0410.bin (04.10.p0) ===', flush=True)
-            pkg_path = out / 'Z_8_0410.bin'
-            pack_update_container(packages['rc2'], stock_pkg, final_main, pkg_path, eg_tag='eg2070_0410p0.bi')
+            print('=== [Stage 4 / No-Fenestra] Packing Z_8_0416.bin (04.16.p0) ===', flush=True)
+            pkg_path = out / 'Z_8_0416.bin'
+            pack_update_container(packages['rc2'], stock_pkg, final_main, pkg_path, eg_tag='eg2070_0416p0.bi')
             pkg_sha = file_sha(pkg_path)
-            print(f'  [Stage 4 DONE] Z_8_0410.bin SHA-256 = {pkg_sha}', flush=True)
+            print(f'  [Stage 4 DONE] Z_8_0416.bin SHA-256 = {pkg_sha}', flush=True)
 
         receipt = {
             'schema': 'v71r7-nofenestra.from-stock-reconstruction/v1',
             'variant': 'nofenestra',
-            'identity': '04.10.p0',
-            'package_filename': 'Z_8_0410.bin' if not args.main_only else None,
+            'identity': '04.16.p0',
+            'package_filename': 'Z_8_0416.bin' if not args.main_only else None,
             'stock_package_sha256': STOCK_PKG_SHA,
             'no_xm6': args.no_xm6,
             'skip_fontzh': args.skip_fontzh,
@@ -2568,8 +2607,8 @@ def main() -> None:
             'stage2_sha256': s2_sha,
             'main_sha256': final_main_sha,
             'package_sha256': pkg_sha,
-            'exact_match_v71r7r25_main': final_main_sha == EXPECTED_NF_MAIN_SHA,
-            'exact_match_v71r7r25_package': pkg_sha == EXPECTED_NF_PKG_SHA,
+            'exact_match_v71r7r31_main': final_main_sha == EXPECTED_NF_MAIN_SHA,
+            'exact_match_v71r7r31_package': pkg_sha == EXPECTED_NF_PKG_SHA,
         }
         (out / 'reconstruction-v71r7-nofenestra.json').write_text(json.dumps(receipt, indent=2) + '\n')
         print(json.dumps(receipt, indent=2), flush=True)

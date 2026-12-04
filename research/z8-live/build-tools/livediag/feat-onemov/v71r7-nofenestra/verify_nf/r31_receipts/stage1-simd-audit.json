@@ -1,0 +1,412 @@
+{
+  "per_object": {
+    "filmsim_01-z8_hdf.c.o": {
+      "insns": 2737,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "filmsim_02-z8_hdf_kernels.c.o": {
+      "insns": 8762,
+      "fp_insns": 0,
+      "simd_insns": 4104,
+      "neon_allowed": true
+    },
+    "filmsim_06-z8_zf_grain.c.o": {
+      "insns": 2377,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "filmsim_07-z8_zf_grain_kernels.c.o": {
+      "insns": 2509,
+      "fp_insns": 0,
+      "simd_insns": 907,
+      "neon_allowed": true
+    },
+    "filmsim_08-z8_filmsim_pipeline.c.o": {
+      "insns": 864,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "filmsim_09-z8_filmsim_stage_hdf.c.o": {
+      "insns": 167,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "filmsim_11-z8_filmsim_stage_grain.c.o": {
+      "insns": 255,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "filmsim_12-z8_filmsim_assets.c.o": {
+      "insns": 390,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "filmsim_13-z8_photo_source.c.o": {
+      "insns": 403,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "filmsim_14-filmsim_runtime.c.o": {
+      "insns": 6258,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "filmsim_15-z8_native_filmsim_photo.c.o": {
+      "insns": 4153,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "filmsim_16-z8_native_photo_platform.c.o": {
+      "insns": 613,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "filmsim_17-photo_hooks.c.o": {
+      "insns": 362,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "filmsim_18-photo_hooks.S.o": {
+      "insns": 24,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "filmsim_19-live_scale_neon.c.o": {
+      "insns": 3741,
+      "fp_insns": 0,
+      "simd_insns": 1428,
+      "neon_allowed": true
+    },
+    "filmsim_20-z8_xm6_bridge.c.o": {
+      "insns": 6226,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "live_audio_live_audio.c.o": {
+      "insns": 753,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "live_audio_live_audio_mov.c.o": {
+      "insns": 588,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "live_audio_live_audio_native.c.o": {
+      "insns": 70,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "live_audio_live_audio_z8.c.o": {
+      "insns": 675,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "live_audio_live_shutter_z8.c.o": {
+      "insns": 1310,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "live_capture_live_capture.c.o": {
+      "insns": 695,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "live_capture_live_stream.c.o": {
+      "insns": 7649,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "live_capture_native_capture.c.o": {
+      "insns": 827,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "live_codec_au_ring.c.o": {
+      "insns": 459,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "live_codec_live_h264_idr.c.o": {
+      "insns": 8,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "live_codec_live_hevc.c.o": {
+      "insns": 1011,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "live_codec_live_jpeg.c.o": {
+      "insns": 389,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "live_codec_live_mov.c.o": {
+      "insns": 2640,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "live_codec_live_transaction.c.o": {
+      "insns": 1885,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "live_codec_live_w5enc.c.o": {
+      "insns": 3552,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "live_codec_native_files.c.o": {
+      "insns": 450,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "live_codec_preview_reader.c.o": {
+      "insns": 1206,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "live_codec_preview_writer.c.o": {
+      "insns": 2739,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "live_hooks.S.o": {
+      "insns": 442,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "live_runtime.c.o": {
+      "insns": 6444,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "live_ui_live_ui.c.o": {
+      "insns": 3007,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "v71nf_ext_ext_cfg.c.o": {
+      "insns": 3491,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "v71nf_ext_ext_menu_ro_tables.c.o": {
+      "insns": 0,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "v71nf_ext_ext_menu_ui.c.o": {
+      "insns": 2430,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "v71nf_ext_pair_journal.c.o": {
+      "insns": 964,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "v71nf_ext_slotcard.c.o": {
+      "insns": 1565,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "v71nf_ext_sq_engine.c.o": {
+      "insns": 2243,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "v71nf_ext_sq_hooks.S.o": {
+      "insns": 520,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "v71nf_ext_sq_native_ro_tables.c.o": {
+      "insns": 0,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "v71nf_ext_sq_native_ui.c.o": {
+      "insns": 1563,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "v71nf_ext_z8_nf_ptp.c.o": {
+      "insns": 1676,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "v71nf_ext_z8_nf_ptp_trampoline.S.o": {
+      "insns": 9,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "v71r7_b1_cube.c.o": {
+      "insns": 1054,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "v71r7_b1_cube_frame.c.o": {
+      "insns": 261,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "v71r7_b1_cube_frame_neon.c.o": {
+      "insns": 272,
+      "fp_insns": 0,
+      "simd_insns": 99,
+      "neon_allowed": true
+    },
+    "v71r7_b1_layer0_color.c.o": {
+      "insns": 419,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "v71r7_b1_layer0_color_neon.c.o": {
+      "insns": 312,
+      "fp_insns": 0,
+      "simd_insns": 35,
+      "neon_allowed": true
+    },
+    "v71r7_b1_layer0_provider.c.o": {
+      "insns": 9041,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "v71r7_b1_lut_hooks.S.o": {
+      "insns": 16,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "v71r7_b1_lut_runtime.c.o": {
+      "insns": 1946,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "v71r7_b1_neon_sentinel.c.o": {
+      "insns": 89,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "v71r7_b1_photo_flight.c.o": {
+      "insns": 964,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "v71r7_b1_photo_workspace.c.o": {
+      "insns": 720,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "v71r7_b1_smp.c.o": {
+      "insns": 1262,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "v71r7_b2_photo_catalog.c.o": {
+      "insns": 570,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "v71r7_b2_photo_journal.c.o": {
+      "insns": 867,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "v71r7_b2_photo_menu_ro_tables.c.o": {
+      "insns": 0,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "v71r7_b2_photo_ui.c.o": {
+      "insns": 1524,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    },
+    "v71r7_b2_photo_worker.c.o": {
+      "insns": 3224,
+      "fp_insns": 0,
+      "simd_insns": 0,
+      "neon_allowed": false
+    }
+  },
+  "summary": {
+    "units_compiled": 65,
+    "scalar_units": 60,
+    "neon_kernel_units": 5,
+    "total_fp_instructions": 0,
+    "non_kernel_simd_instructions": 0,
+    "q_spill_instructions": 0,
+    "split_llsc_instructions": 0,
+    "neon_kernel_simd_instructions": {
+      "filmsim_02-z8_hdf_kernels.c.o": 4104,
+      "filmsim_07-z8_zf_grain_kernels.c.o": 907,
+      "filmsim_19-live_scale_neon.c.o": 1428,
+      "v71r7_b1_cube_frame_neon.c.o": 99,
+      "v71r7_b1_layer0_color_neon.c.o": 35
+    },
+    "writable_sections": [],
+    "undefined_symbols": []
+  }
+}

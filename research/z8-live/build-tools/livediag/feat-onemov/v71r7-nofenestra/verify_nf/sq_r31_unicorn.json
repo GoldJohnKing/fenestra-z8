@@ -1,0 +1,44 @@
+{
+  "schema": "v71r7r31-sq-native-unicorn/v1",
+  "main_sha256": "34ab1a4d092601ce8db1abd3220200e6d7bb481e1d6a32c2dc63c28869e31609",
+  "total": 9,
+  "passed": 9,
+  "results": [
+    {
+      "name": "hook2_w5_dual_vps_sps_vui",
+      "passed": true
+    },
+    {
+      "name": "hook13_14_pipeB_muxer_and_audio_mute",
+      "passed": true
+    },
+    {
+      "name": "hook15_hook4_dual_stream_fast_lockstep",
+      "passed": true
+    },
+    {
+      "name": "hook16_nctg_and_hook12_rec_orient_lock",
+      "passed": true
+    },
+    {
+      "name": "hooks10_11_bmp_0x810C_and_c64_chain",
+      "passed": true
+    },
+    {
+      "name": "hook17_g2_focus_label_override_and_isolation",
+      "passed": true
+    },
+    {
+      "name": "hook18_g1_banner_and_photo_f1_isolation",
+      "passed": true
+    },
+    {
+      "name": "hook6_native_g2_fn2_hold_plus_dial_and_imenu_0x4a_ok",
+      "passed": true
+    },
+    {
+      "name": "master_off_and_safe_bypass_dormant",
+      "passed": true
+    }
+  ]
+}

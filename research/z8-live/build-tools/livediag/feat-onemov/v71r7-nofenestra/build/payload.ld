@@ -27,13 +27,26 @@ live_w5_bringup_resume = 0x402f2d5c;
 live_stock_shutter_prepare = 0x40f9cccc;
 live_stock_shutter_fire = 0x40f9cd54;
 sq_muxer_fps_resume = 0x40d09098;
-sq_vui_fps_resume = 0x402f6ffc;
+sq_vui_fps_resume = 0x402f72fc;
 sq_audio_mute_resume = 0x407269c0;
 sq_isp_keep_resume = 0x40d08518;
 sq_isp_drop_resume = 0x40d085a0;
 sq_w5_err_resume = 0x402f66f8;
 sq_w5_pad_resume = 0x402f675c;
 sq_key_hook_resume = 0x41020f84;
+sq_imenu_enable_resume = 0x404d8cd8;
+sq_imenu_tile0_resume = 0x404cc4cc;
+sq_imenu_banner_resume = 0x404d312c;
+sq_c64_bmp_desc_chain = 0x40b69150;
+sq_c64_bmp_ptr_chain = 0x40b691b0;
+sq_rec_orient_lock_resume = 0x4038d514;
+sq_muxer_b_fps_resume = 0x40d212a8;
+sq_audio_mute_b_resume = 0x40727c10;
+sq_isp_b_keep_resume = 0x40d201e0;
+sq_isp_b_drop_resume = 0x40d202f0;
+sq_nctg_fps_resume = 0x406d2904;
+sq_g2_focus_text_resume = 0x4053c72c;
+sq_g1_banner_text_resume = 0x40523edc;
 ENTRY(live_ui_system_dispatch)
 SECTIONS {
   .live_shutter 0x4019f020 : { *(EXCLUDE_FILE(*filmsim_*.o *v71r7_b1_*.o *v71r7_b2_*.o *v71nf_ext_*.o) .live_shutter) }

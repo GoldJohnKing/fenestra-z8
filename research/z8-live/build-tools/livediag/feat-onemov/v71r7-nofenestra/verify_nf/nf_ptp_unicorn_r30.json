@@ -1,0 +1,38 @@
+{
+  "schema": "v71r7r23.nf-ptp-arm64-unicorn/v1",
+  "main_sha256": "e2ba197f50e1d58100bcc75fa7caa8dc769fc058b77936cb9d95964f3565cf20",
+  "build_id": "0x834b413a",
+  "cases_passed": 4,
+  "cases_total": 4,
+  "passed": true,
+  "results": {
+    "case1_safe_bypass_zero_alloc_and_stock_passthrough": true,
+    "case2_active_lazy_alloc_and_deviceinfo_ops": {
+      "ptp_struct_bytes": 5368,
+      "extended_ops": [
+        "0x1001",
+        "0x1002",
+        "0x1003",
+        "0x95e0",
+        "0x95e1",
+        "0x95e2",
+        "0x95e3"
+      ]
+    },
+    "case3_python_client_and_ro_selftest": {
+      "hello_firmware": "C 3.11",
+      "hello_model": "Nikon Z8",
+      "capabilities": "0x143",
+      "build_id": "0x834b413a",
+      "ro_selftest_checks": {
+        "ram_write_subop3": "REJECTED (backend_err=5)",
+        "translate_at_subop1": "REJECTED (backend_err=5)",
+        "rtos_shell_subop4": "REJECTED (backend_err=5)",
+        "linux_bridge_op6": "BLOCKED_CLIENT (operation not advertised by this firmware)",
+        "mmio_read_0x15431000": "REJECTED (backend_err=1)",
+        "unmapped_read_0xA40000000": "REJECTED (backend_err=1)"
+      }
+    },
+    "case4_control_session_standby_wake": true
+  }
+}
