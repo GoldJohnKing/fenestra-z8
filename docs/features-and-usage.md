@@ -4,36 +4,41 @@
 
 This manual is the authoritative user, menu-by-menu setting, status-token, card-deployment, and diagnostic reference for **Nikon Z8 (`C 3.11`, branch `z8-c311`)**, covering both release tracks:
 
-- **[Part A: `V71.7-r25` No-Fenestra Pure EL1 (`Z_8_0410.bin` / `C 4.10`, Recommended · Physically Camera-Verified)](#part-a-v717-r25-pure-el1-no-fenestra-complete-tutorial--exhaustive-menu-reference)** — Every screen, row, option value, HUD indicator, status code, diagnostic text token, frame-rate matrix, and read-only WinLab USB probe command across Setup Menu Row 0 (`Z8 Extensions`, Page `0x5D5`) and Photo Shooting Menu Row 47 (`Select LUT`, Page `0x5D6`).
+- **[Part A: `V71.7-r31` No-Fenestra Pure EL1 (`Z_8_0416.bin` / `C 4.16`, Latest Flagship)](#part-a-v717-r31-pure-el1-no-fenestra-complete-tutorial--exhaustive-menu-reference)** — Every screen, row, option value, HUD indicator, status code, diagnostic text token, frame-rate matrix, Native S&Q integration (`Video Shooting Menu Row 45 → Page 0x551`, `g2 Row 94`, `g1 Row 39`), and read-only WinLab USB probe command across Setup Menu Row 0 (`Z8 Extensions`, Page `0x5D5`) and Photo Shooting Menu Row 47 (`Select LUT`, Page `0x5D6`).
 - **[Part B: Fenestra 5-Plugin SDK Edition (`V71.7-r17` / `Z_8_0406.bin` / `C 4.06`) Reference](#part-b-fenestra-5-plugin-sdk-edition-v717-r17-reference)** — Complete 7-row `Fenestra` home, `Plugin Manager`, all 5 open-source `.wlm` plugin tables, and Core SDK developer builds.
 
 ---
 
-# Part A: `V71.7-r25` Pure EL1 (No-Fenestra) Complete Tutorial & Exhaustive Menu Reference
+# Part A: `V71.7-r31` Pure EL1 (No-Fenestra) Complete Tutorial & Exhaustive Menu Reference
 
-## A.1 Release Identity, `r18`–`r25` Architecture & Frame-Rate Matrix
+## A.1 Release Identity, `r18`–`r31` Architecture & Frame-Rate Matrix
 
-### A.1.1 Firmware Identity (`V71.7-r25`)
+### A.1.1 Firmware Identity (`V71.7-r31`)
 
 | Field | Exact Value |
 | :--- | :--- |
-| **Release Package** | **`Z8-v71r7r25-NoFenestra-WinLab-6bf348f2`** (`V71.7-r25`) |
+| **Release Package** | **`Z8-v71r7r31-NoFenestra-WinLab-34ab1a4d`** (`V71.7-r31`) |
 | **Base Official Firmware** | Nikon Z8 **`C 3.11`** (`Z_8_0311.bin`, `99,051,117 B`, SHA-256 `d67413c2ede6b9ce8887175f20700bd9fbad2a973a4820968c45503d15d80d96`) |
-| **Update Container File** | **`Z_8_0410.bin`** (`99,051,117 B`) |
-| **Package SHA-256 (`04.10.p0`)** | `ba27c84407c6a924e570aee7e95064380f338d3d5a528b8a527d8e975486bf91` |
-| **MAIN (`eg2070`) SHA-256** | `6bf348f22b6242e208047367c528f5af514c3e9167f04ff3940bba4c800e31b3` (`81,807,709 B`) |
-| **Displayed Version / Internal ID** | **`C 4.10`** (`04.10.p0` / `eg2070_0410p0.bi`) |
-| **Build ID** | **`0xd5be0a7a`** (at `0x401FE060`) |
-| **Physical Camera Status** | **`physical_camera_verified = true`** (flashed & verified on the author's physical Nikon Z8) |
+| **Update Container File** | **`Z_8_0416.bin`** (`99,051,117 B`) |
+| **Package SHA-256 (`04.16.p0`)** | `f3805d446033e5410eb499588ac8458c433aa52f6d2c2101512173ede89ac3f5` |
+| **MAIN (`eg2070`) SHA-256** | `34ab1a4d092601ce8db1abd3220200e6d7bb481e1d6a32c2dc63c28869e31609` (`81,807,709 B`) |
+| **Displayed Version / Internal ID** | **`C 4.16`** (`04.16.p0` / `eg2070_0416p0.bi`) |
+| **Build ID** | **`0xb99c5ff2`** (at `0x401FE060`) |
+| **Physical Camera Status** | **`physical_camera_verified = false`** *(pending final Z8 sign-off; built directly on physically verified `V71.7-r25` `C 4.10` & `V71.7-r29` `C 4.14` baselines)* |
 | **Fenestra / `.wlm` Footprint** | **Zero Fenestra Core, zero `.wlm`, zero `STARTUP-Z8.0`, zero `BOOT-Z8.FLAG`** |
 | **Relocated Upstream NFP `v0.5.1`** | All 4 NFP `v0.5.1` groups built in (`video-recording`, `log-colour`, `still-photo-tools`, `raw-precapture`) |
 
-### A.1.2 `r18`–`r25` Upgrade Highlights
+### A.1.2 `r18`–`r31` Upgrade Highlights
 
 1. **Zero-Fenestra Pure EL1 Architecture (`r18`–`r22`)**: Removes Fenestra Core & EL0 `.wlm` loader, placing native **Setup Menu Row 0 `Z8 Extensions` (`Page 0x5D5`)** in the freed 200 KiB static RX bank (`0x401B0000..0x401E2000`), restoring 30 stock hooks, restoring `FX_SCENE_KEEP` transparent `◎ LIVE` overlays on LCD/EVF & Playback, adding native DCF filtering (`0x4086bd9c`), and defaulting Live Photo to Apple-scannable `DCIM/100LIVE_`.
 2. **Standalone Read-Only WinLab USB PTP Diagnostics (`r23`)**: Hooks only 3 native PTP sites (`0x407dea74` / `0x407dd4a0` / `0x40356a74`). Firmware hard-rejects RAM writes, AT translation, RTOS shell, Linux bridge, and MMIO reads; works driver-free via Windows WPD and stays `0 B` dormant under Safe Bypass.
-3. **120 Hz/60 Hz EVF Fix + Fast Live Completion & Power-Loss Resume (`r24`)**: Adds 120 Hz ISP hysteresis (`evf_src_is_120hz`), disables 42 ms `hold_3t`, enforces 1-frame/VSync pacing (zero 5-slot bank starvation), pre-encodes 4 `udta/NCDT` preview JPEGs during the 1.5 s post-roll window, and defers 25 MB `DCIM/100LIVE_` `.JPG` pairing out of `LIVE_BUSY` into background `LIVE_PAIR_Q` backed by crash-safe **`LIVEDATA/PAIRQ.BIN` + `PAIRQ.BAK`** — cutting `LIVE_BUSY` from **`~4.0 s` to `~1.7–2.0 s`**.
-4. **Continuous AF-C EVF Optimization + Lock-Free `.MOV` Write + Slow & Quick Motion (`r25`)**: Adds VSync-anchored `hold_60hz`, restores 2-bank async XM6 overlap, switches to 16-row fine-grained SMP stripes, adds `filmsim_runtime_xm6_still_in_flight()` (preventing 27 ms ARM-NEON HDF fallback during 45MP still capture), removes GUI-mutex polling inside `.MOV` writes, and integrates 12-preset **Slow & Quick Motion (`S&Q`)** with live hotkey & OSD badge.
+3. **120 Hz/60 Hz EVF Fix + Fast Live Completion & Power-Loss Resume (`r24`)**: Adds 120 Hz ISP hysteresis (`evf_src_is_120hz`), disables 42 ms `hold_3t`, enforces 1-frame/VSync pacing, pre-encodes 4 `udta/NCDT` preview JPEGs during the 1.5 s post-roll window, and defers 25 MB `DCIM/100LIVE_` `.JPG` pairing into background `LIVE_PAIR_Q` backed by crash-safe **`LIVEDATA/PAIRQ.BIN` + `PAIRQ.BAK`** — cutting `LIVE_BUSY` from **`~4.0 s` to `~1.7–2.0 s`**.
+4. **AF-C EVF Optimization & Initial S&Q (`r25`, physically verified `C 4.10`)**: Adds VSync-anchored `hold_60hz`, 2-bank async XM6 overlap, 16-row fine-grained SMP stripes, `filmsim_runtime_xm6_still_in_flight()`, lock-free `.MOV` writes, and initial 12-preset S&Q.
+5. **Dynamic Twisted-Torus Zf Grain & `12 Mbps` Live Photo (`r26`)**: Upgrades Nikon Zf film grain to dynamic twisted-torus phase (`69/69` XM6 `dcli.exe` 0-diff), unlocks Live Photo Medium/Large grain sizes (`3/5/9`), and increases HEVC Live Photo bitrate to `12 Mbps`.
+6. **3-Style Optical HDF (`r27`)**: Adds **`Standard` / `Black Mist` / `White Mist`** optical highlight diffusion styles on both CEVA-XM6 Core 0 Slot 41 and ARM NEON.
+7. **Real-Z8 USB Forensic Fixes & AF-S `EV_C0` Real-Exposure Gate (`r28`–`r29`, physically verified `C 4.14`)**: Restores 100% AF-C shutter sound & Live pairing, fixes `START+1` preemption, removes burst 3D LUT flashes, adds EVF 30 fps yield & smooth 16 fps `◎ LIVE` animation, adds `cl==0` 500 ms ticket fallback, and gates `◎ LIVE` spinning on sensor `EV_C0` real-exposure confirmation (silently dropping lone focus-unconfirmed AF-S `a2: Focus priority` white-box presses after 500 ms).
+8. **Full Dual-Pipeline S&Q (`r30`, `C 4.15`)**: Extends Slow & Quick Motion across **both Pipeline B** (Apple ProRes 422 HQ / ProRes RAW HQ / N-RAW + Pipe B auto-mute + dual-stream lockstep decimation `isp_seen_b` + Pipe B REC orientation lock) **and Pipeline A** (H.265 / H.264 / Proxy MP4), with dual VPS + SPS VUI FPS override (`0x402F72F8`) and Nikon `NCTG` Tag `0x0016` playback FPS override (`0x406D2900`).
+9. **Native Nikon S&Q UI Integration (`r31`, `C 4.16`)**: Adds native **Video Shooting Menu Row 45 → Page `0x551`**, **`g2` Custom Controls Row 94** (16 dial-capable buttons across Banks A–D with Press+Dial & `f6` latch + yellow `[S&Q]` hold pill / calm white HUD OSD), **`g1` Video `i`-Menu Row 39** (native `0x810C` icon + live Command Dial switching, strict Photo `f1` isolation), and `C 4.16 Pure EL1 +USB` DIAG readout.
 
 ### A.1.3 Frame-Rate & Performance Matrix (Read Before Enabling 3D LUT)
 
@@ -55,12 +60,12 @@ Pure EL1 requires zero `.wlm` files and zero `STARTUP-Z8.0`. Every menu change a
 
 | Path from Card Root | Size / Format | Managed By | Purpose & Behavior |
 | :--- | :--- | :--- | :--- |
-| `Z_8_0410.bin` | Encrypted container (`99,051,117 B`) | Update only | Delete from card root immediately after flashing. |
+| `Z_8_0416.bin` | Encrypted container (`99,051,117 B`) | Update only | Delete from card root immediately after flashing. |
 | `FENESTRA/` | Empty folder activates extensions | User or in-camera button | On boot, waits up to `3.0 s` for all inserted cards to mount. Any card with `FENESTRA/` activates Pure EL1; otherwise enters `0 B` Safe Bypass. |
 | `FENESTRA/ZF_GRAIN.BIN` | `27,588 B` (`ZFG1`+CRC32) | User-supplied (optional) | **Required ONLY for Nikon Zf Film Grain.** HDF, Live Photo, 3D LUT, C64, Portrait, and S&Q work without it. |
 | `FENESTRA/LUTS/<cat>/*.cube` | Up to `2 MiB` each | User-supplied (optional) | Categorized 3D/1D `.cube` LUTs (ASCII filenames, 1-level folders). Flat `FENESTRA/*.cube` appears under `Root LUTs`. |
 | `FENESTRA/live-z8.0`, `live-z8.1` | `64 B` (`FLP1`+CRC32) | Auto dual-slot | Live Capture, Shutter Mute, Playback Key, Live Folder (`100LIVE_` / `LIVE\`). |
-| `FENESTRA/FLMSIM0.CFG`, `FLMSIM1.CFG` | `64 B` (`ZFS1`+CRC32) | Auto dual-slot | Film Grain, Strength, Size, Sharpness, HDF, Apply Mode, Live Link, Live View Preview, XM6 Mode. |
+| `FENESTRA/FLMSIM0.CFG`, `FLMSIM1.CFG` | `64 B` (`ZFS1`+CRC32) | Auto dual-slot | Film Grain, Strength, Size, Sharpness, HDF Level, 3-Style HDF (`Standard`/`Black Mist`/`White Mist`), Apply Mode, Live Link, Live View Preview, XM6 Mode. |
 | `FENESTRA/FLMREC0.CFG`, `FLMREC1.CFG` | 95 slots (`ZFR1`+CRC32) | Optional reuse | Per-NP3 recipe table read when `Apply Mode = Per-NP3` (compatible with existing Fenestra bindings). |
 | `FENESTRA/FXLUT0.CFG`, `FXLUT1.CFG` | `32 B` (`ZLT1`+CRC32) | Auto dual-slot | 3D LUT Master, Viewfinder Preview, Still JPEG, and Live Photo Video gates. |
 | `FENESTRA/FXPHOTO0.CFG`, `FXPHOTO1.CFG` | `96 B` (`FXPHOTO`+CRC32) | Auto dual-slot | Active `.cube` path selected in Photo Shooting Menu Row 47. |
@@ -68,7 +73,7 @@ Pure EL1 requires zero `.wlm` files and zero `STARTUP-Z8.0`. Every menu change a
 | `FENESTRA/SCSEL0.CFG`, `SCSEL1.CFG` | `32 B` (`SCS1`+CRC32) | Auto dual-slot | Active C64 photo/video selector and safe stock shutdown proxy. |
 | `FENESTRA/SC<08x>.REC` | Atomic generational archive | Auto / manual sync | `C10..C64` Picture Control store (auto-commits ~5 s after edits or immediately via `Sync C64 to Card`). |
 | `FENESTRA/PORTRAIT0.CFG`, `PORTRAIT1.CFG` | `32 B` (`ZPT1`+CRC32) | Auto dual-slot | Persistent Portrait Video toggle (defaults `Off`). |
-| `FENESTRA/SQ0.CFG`, `SQ1.CFG` | `32 B` (`ZSQ1`+CRC32) | Auto dual-slot | Slow & Quick Motion (`S&Q`) mode, Auto-Mute Audio, and Video Shortcut Key. |
+| `FENESTRA/SQ0.CFG`, `SQ1.CFG` | `32 B` (`ZSQ1`+CRC32) | Auto dual-slot | Slow & Quick Motion (`S&Q`) master switch, mode, Auto-Mute Audio, `g2` per-bank (A–D) custom button masks, and `g1` Video `i`-Menu slot mask. |
 | `SAFE.FLAG` or `FENESTRA/SAFE.FLAG` | Any size (empty ok) | Manual override | **Unconditional physical Safe Bypass**: presence on either A: or B: card (root or `FENESTRA/`) forces `0 B` dormant mode (C64 = stock 9, USB PTP = 100% stock). |
 | `DCIM/100LIVE_/DSC_xxxx.{JPG,MOV}` | Apple Live Photo pair | Camera-written (default) | Matching Apple Content Identifier UUID for direct iOS/iPadOS/macOS Photos import; hidden inside Z8 playback by native DCF filter (`0x4086bd9c`). |
 | `LIVE/100NCZ_8/DSC_xxxx.MOV` | Legacy Live folder | Camera-written (`Legacy`) | Used only when `Live Folder = Legacy LIVE\`. |
@@ -163,30 +168,33 @@ Example: `Stats: RDY TX 12 ENC 3480 PB 3` or `Stats: BSY TX 12 E1 ENC 3510 PB 3`
 
 ### A.4.3 `◎ LIVE` 12-Segment HUD Ring & `PAIRQ.BIN/.BAK` Power-Loss Resume
 
-- **HUD States**: Dim/gray `◎ LIVE` with 12 ring segments lighting clockwise = pre-roll filling (`PRP`); solid bright white `◎ LIVE` = ready (`RDY`); flashing/sweeping `◎ LIVE` = post-roll & `.MOV` save (`BSY`).
-- **Crash-Safe Background Pairing (`LIVEDATA/PAIRQ.BIN` + `PAIRQ.BAK`)**: In default `Primary 100LIVE_` mode, `.MOV + .MAN` finish first so `LIVE_BUSY` clears in `~1.7–2.0 s` and playback works immediately. The 25 MB `.JPG` copy to `DCIM/100LIVE_` runs silently in the background via `LIVE_PAIR_Q`. If you power off, pull the battery, or enter playback/burst mid-copy, the partial file is discarded cleanly without blocking shutdown; 2.5 s after the next boot (using a regular 256 KiB heap buffer, `0 B` Class `0x24`, even if Live Photo is turned Off), any interrupted `.JPG` copy is automatically completed (falling back to `PAIRQ.BAK` if `PAIRQ.BIN` was mid-write) and the journal files are deleted once empty.
+- **HUD States & AF-S `EV_C0` Real-Exposure Gate (`r29+`)**: Dim/gray `◎ LIVE` with 12 ring segments lighting clockwise = pre-roll filling (`PRP`); solid bright white `◎ LIVE` = ready (`RDY`); smooth 16 fps spinning/sweeping `◎ LIVE` = post-roll & `.MOV` save (`BSY`). In AF-S (`a2: Focus priority`), when Nikon blocks a focus-unconfirmed white-box shutter press, `◎ LIVE` waits for sensor `EV_C0` real-exposure confirmation before spinning and silently drops a lone unconfirmed press after 500 ms (zero phantom spinners).
+- **Crash-Safe Background Pairing (`LIVEDATA/PAIRQ.BIN` + `PAIRQ.BAK`)**: In default `Primary 100LIVE_` mode, `.MOV + .MAN` (`12 Mbps` HEVC since `r26`) finish first so `LIVE_BUSY` clears in `~1.7–2.0 s` and playback works immediately. The 25 MB `.JPG` copy to `DCIM/100LIVE_` runs silently in the background via `LIVE_PAIR_Q`. If you power off, pull the battery, or enter playback/burst mid-copy, the partial file is discarded cleanly without blocking shutdown; 2.5 s after the next boot (using a regular 256 KiB heap buffer, `0 B` Class `0x24`, even if Live Photo is turned Off), any interrupted `.JPG` copy is automatically completed (falling back to `PAIRQ.BAK` if `PAIRQ.BIN` was mid-write) and the journal files are deleted once empty.
 
 ---
 
 ## A.5 Subview 2: `Film Sim / HDF`
 
-![FilmSim and HDF Subview](images/v717r25-ext-filmsim-zh.png)
+| `Film Sim / HDF` Subview | HDF `Standard` | HDF `Black Mist` | HDF `White Mist` |
+| :---: | :---: | :---: | :---: |
+| ![FilmSim and HDF Subview](images/v717r25-ext-filmsim-zh.png) | ![HDF Standard](images/v717r30-hdf-standard.png) | ![HDF Black Mist](images/v717r30-hdf-blackmist.png) | ![HDF White Mist](images/v717r30-hdf-whitemist.png) |
 
-> **Optical Pipeline Order**: `14-bit .NEF RAW` is always `0-diff` untouched. JPEG / Live View / Live Video run **`Stage 0: 3D LUT`** → **`Stage 1: Ricoh Optical HDF (linear-light multi-scale diffusion)`** → **`Stage 2: Nikon Zf 18-Level Silver-Halide Film Grain`**.
+> **Optical Pipeline Order**: `14-bit .NEF RAW` is always `0-diff` untouched. JPEG / Live View / Live Video run **`Stage 0: 3D LUT`** → **`Stage 1: 3-Style Optical HDF (linear-light multi-scale diffusion)`** → **`Stage 2: Dynamic Twisted-Torus Nikon Zf 18-Level Silver-Halide Film Grain`**.
 
 | Row | English | 简体中文 | 繁體中文 | 日本語 | Options | Default | Detailed Behavior |
 | :-: | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
 | 0 | `< Back` | `< 返回上一级` | `< 返回上一層` | `< 戻る` | Action | — | Returns to root. |
-| 1 | `Film Grain` | `胶片颗粒` | `膠片顆粒` | `グレイン効果` | `Off` / `Zf Grain` | **`Off`** | Master Zf grain switch (requires user-supplied `27,588 B` `FENESTRA/ZF_GRAIN.BIN`). Turning On sets strength to `3` if currently `0`. |
+| 1 | `Film Grain` | `胶片颗粒` | `膠片顆粒` | `グレイン効果` | `Off` / `Zf Grain` | **`Off`** | Master dynamic twisted-torus Zf grain switch (requires user-supplied `27,588 B` `FENESTRA/ZF_GRAIN.BIN`). Turning On sets strength to `3` if currently `0`. |
 | 2 | `Grain Strength` | `颗粒强度` | `顆粒強度` | `グレイン強度` | `0`, `1`, `2`, `3`, `4`, `5`, `6` | **`0`** | 6 grain intensities (6 × 3 sizes = 18 levels); `1..6` enables `Zf Grain`, `0` turns it Off. |
-| 3 | `Grain Size` | `颗粒尺寸` | `顆粒尺寸` | `グレインサイズ` | `Small` / `Medium` / `Large` | **`Medium`** | Physical clump size (`Small` ≈ ISO 100–200, `Medium` ≈ ISO 400, `Large` ≈ pushed ISO 1600–3200). |
+| 3 | `Grain Size` | `颗粒尺寸` | `顆粒尺寸` | `グレインサイズ` | `Small` / `Medium` / `Large` | **`Medium`** | Physical clump size (`Small` ≈ ISO 100–200, `Medium` ≈ ISO 400, `Large` ≈ pushed ISO 1600–3200; Medium/Large unlocked for Live Photo since `r26`). |
 | 4 | `Grain Sharpness` | `颗粒锐度` | `顆粒銳度` | `グレインシャープ` | `Sharp` / `Zf Exact` | **`Sharp`** | **`Sharp` (default)**: blurs only the signed grain delta, preserving 100% 45.4MP sharpness. `Zf Exact`: bit-exact Nikon Zf `BlurLineRing`. |
 | 5 | `Optical HDF` | `光学黑柔 HDF` | `光學黑柔 HDF` | `HDF 効果` | `Off` / `Weak` / `Medium` / `Strong` | **`Off`** | Linear-light Highlight Diffusion Filter (`1/8`, `1/4`, `1/2`). Independent of grain — **works without `ZF_GRAIN.BIN`**. |
-| 6 | `Apply Mode` | `应用模式` | `套用模式` | `適用モード` | `Global` / `Per-NP3` | **`Global`** | `Global` applies to all profiles; `Per-NP3` reads existing 95-slot `FLMREC0/1.CFG` & `SC*.REC +0x39C` recipe bindings (dormant `0 B` on unbound profiles). |
-| 7 | `Live Link` | `实况视频联动` | `實況影片聯動` | `ライブ連動` | `Off` / `On` | **`Off`** | Applies active HDF & Grain to `1280×852` HEVC Live Photo clips. |
-| 8 | `Live View Preview` | `取景实时预览` | `取景即時預覽` | `ライブプレビュー` | `Off` / `On` | **`Off`** | Real-time EVF & LCD Layer 0 WYSIWYG preview of HDF & Grain. |
-| 9 | `XM6 Engine` | `XM6 加速` | `XM6 加速` | `XM6 エンジン` | `Auto` / `ARM Only` | **`Auto`** | **`Auto` (recommended)**: uses EXPEED 7 CEVA-XM6 Core 0 DSP (Slot 39/40/41) with seamless ARM NEON fallback. `ARM Only` forces CPU NEON. |
-| 10 | `XM6 Self-Test` | `XM6 硬件自检` | `XM6 硬體自檢` | `XM6 テスト` | `Run` → `Running...` → `PASS 4/4` / `FAIL` | `Run` | Runs 4-case 0-diff XM6 vs ARM hardware verification (`Grain Exact`, `Grain Sharp`, `HDF Still`, `HDF Live`). Passes `4/4` on real Z8; returns `FAIL` in QEMU (no XM6 silicon, normal fallback). |
+| 6 | `HDF Style` | `光学柔焦风格` | `光學柔焦風格` | `HDF スタイル` | `Standard` / `Black Mist` / `White Mist` | **`Standard`** | *(New in `r27`)* Selects optical diffusion character on CEVA-XM6 Slot 41 & ARM NEON: `Standard` (`标准`, balanced Ricoh HDF halo), `Black Mist` (`黑柔 (通透)`, crisp shadows & tight cinematic bloom), or `White Mist` (`白柔 (柔雾)`, lifted dreamy veil). |
+| 7 | `Apply Mode` | `应用模式` | `套用模式` | `適用モード` | `Global` / `Per-NP3` | **`Global`** | `Global` applies to all profiles; `Per-NP3` reads existing 95-slot `FLMREC0/1.CFG` & `SC*.REC +0x39C` recipe bindings (dormant `0 B` on unbound profiles). |
+| 8 | `Live Link` | `实况视频联动` | `實況影片聯動` | `ライブ連動` | `Off` / `On` | **`Off`** | Applies active 3-Style HDF & dynamic Grain to `1280×852` `12 Mbps` HEVC Live Photo clips. |
+| 9 | `Live View Preview` | `取景实时预览` | `取景即時預覽` | `ライブプレビュー` | `Off` / `On` | **`Off`** | Real-time EVF & LCD Layer 0 WYSIWYG preview of 3-Style HDF & Grain. |
+| 10 | `XM6 Engine` | `XM6 加速` | `XM6 加速` | `XM6 エンジン` | `Auto` / `ARM Only` | **`Auto`** | **`Auto` (recommended)**: uses EXPEED 7 CEVA-XM6 Core 0 DSP (Slot 39/40/41) with seamless ARM NEON fallback. `ARM Only` forces CPU NEON. |
+| 11 | `XM6 Self-Test` | `XM6 硬件自检` | `XM6 硬體自檢` | `XM6 テスト` | `Run` → `Running...` → `PASS 4/4` / `FAIL` | `Run` | Runs 4-case 0-diff XM6 vs ARM hardware verification (`Grain Exact`, `Grain Sharp`, `HDF Still`, `HDF Live`). Passes `4/4` on real Z8; returns `FAIL` in QEMU (no XM6 silicon, normal fallback). |
 
 ---
 
@@ -240,39 +248,54 @@ Unlocks Photo & Video Custom Picture Control slots up to `C-1..C-64` with real-t
 
 ---
 
-## A.9 Subview 6: `Slow & Quick (S&Q)`
+## A.9 Subview 6 & Native Nikon UI: `Slow & Quick (S&Q)` (`r30` Dual-Pipeline + `r31` Native UX)
 
-Hardware-level **Overcrank (Slow Motion)** and **Undercrank (Fast Motion)** engine for Movie mode (persisted in `FENESTRA/SQ0.CFG` / `SQ1.CFG`):
+| Video Menu Row 45: `S&Q` | Native Page `0x551` Menu | `g2` Custom Controls (`Fn2`) | `g1` Video `i`-Menu Tile |
+| :---: | :---: | :---: | :---: |
+| ![Video Menu Row 45](images/v717r31-video-menu-row45-sq.png) | ![Page 0x551 S&Q Menu](images/v717r31-page551-sq-menu.png) | ![g2 Fn2 S&Q](images/v717r31-g2-fn2-bound-sq.png) | ![g1 Video i-Menu S&Q](images/v717r31-g1-imenu-bound-sq.png) |
 
-- **Overcrank (Modes 1–5)**: Rewrites muxer fps and Wave5 SPS VUI timing so any capture rate (4K 120/100/60/50/30/25p, 8K 60/50/30p, 1080p 120/60p, H.265/H.264/ProRes) writes in-camera slow motion directly at `24p/25p/30p/50p/60p` with zero post retiming.
-- **Undercrank (Modes 6–11)**: Decimates ISP→Wave5 frames at `1/N` (`2x..30x`) before queue-0 and cleanly tail-pads Wave5's 4-frame batch flush on stop (zero hang / zero `0x400` error).
-- **Live Shortcut & Native OSD Badge**: In Video LiveView standby, pressing the assigned shortcut (default **`Fn2`**) cycles all 12 presets live without entering menus and renders a `110×44` native OSD badge (**gold = Slow**, **cyan = Fast**).
+| Video LiveView `Fn2` Hold + Dial (`[S&Q]` Yellow Pill) | Video `i`-Menu Live Dial Switching (`Slow 30p`) |
+| :---: | :---: |
+| ![LiveView Fn2 Hold S&Q](images/v717r31-liveview-sq-hold-dial.png) | ![Video i-Menu S&Q Live](images/v717r31-video-imenu-sq-live.png) |
+
+Hardware-level **Dual-Pipeline Overcrank (Slow Motion) & Undercrank (Fast Motion)** engine for Movie mode (18 S&Q EL1 hooks, persisted in dual-slot `FENESTRA/SQ0.CFG` / `SQ1.CFG`):
+
+- **Dual-Pipeline Full-Codec Coverage (`r30`)**:
+  - **Pipeline A (H.265 / H.264 / Proxy MP4)**: Rewrites muxer playback fps, Wave5 **dual VPS + SPS VUI timing** (`0x402F72F8`), and Nikon **`NCTG` Tag `0x0016` playback fps** (`0x406D2900`) so both in-camera playback and NLEs honor slow/fast playback natively. Undercrank (`Fast 2x..30x`) decimates ISP→Wave5 frames at `1/N` before queue-0 and cleanly tail-pads Wave5's 4-frame batch flush on stop.
+  - **Pipeline B (Apple ProRes 422 HQ / ProRes RAW HQ / N-RAW)**: Full Overcrank & Undercrank support with **dual-stream lockstep decimation (`isp_seen_b`)**, **Pipe B automatic audio mute**, and **Pipe B REC orientation lock**.
+- **3 Native Nikon Video Entry Points (`r31`)**:
+  1. **Video Shooting Menu Row 45 (`Page 0x0FE` → Child `Page 0x551`, 14 rows)**: Select `Off`, 5 Slow Overcrank presets (`-> 24p/25p/30p/50p/60p`), 6 Fast Undercrank presets (`2x/4x/8x/12x/24x/30x`), or `Auto-Mute Audio` (`On`/`Off`) directly in Nikon's Video Shooting Menu.
+  2. **`g2` Custom Controls (`Page 0x1F6` + `Page 0x235` Row 94)**: Bind S&Q to any of **16 dial-capable buttons** (`Fn1`, `Fn2`, `Fn3`, `DISP`, `ISO`, `EV`, `AF-ON`, `SUB-OK`, `L-Fn`, etc.) independently per Custom Bank **A / B / C / D**. Hold the bound button + spin Main/Sub Command Dial (or enable Nikon `f6` Release-button-to-use-dial latch) to switch S&Q live in Video LiveView standby with a **yellow `[S&Q]` hold pill** and calm white HUD badge.
+  3. **`g1` Custom `i`-Menu (`Page 0x1F4` + `Page 0x1F5` Row 39)**: Bind the native **`0x810C` S&Q filmstrip tile** (`72×36` PNG) to any of the 12 Video `i`-Menu slots. Press `OK` to jump straight to `Page 0x551`, or spin the Main/Sub Command Dial directly on the tile to switch S&Q live (strictly isolated from Photo `f1`).
+
+### A.9.1 `Z8 Extensions → Slow & Quick (S&Q)` Diagnostics & Master Control (7 Rows)
 
 | Row | English | 简体中文 | 繁體中文 | 日本語 | Options / Format | Default | Meaning & Behavior |
 | :-: | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
 | 0 | `< Back` | `< 返回上一级` | `< 返回上一層` | `< 戻る` | Action | — | Returns to root. |
-| 1 | `S&Q Mode` | `S&Q 模式` | `S&Q 模式` | `S&Q モード` | All **12 modes** (below) | **`Off`** | `Off`, `Slow -> 24p` (`24000/1001`), `Slow -> 25p` (`25000/1000`), `Slow -> 30p` (`30000/1001`), `Slow -> 50p` (`50000/1000`), `Slow -> 60p` (`60000/1001`), `Fast 2x (1/2)`, `Fast 4x (1/4)`, `Fast 8x (1/8)`, `Fast 12x (1/12)`, `Fast 24x (1/24)`, `Fast 30x (1/30)`. |
-| 2 | `Video Shortcut Key` | `视频快捷切换键` | `錄影快捷切換鍵` | `動画ショートカット` | `Off` / `Fn2` / `Fn1` / `DISP` | **`Fn2`** | Cycles S&Q presets live in Video LiveView standby (stock button behavior preserved in Photo/Menu/Recording). |
-| 3 | `Auto-Mute Audio` | `录影自动静音` | `錄影自動靜音` | `録画時ミュート` | `On` / `Off` | **`On`** | Disables audio track during S&Q recording to prevent mismatched retimed audio. |
-| 4 | `Effect` | `生效方式` | `生效方式` | `動作モード` | `Off` / `Overcrank (FPS+VUI)` / `Undercrank (ISP Drop)` | `Off` | Read-only active mechanism summary. |
-| 5 | `Stats` | `统计` | `統計` | `回数` | `R <n> D <n> P <n> K <n>` | — | **`R`**: S&Q recording sessions started; **`D`**: ISP frames dropped by undercrank gate; **`P`**: clean Wave5 4-frame tail pads on stop; **`K`**: live shortcut preset cycles. |
+| 1 | `S&Q Master` | `S&Q 总开关` | `S&Q 總開關` | `S&Q 全体` | `On` / `Off` | **`On`** | Master enable switch. Turning `Off` hides Video Menu Row 45, `g2` Row 94, and `g1` Row 39 and forces S&Q dormant. |
+| 2 | `S&Q Mode` | `S&Q 模式` | `S&Q 模式` | `S&Q モード` | All **12 modes** (below) | **`Off`** | Cycles `Off`, `Slow -> 24p` (`24000/1001`), `Slow -> 25p` (`25000/1000`), `Slow -> 30p` (`30000/1001`), `Slow -> 50p` (`50000/1000`), `Slow -> 60p` (`60000/1001`), `Fast 2x (1/2)`, `Fast 4x (1/4)`, `Fast 8x (1/8)`, `Fast 12x (1/12)`, `Fast 24x (1/24)`, `Fast 30x (1/30)` (mirrors Page `0x551`). |
+| 3 | `Reset Mode to Off` | `重置当前模式 (关闭)` | `重設目前模式 (關閉)` | `S&Q を OFF に戻す` | Action | — | Immediately sets S&Q Mode back to `Off` and persists `SQ0/1.CFG`. |
+| 4 | `Hotkey (g2)` | `快捷键 (g2)` | `快捷鍵 (g2)` | `ボタン (g2)` | `[A..D] <btns> [(f6)]` / `None` | `[A] None` | Read-only live readout of active bank (`[A]`–`[D]`) custom buttons bound in `g2` Row 94, plus `(f6)` when Nikon `f6` latch is active. |
+| 5 | `i-Menu (g1)` | `i 菜单 (g1)` | `i 選單 (g1)` | `i メニュー (g1)` | `#<1..12>...` / `None` | `None` | Read-only live readout of Video `i`-Menu tile slots bound in `g1` Row 39. |
+| 6 | `Stats` | `统计` | `統計` | `回数` | `R <n> D <n> K <n> i <n>` | — | **`R`**: S&Q recording sessions started; **`D`**: ISP frames dropped by undercrank gate; **`K`**: `g2` hotkey/dial switches; **`i`**: Video `i`-Menu live switches. |
 
 ---
 
 ## A.10 Subview 7: `Diagnostics & Reset`
 
-| `Diagnostics & Reset` Subview | Native Firmware Version `C 4.10` |
+| `Diagnostics & Reset` Subview (`C 4.16`) | Native Firmware Version `C 4.16` |
 | :---: | :---: |
-| ![Diagnostics Subview](images/v717r25-ext-diag-zh.png) | ![Firmware Version C 4.10](images/v717r25-firmware-c410.png) |
+| ![Diagnostics Subview C 4.16](images/v717r31-ext-diag-c416.png) | ![Firmware Version C 4.16](images/v717r31-firmware-c416.png) |
 
 | Row | English / Format | 简体中文 | Exact Field Meaning & Action |
 | :-: | :--- | :--- | :--- |
 | 0 | `< Back` | `< 返回上一级` | Returns to root. |
-| 1 | `Firmware: C 4.09 Pure EL1 +USB` | `固件: C 4.09 Pure EL1 +USB` | **Cosmetic static label note**: On `V71.7-r25` (`Z_8_0410.bin`), this static string still reads `C 4.09 Pure EL1 +USB`. Authoritative identity is **`C 4.10`** in native `Setup Menu → Firmware version` and Build ID `0xd5be0a7a`. |
+| 1 | `Firmware: C 4.16 Pure EL1 +USB` | `固件: C 4.16 Pure EL1 +USB` | Confirms Pure EL1 `C 4.16` (`V71.7-r31`, Build ID `0xb99c5ff2`, matches native `Setup Menu → Firmware version`). |
 | 2 | `Config Saves: OK <n> ERR <n>` | `配置保存: OK <n> ERR <n>` | Cumulative dual-slot `.CFG` save successes (`OK`) and failures (`ERR`) this boot. |
 | 3 | `LP:<tx> FS:<stills> XM6:<xm6_ok>` | `LP:<n> FS:<n> XM6:<n>` | **`LP`**: Live Photo transactions; **`FS`**: 45.4MP FilmSim/HDF stills completed; **`XM6`**: 45.4MP stills accelerated by CEVA-XM6 hardware DSP. |
 | 4 | `LUT:<grades> C64:<slots> USB:<ON\|OFF>[(<reqs>)]` | `LUT:<n> C64:<n> USB:ON/OFF(<reqs>)` | **`LUT`**: LUT grading passes; **`C64`**: populated extended slots (`C10..C64`); **`USB:ON/OFF`**: read-only WinLab USB PTP diagnostic responder state, with `(<reqs>)` appearing once ≥ 1 host request is served. |
-| 5 | `Reset All Defaults` | `恢复全部默认设置` | **Double-OK confirmation**: 1st press → `Tap OK again to Reset!`; 2nd press → `Defaults Restored` (resets Live, FilmSim/HDF, LUT + clears active LUT, Portrait, S&Q, Preferred Card, C64=64 and persists all `.CFG` files; disabled in Safe Bypass). |
+| 5 | `Reset All Defaults` | `恢复全部默认设置` | **Double-OK confirmation**: 1st press → `Tap OK again to Reset!`; 2nd press → `Defaults Restored` (resets Live, FilmSim/3-Style HDF, LUT + clears active LUT, Portrait, S&Q, Preferred Card, C64=64 and persists all `.CFG` files; disabled in Safe Bypass). |
 
 ---
 
@@ -291,13 +314,13 @@ Located in [`research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/
   python z8_nf_probe.py snap --count 10 --interval 1.0 --out z8.json  # Capture Live/Layer0/EVF/XM6/LUT/FilmSim/Flight Ring telemetry
   python z8_nf_probe.py peek 0xA1171B090 112                       # Bounded read-only DRAM/ROM hex dump
   ```
-- **Key Decoded Fields**: `build_id` (`0xd5be0a7a`), `nf_ctrl.active_drive` (`A`/`B`/`NONE`), `ui_state.badge_label` (`DETACHED`/`PREROLL`/`WARM`/`READY (LIVE)`/`BUSY`/`ERR`), `layer0.route_name` (`LCD`/`EVF`), `layer0.fps_milli`, `layer0.frame_us`, `layer0.last_lut_us`/`last_hdf_us`/`last_grain_us`, `layer0.evf_src_120hz`, `layer0.evf_vsync_120hz`, `layer0.wait_no_bank`, `layer0.overlapped_frames`, `xm6_bridge.still_ok`/`live_ok`/`fallback_cnt`, and the 64-entry `flight` ring.
+- **Key Decoded Fields**: `build_id` (`0xb99c5ff2`), `nf_ctrl.active_drive` (`A`/`B`/`NONE`), `ui_state.badge_label` (`DETACHED`/`PREROLL`/`WARM`/`READY (LIVE)`/`BUSY`/`ERR`), `layer0.route_name` (`LCD`/`EVF`), `layer0.fps_milli`, `layer0.frame_us`, `layer0.last_lut_us`/`last_hdf_us`/`last_grain_us`, `layer0.evf_src_120hz`, `layer0.evf_vsync_120hz`, `layer0.wait_no_bank`, `layer0.overlapped_frames`, `xm6_bridge.still_ok`/`live_ok`/`fallback_cnt`, and the 64-entry `flight` ring.
 
 ---
 
 ## A.12 Built-In Relocated Upstream NFP `v0.5.1` Groups
 
-Both `V71.7-r25` and `V71.7-r17` include all 4 relocated upstream [NikonFirmwarePatch `v0.5.1`](../research/z8-live/nfp-builder/README.md) groups directly inside Nikon's stock menus:
+Both `V71.7-r31` and `V71.7-r17` include all 4 relocated upstream [NikonFirmwarePatch `v0.5.1`](../research/z8-live/nfp-builder/README.md) groups directly inside Nikon's stock menus:
 - **`video-recording`**: 12-bit 3:2 Open-Gate N-RAW (`8.3K 30/25/24p`, `4.1K 120p..24p`), 4 N-RAW tiers, anamorphic desqueeze, ProRes HQ/422/LT/Proxy + HQ star, 5 H.265 bitrates.
 - **`log-colour`**: `N-Log / BT.2020`, `S-Log3 / S-Gamut3.Cine`, `Log3G10 / REDWideGamutRGB` with icons & view assist.
 - **`still-photo-tools`**: 10-bit `SDR HEIF` (`.HIF`), `4:3` / `2.39:1` / `65:24` still crops, in-camera pixel-shift merge (lossless FX NEF sets).

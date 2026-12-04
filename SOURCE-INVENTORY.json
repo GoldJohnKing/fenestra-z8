@@ -38,23 +38,23 @@
     },
     {
       "path": "PUBLICATION.json",
-      "bytes": 2469,
-      "sha256": "dd74c5d6af60df265e194953ed89c9cf97588042ad058cd06acfda85b813585e"
+      "bytes": 3265,
+      "sha256": "d61d4bbd800fb2bf9cbd7161d3f4c33405c3d99a6799786635c87a670f578250"
     },
     {
       "path": "README.md",
-      "bytes": 28467,
-      "sha256": "73683428030b2dd53376ca6e52e389c9b9d03135901fd5057cf9d01f8bc7e548"
+      "bytes": 33625,
+      "sha256": "3c49dc7de630a5bb22e1865b83a6c7b62001d00787118d8cb98f485f163880d8"
     },
     {
       "path": "README.zh-CN.md",
-      "bytes": 30990,
-      "sha256": "074c65c1673d3c8058206763e2f1f10aecf7dc45e90d3fe2477a40efca17783b"
+      "bytes": 36328,
+      "sha256": "4f66e475e500810e31b263cf70c1da9b3d3e62bd0f334d1bcfe088d608dfff83"
     },
     {
       "path": "docs/ai-build-prompt.md",
-      "bytes": 15473,
-      "sha256": "fc94aa2e3997624c50b72e108230a59639b460ad6b3ad4acc0f0c5f4c64e8dd8"
+      "bytes": 16093,
+      "sha256": "1cf0bd405556b5d97ef882cbc1f4c5294550c7233ba1013eab796c91cef3f0ab"
     },
     {
       "path": "docs/api-reference.md",
@@ -73,13 +73,13 @@
     },
     {
       "path": "docs/features-and-usage.md",
-      "bytes": 42956,
-      "sha256": "55c2b7237ac622a8345e1a7cc03928f93198fb03a909e1a3375a8d45a59e0599"
+      "bytes": 48010,
+      "sha256": "27ad0b4d678d0a47b8a59335e3e8d9b3c5082525cd09d49592159e0d2ae77728"
     },
     {
       "path": "docs/features-and-usage.zh-CN.md",
-      "bytes": 57886,
-      "sha256": "f78e813e3d2369250091f07a2d258b28b97ef79394632baec350d97e232f8429"
+      "bytes": 62169,
+      "sha256": "4932c0cdc6527b925f9132c1dcc564bf4e2f79d28ad246db7bfaffd71515bcbf"
     },
     {
       "path": "docs/getting-started.md",
@@ -430,6 +430,61 @@
       "path": "docs/images/v717r25-setup-menu-zh.png",
       "bytes": 125924,
       "sha256": "253cf9e7db76250c6932dc4720b400aa462fb0b0b5cec62d82a2c8af3c251f01"
+    },
+    {
+      "path": "docs/images/v717r30-hdf-blackmist.png",
+      "bytes": 169675,
+      "sha256": "9cbb7298950f7091a4c6101bf491b0576eafcec84186e0111baa58cc4e9cf71f"
+    },
+    {
+      "path": "docs/images/v717r30-hdf-standard.png",
+      "bytes": 189529,
+      "sha256": "5776d7b2203edea87d6b1f5f4c6850b40f341a97ef01686ca7be2a6e09ee3173"
+    },
+    {
+      "path": "docs/images/v717r30-hdf-whitemist.png",
+      "bytes": 196354,
+      "sha256": "aa38e92194b972c141a99fefb63118f196135d781cb71711ece03e28ad16215b"
+    },
+    {
+      "path": "docs/images/v717r31-ext-diag-c416.png",
+      "bytes": 122704,
+      "sha256": "107111126c11eb3e08db503c79d581954e68fcaceb81a40e2a8fd6281c57dff5"
+    },
+    {
+      "path": "docs/images/v717r31-firmware-c416.png",
+      "bytes": 37722,
+      "sha256": "0a536ebc4f6fedfcdc6a3b0c08a2e65a7d9c8addf467407b11881ebe11f311a8"
+    },
+    {
+      "path": "docs/images/v717r31-g1-imenu-bound-sq.png",
+      "bytes": 78433,
+      "sha256": "e7246347da6cef1ffba466f4537191e25219fbbfbb9e05d1a6b508eb50790df2"
+    },
+    {
+      "path": "docs/images/v717r31-g2-fn2-bound-sq.png",
+      "bytes": 166975,
+      "sha256": "1302df8b314c77d4eb3f398b37adc72b4afb2001ed4161635fc34afa86800358"
+    },
+    {
+      "path": "docs/images/v717r31-liveview-sq-hold-dial.png",
+      "bytes": 104377,
+      "sha256": "7edd8f7e4dff62962741208b79401f296f5c8561a0501c8dacf959ed47e1941c"
+    },
+    {
+      "path": "docs/images/v717r31-page551-sq-menu.png",
+      "bytes": 137176,
+      "sha256": "1e708ad191a26dee1854142b27cbb86cb0f5b8575d79d9c1c398bc9200bb9037"
+    },
+    {
+      "path": "docs/images/v717r31-video-imenu-sq-live.png",
+      "bytes": 117526,
+      "sha256": "28c9988f63692417ebc539eca9121e50d7f42ca200f43e05169f665fd067b02f"
+    },
+    {
+      "path": "docs/images/v717r31-video-menu-row45-sq.png",
+      "bytes": 126216,
+      "sha256": "7f2000da73d3a7b0e198b662fdd22ccdb6d281073924e3bc0859d5b98e37e3cc"
     },
     {
       "path": "docs/images/video-log-settings.png",
@@ -26788,8 +26843,8 @@
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/payload.ld",
-      "bytes": 3862,
-      "sha256": "f3249b22c1fa82586491e9e38b24d0954b4e49a55ba375cb4cc6c155ed638dbc"
+      "bytes": 4336,
+      "sha256": "b207c763ec429ccb86824f8b9582aaa2b710fc2880f57d5e594717676dfc6764"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/pb-ranges.json",
@@ -26832,6 +26887,31 @@
       "sha256": "b7da4aaa54f01809e94333d29ea272a5b6b2b6f2e9b6033b1a835b39967a251a"
     },
     {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/publish_delivery_nofenestra_r26.py",
+      "bytes": 24918,
+      "sha256": "1821f4a9e727e988c4548ffad0283a4033154b01f1a3f19db277aada293eee70"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/publish_delivery_nofenestra_r27.py",
+      "bytes": 26823,
+      "sha256": "23677a258a9b036183d8642544d410f4e133bcc726c94af3900a5b9b961a33a8"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/publish_delivery_nofenestra_r28.py",
+      "bytes": 29026,
+      "sha256": "01c4e340094374311bc5e54f12e8ef253436f31281a520f67e6e20f235d8ac31"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/publish_delivery_nofenestra_r29.py",
+      "bytes": 27373,
+      "sha256": "9c14541e6d93fedbd567706ce34de5065aaa91c1692803e2e689d2d65dfdb5a3"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/publish_delivery_nofenestra_r30.py",
+      "bytes": 29681,
+      "sha256": "2f3297d41241c635cb152d66741fac29f2f4caa7af5e6a693a9ad3211c2832b4"
+    },
+    {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/relive_pb53.py",
       "bytes": 6801,
       "sha256": "4ab89fd5afff98d0302b466c23d02aac2312e5ea924a2402b5ff8f8d7a01b104"
@@ -26848,13 +26928,13 @@
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/stage0_build_nofenestra.py",
-      "bytes": 21174,
-      "sha256": "aef96f3956f53d2803cea5907d319de73d652746df28fe886ab59bd883bc31d5"
+      "bytes": 22481,
+      "sha256": "e9b1f86eccf955eba79060919addfc52fedf16fffb9eabdbe4637ce4cedd39b4"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/stage1_build_nofenestra.py",
-      "bytes": 47122,
-      "sha256": "5192a784f6b4bb092b24b5e520771375ad37489e367de73a52d18dd6ecc4fafd"
+      "bytes": 50527,
+      "sha256": "e47e1c5f09ace1fd3b2f76d2155cee22eaba503c590897a1ad8f6a222703ee89"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/stage1_build_unified.py",
@@ -26863,8 +26943,8 @@
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/stage2_3_4_nofenestra.py",
-      "bytes": 20645,
-      "sha256": "048268fe0ae1ad37f288effc56ef123bced542419ebf655a01e0552a65b68f72"
+      "bytes": 20929,
+      "sha256": "8f69ff92ed543147385d8e249bbd41a964b54b65ff1ee4d61aa1fb79640286c8"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/stage3_apply_fontzh.py",
@@ -26879,12 +26959,12 @@
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/xm6_elf0/coexist_nikondma/coexist_manifest.json",
       "bytes": 10181,
-      "sha256": "1f74729a3225c62587c5535abe4f755978462c050139e9fc4daddfcf9c687664"
+      "sha256": "72f311a5e58fd51e92fc593df5dcdc432e335fd0a4bfaf52fe57075e1838755a"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/build/xm6_elf0/coexist_nikondma/dcli_suite_report.json",
-      "bytes": 6898,
-      "sha256": "a5d24af94c149016ffde44c489c7598e2c752c8d1f49876b5e3394e9bbd0ca23"
+      "bytes": 8373,
+      "sha256": "ed40577358b3e1da35913f4d6146b86016fdbafd3ede1c9857bf75d966700bb2"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/tools/README-USB-PROBE.txt",
@@ -26898,8 +26978,8 @@
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/tools/ptp_contract.py",
-      "bytes": 1605,
-      "sha256": "1dc62900115be03dcc73b24664a24559dc8a35486a976ced4b130994c91db7d2"
+      "bytes": 1733,
+      "sha256": "fcf0a53f8b1e06b742e2e85f856af7627327ddb431ee262e0cb54fb47a7d52dd"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/tools/ptp_identity.py",
@@ -26937,6 +27017,11 @@
       "sha256": "ca73d27af3559884af78c9a767b9e57b874e3316ae10a5cd90415b75c8b17684"
     },
     {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verification-v71r7r30.json",
+      "bytes": 18573,
+      "sha256": "4c9edd5497ea29886ecb9a3db32997d71f64e2c657dfc402db5ed72693bcee4a"
+    },
+    {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/README.txt",
       "bytes": 7725,
       "sha256": "b781dd04dc153605ddbaae4632e7d803b67ece54339855c31a634957204612e8"
@@ -26945,6 +27030,16 @@
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/evf_full_unicorn_r25.json",
       "bytes": 8002,
       "sha256": "e51a262e6ecd655bab42f5329565e690dd4655ac5af435a6faf47d93b6127274"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/evf_full_unicorn_r30.json",
+      "bytes": 8002,
+      "sha256": "77bb1c5b096a6a9513105b953cbb4771c9c0aa3e4e04b0602defa68f5baaaa65"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/evf_full_unicorn_r31.json",
+      "bytes": 8002,
+      "sha256": "a062c37f3bacbf77d957c0daa2b2ad70b1fe2970e6d469a7527be72523fbfa84"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/evf_qemu_r22/evf_observer_r22.py",
@@ -26972,9 +27067,34 @@
       "sha256": "24c2d544afab4b530405cb2b9ba9e4359c80ed398d456dff132dc9c1e0de7262"
     },
     {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/evf_qemu_r30_report.json",
+      "bytes": 34632,
+      "sha256": "8e081bb726f24f47175929b3708a8cbdfa7c3fa58c4d7977ca074487efd87443"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/final-binary-audit-r31.json",
+      "bytes": 1263,
+      "sha256": "d71509e60459fee7ce643b16ecfdc5fc2fba42892220d79cf6a896821c18ed80"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/hdf_3style_qemu_r30.json",
+      "bytes": 1202,
+      "sha256": "7dc6002a9f98965643e1f8ba64dac6de5da1786655c9a34c04d2d649a03cb24e"
+    },
+    {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/lab_e2e_r25_report.json",
       "bytes": 1722,
       "sha256": "1fe40620421b5825bb824d520384a4f98ff254719b5e03d8fb0fd5e5d26a480b"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/lab_e2e_r30_report.json",
+      "bytes": 1809,
+      "sha256": "cde9e0967e7c4a6b51819a31e774f2095983147edf42431a99f5390704d10411"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/lab_e2e_r31_sq_report.json",
+      "bytes": 2102,
+      "sha256": "5fa40d69ee5dccd6bd53652f7044ba0cd4f356c758a83e0d9c80a8bd85c92017"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/nf_ptp_unicorn_r25.json",
@@ -26982,9 +27102,24 @@
       "sha256": "ebe3534d6f7767a1239147e1ee08c6df2a0c6db4c1e94f36fdd0a5311f8a3a9e"
     },
     {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/nf_ptp_unicorn_r30.json",
+      "bytes": 1208,
+      "sha256": "4781c58541778a5fb85e208158c40fde1eaa018d8aed0e46131e58e5790b36a1"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/nf_ptp_unicorn_r31.json",
+      "bytes": 1208,
+      "sha256": "662a27d29e4df715c653b217267f18d669a096c1908937b616df7cfc3fefe4fb"
+    },
+    {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/nofenestra_qemu_report_r25.json",
       "bytes": 116047,
       "sha256": "b6da50dcfb52e5daae0336916ea25d695cd0fae5af971f0f14b820b80fb88591"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/nofenestra_qemu_report_r30.json",
+      "bytes": 116049,
+      "sha256": "ea6c3d86973b35b89ec6887a9bfa95c71837b300d2d5075cd172d76ddb5f0eb2"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/qemu_live_filmsim_coldboot_r25.json",
@@ -26992,14 +27127,29 @@
       "sha256": "c2bd55ab380eb88d18d6079bae8a93cb0895b79a158bf18a7e324ad082402ea0"
     },
     {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/qemu_live_filmsim_coldboot_r30.json",
+      "bytes": 18144,
+      "sha256": "23316de1615adfd0aeb4e3b49642e2fc10b7e3c1b223049659d919f48a347e14"
+    },
+    {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/qemu_live_menu_toggle_r25.json",
       "bytes": 15453,
       "sha256": "c1bb120bc1374287553b400a204d356c96d3c24d1415a44c90a2420f426611a0"
     },
     {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/qemu_live_menu_toggle_r30.json",
+      "bytes": 15472,
+      "sha256": "49f84ce3f6ef613df3c57cd884dc4db97742da732ed23b1f9e80f84779f7a64e"
+    },
+    {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/qemu_pair_resume_r25.json",
       "bytes": 1278,
       "sha256": "89d34c3d2cb37ed881075954a3f3c4ce9f2b94dab221b8de09cb446930cb255a"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/qemu_pair_resume_r30.json",
+      "bytes": 1278,
+      "sha256": "bbbc8e926a70797207b1471fd0f8c28578fdebdc73a7c1cae76f8dc273652970"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/r25_receipts/final-binary-audit.json",
@@ -27037,9 +27187,74 @@
       "sha256": "a5d24af94c149016ffde44c489c7598e2c752c8d1f49876b5e3394e9bbd0ca23"
     },
     {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/r30_fixes_unicorn.json",
+      "bytes": 968,
+      "sha256": "8aac37f6bb223c7c2c85faa5d68a41a7ac8526879082801c2f28b47162066c87"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/r31_fixes_unicorn.json",
+      "bytes": 968,
+      "sha256": "67d074600eaa82cec84d7e43bf691908fcf660eb9fc1e96d2adeaef0fb5f26a2"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/r31_receipts/final-binary-audit.json",
+      "bytes": 1263,
+      "sha256": "d71509e60459fee7ce643b16ecfdc5fc2fba42892220d79cf6a896821c18ed80"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/r31_receipts/main.json",
+      "bytes": 929,
+      "sha256": "8b9ae202b5e4515275e833f7099060f8593b88ea980d2b740cadd97885c8ded9"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/r31_receipts/stage0-base.json",
+      "bytes": 22794,
+      "sha256": "c7dbdb481a1a8bdf680babda102867d13d14c4ae58d8b0054f29aff7cd491a77"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/r31_receipts/stage1-build.json",
+      "bytes": 6279,
+      "sha256": "09abfeeaa02dfe2d9decb1b2a87a883d2b43df04a4ced9095e5693859436d38d"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/r31_receipts/stage1-ranges.json",
+      "bytes": 69398,
+      "sha256": "a7e8900b8dd50beae7f61017812e9380e9bb28e3995eb10f1cfd63ca3c6848cd"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/r31_receipts/stage1-simd-audit.json",
+      "bytes": 9441,
+      "sha256": "3a920c4d11a2db913eaf975988b3d3fab6fe6ca0a187cdd31682a813d84c30aa"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/r31_receipts/stage2-portrait.json",
+      "bytes": 2101,
+      "sha256": "30569429870caf228b7ba3fd60a1d2bd59544abaaf0c8e258d796fc091345794"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/run_lab_e2e_r30.py",
+      "bytes": 18987,
+      "sha256": "f9926cbd58e0e02c98ada287dcc9cdfbf2079fca78917a83403382aa7e53f63f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/run_lab_e2e_r31_sq.py",
+      "bytes": 30739,
+      "sha256": "2baf45ec1e7ab299d87f86c77e177ed6a9f0a60633aa08b1c7990a931ced067d"
+    },
+    {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/run_nofenestra_qemu.py",
       "bytes": 50732,
       "sha256": "86ec575dd01533d3b85f986a9a2a1572d25172922a872b804b5d88b0fc5c8274"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/sq_r30_unicorn.json",
+      "bytes": 831,
+      "sha256": "c14fb80cea7cc5dee61b32386fd63cd96a0338da8e75a01dc67f522296e11025"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/sq_r31_unicorn.json",
+      "bytes": 990,
+      "sha256": "9bbffcf0d1efa96d7a76633ee38ee1fdcef9ffac9a0c8819204e6a9c1e82f5a3"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/test_ext_cfg_host.c",
@@ -27050,6 +27265,26 @@
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/test_nf_ptp_unicorn.py",
       "bytes": 16012,
       "sha256": "428d23a9c647423b380975bf70195c08988c7af8c851b3f255bdf71afd59c6d1"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/test_sq_r30_host.c",
+      "bytes": 11383,
+      "sha256": "59ec0a44af569a3ef7c7108b90504c5b5719a6a1f7e160ec838ef3837dbb9073"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/test_sq_r30_unicorn.py",
+      "bytes": 15132,
+      "sha256": "e127834b39c3c7a7b597968a83ff142bfbe4fd933dce19904940e63e5d2f7c41"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/test_sq_r31_host.c",
+      "bytes": 22549,
+      "sha256": "3b8744840f7b8394a7586dc8b9ab507cf1dfb8dac7272e22e9cd0309a973e10f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/test_sq_r31_unicorn.py",
+      "bytes": 17861,
+      "sha256": "516810b9c10633b6d39420241a855a1e1d1fa1470a68607df9bc2bc6e8564f6d"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/verify_nf/verification.json",
@@ -27073,13 +27308,13 @@
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/ext_cfg.c",
-      "bytes": 62001,
-      "sha256": "fdc795c33d3a623f88c818e184a06b640859ed6b1821e5b34764cfb081d93009"
+      "bytes": 64344,
+      "sha256": "869cf0952516c00f4161cf7f92cba811e2526ae4c7468484803e9e427399cbf2"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/ext_menu.h",
-      "bytes": 8699,
-      "sha256": "7372a3b2e0a0243f847cc995fed7d9a42aec29451fa575cf9cd286c41d26e2bf"
+      "bytes": 10402,
+      "sha256": "df668c3bd01b1e7e656e11fb325f8f6fc745b927d068f75126e24984bd727f43"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/ext_menu_ro_tables.c",
@@ -27089,12 +27324,12 @@
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/ext_menu_tables.json",
       "bytes": 537,
-      "sha256": "1c0d14034299c4d0d155fb33a6dcefd563b537f4dcc7a04e35579d7e1d5a1ff7"
+      "sha256": "5e34df1b3d0d350dcdb26c4775238a5a80374b5b60de07ff9d2e6fde1247464d"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/ext_menu_ui.c",
-      "bytes": 46907,
-      "sha256": "abf09dede0b847c64d926a12fd1d155016856a825f41d7ace56cab7e732f0d74"
+      "bytes": 50906,
+      "sha256": "073590ff2885f4048952149e8019b494aba1d2657cf466fb1fd5aaeb16a0be27"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/gen_ext_menu_tables.py",
@@ -27103,8 +27338,13 @@
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/gen_sq_icons.py",
-      "bytes": 18518,
-      "sha256": "52e03971a601dd87e8b8ab33d6a1f1170b82fa4f16eb30fbc84f42db330bba20"
+      "bytes": 21781,
+      "sha256": "ddcf0ccf466c978cf6f2399a00ef4b0e9d6cca2c13e5e751c0408d3b915c883c"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/gen_sq_native_tables.py",
+      "bytes": 33531,
+      "sha256": "0b3e763b690ef010d9e6b72a295b58198ebe2cc9df8bd6da041dc52802ab4fa6"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/slotcard.c",
@@ -27123,23 +27363,43 @@
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/sq_engine.c",
-      "bytes": 16896,
-      "sha256": "4c5cdda52d74ac6e1170fbbe1fb04319ad873f4adbbf966a72c6de7bfbae912b"
+      "bytes": 52149,
+      "sha256": "e4de11fbacf933d6726cfb722f0f7cc43c0678ee90d04a5cab45803a12f8e423"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/sq_engine.h",
-      "bytes": 6370,
-      "sha256": "ed458289744802713caa904f804a43c9120293542cb4839c9a175008098a12b1"
+      "bytes": 15160,
+      "sha256": "1765469f13272c2db101709c3194fbc0313fad81e7ee1aa5ea4f5e83c9fd350c"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/sq_hooks.S",
-      "bytes": 6104,
-      "sha256": "a35321036be064b738e23917dc1dc8a58a7dd0285026c002a749c992bca20722"
+      "bytes": 15254,
+      "sha256": "fb5805645eb501e32ddf01557aa97ba857c6fb66ac9067cb68852a04bcca89fc"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/sq_icon_assets.h",
-      "bytes": 78232,
-      "sha256": "1f214c2a1fbc3872637811191058910cb812ebf7c1b73afd2048498b8ae1800e"
+      "bytes": 86304,
+      "sha256": "8379a4a2676c5376e0753481fa2e69ffb0750f6785a08edabb3d6b554f45101b"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/sq_imenu_pngs.h",
+      "bytes": 111315,
+      "sha256": "ba9aada914c57a86486147660187e261ca29260ff3461cd99af853276d01503f"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/sq_native_ro_tables.c",
+      "bytes": 68454,
+      "sha256": "a0528f8cb10220fc466a19634e304e675a03a296cfeca88c023fc82bd7a685a0"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/sq_native_tables.json",
+      "bytes": 663,
+      "sha256": "6b8604fedc2a7a2f2f61f84bf90d28e59d0955d5eeed0f1db6a4f082eeb4a1f8"
+    },
+    {
+      "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/ext_menu/sq_native_ui.c",
+      "bytes": 29873,
+      "sha256": "fd78c94783e76cf4f2832b563c82db254bc6b3ff38d5d1d5521d9347b3581579"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/audit_filmsim_bank.py",
@@ -27168,28 +27428,28 @@
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/hdf/z8_hdf.c",
-      "bytes": 52121,
-      "sha256": "97c8ae8a8ee7526a7987a5a47538246f8852fabd1b9a3faf90cb48b325a68aa4"
+      "bytes": 56894,
+      "sha256": "552c8204e813b5eb65aac1a049b57607f8e2d520a6d7f469922c372c8b919bf8"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/hdf/z8_hdf.h",
-      "bytes": 4721,
-      "sha256": "08c7b8ed41aec3c76e2f1d019643188688c90c1a095127f15a6b7de009d8c8b7"
+      "bytes": 6030,
+      "sha256": "f84f72dd648d2d726a1bbda866a0eddc4eeff4da9a172055d3b9e1aab1442ee7"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/hdf/z8_hdf_kernels.c",
-      "bytes": 263069,
-      "sha256": "6f2a71c16c3aa2eebba931bb996fbde90340f2d1edca677f9c574681f4f52cb3"
+      "bytes": 264698,
+      "sha256": "130a71fc3bf3edd6a46ea36aa7265cea3b6d86b31885da1679b4cbccdbe208de"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/hdf/z8_hdf_kernels.h",
-      "bytes": 13346,
-      "sha256": "9d5d3287e317e5a1528cbd8b27ce681c3294b7bd21b8b74d2683c6a9860fee44"
+      "bytes": 13608,
+      "sha256": "b20dfc83ddb7672386431ff7d7877c147d69e4313f1c4062aa14323fbdd58add"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/include/z8_filmsim_abi.h",
-      "bytes": 34625,
-      "sha256": "eeac3e243fc4c6038a75a8fd80635d0f03a916f86b55de5445b0388eff511b7e"
+      "bytes": 35773,
+      "sha256": "c967e540c0e0e2b43f9a70b3cf545f98893fc01687a8a9026261383ceba4e261"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/photo/photo_hooks.S",
@@ -27198,13 +27458,13 @@
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/photo/photo_hooks.c",
-      "bytes": 6218,
-      "sha256": "f2c7ba51c0b505fe3709587283445c4ba13b3de5315506d8ad940c71d737208b"
+      "bytes": 6302,
+      "sha256": "063df6f6ba576eb83f92045a654859b9375105e0a15e05870467e9b08d53432d"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/photo/z8_native_filmsim_photo.c",
-      "bytes": 87712,
-      "sha256": "fe268d5d7bda9f9b6bea1269d2a169e1c9a6347fd3efb1b9f88b898c941f69cd"
+      "bytes": 88072,
+      "sha256": "ea4c85186ccb65a7976a87abc374feada71c8af2aeba9f1f93ebda06a000f453"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/photo/z8_native_filmsim_photo.h",
@@ -27243,8 +27503,8 @@
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/pipeline/z8_filmsim_pipeline.c",
-      "bytes": 19051,
-      "sha256": "e90b15c8f25c8fc21ab76a863865a8168d57aa92c02f1e660fb137732abb6859"
+      "bytes": 19201,
+      "sha256": "ef2c793603bcc47791bf7a19359a6f9dd86491af981b9d4d32953a555f53ba67"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/pipeline/z8_filmsim_pipeline.h",
@@ -27253,48 +27513,48 @@
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/pipeline/z8_filmsim_stage_grain.c",
-      "bytes": 7059,
-      "sha256": "7c46842470dfae6924f6b60e6825510a492179e231406712763e4673bb66f3eb"
+      "bytes": 9750,
+      "sha256": "567c123aca3dd5ce0fee40f9916e6612e76274885acbd73cd945dbcfe412031c"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/pipeline/z8_filmsim_stage_hdf.c",
-      "bytes": 4650,
-      "sha256": "a55185785a31ea4abe8f53561ff111d9f6a36fc65a575839f3b745ea00fa9494"
+      "bytes": 4872,
+      "sha256": "5882360991d5e64f6aff569f1cfaac3a61a5002e7c0ec286b07618efebca1962"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/pipeline/z8_filmsim_stages.h",
-      "bytes": 3537,
-      "sha256": "0c513352efb3d74f12255006a82eddbb11315949d8bc3aaf499bb640d33b654c"
+      "bytes": 3841,
+      "sha256": "1a82d1795448678b0df492a6f78a977411b905bab17c7ec43b7c29e1f6483180"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/runtime/filmsim_runtime.c",
-      "bytes": 159221,
-      "sha256": "9df6f68f21ad8741be1900286e0bbebb7f50e08581cd6db0d87da931c8fb585e"
+      "bytes": 164200,
+      "sha256": "97f7e440bf716a741f8b77be76ae18ee529a9d57c3ef3b1fb450fc705b93845c"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/runtime/filmsim_runtime.h",
-      "bytes": 10553,
-      "sha256": "836412e2ac2fcb4097e0415c4d0c1a825e8d3eb707d1e08553f48e2507d00bec"
+      "bytes": 10604,
+      "sha256": "5d76fd912f5e39f8e5a231961f75efaa5c58f70a690c1b5db84e1419c16e642b"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/xm6/z8_xm6_bridge.c",
-      "bytes": 146085,
-      "sha256": "d16d6f5947dc1a92defe281676d9f219276be8ba714674159e222d19829b84ed"
+      "bytes": 146409,
+      "sha256": "aa1bb1cae65f19b70732d7a60ea8683da5fb59dae551e2db62cc337f111f6813"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/xm6/z8_xm6_bridge.h",
-      "bytes": 34616,
-      "sha256": "ab28f17b4b724f754c38739b62ca6bdad3f5148c680c70aef693113a9e7fe14a"
+      "bytes": 34789,
+      "sha256": "ac23d3e0dfa243a01505b61a980a7155a074c9343097c407d2a97486e6ff5861"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/zf_grain/z8_zf_grain.c",
-      "bytes": 43815,
-      "sha256": "98dbe9c3e4c8709aa16f7752ca40b20cea013726a91b8a449608d929210be5f5"
+      "bytes": 45007,
+      "sha256": "d29a93a7243b044f098265d561103886003e3307d9ff264551e4c1c8159f4582"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/zf_grain/z8_zf_grain.h",
-      "bytes": 13839,
-      "sha256": "7adf64147869e10c7fd3140ac0f09502d61735991431b6bdab7d019af6a2788a"
+      "bytes": 14947,
+      "sha256": "5f0098b998e40f77a30ad77a6eab257d6c3558f2eb9432c8407f85f33b8993cc"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/src/zf_grain/z8_zf_grain_kernels.c",
@@ -27333,8 +27593,8 @@
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/tests/test_xm6_bridge.c",
-      "bytes": 303494,
-      "sha256": "b5ccf98bd29a955f2ebf25af08faec54ff93e4c92298e2e6d6f0b13293d5e98c"
+      "bytes": 328365,
+      "sha256": "a56752d24d25dc890e34869e7ac97484882b33dfab59c0476911c561fb95755b"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/filmsim/tests/unicorn_hdf_v71r4_bench.json",
@@ -27358,8 +27618,8 @@
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/font-zh/patch_v68.py",
-      "bytes": 8274,
-      "sha256": "115decd036e85e5eff38a941bf68f2affe3676500b47086b379a97280ee56a2b"
+      "bytes": 8694,
+      "sha256": "10e9255341ebee563798dfe9107479afdd20a8c3977f6860a77296257d69d9ed"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/font-zh/run_v68_zh_qemu.py",
@@ -27388,8 +27648,8 @@
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/include/z8_nf_shared.h",
-      "bytes": 6521,
-      "sha256": "21c95c1f9e166b3a8031136635c71457737e95779563ecf69ffcceaf3e197ba9"
+      "bytes": 6537,
+      "sha256": "0e4478b34aef8fab784d06e3e1eceec6d7be5873f1854f3564a269e2b3cc384b"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_core/cube.c",
@@ -27514,7 +27774,7 @@
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_menu/photo_menu_tables.json",
       "bytes": 4753,
-      "sha256": "b9fae5b7f9294ba29b5a61cb262e89a77eae9aa30ad9963cdf51e8718c3bebbe"
+      "sha256": "6e1f7ba6e2ddc84efee8059e97323818c378e237682e7c15f6aefd9684d727d9"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_menu/photo_ui.c",
@@ -27538,8 +27798,8 @@
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_preview/layer0_provider.c",
-      "bytes": 214486,
-      "sha256": "0e820b068474113a21dcbdb696b664e55bc9d75ba12dffd65932dae69ba2cd36"
+      "bytes": 215450,
+      "sha256": "124dd55adba7ddd8519a5706aa35f8d0c9f0195a62440016541e25cafe9ef136"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_preview/layer0_provider.h",
@@ -27568,8 +27828,8 @@
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/lut_preview/test_layer0_host.c",
-      "bytes": 331030,
-      "sha256": "c07d96fa9123d095e38777588abf8c7f0c183e1e98ebc28bab14e5fee72bbacb"
+      "bytes": 336812,
+      "sha256": "e5efe9dede43f882812f00cfd61bdb0e67906a52339e5fa89972a5bfda4ed925"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/neon_scale/live_scale_neon.c",
@@ -28463,8 +28723,8 @@
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/audio/live_shutter_z8.c",
-      "bytes": 15282,
-      "sha256": "aa2ced94e863fb8c954a58bb44a66c00a07469d69a8712d30f3052695dd4c96f"
+      "bytes": 15755,
+      "sha256": "72f22964266a402f0e995ed5ac240773e22d49b11bee2b28e48d37fd14ea942e"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/audio/live_shutter_z8.h",
@@ -28533,13 +28793,13 @@
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/capture/live_stream.c",
-      "bytes": 106159,
-      "sha256": "aeedf13b8fbb26552eb78343814859d50980ae28e646854faf291107d2d3861d"
+      "bytes": 107804,
+      "sha256": "7c6865fd822789dec3075dd3e2a4adb8e204040cad8f302e5f0cf11298c4ca14"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/capture/live_stream.h",
-      "bytes": 16869,
-      "sha256": "7950762b308792cb63425d6dd6634177c6ba481ba901603889ed4ab92935b456"
+      "bytes": 17189,
+      "sha256": "cf200c375e12ca060c746e8ed04d94f6c09514323d07fee3c5cdc1e603937200"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/capture/native_capture.c",
@@ -28563,8 +28823,8 @@
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/capture/test_continuous_m2a.c",
-      "bytes": 122486,
-      "sha256": "31f653865aae2998464b0b646046048a8133178c9bd289bb27a3d22099aab5ca"
+      "bytes": 129900,
+      "sha256": "9da057e1053575eadfd6999935649d0735a97308839849d3a75d802fa50c589a"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/capture/test_reduced.c",
@@ -28708,8 +28968,8 @@
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/live_w5enc.c",
-      "bytes": 63017,
-      "sha256": "b145ba769d8513a582ed3244b10d9ed5959faa7f9652cd167f51a7be87be5d25"
+      "bytes": 63093,
+      "sha256": "9a245077c26da18c0a9a9a9d5823b79f66ed7b5181b7e6c4d03dc72adf8234e0"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/codec/minih264e.h",
@@ -28853,13 +29113,13 @@
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/runtime.c",
-      "bytes": 87467,
-      "sha256": "3ff8c05b7555a846a4143ad8d823ecc97d7a5a4af19c2383c2ce7eb5866a63e2"
+      "bytes": 88600,
+      "sha256": "d00606d4dc7f957b4ef8c1b9d3520d6137fde91803323d07514dc7d2359e5e25"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/runtime.h",
-      "bytes": 8161,
-      "sha256": "9872a7435999f6331dd98384144f838c8ace7cc5563013ff09b4e8e45c6ae763"
+      "bytes": 8202,
+      "sha256": "43714be517296011123cbd17c063ff42d40334882d44a1d70af2f7fbc5e290e6"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/core/include/fenestra.h",
@@ -29508,8 +29768,8 @@
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/icon32_shoot.h",
-      "bytes": 9164,
-      "sha256": "516f815445a51afbddcece1093de9322c9b18f52b7715e3e17f1fd9f657f36e8"
+      "bytes": 9160,
+      "sha256": "c89713467695685c65a857faf1ab214dfcec41a16a98301952c8248da76df82a"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/live_config.h",
@@ -29523,13 +29783,13 @@
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/live_ui.c",
-      "bytes": 38187,
-      "sha256": "0f5c72fdcede39b8011b46b6160b4b003dffcd0b0262ff180ad160d01f2d2747"
+      "bytes": 40179,
+      "sha256": "e38e397828f3cf80b6ba182ac48ec6725cf657086bebb811ad4565afe64aeffa"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/live_ui.h",
-      "bytes": 1993,
-      "sha256": "2162da4704dcb1e511cc7dc6b2b707e187d18bf2b0c3c5bc07ff82172fbc7736"
+      "bytes": 2109,
+      "sha256": "3e15487a2bba8af292f4a372256522aa04de919f2c023334c8ce32841b9a9159"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/src-fix37/ui/resolve_symbols.py",
@@ -29558,18 +29818,18 @@
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/xm6_coexist_src/ricoh_hdf_xm6_opt.cpp",
-      "bytes": 341656,
-      "sha256": "2e2a441a9d0ef34359cb7e4cd8a3ea9852a765b14baf3949aeb8618645a12faf"
+      "bytes": 344427,
+      "sha256": "9707c4b6097f91a9b81ecc2d5f91fd60a451dbc654f928304b725dd5b161106c"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/xm6_coexist_src/ricoh_hdf_xm6_v2.h",
-      "bytes": 13521,
-      "sha256": "9f49f27cb3468d4882f45812affddb56d3ac44ff99da78d4e4bec85fed4d0e3d"
+      "bytes": 13981,
+      "sha256": "9c0aba2d2fa8cf9e82f0fb699aa21cd7faed269adc9c45606478b4226d94b2e4"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/xm6_coexist_src/ricoh_hdf_xm6_v2_host.c",
-      "bytes": 169169,
-      "sha256": "dffaf9e5258acd0357970ab084a365866d0b02d88bf93d4c89afd3b4aa8f5a17"
+      "bytes": 172306,
+      "sha256": "b07e457196d1834158f0ed8e24d371fb08a6201c68a4fd44301b08d3d0a9146b"
     },
     {
       "path": "research/z8-live/build-tools/livediag/feat-onemov/v71r7-nofenestra/work/xm6_coexist_src/tests/dcli_nikondma_test.ld",
@@ -56348,8 +56608,8 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/README.md",
-      "bytes": 6605,
-      "sha256": "c80d6bae017775899ec8c68412fe0602e34c3d2fa345dbd0a990260b22396d2b"
+      "bytes": 6934,
+      "sha256": "3a51153f8948f12394e870d197f9c986fa36b74eec0ca6a8c7022baf0d55a05f"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/cardslot_v71r4/build_cardslot.py",
@@ -56429,22 +56689,22 @@
     {
       "path": "research/z8-live/from-stock-v71r7/assets/xm6_elf0/coexist_nikondma_nofenestra/coexist_manifest.json",
       "bytes": 10181,
-      "sha256": "1f74729a3225c62587c5535abe4f755978462c050139e9fc4daddfcf9c687664"
+      "sha256": "72f311a5e58fd51e92fc593df5dcdc432e335fd0a4bfaf52fe57075e1838755a"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/xm6_elf0/coexist_nikondma_nofenestra/rodata_idm_0x0003bc40.bin",
-      "bytes": 1952,
-      "sha256": "82efdff95ab749be5973b3cda7d289eb759809cdd5f0ba22d0ad32fc2e752705"
+      "bytes": 1984,
+      "sha256": "08f31e8eb77f766223109093b28eef4797329cf12f28e2c88912194c1e5caac3"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/xm6_elf0/coexist_nikondma_nofenestra/text_z8fx_0x418c4580.bin",
-      "bytes": 157088,
-      "sha256": "24c5ddc4d7dff9ffda213cf23e1aa44f055b4b616617590bbd1fba04fcfbefbd"
+      "bytes": 154624,
+      "sha256": "f90cddcd2faaebdba773ed134bd4f8e4d40557adbe52c484eb590fc878f79f09"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/build.py",
-      "bytes": 134424,
-      "sha256": "55428c943a3a7751d975f09607495dbf5fc75606006382ba4a87da40c1da7a2a"
+      "bytes": 137017,
+      "sha256": "9258e0cebf88028800e76033ba175152bade18d34664ebbb1bfc3e0c9508126c"
     },
     {
       "path": "research/z8-live/from-stock/.gitignore",
@@ -56638,8 +56898,8 @@
     },
     {
       "path": "research/z8-live/nfp-builder/README.md",
-      "bytes": 27173,
-      "sha256": "aa3c621c48b057c5ac8c052b957bcc7aba00422e5563fb73140c00f0ad25aa4f"
+      "bytes": 27333,
+      "sha256": "aab161d012903de4ed5a1bbe078e41eaf1d5644a1dee759a79b8d38d14853903"
     },
     {
       "path": "research/z8-live/nfp-builder/docs/anamorphic.md",
@@ -56988,13 +57248,13 @@
     },
     {
       "path": "research/z8-live/nfp-builder/docs/known-issues.md",
-      "bytes": 33680,
-      "sha256": "5880ad191154d9dd3dbd088aa26412d7d82f56a168fe0b31e861b939b94bf285"
+      "bytes": 34796,
+      "sha256": "8baffbd33a49fb93b06c653d29fec4084b0deef54fb59db0e1961566e641405e"
     },
     {
       "path": "research/z8-live/nfp-builder/docs/live-filmsim.md",
-      "bytes": 12457,
-      "sha256": "b0d2bbdf8a73739a9d629199a530f162a86a9b0abdce064da1955ff709d14fd0"
+      "bytes": 13626,
+      "sha256": "8cc1a186164ce6136d9761e48b183650890c62b075cf5e695b26e604826debfd"
     },
     {
       "path": "research/z8-live/nfp-builder/docs/log-colour-report.en.md",
@@ -57014,7 +57274,7 @@
     {
       "path": "research/z8-live/nfp-builder/docs/macos-app.md",
       "bytes": 13858,
-      "sha256": "08cd192d5deeae067028c4c9a0977a81fae3045d1c061543db3eee0ef3cb81cb"
+      "sha256": "cf4c18750a1278b61e90efdc67b4a939048c72883864e2ea91014bb63b968ff9"
     },
     {
       "path": "research/z8-live/nfp-builder/docs/opengate-nraw.md",
@@ -57094,7 +57354,7 @@
     {
       "path": "research/z8-live/nfp-builder/features.py",
       "bytes": 12272,
-      "sha256": "08ae53dea66131b78cf617d12aab67a56fa53188c5d89441402e728c63335c5c"
+      "sha256": "feb062f1891156238aaf5375f7402c1452033ae82f2f5ae8731d670117799aab"
     },
     {
       "path": "research/z8-live/nfp-builder/luts/README.md",
@@ -57124,12 +57384,12 @@
     {
       "path": "research/z8-live/nfp-builder/macos/README.md",
       "bytes": 9843,
-      "sha256": "36d021400d4375ab8b65a83ff0e838b93f82e25f37c68a2d273cb64376517ea4"
+      "sha256": "c9360b573c28da9b088aac17b4a6d3d46757fbf668d82e16eeeca89b1a9e83bf"
     },
     {
       "path": "research/z8-live/nfp-builder/macos/Resources/Localizable.xcstrings",
       "bytes": 93449,
-      "sha256": "e5cacde60572af5b20e0a23f87a618216ad98fff3b3e616187954d31cee11744"
+      "sha256": "0f6664cad11d41489cf2ef8430a062fa98dc7d34251fd7d25de8b8f7c1c95e18"
     },
     {
       "path": "research/z8-live/nfp-builder/macos/Resources/Python.entitlements",
@@ -57179,7 +57439,7 @@
     {
       "path": "research/z8-live/nfp-builder/macos/Sources/Z8PatchBuilder/GuideScenes.swift",
       "bytes": 58434,
-      "sha256": "9f347c87f56380ac6cd91721d96ce3270fccb98b9002172fea4555f0273f9bda"
+      "sha256": "3a43d7010e9bc1b0cab0b13e3b59ffe68f8b53aba1b93e39873db1a6c66d7566"
     },
     {
       "path": "research/z8-live/nfp-builder/macos/Sources/Z8PatchBuilder/InspectorView.swift",
@@ -57194,12 +57454,12 @@
     {
       "path": "research/z8-live/nfp-builder/macos/Sources/Z8PatchBuilder/MainView.swift",
       "bytes": 35598,
-      "sha256": "96a585f5a96e1edc78f88030fc2c0fa8653f6a54dd42f7f871a5771f157f6965"
+      "sha256": "1dd6a288fd63a2bb6c05e9f331e458ec0b067a05d16c9c61239be723c0de13aa"
     },
     {
       "path": "research/z8-live/nfp-builder/macos/Sources/Z8PatchBuilder/Model.swift",
       "bytes": 17913,
-      "sha256": "03ea3246774004b9bbad1a903bf5a1a3a8396b36007efb6c49a70ce360255202"
+      "sha256": "d9ae52828446d3826d84fb86c69bd02359a27bb0c77ecf95520c51a8dc34f105"
     },
     {
       "path": "research/z8-live/nfp-builder/macos/Sources/Z8PatchBuilder/Runner.swift",
@@ -57224,7 +57484,7 @@
     {
       "path": "research/z8-live/nfp-builder/macos/Sources/Z8PatchBuilder/Snapshotter.swift",
       "bytes": 27535,
-      "sha256": "0e3fde9d18029a8bf49dc289b883b718fc8286524f3aedf74a8661074210a8b2"
+      "sha256": "7fbc2a635424ff54feeb08be52f34937a9669dd75901d98632df83018aab9cb9"
     },
     {
       "path": "research/z8-live/nfp-builder/macos/Sources/Z8PatchBuilder/Toolkit.swift",
@@ -57234,12 +57494,12 @@
     {
       "path": "research/z8-live/nfp-builder/macos/Tests/Z8PatchBuilderTests/BuildIntegrationTests.swift",
       "bytes": 16598,
-      "sha256": "ee10e8c4321e05d377f494350d36e58e70e9a9b50715cee8bb1987392d4f0fbc"
+      "sha256": "b80c8b8a71e8d42af1fd201326e45f68b5ec3794ad1cb29bf5563a33eabced70"
     },
     {
       "path": "research/z8-live/nfp-builder/macos/Tests/Z8PatchBuilderTests/UnitTests.swift",
       "bytes": 15390,
-      "sha256": "8398ce62343dfc3611e535d9fd9f56822d6fb411402e21a70a04828d289191b2"
+      "sha256": "efcac406cbb60cb9b9cfd830095c6a3140f0a750d8d6679f79dce62f4282f0d4"
     },
     {
       "path": "research/z8-live/nfp-builder/macos/runtime.json",
@@ -57269,7 +57529,7 @@
     {
       "path": "research/z8-live/nfp-builder/patch.py",
       "bytes": 9856,
-      "sha256": "29210de70b98d33acfcfbef8674ef0bdcd08422fbc778366edc3eba274449d3a"
+      "sha256": "c6819023d0464d23b3ce3de2d9582a81fade761d43831e826fc8991f7b90210f"
     },
     {
       "path": "research/z8-live/nfp-builder/requirements.txt",
@@ -57288,8 +57548,8 @@
     },
     {
       "path": "research/z8-live/nfp-builder/resources/gui-catalog.json",
-      "bytes": 79385,
-      "sha256": "7a1506e0d564dadcfc7b26966fd5899dbb8a1db011fa4c87b0a848436a5833bb"
+      "bytes": 80413,
+      "sha256": "9ed477622372535d4c4e25ae693ed4e9585abc667774acd3d885b5f8dc470b58"
     },
     {
       "path": "research/z8-live/nfp-builder/resources/input.json",
@@ -57308,8 +57568,8 @@
     },
     {
       "path": "research/z8-live/nfp-builder/tests/test_compiled_paths.py",
-      "bytes": 9797,
-      "sha256": "592a5561ae1ea93394eef28bee20c935ae7e5ef94d4df9f10eceb1e4d0a0d093"
+      "bytes": 9810,
+      "sha256": "ee2ec8afc286cd652d51700abf298b657a2ffd2567edd301f8a7361cdde44391"
     },
     {
       "path": "research/z8-live/nfp-builder/tests/validate.py",
@@ -57319,7 +57579,7 @@
     {
       "path": "research/z8-live/nfp-builder/tests/validate_combinations.py",
       "bytes": 8153,
-      "sha256": "e2412e5966e1df66f487646116363594f642857dbe0337c43042702524b0bf51"
+      "sha256": "2549032b40cfaac44ecdf4b8dc4779cbd6f5fc81390ede00dfb282b8d3f68055"
     },
     {
       "path": "research/z8-live/nfp-builder/tests/validate_distribution.py",
@@ -57344,7 +57604,7 @@
     {
       "path": "research/z8-live/nfp-builder/tests/validate_prebuilt_cli.py",
       "bytes": 4793,
-      "sha256": "2c4353dc785970ace625ebe08b29b53f9491ca0edd9724f8dd7cfa2449080d3c"
+      "sha256": "9b698c5f28ca20f653323fa736dc7c7e2404cb00ebd56c8eca392f684b02b61e"
     },
     {
       "path": "research/z8-live/nfp-builder/tools/build_f_lut.py",
@@ -57364,7 +57624,7 @@
     {
       "path": "research/z8-live/nfp-builder/tools/check_repository.py",
       "bytes": 11915,
-      "sha256": "aea0ecbb87d9e66786f4c344ab98d6ec5a79fc277fcc3c0907353d17c6b74a59"
+      "sha256": "ec16943b21b480dbad915ce295e58a0f690edd0b1e56b78e2990ba67af8d4cb1"
     },
     {
       "path": "research/z8-live/nfp-builder/tools/compile_units.py",
@@ -57704,22 +57964,22 @@
     {
       "path": "research/z8-live/nfp-builder/z8livefilmsim/__init__.py",
       "bytes": 826,
-      "sha256": "20cac649a6e3ba0b1e86078e7925779a9e8f0199e4013c30dcf6f0086eeaa6d0"
+      "sha256": "b89c7ef87320c1a82da29131c614f50d2221a6822fdce0dece8a17498628a96d"
     },
     {
       "path": "research/z8-live/nfp-builder/z8livefilmsim/contract.py",
-      "bytes": 10388,
-      "sha256": "847a3223a75dfa3e588cc7e369c6725c74c95838d937a04210d641d5503fc62c"
+      "bytes": 10555,
+      "sha256": "6857368f2ffbe5fdc224b562f9008ae27def8561ed7c485f6aadfdcc43ba0a62"
     },
     {
       "path": "research/z8-live/nfp-builder/z8livefilmsim/nofenestra_overlay.json",
-      "bytes": 1200,
-      "sha256": "c6953301cd572057807469ea49021ba101ba858b4e99ec2d2fa7eea184a8e8ee"
+      "bytes": 1201,
+      "sha256": "a95922f83fdfac45f97697465c3356992829c2f96bacc17bcdc979d9da6a16d4"
     },
     {
       "path": "research/z8-live/nfp-builder/z8livefilmsim/nofenestra_overlay.zlib",
-      "bytes": 1659993,
-      "sha256": "04c34bb535f066800bd8dd89ed464698a355d65bde71d1be75155bbe5aa06239"
+      "bytes": 1686777,
+      "sha256": "c70cc1020902093e742aa4eaf40a891b6a3b715e720cc88acdc74ae245b7ee1b"
     },
     {
       "path": "research/z8-live/nfp-builder/z8livefilmsim/overlay.json",
@@ -57729,7 +57989,7 @@
     {
       "path": "research/z8-live/nfp-builder/z8livefilmsim/overlay.py",
       "bytes": 9171,
-      "sha256": "c13d65cd1e1826fdcde7e8c94a50240f33f918dc95b08e47366c367aa6babdfd"
+      "sha256": "806479ccb28fd0fad54cc2c4ec3f5b2aedd15308d6c4cf090c7ab8105d6b9230"
     },
     {
       "path": "research/z8-live/nfp-builder/z8livefilmsim/overlay.zlib",
