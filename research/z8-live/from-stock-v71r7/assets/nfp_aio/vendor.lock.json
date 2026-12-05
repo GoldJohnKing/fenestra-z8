@@ -1,0 +1,1006 @@
+{
+  "closure": [
+    "features.py",
+    "patch.py",
+    "z8patch",
+    "z8opengate",
+    "z8anamorphic",
+    "z8prores",
+    "z8h265",
+    "z8quality",
+    "z8log",
+    "z8precapture",
+    "z8pixelshift",
+    "z8heif",
+    "z8area",
+    "z8shuttersound",
+    "z8spaf",
+    "z8videoorientation",
+    "resources"
+  ],
+  "file_count": 244,
+  "files": {
+    "features.py": {
+      "bytes": 14616,
+      "sha256": "3ef7b48ee4a36485a8ec14cc1389dd2b8cc4e275022999c9b492163335e45706"
+    },
+    "patch.py": {
+      "bytes": 10016,
+      "sha256": "a68f1705a5290554c464f8d6af5ae44a1930bab38ac05cad341448ed5914602b"
+    },
+    "resources/anamorphic.bin": {
+      "bytes": 3200,
+      "sha256": "780913b1064f408c5b81d128197ec1627849ac9d92c2b57460d75a2b5a6f6f1d"
+    },
+    "resources/area-formula.bin": {
+      "bytes": 136,
+      "sha256": "1d122bde7d4c0b7110fd6db92a39941aa7a6fa14e55b34d4fbf358b671ae2973"
+    },
+    "resources/area-quick.bin": {
+      "bytes": 1416,
+      "sha256": "f9df8d2f61f53d639b69097aac5eb61987d9c3afccf8437c233f570a91a53125"
+    },
+    "resources/area-sizes.bin": {
+      "bytes": 400,
+      "sha256": "a71a5b8b9612f98e48136c8f1dd152b7b082d392e012fb118d6e0494e2ddab2e"
+    },
+    "resources/area-thumbnail.bin": {
+      "bytes": 44,
+      "sha256": "6af1a8175d4bae09c8c6de93f375d0fe6ca13dae36a69a6d50d8750fe25fdeb3"
+    },
+    "resources/combinations.json": {
+      "bytes": 499723,
+      "sha256": "2dd274c9375fc066f330162f236ed290823d7d0c11f88fc114aff49b1d2ab34f"
+    },
+    "resources/compiled.json": {
+      "bytes": 109548,
+      "sha256": "791ef08590a48c0862f9af2d0d65fc82e11c318ed977323b5c25eeaff12d9f51"
+    },
+    "resources/framing-fixes.bin": {
+      "bytes": 2096,
+      "sha256": "4f7ad4576b5eaa6eb74c60943fabd218cb7cbe32db64f349e6a63ccc0381bbd2"
+    },
+    "resources/h265.bin": {
+      "bytes": 2048,
+      "sha256": "3e8864ad98f66913b04be0962e6aaa977e42a497d11750ce3411c4512882b661"
+    },
+    "resources/heif-capture.bin": {
+      "bytes": 116,
+      "sha256": "76813b43952dc198f1f36988827a7f92b2e06b3c16eaabc4808e44778d0a8ad3"
+    },
+    "resources/heif-drive.bin": {
+      "bytes": 336,
+      "sha256": "ad06c7c5e58f3ad55c90b0f799cb754fc770eff41fc58295b4ffb52b9a28b836"
+    },
+    "resources/heif-format.bin": {
+      "bytes": 3104,
+      "sha256": "2ff96ebbb82fd01543f5e264900c4882290f49ba39080c4f0f249a76452bd6c4"
+    },
+    "resources/heif-icc.bin": {
+      "bytes": 264,
+      "sha256": "08812f870cd19bee16a122e120a1bce8dea43fb89c34c792649c7575d94775ac"
+    },
+    "resources/heif-srgb.bin": {
+      "bytes": 92,
+      "sha256": "86f92d7fd910fb5bfdd2925e26f8c72e3cb5f76e86854e3bc5baeb92bcbc4f38"
+    },
+    "resources/input.json": {
+      "bytes": 138,
+      "sha256": "d100e8f0f8d2ceddc3ea38f2298aac30143d19514a4c571b63eedbb887cb00be"
+    },
+    "resources/log.bin": {
+      "bytes": 2728,
+      "sha256": "9a3070e234a33b26cc998434e6e9fc046befd40760622c7efc4555f41c83a8f4"
+    },
+    "resources/opengate.bin": {
+      "bytes": 32576,
+      "sha256": "12f6c719453f4f67414b2ad9d64c9a7ed6b4b8f29d017572c03407c1f3cf7187"
+    },
+    "resources/pixelshift-af.bin": {
+      "bytes": 968,
+      "sha256": "b48022fe904e903f2f37fc86184eb611a0862a2da7d05a52750a63e9569bd3e7"
+    },
+    "resources/pixelshift.bin": {
+      "bytes": 130664,
+      "sha256": "20f2aba1615100645b3731ed764008d09ea4b2660e263d19c165d456c5a7dc5b"
+    },
+    "resources/precapture-menu.bin": {
+      "bytes": 312,
+      "sha256": "16271e8013ae619f6a6eabf0b9ca3450bd2217ce588ed13cacf63cbd8ecc2388"
+    },
+    "resources/precapture.bin": {
+      "bytes": 33917,
+      "sha256": "6dc74ff58f0a1bae5a947ea869e07444705b496330687849d728205242b54644"
+    },
+    "resources/precapture.json": {
+      "bytes": 32642,
+      "sha256": "c110c43cdf76eb12449b9586e06f6ebb574bc436c289883a7648d6f594ad74e8"
+    },
+    "resources/profile.json": {
+      "bytes": 53865,
+      "sha256": "5c82bd900476b7b65f829a72bdf4475d690f9aba991135de423f39cab540b27a"
+    },
+    "resources/quality.bin": {
+      "bytes": 1676,
+      "sha256": "4e814dc9b303f85386e038546cb6d01190d0102690455aa0849604aa942b3284"
+    },
+    "resources/shared.bin": {
+      "bytes": 280,
+      "sha256": "7fc28f71078f4cb14b44b644ed7977f199980bc59aea9dd4c1e86cc808bfa356"
+    },
+    "resources/shuttersound.bin": {
+      "bytes": 18720,
+      "sha256": "f50126d953506bf0e1ebd0b4e3e19a2c218d97211096e70e21094e8723d99bbc"
+    },
+    "resources/shuttersound.json": {
+      "bytes": 13815,
+      "sha256": "3982b14667c05832a6bba5f44ed2f2c77508b46e575babd2d823396c290fc1ae"
+    },
+    "resources/spaf-arena.bin": {
+      "bytes": 924,
+      "sha256": "a41659160ebfe60c205c288981cc1c785c99e3cfed1c73f103dffd424adaa824"
+    },
+    "resources/spaf-core.bin": {
+      "bytes": 1552,
+      "sha256": "9d2048e339d1e45353aca12f7d05363a8b4f9a0b3e8d3898ebd9408d01b112e3"
+    },
+    "resources/spaf-dualbox.bin": {
+      "bytes": 96,
+      "sha256": "12bcf7a6580301b2cd0c2a7910a7b0c862e2b0cf4591e28ee864ae50fd2f2a14"
+    },
+    "resources/spaf-gate.bin": {
+      "bytes": 316,
+      "sha256": "b7988ba22da4542d26dd92abf71652805c86923f49d73a38961141e703865479"
+    },
+    "resources/spaf-menu.bin": {
+      "bytes": 936,
+      "sha256": "1f251293bb64c2426619f5eb030fd3dc16331435435b7c73b2211d4b8042af63"
+    },
+    "resources/spaf-text.bin": {
+      "bytes": 184,
+      "sha256": "9e186302bd594e3ea1e0b218d0660ed4cb19d2e03e1164510d220c6dfa9f72c7"
+    },
+    "resources/video-orientation.bin": {
+      "bytes": 704,
+      "sha256": "62964a530e9d6b37267f242008be195315258ddb6ff732ad4211db5dc139e868"
+    },
+    "z8anamorphic/__init__.py": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "z8anamorphic/patcher.py": {
+      "bytes": 11701,
+      "sha256": "685b6d0c848f3cc147f7f302ca2147daf4f7972de2f135588681aa9ace3aaa3b"
+    },
+    "z8anamorphic/src/hooks.S": {
+      "bytes": 33948,
+      "sha256": "1ae64b5cd6a4789682219a5d2c7168ee90c0a8ee7d712c1c3e075b3e6d9609b3"
+    },
+    "z8area/__init__.py": {
+      "bytes": 51,
+      "sha256": "e47074ecfb839d1c53c43e1882e50e9c651d64fc4531fa44374b405f13af000e"
+    },
+    "z8area/alloc.json": {
+      "bytes": 178,
+      "sha256": "7840e667e53d359145608844ec96162c14c2a4a02efed14b4b6a30d86f9d4009"
+    },
+    "z8area/blocks.py": {
+      "bytes": 3199,
+      "sha256": "6465c888f30fccc1d44674756efa9cf2c689070bd3e981c0d5fbbd9d3e82b2e1"
+    },
+    "z8area/class_clamps.py": {
+      "bytes": 1237,
+      "sha256": "0f408e704226e0a16b27e802bf0c2cb78704904b958c8d56fd677a35b2803772"
+    },
+    "z8area/design-sizes.json": {
+      "bytes": 5254,
+      "sha256": "c9c9e400405f71dbceb3ebd1db4ab434a6886328e36f973d7f1435c0c0de7b8b"
+    },
+    "z8area/display.py": {
+      "bytes": 2865,
+      "sha256": "26d11d2f5875270e2912165e664c90f1c10b84e16747b76c37d22acfc4cdc6b6"
+    },
+    "z8area/focus_bounds.py": {
+      "bytes": 13817,
+      "sha256": "1b99084f49327b472e9a2d6a37f69a3c851c3118f1983a55b1dc9efc96236028"
+    },
+    "z8area/focus_grid.py": {
+      "bytes": 2466,
+      "sha256": "fd12ac0ddb10135a4e4978b1a20f32a19c481368d3c7b5f5b0f8021ccb9ae5ab"
+    },
+    "z8area/focus_icons.py": {
+      "bytes": 16215,
+      "sha256": "ada34bbff9ed0428a1d4acc0b39561188bd95b7a170bd4457b2783587739979c"
+    },
+    "z8area/formula/hooks.S": {
+      "bytes": 1400,
+      "sha256": "3d1598f6f9bd5ee5a05c87fbe55b9cd101772d930a79426385ed8d756faf6e5c"
+    },
+    "z8area/geometry.py": {
+      "bytes": 10651,
+      "sha256": "675506896effde8b40b60b088d0d34ae40606938adcb5c6021f4e9f56f0d1afd"
+    },
+    "z8area/grid.py": {
+      "bytes": 3374,
+      "sha256": "c30b07296229e0ee607719b5a499542fba9ae1fb57ec2c5ab3266d738b509b44"
+    },
+    "z8area/icons/0-7100_menu_36x36_2.39x1.png": {
+      "bytes": 357,
+      "sha256": "33296590a5157da86376c39409657d72a2f74144c32b3ca6903617645dd4880b"
+    },
+    "z8area/icons/1-7101_menu_36x36_XPan.png": {
+      "bytes": 325,
+      "sha256": "9e36e67defa046980fbfc248c792fe459f2924cf8bd0ae85b4902f657ac2ee39"
+    },
+    "z8area/icons/2-7102_lv_36x32_2.39x1.png": {
+      "bytes": 356,
+      "sha256": "3baf201fb5b17a2564eedcf1272f8baccd6197e42a0536db0c7a5d92ef9bc66f"
+    },
+    "z8area/icons/3-7103_lv_36x32_XPan.png": {
+      "bytes": 319,
+      "sha256": "562b38fcc18a0648beaa60f2caf8966867a863eb8f4bf2203724c5a720a98b1d"
+    },
+    "z8area/icons/4-7104_pb_28x28_2.39x1.png": {
+      "bytes": 238,
+      "sha256": "e4e47c156303d810bb6159e117a1b24e3e02eddbbcfb0fc5a97c0380ee735349"
+    },
+    "z8area/icons/5-7105_pb_28x28_XPan.png": {
+      "bytes": 243,
+      "sha256": "a18f0fcf64bec7db3388088d0d3aff75c681983d6539305b12012a39097b1197"
+    },
+    "z8area/icons/icon-43.json": {
+      "bytes": 838,
+      "sha256": "29817b2c16162a402252ec0964d98e807d4bacc1e8d7ab6e7d9badbe30029445"
+    },
+    "z8area/icons/new/059f_43.png": {
+      "bytes": 183,
+      "sha256": "4288d65a1b9db86f12c7d677119cba3e55da403d13eed985a6bcc46d69970fa0"
+    },
+    "z8area/icons/new/05a0_43.png": {
+      "bytes": 180,
+      "sha256": "73939f1f76968ba3f9670b8987979ae62ae469738ea70a5db2fb70f85d37f0d7"
+    },
+    "z8area/icons/new/084a_43.png": {
+      "bytes": 287,
+      "sha256": "a9748f629167f00afb379b5582564e720ed12649a45dab6fb16bbd00dfa227b5"
+    },
+    "z8area/icons/new/0d22_43.png": {
+      "bytes": 295,
+      "sha256": "6dae2ae6fcf93cd44b75cd23e499d1f3b7d1076a424cc023c64c10319d7aa97e"
+    },
+    "z8area/icons/new/13c8_43.png": {
+      "bytes": 229,
+      "sha256": "fd23ddc862236d7f37209e8cca57947a6692e7c8677e3de32644b8b14890a5bf"
+    },
+    "z8area/icons/wide.json": {
+      "bytes": 1702,
+      "sha256": "76b2b1f0a1d170f4e82bf61ac360ca196fe00643be910a7f1a85e8c9f90441fd"
+    },
+    "z8area/icons_wide.py": {
+      "bytes": 15055,
+      "sha256": "28549090e1f9fed428c37c46b23f1e186468661d618c4816c760ed5793e169f5"
+    },
+    "z8area/layout.py": {
+      "bytes": 220,
+      "sha256": "ab3e49ca71c360e2e52f7ba0b81fe77ecee76f14ea9ee2f0dc793778ae557bf6"
+    },
+    "z8area/live_view.py": {
+      "bytes": 4210,
+      "sha256": "441c85939c12d5885531f3d5c0fa40750c93a75bdb2980f285f532aa77ef597f"
+    },
+    "z8area/menu.py": {
+      "bytes": 13584,
+      "sha256": "a7702f62ee6b37610c15f66653d3adc005a3854b750e213ea0d6380006cbd414"
+    },
+    "z8area/patcher.py": {
+      "bytes": 5855,
+      "sha256": "1b540846a090f958365329d3cfc17e561c6b6f07b38cd4fe30fde28fe353c5c2"
+    },
+    "z8area/playback.py": {
+      "bytes": 8019,
+      "sha256": "54855dbdc9ccf3970b46a87f406393cd9c325c410da0e0bdabea5635a9f986b0"
+    },
+    "z8area/playback_wide.py": {
+      "bytes": 12219,
+      "sha256": "4660b2b7a1572c92829ce5bfb7c47db97ce987bcc869ce4b512ded3d7328158b"
+    },
+    "z8area/quick/hooks.S": {
+      "bytes": 8634,
+      "sha256": "bb794e3c9f9e4085acb02178cd4ae920ea85fd4e144b00dc8acc60c6787aeff2"
+    },
+    "z8area/quick_picker.py": {
+      "bytes": 8370,
+      "sha256": "ce9c9607776e64c6a35134e9122846eaf7cabe65cee259680a716b3441df0a4c"
+    },
+    "z8area/raw_size.py": {
+      "bytes": 1547,
+      "sha256": "b48607159d357095889589fb5c0e29a630bc1cf297fbfd9c79ef1a50391026c6"
+    },
+    "z8area/sizes/hooks.S": {
+      "bytes": 2144,
+      "sha256": "74feddf1821f51f673005de51a4e438564b04a16905137d3f16f8700137c466c"
+    },
+    "z8area/thumbnail.py": {
+      "bytes": 1164,
+      "sha256": "48eba5df8b76ca2b5306e00cc272a1a0edf7615d5bbc87a3940f35c44b61b230"
+    },
+    "z8area/thumbnail/hooks.S": {
+      "bytes": 511,
+      "sha256": "7ca31dcf99ac53268ca9c6e44e3f164221de302157b7cfc3f1df9caa10d4411d"
+    },
+    "z8area/wide.py": {
+      "bytes": 42168,
+      "sha256": "8bf0a7e51de0de3dec4f0afc38df5e7d7ebce8191ffa09e13b21403fb9cdf0a5"
+    },
+    "z8h265/__init__.py": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "z8h265/patcher.py": {
+      "bytes": 9877,
+      "sha256": "15a0d4e7832b3249386617687ce4854911e2d388840e035935d1567c55929086"
+    },
+    "z8h265/src/hooks.S": {
+      "bytes": 7802,
+      "sha256": "f663b0d340b2e0ccdfb565e82e94e2a21c4efccb3c5dec3feff7376929a9c3e8"
+    },
+    "z8h265/tiers.json": {
+      "bytes": 31909,
+      "sha256": "7fb680af0966f89cf52bf416bc42ce5a0407fa0c6fd7a903c5e79bd48cff6c8a"
+    },
+    "z8heif/__init__.py": {
+      "bytes": 31,
+      "sha256": "6824eea14ad93a6c09813f1e1ff804d4f2795a5cf702fb571614e1e44db336df"
+    },
+    "z8heif/capture/hooks.S": {
+      "bytes": 1329,
+      "sha256": "83cc69a53d569661f932a09f5aa6f61b0edc2d4004da82b9bc508a8af3166068"
+    },
+    "z8heif/drive/hooks.S": {
+      "bytes": 1813,
+      "sha256": "5890ef33b339886ede74f8d48980c4a1581aae2312c0b4ea5440d2e71609c61a"
+    },
+    "z8heif/drive_policy.py": {
+      "bytes": 938,
+      "sha256": "5501142070b16a61e157e69ebaa9a7be6740c8f073bcbab41c9cc8116d764666"
+    },
+    "z8heif/format/hooks.S": {
+      "bytes": 41025,
+      "sha256": "33ee2ad9d9ac69dc0867d6f4ea0fc19f381c1df4e20ca17a07da5ffaa3c66b44"
+    },
+    "z8heif/icc/hooks.S": {
+      "bytes": 2149,
+      "sha256": "571204e53e8c7f825a16e44631417278cd544413346aa2c62170b0bfa05bede1"
+    },
+    "z8heif/patcher.py": {
+      "bytes": 25494,
+      "sha256": "99bd802b9c4ba261ae493279dc902c542a6764e9f45c40eff99ec656735ddd99"
+    },
+    "z8heif/srgb/hooks.S": {
+      "bytes": 1143,
+      "sha256": "c71335f25cb8b5a66f85273475d04596601d09356ac219d26b4be8fae60d5203"
+    },
+    "z8log/__init__.py": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "z8log/data.json": {
+      "bytes": 18585,
+      "sha256": "e4d82ff80513d99a1e5926e62f7323807158224d400f3f4797b52bfc940dd2c5"
+    },
+    "z8log/icons/log3g10_fill.png": {
+      "bytes": 483,
+      "sha256": "4d1be1c5d89e1076ad703de4084ed688fbd14975cdcad05a672ff9d82ebf89e3"
+    },
+    "z8log/icons/log3g10_outline.png": {
+      "bytes": 656,
+      "sha256": "3807023191ad9537375c4e29deda0b1035d98010fbd7a8094d7df418a7e9e1dc"
+    },
+    "z8log/icons/slog3_fill.png": {
+      "bytes": 460,
+      "sha256": "34266622d2ecbee118002dd1da56b3f05986ac97a25c0f5369a1707c5f982e44"
+    },
+    "z8log/icons/slog3_outline.png": {
+      "bytes": 638,
+      "sha256": "fb99de6066385019279faf29d855faf81b7c3ce9292dfbc40343985c1153b626"
+    },
+    "z8log/patcher.py": {
+      "bytes": 21504,
+      "sha256": "2f50e57551b3d23e4b3bf55115d1a86d6f2521444118a59fe0d16a5fb3977583"
+    },
+    "z8log/src/hooks.S": {
+      "bytes": 20762,
+      "sha256": "6662610ddc3b1fcacec8804d6a21bd833868d8ad16f52cefba59c3a98f0dc968"
+    },
+    "z8opengate/__init__.py": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "z8opengate/a64x.py": {
+      "bytes": 2909,
+      "sha256": "3b139b9ceeebcdaed19df202517f8d324e3ee90e2be7ca791c70f997a0327fd5"
+    },
+    "z8opengate/e1.py": {
+      "bytes": 23135,
+      "sha256": "fb2b61c3d7bd63c470989a8ae4ff8109515aed321146ed920a902327e6ab9e59"
+    },
+    "z8opengate/fix_sites.py": {
+      "bytes": 4024,
+      "sha256": "c178a6631a8382a251d8ebdeb736455d421e2f800a163e1dc41d25fe3a283db2"
+    },
+    "z8opengate/fixes/hooks.S": {
+      "bytes": 16811,
+      "sha256": "8d3a3ac44233974bdda78f675403d2c82c618b8e58bda2bb4e6860a984794adc"
+    },
+    "z8opengate/icons/og32-icons.json": {
+      "bytes": 1482,
+      "sha256": "3c8d53842dcbcd19af5ab63844fcd09471eb7b82a6eaf10db51d63385e921c26"
+    },
+    "z8opengate/icons/og32_blank.png": {
+      "bytes": 81,
+      "sha256": "6bc3b9acc258a9bfeb41b1c1dc842ae797ab2688e4890323b56b85ffd231d0f5"
+    },
+    "z8opengate/icons/og32_lv_outline.png": {
+      "bytes": 858,
+      "sha256": "615bfcc296a9106ab31bb6bac4b9efc1322aadfadd25f912ee8e483ebaf216c3"
+    },
+    "z8opengate/icons/og32_lv_solid.png": {
+      "bytes": 749,
+      "sha256": "60fbe348b3098c6542ea735ebd95969c903b98d4ca8d810e05e57d7481c6db12"
+    },
+    "z8opengate/icons/og32_menu.png": {
+      "bytes": 769,
+      "sha256": "349e0a0d258debecc938c519fba054e655a7ec6d35e54040062cd01e2e5f493e"
+    },
+    "z8opengate/imenu.py": {
+      "bytes": 6048,
+      "sha256": "8176a60acf3b4559a46c1a16d3090507ed8111bc2168793451b02d4216c32030"
+    },
+    "z8opengate/linker.py": {
+      "bytes": 2633,
+      "sha256": "6de52db8be291cebf39f09fec06f46396f170150d24b924efb94ec167ab91386"
+    },
+    "z8opengate/patcher.py": {
+      "bytes": 12756,
+      "sha256": "d6b6ba7dcaa091b8943d4443914385f67142c3b78eb3ca6d37a4ac6786035655"
+    },
+    "z8opengate/quality.py": {
+      "bytes": 22468,
+      "sha256": "e7dcf4fd5148394483200488e89524a2bc34e1f9e04f1f497a4f4ee40f3f9412"
+    },
+    "z8opengate/sites.py": {
+      "bytes": 3589,
+      "sha256": "8f675808b17bb76b2b491591e0717b98c1777809a7bdf4c73d3a35f4c0981528"
+    },
+    "z8opengate/src/d10_hooks.S": {
+      "bytes": 4811,
+      "sha256": "cdefa30c5d804c95f966410952653dc9ea3d96889de1a1f669d084ab03ae611b"
+    },
+    "z8opengate/src/d5_hooks.S": {
+      "bytes": 2092,
+      "sha256": "03c0ec540d6549666b257ee2dfb5a5b1fa1e19b9636e5432d0f9c1f5a917ac17"
+    },
+    "z8opengate/src/d6_hooks.S": {
+      "bytes": 6142,
+      "sha256": "08cea97abe8f0ab1a5eb799450d4e7be3afbdbb6f0ff4c04d75cf07934be9a1f"
+    },
+    "z8opengate/src/d7_hooks.S": {
+      "bytes": 5019,
+      "sha256": "857c5bd4a94caa61d00f604a17506f3e4d7f6cc85eb61f60a72bef35a68332c6"
+    },
+    "z8opengate/src/d8_hooks.S": {
+      "bytes": 8312,
+      "sha256": "1e749d5fd31140a13b6a3923ab1e3f90efea90c72df0a69e697b62b5bf5e029b"
+    },
+    "z8opengate/src/d9_hooks.S": {
+      "bytes": 5630,
+      "sha256": "7c4024f20b8a7058918a8043237733fa79c8c5b479a3c87c4f88778a55366079"
+    },
+    "z8opengate/src/e1_hooks.S": {
+      "bytes": 30331,
+      "sha256": "c47997f355c57a57f94875a98b5a1b01ab39e1f5018fa69857969e6514f6b230"
+    },
+    "z8opengate/src/e2_hooks.S": {
+      "bytes": 15581,
+      "sha256": "842ec611be9253a8a1c48592085d2e595c80c08c5a0a82faea70832e9347ee8b"
+    },
+    "z8opengate/src/e3_hooks.S": {
+      "bytes": 12019,
+      "sha256": "acd329e348886f427958eafcea1c6ae9a0f428245088a12085fc1a70145c2613"
+    },
+    "z8opengate/src/e4_hooks.S": {
+      "bytes": 13249,
+      "sha256": "86a0e07c0a15bab5cb0ca3eec7e67e31f6c0a5f86bfe441e1ac37a7c525fe58a"
+    },
+    "z8opengate/src/menu_repair_hooks.S": {
+      "bytes": 38705,
+      "sha256": "6beac4e8ff0b349c85cb4a5345b049e4d663f0092942f08f870853f3486ec4c4"
+    },
+    "z8opengate/src/ui_hooks.S": {
+      "bytes": 10506,
+      "sha256": "a6cdecf231ed5c3ec1f72ac8e946b9bccdecebb78fffafcbfac93e5befd4d3b5"
+    },
+    "z8patch/__init__.py": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "z8patch/asm.py": {
+      "bytes": 2829,
+      "sha256": "32b806361edaf7b14793fda06d1317cdb0b3cde146b4be38e19d9a34f30b4b80"
+    },
+    "z8patch/compiled.py": {
+      "bytes": 13052,
+      "sha256": "86acad34f664756a476e200db2f7386517ed161df7f3c4aed8dbd47446f1c9f7"
+    },
+    "z8patch/contract.py": {
+      "bytes": 52039,
+      "sha256": "b71a4451a91f1ab7b17752cc8d43bc8e84398ea4a97fcebc6584c477368a3ef1"
+    },
+    "z8patch/image.py": {
+      "bytes": 1769,
+      "sha256": "e2147c7d1eab4f8a57c69f88a528e54116a5670d52d6565c7976d2523a5c25e4"
+    },
+    "z8patch/linker.py": {
+      "bytes": 5627,
+      "sha256": "c8f0b415e61fcd035338dec6da0f6f10aed7eabc3ec7f6022f105558a6ba953a"
+    },
+    "z8patch/photo_shared.py": {
+      "bytes": 1229,
+      "sha256": "5ac8caaf128c44e6039e12d431863e99466e325e205cc5c3d1de531bbf07b062"
+    },
+    "z8patch/shared.py": {
+      "bytes": 9104,
+      "sha256": "eee4d22b72b4060fb5bbaa2c7b19d873fc19fca099730339ef5ef0f15bc31e5f"
+    },
+    "z8patch/src/shared.S": {
+      "bytes": 2451,
+      "sha256": "d3fbe670c3e9db6f4a6e6a0302b373bd53cbb8e546ecbe215aeab9fc56fcd424"
+    },
+    "z8pixelshift/__init__.py": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "z8pixelshift/patcher.py": {
+      "bytes": 17770,
+      "sha256": "e221454ecf325cd13b91bdc55c869eff7c5becf3d057bc07d363bd35f64b8309"
+    },
+    "z8pixelshift/src/af_unit.c": {
+      "bytes": 72,
+      "sha256": "849d3b4a1fc6f640b5a054b8310960ccfb28e8a52af05131d6c98a1909909ddf"
+    },
+    "z8pixelshift/src/af_window.c": {
+      "bytes": 4154,
+      "sha256": "feea881f3536922175b910343d0797fbaff61675845398a83dd5e1f53f1a90e9"
+    },
+    "z8pixelshift/src/af_window.h": {
+      "bytes": 442,
+      "sha256": "25b0f5a1dbb87415ef1849dcb4f72043afa0cd70a6d16268a3783e5ed0e7def8"
+    },
+    "z8pixelshift/src/afrow.c": {
+      "bytes": 1815,
+      "sha256": "7a4496fbfa25cd78348e7d1aad73d65ee5fee99ae30464fe54085fb54735e23b"
+    },
+    "z8pixelshift/src/afrow.h": {
+      "bytes": 645,
+      "sha256": "5fe02834f79a14f9a1fe6af2a974052a82956ce1c33a514940ce9ce7e053e5f5"
+    },
+    "z8pixelshift/src/afrow_fma_a64.c": {
+      "bytes": 303,
+      "sha256": "d445299e0afd00bc7333ae83c6a17444ba00428dfa2b52092f79848cb054c6f3"
+    },
+    "z8pixelshift/src/browser.c": {
+      "bytes": 3500,
+      "sha256": "2799bcd0bee4734ebe434da3ff9aa626aa5325f1867299b3e6d78567e2e918b4"
+    },
+    "z8pixelshift/src/browser.h": {
+      "bytes": 1064,
+      "sha256": "b471e2b518c54c77b5aa1b524a72739f5c6e8feca5d9e49eee6b7f21cdb9c1eb"
+    },
+    "z8pixelshift/src/browser_fw.inc": {
+      "bytes": 26497,
+      "sha256": "6b39ca1fd868b30227a55f51819c15faae82227bbb12bb05a59185d1db3f1613"
+    },
+    "z8pixelshift/src/crc32_slice8.inc": {
+      "bytes": 27750,
+      "sha256": "1db3afca85d3037f54687f807bce63d52e65046873811ed4a8082c62e400f047"
+    },
+    "z8pixelshift/src/firmware.c": {
+      "bytes": 47990,
+      "sha256": "091726c7034954283a6c5d0c330f474577f7e1688cf6aff0632aa9bdad12158c"
+    },
+    "z8pixelshift/src/group.c": {
+      "bytes": 19844,
+      "sha256": "74e4ca4d56be1102b8acc9752eac5e746a05cdc6f1eef103dd7b01a826a57238"
+    },
+    "z8pixelshift/src/group.h": {
+      "bytes": 4011,
+      "sha256": "3203a35a4ffc8e28552d9f586690a3cffc334bd074a98155162ba0225810d545"
+    },
+    "z8pixelshift/src/io_pipe.c": {
+      "bytes": 12947,
+      "sha256": "69970e18aeea1ca057c73dd48267896057cdfe7fe3dd555070a75f7d3577b2e7"
+    },
+    "z8pixelshift/src/io_pipe.h": {
+      "bytes": 690,
+      "sha256": "ca0186d181f3b1420de9780ea9aad729c1ed6c6f32c512817bba88ae2495a0aa"
+    },
+    "z8pixelshift/src/job.c": {
+      "bytes": 36855,
+      "sha256": "a2abff5dab0aac0f88b36b81e698f5bf3fc9f5a2c30a4a3b580212a15f968ced"
+    },
+    "z8pixelshift/src/job.h": {
+      "bytes": 3821,
+      "sha256": "2337bf56e453d2fbfa64d5f6d00aa1d9d653a5c60b9904cb936937e4a20eac5d"
+    },
+    "z8pixelshift/src/nef.c": {
+      "bytes": 19479,
+      "sha256": "4f77bbf14fe8e9fc47e6fc2511d6bfc2a84c9a40ca7c9115456055488d1b4ccf"
+    },
+    "z8pixelshift/src/nef.h": {
+      "bytes": 1313,
+      "sha256": "aa19ab0e2c69dd90f7ad0f125ca01bd05ea4f05121e5344905517b28fb534f7c"
+    },
+    "z8pixelshift/src/nefx.c": {
+      "bytes": 29457,
+      "sha256": "5833ac5f1983962f4144a461e9156ccfd7f80bf25bdb12cc112f1b7ee5a6a675"
+    },
+    "z8pixelshift/src/nefx.h": {
+      "bytes": 2667,
+      "sha256": "62ced5d77b387890b09cc933f8c7f6e8a84698aa60f0a086c077aef988e7aaab"
+    },
+    "z8pixelshift/src/ps8.c": {
+      "bytes": 1023,
+      "sha256": "dbd262cd46e99847ba91261dcf0461e27302725cff52d53b7b855d0f15720cff"
+    },
+    "z8pixelshift/src/psm.c": {
+      "bytes": 10382,
+      "sha256": "a82467072a66c278251630bf1e1c9784f6deee37274a8efdcc61bbc416fcd8bd"
+    },
+    "z8pixelshift/src/psm.h": {
+      "bytes": 2270,
+      "sha256": "8900fe10fea91f8874b5733199f5bf31fc68d26604b10733633383fbc07316c4"
+    },
+    "z8pixelshift/src/thumbnail.c": {
+      "bytes": 9321,
+      "sha256": "56939f4a30cc83b462d0e575adcca73526e232015915be48d5bbc677f9ee16ae"
+    },
+    "z8pixelshift/src/thumbnail.h": {
+      "bytes": 615,
+      "sha256": "c382ba1cd37887b6eae221259781d70ace3ead474a3d35af39f7f58b8fd74941"
+    },
+    "z8pixelshift/src/ui_strings.h": {
+      "bytes": 2932,
+      "sha256": "789da50ec0dd1ff5ff0de50784d3f1e3badf1320f22362d4767d13e29c1f558b"
+    },
+    "z8precapture/__init__.py": {
+      "bytes": 53,
+      "sha256": "2553af81f7abaa8443643c2a451a47d1547fa650b75b50d29bd215ea2c20bed6"
+    },
+    "z8precapture/crc32_table.inc": {
+      "bytes": 3104,
+      "sha256": "fe021e684d78717732adddb6c9dde91f6fc6918f18cb0aeccfb349db5511a515"
+    },
+    "z8precapture/firmware.c": {
+      "bytes": 91279,
+      "sha256": "b2320bc917fad7b53030813a4909a5add2aa06d97a2ba293a85e9105ba3fad9c"
+    },
+    "z8precapture/linker.py": {
+      "bytes": 4775,
+      "sha256": "a65a9ec04410fbc39c3c81b0b2ae7e6199901af387a74e8eefce0d15d4a1fa2b"
+    },
+    "z8precapture/menu/hooks.S": {
+      "bytes": 2301,
+      "sha256": "5cd2a678f41edb452b1f1744c0b43e08dd78f2690b20df45ceb4e3e0716b4889"
+    },
+    "z8precapture/menu/sites.py": {
+      "bytes": 1880,
+      "sha256": "30fae14e8cd7275ee75733957ed33a38674c1987c97b0cc052e3a8b65f1b893a"
+    },
+    "z8precapture/patcher.py": {
+      "bytes": 3731,
+      "sha256": "a7f88a20c1ae72b53b4b6e68f39d76ae13aa461e78eeaf895d94ca96c364eeba"
+    },
+    "z8prores/__init__.py": {
+      "bytes": 65,
+      "sha256": "c4962da695a83c541133ad1a6565bb8d60601992b2e2514f8dfb361fba99dbe5"
+    },
+    "z8prores/a64.py": {
+      "bytes": 7705,
+      "sha256": "64879c989f85c88bc550b5ac57270c881737c4f53bb246450d8d8c3ba61ba6ae"
+    },
+    "z8prores/back_half.py": {
+      "bytes": 11926,
+      "sha256": "5ebece2e98464d0bb50c9c82453b264b8889f1ff526d2e408165180877c39e7d"
+    },
+    "z8prores/help_text.py": {
+      "bytes": 1339,
+      "sha256": "58b3993f5c795aaf4ab4b96b5d7bf3a842419946cf4573265ddcb8d8e2559222"
+    },
+    "z8prores/layout.py": {
+      "bytes": 218,
+      "sha256": "ba514703d98cbbf8ac71c10d4743a3b34f1e1d7cc9a00e9805b31d2982c3b3e0"
+    },
+    "z8prores/menu.py": {
+      "bytes": 17170,
+      "sha256": "ddec6fc6925a07e274260654c26c617691320180b8d3096e1a01c43f0926d37b"
+    },
+    "z8prores/package.py": {
+      "bytes": 5685,
+      "sha256": "2534fa3c6e40fda3e2e7b6198e75f81c5582757133c3b5a8d7241af695d931e7"
+    },
+    "z8prores/patcher.py": {
+      "bytes": 4763,
+      "sha256": "2968e7b382463fda3ef79c7b93c2dbab4315717cf2c76172ef483a60c387b85c"
+    },
+    "z8quality/__init__.py": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "z8quality/h265-icons.json": {
+      "bytes": 25515,
+      "sha256": "f1179e28cc685ee3a3603b60d9c990aed224fa24333f4b0bbbce16357cb86d0a"
+    },
+    "z8quality/icons/fill_0a5b.png": {
+      "bytes": 551,
+      "sha256": "ea3bc3fe597250302556c5fcd134860a699c2e6cd9bbad862a505ce63f89ce60"
+    },
+    "z8quality/icons/fill_0a5c.png": {
+      "bytes": 626,
+      "sha256": "ee6ca073cef196cce7165f9b3590cf97a1339c1510d9b7a657e8599a435391c3"
+    },
+    "z8quality/icons/fill_0a5d.png": {
+      "bytes": 635,
+      "sha256": "e87a65ca4c43b47283fbf8a50503bb4ab7102153c7932a8c8e69b4048b730c95"
+    },
+    "z8quality/icons/fill_0a5e.png": {
+      "bytes": 657,
+      "sha256": "cf9aecb492895adccb6bd6fc62c6830e47491247f3d143138454a01a6bb2591c"
+    },
+    "z8quality/icons/fill_0a5f.png": {
+      "bytes": 679,
+      "sha256": "57f4dd58a4d3b57efeb1bbb86a6535029c4ef76403e38102c6691ffee4f976a6"
+    },
+    "z8quality/icons/menu_10f0.png": {
+      "bytes": 670,
+      "sha256": "20bd6c6ebf1fe9581115ae82e1008472ffb3b94b925b68060b9a1cbce0f208e0"
+    },
+    "z8quality/icons/menu_10f2.png": {
+      "bytes": 710,
+      "sha256": "fc37bde73df3b3e6806a6a2b6239e35b85767b50fb545477c62b1482d2c7ddc0"
+    },
+    "z8quality/icons/menu_10f4.png": {
+      "bytes": 722,
+      "sha256": "250a70754ae144c3edee4ee4738c583533340cf62eb8cd3c93d38ed99e9806e7"
+    },
+    "z8quality/icons/menu_1285.png": {
+      "bytes": 611,
+      "sha256": "5fbff1e91f52767c856d96fb8da0e0550dbcd370403e19d6bf432653b0d99703"
+    },
+    "z8quality/icons/menu_1286.png": {
+      "bytes": 686,
+      "sha256": "3d7877fa10da871064250f0c6f806e16863b4ad497964aa3775137c5e9fcfa8f"
+    },
+    "z8quality/icons/menu_1287.png": {
+      "bytes": 679,
+      "sha256": "124a803fa11897661deec4e80671bfe4657a306c21b0e4e0d124d319b89e60d1"
+    },
+    "z8quality/icons/menu_1288.png": {
+      "bytes": 717,
+      "sha256": "695c9be13bd8f5db3bfcc3784dd7b8009436f55c5d65533ca29440916f2724a4"
+    },
+    "z8quality/icons/menu_1289.png": {
+      "bytes": 734,
+      "sha256": "ab330c23898accea72dac42182233da3f85f6df459967d6522fba3219649c2fc"
+    },
+    "z8quality/icons/outline_0761.png": {
+      "bytes": 746,
+      "sha256": "b4cdc55d2c64c917431ebe3c6d1cb221f52a9dbf4c7894a8bb328a981a4e72b9"
+    },
+    "z8quality/icons/outline_0765.png": {
+      "bytes": 758,
+      "sha256": "0f37bf8cb7fa1efc0bb780c481b10d3eadd659551f1177859c1911376cddbcee"
+    },
+    "z8quality/icons/outline_0769.png": {
+      "bytes": 769,
+      "sha256": "8b9a71c3f63740dfcf46d70026cac73be24c400ed48e3bdecdf26437f7c734c4"
+    },
+    "z8quality/icons/outline_0a9d.png": {
+      "bytes": 697,
+      "sha256": "73996089d61e4c4f6c85a5a704155ac46d49b2eafa5dbae06eb9398bdc5115fe"
+    },
+    "z8quality/icons/outline_0a9e.png": {
+      "bytes": 763,
+      "sha256": "0891eb3063fcbace5cc10569ca47a4a5af4274ad8c14f9d3d022c1ce04001542"
+    },
+    "z8quality/icons/outline_0a9f.png": {
+      "bytes": 736,
+      "sha256": "e70777f2858887f40a427105831b317e563e0e712d34ccaa3b72f72b6e70a775"
+    },
+    "z8quality/icons/outline_0aa0.png": {
+      "bytes": 754,
+      "sha256": "2b60c1f63c064c5c2c0cd9207e7855fe271d8dbcc2937f52fc28889fc4d133d0"
+    },
+    "z8quality/icons/outline_0aa1.png": {
+      "bytes": 774,
+      "sha256": "e07a66a554d648124ad8fb79f013b943545ed6692cc3c61cf1014e8ccad5f2ca"
+    },
+    "z8quality/patcher.py": {
+      "bytes": 3638,
+      "sha256": "9054884efad3172f06db2d06f74555eed267620ddf14b79a081004420cf1533a"
+    },
+    "z8quality/prores-icons.json": {
+      "bytes": 9119,
+      "sha256": "b24202f2f68d6477e431ce943fc832c17fc07702f7738f24555ef72c999c2290"
+    },
+    "z8quality/src/hooks.S": {
+      "bytes": 5989,
+      "sha256": "f04357230d1e4c919aaffae959c63d941f7fa8e35aabe85d6a8259b97d9bca71"
+    },
+    "z8shuttersound/LICENSE": {
+      "bytes": 35149,
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    "z8shuttersound/NOTICE": {
+      "bytes": 1198,
+      "sha256": "e403a56c6c93aded7fa5acf2bf94a1cf7a1d3e95a630a23ca939350c5d498130"
+    },
+    "z8shuttersound/__init__.py": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "z8shuttersound/builder.py": {
+      "bytes": 6328,
+      "sha256": "d85273c38166b53e38644ef2e1ed27e8ea673676f1e5366586589c713903d563"
+    },
+    "z8shuttersound/firmware/adapter.c": {
+      "bytes": 9586,
+      "sha256": "150e8d980e148a80c948b41ffa17f72bde13ff600bed7c5396b5f81d33745499"
+    },
+    "z8shuttersound/firmware/mark2_import.c": {
+      "bytes": 4416,
+      "sha256": "335531920a498b57484652c3365df3e44b522c7e9b4c10ef6f097a6575a8dba1"
+    },
+    "z8shuttersound/firmware/mark2_import.h": {
+      "bytes": 1838,
+      "sha256": "17c00dba2836b61ba9eb9d1ec58668d25b38c59e64bfc1c2e9cd12fcc0aa612e"
+    },
+    "z8shuttersound/firmware/mark2_native_file.c": {
+      "bytes": 3515,
+      "sha256": "ac28ef7443096b960c508eec523ddfe45394478b309eab458abb77f1b86087dd"
+    },
+    "z8shuttersound/firmware/picker.c": {
+      "bytes": 24817,
+      "sha256": "e2d780fec91aa519d3b966ed0c21293d082dea1f0d5498e7ab2b9163b1e30a1c"
+    },
+    "z8shuttersound/firmware/profile.c": {
+      "bytes": 2124,
+      "sha256": "ff3d503c5fa860f10e890b7705449bcf9cc1f26f23e395a52b24ee24d8ba9cc2"
+    },
+    "z8shuttersound/firmware/profile.h": {
+      "bytes": 509,
+      "sha256": "94ff7ad9617e1505fc74cf9e9d988947b71a51e8f368e01e72a681c880bcfb63"
+    },
+    "z8shuttersound/firmware/profile_native.c": {
+      "bytes": 1767,
+      "sha256": "507ef86ec205f0571a2289c4b89556f50ee1f3e25eec7f5042e2758242dd7274"
+    },
+    "z8shuttersound/firmware/runtime.c": {
+      "bytes": 411,
+      "sha256": "38a49a22201ed5a2e2b78f6963a76a2aa1075521acb1a780886e7b4aeaf5fa77"
+    },
+    "z8shuttersound/patcher.py": {
+      "bytes": 16652,
+      "sha256": "063f79e22edfc82674c7b51b039c3c0ad9eb2d1456fa0970c7d8a3441dc79134"
+    },
+    "z8shuttersound/source-provenance.json": {
+      "bytes": 2494,
+      "sha256": "e75499dc20822b135f5e8877a23db74daad8ef3f11adb128e15ee41d3ac70b40"
+    },
+    "z8shuttersound/src/firmware.c": {
+      "bytes": 16503,
+      "sha256": "5bd8e8bebb53de56df03b80e9fae33275825d3e56ca458934d35239090bd7127"
+    },
+    "z8shuttersound/verify_integration.py": {
+      "bytes": 22852,
+      "sha256": "ae2125f7680a00c89e267b2e1d38028323d8b11f061cc90d88180110b7cea340"
+    },
+    "z8shuttersound/verify_staged.py": {
+      "bytes": 20463,
+      "sha256": "01ae447937456fed221f5b3fdc2136b7c0b5ba92ba02f11831ee0c77905b67f5"
+    },
+    "z8spaf/NOTICE": {
+      "bytes": 4056,
+      "sha256": "ba39840af53324848bb8405126bdf17b785a4a5c01c834a3a5912d97f8490d41"
+    },
+    "z8spaf/__init__.py": {
+      "bytes": 67,
+      "sha256": "c42e758c065fdf0ec9756e5cb7865cf5020f3fe0de9c3d9b16ef975019ce2cb4"
+    },
+    "z8spaf/data/events96.bin": {
+      "bytes": 768,
+      "sha256": "8c8e61bbc07e92f4feabbb686b258f248708758215ec9fb78226acdadf17a0c7"
+    },
+    "z8spaf/data/oracle/arena-v35.bin": {
+      "bytes": 7600,
+      "sha256": "68f01f1cb9df467ce8a9a8d3dc25545c4d7c3fd85529c8fcf5ffb1fa07b0b86f"
+    },
+    "z8spaf/data/oracle/core-lite.bin": {
+      "bytes": 1552,
+      "sha256": "bddb329f746446e61e3641ee7162b5a212a568dddd4689164915db937c4f247a"
+    },
+    "z8spaf/data/oracle/tail-region.bin": {
+      "bytes": 9156,
+      "sha256": "575cc40cd5523385b8df739316a3695ce8b94da9dd0919b5441338e5baefa777"
+    },
+    "z8spaf/data/page-data.bin": {
+      "bytes": 5564,
+      "sha256": "c3ec68b4b8db73f30f9f238da4d7e80a118cc79a842263fb5d8315e834fa9ee7"
+    },
+    "z8spaf/data/rows96.bin": {
+      "bytes": 4224,
+      "sha256": "dfe01d931d727eca9540a14fdbb0b97f109fadfc743d34c51819c66b9757cc0b"
+    },
+    "z8spaf/data/z9-slice.bin": {
+      "bytes": 6224,
+      "sha256": "a03999b3c6b309d36040c12f1d2027437454c665b2b365b4da005054ec1bbd58"
+    },
+    "z8spaf/diff.py": {
+      "bytes": 15160,
+      "sha256": "d1cbc268af08487c9f76dee17ce4ae4e27938c9b6dcb094b6e43614989a8e4be"
+    },
+    "z8spaf/patcher.py": {
+      "bytes": 30518,
+      "sha256": "7cc0ee24dded11e921bb2ec4f5508254fd131766519739822e9128bda95fa299"
+    },
+    "z8spaf/src/arena.S": {
+      "bytes": 29433,
+      "sha256": "e0d048fedc1ac96d3a0296a85cbd8974ca2d3a4940950bd3cebf1435c1b990ed"
+    },
+    "z8spaf/src/core.S": {
+      "bytes": 48247,
+      "sha256": "e6284b03f0531d90073562ac9b0e6ca3c92ac86f5f0177edc4fd1e0164dc5019"
+    },
+    "z8spaf/src/dualbox.S": {
+      "bytes": 4595,
+      "sha256": "f4d27da96f196aeeef5b85d2bf3fbcb806a949557f0612f8a01dcf72c42eeefc"
+    },
+    "z8spaf/src/gate.S": {
+      "bytes": 11995,
+      "sha256": "9122f3836d90469006a0e49950fa8975b4af2a0716e699a743d87ce6cd13b950"
+    },
+    "z8spaf/src/menu.S": {
+      "bytes": 37325,
+      "sha256": "8410ca71a7a8b0c1f9edd68661b639e3d3266b234a51943fc646dc33b524f6eb"
+    },
+    "z8spaf/src/text.S": {
+      "bytes": 5982,
+      "sha256": "4dda5f7f6cf1336b61f1cfb15e104a6c6e94cae3723ade42cf197661fb4c2872"
+    },
+    "z8videoorientation/__init__.py": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "z8videoorientation/matrices.py": {
+      "bytes": 6829,
+      "sha256": "b55feda40ca47eab46b156086f6b3ec2ae4f1a117d6da45c18f0f18c064117fd"
+    },
+    "z8videoorientation/patcher.py": {
+      "bytes": 23629,
+      "sha256": "65f2dc62665c80987062db5b8c408c18030595688fa3a3958e840d2e60c0374e"
+    },
+    "z8videoorientation/src/hooks.S": {
+      "bytes": 20008,
+      "sha256": "35ae0e737e4c569cee5f44827676d87fb6a6d20e96a5dbcbd2a4cd4275c4e4c9"
+    },
+    "z8videoorientation/translations.py": {
+      "bytes": 4666,
+      "sha256": "819cbe6a606017bb7598d63b945f84acac8e76be334fdd81fb7d7735031dc442"
+    }
+  },
+  "license": "GPL-3.0-only",
+  "repository": "https://github.com/GoldJohnKing/NikonFirmwarePatch.git",
+  "schema": "fenestra.nfp-aio-vendor/v1",
+  "source_branch": "feature/aio-six",
+  "source_commit": "519ab5727d7941e3e3357a2b7ec1ce0705764961",
+  "upstream": "https://github.com/XinmiaoZhao/NikonFirmwarePatch.git"
+}

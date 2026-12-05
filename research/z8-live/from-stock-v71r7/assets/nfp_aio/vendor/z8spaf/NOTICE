@@ -1,0 +1,68 @@
+Carried data of the native SP AF port
+Copyright (C) 2026 NikonFirmwarePatch contributors
+SPDX-License-Identifier: GPL-3.0-only
+
+Provenance
+
+The seven files under z8spaf/data/ were extracted once, by script, from the
+vendored snapshot of South-Bridge/z8-single-point-subject-detection, release
+tag v36-lite, source commit f1f6ac97fc7eff3b04bfbce72c23597a351f88f0
+(GPL-3.0-only). The bytes are committed here and pinned by
+tests/test_spaf_data.py. They replaced the old vendor fetch of the overlay
+chain: that chain (its vendor module, its prepare tool and the vendor
+directory with its lock) has retired, and the build reads only these
+committed files.
+
+Upstream lock digests (copied from the v36-lite vendor lock,
+SP-z8-spd-v36lite.lock.json):
+
+  LICENSE                       ebdc0e5b7005f8b7597d69cdbf3d11a57d7c8b8fce39236e62e8b90882f4875c  35153
+  NOTICE                        21d371ba80c8c997f91399905766a87b3bb9528043dd4ff1f81ece11e704e6d4   1357
+  data/af0447-spans-lite.json   3fceb7fc1a269e9db3600f9a32e6d40a6708c49e217b009e102854e9db6fe2ad 134402
+  data/arena_v35.bin            68f01f1cb9df467ce8a9a8d3dc25545c4d7c3fd85529c8fcf5ffb1fa07b0b86f  7600
+  data/core-lite-hooks.json     189922ffcdef857eec0dc27375d7ad0585b7cd7b7644482f0465c7165df84b21  4918
+  data/core_lite.bin            bddb329f746446e61e3641ee7162b5a212a568dddd4689164915db937c4f247a  1552
+  data/patches-lite.json        8d2f4fc7f28b73adab0efa9810eb4ee204a51a6dd08ec3d78715505ef1997fe5  5536
+
+Nikon firmware fragments
+
+The upstream NOTICE of the v36-lite snapshot states that some of its data
+files contain short byte sequences or code fragments derived from Nikon
+firmware. The four span slices carried here (page-data.bin, rows96.bin,
+events96.bin and oracle/tail-region.bin) come from
+data/af0447-spans-lite.json, one of those data files, so that statement
+covers their provenance class. The same NOTICE states that arena_v35.bin
+includes a producer slice derived from Nikon Z9 5.30 firmware; z9-slice.bin
+and oracle/arena-v35.bin carry that slice. The slice placement (arena
+offset 0x500) and length (6224 B) are extraction design facts of this
+port, not upstream statements. Redistribution of firmware fragments
+depends on your jurisdiction. They are provided for interoperability
+testing of firmware the user already owns. If you are a rights holder and
+want a file removed, open an issue.
+
+Extraction map (file -> source span or offset)
+
+  page-data.bin            5564 B  af0447-spans-lite.json, span VA 0x43279498, whole span
+  rows96.bin               4224 B  af0447-spans-lite.json, span VA 0x43A99DD8, whole span
+  events96.bin              768 B  af0447-spans-lite.json, span VA 0x43A9AE58, whole span
+  z9-slice.bin             6224 B  arena_v35.bin, offset 0x500, 6224 B (Z9 5.30 producer slice)
+  oracle/core-lite.bin     1552 B  core_lite.bin, whole file (differential-test oracle)
+  oracle/arena-v35.bin     7600 B  arena_v35.bin, whole file (differential-test oracle)
+  oracle/tail-region.bin   9156 B  af0447-spans-lite.json, span VA 0x40F3911C (41680 B),
+                                   offset 0x7F0C, 9156 B (tail VA 0x40F41028..0x40F433EC)
+
+The three oracle/ files are the original reference bytes the differential
+tests compare the native compose against. core-lite.bin and
+arena-v35.bin are byte-identical copies of the vendored v36-lite
+binaries; their sha256 values equal the upstream lock digests above.
+tail-region.bin is the v36-lite composed tail region
+(0x40F41028..0x40F433EC) that the native compose of the tail is compared
+against. The four build inputs are page-data.bin, rows96.bin and
+events96.bin, the frozen menu records the emitter re-points, and
+z9-slice.bin, the Z9 5.30 producer slice the arena rebuild starts from.
+oracle/arena-v35.bin is also the file z9-slice.bin was sliced from, so it
+doubles as the extraction evidence for that one slice.
+
+The upstream authors have not reviewed or endorsed this extraction. This
+project is not affiliated with or endorsed by Nikon. Nikon and Z9 are names
+used to identify compatibility only.

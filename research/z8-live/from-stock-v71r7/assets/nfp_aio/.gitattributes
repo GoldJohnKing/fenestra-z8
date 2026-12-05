@@ -1,0 +1,6 @@
+# The vendor/ tree is pinned byte-for-byte by vendor.lock.json (sha256 and
+# size per file).  Git must not rewrite a single byte of it, line endings
+# included, or a fresh clone no longer matches the lock.  The root
+# .gitattributes rule "* text=auto eol=lf" would normalize the fork's
+# CRLF z8shuttersound/NOTICE, so the whole vendor tree opts out here.
+vendor/** -text
