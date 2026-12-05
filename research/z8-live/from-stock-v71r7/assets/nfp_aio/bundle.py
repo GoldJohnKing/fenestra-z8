@@ -33,6 +33,16 @@ bundle.RULES work as the task interface documents.  The AIO directory
 must be importable (it is on sys.path for the tests; the Stage-0 wiring
 in build.py will need the same).
 
+P2's final step lives here directly: CHAIN and apply_final() (Task 8).
+apply_final runs after audit_nofenestra_final and before final_main_sha
+(design section 7): it owns exactly the two words apply() must never
+write (0x4032E130, 0x403DB694) plus the Build ID restamp.  Everything
+else about the four-site hook disposition is already settled -- 0x40EA3638
+needs no wiring (the fork bl is the Stage 1 pre-image; the runtime chain
+closes through live_writer_wrap's baked live_old_writer constant), and
+0x40D60EC8, 0x40618B84 and 0x40618BE0 stay fenestra by the Task 7 skip
+rules.
+
 Only the standard library and the vendored tree are imported.  The
 vendored modules are loaded with the vendor directory at the front of
 sys.path, and features.compose() runs behind a load() recorder so the
@@ -41,6 +51,8 @@ unit placements (name, base, entry table) come back with the edits.
 from __future__ import annotations
 
 import hashlib
+import json
+import struct
 import sys
 from pathlib import Path
 
@@ -267,10 +279,272 @@ def report(base: bytes, stock: bytes) -> dict:
     }
 
 
+# ------------------------------------------------------------- the chain
+#
+# The four-site hook disposition's final wiring (design section 9).
+# apply() never writes these two sites (apply.py FINAL_SITES guards
+# them); apply_final() owns them after audit_nofenestra_final.
+#
+# The runtime chain the two words install:
+#
+#   0x4032E130  (apply_final writes: b the relocated shutter-sound entry)
+#     -> mark2_discovery_label: WAV labels 0xD00..0xD14 self-served; a
+#        miss replays the stock word (the displaced slot, already filled
+#        from the stock image by the Task 6 builder) and back-jumps to
+#        T1 = 0x401EC470 (the retargeted 0x40985724 back-jump, windows.json
+#        pins.shuttersound_backjump)
+#   -> live_ui_menu_text (fenestra Stage 1 bytes): fenestra labels
+#      0x1F40..0x1F4A and 0x1F50..0x1F6F self-served; a miss tail-calls
+#      live_old_menu_text (replays the stock 0x4032E130 word, an
+#      idempotent movz x9, and resumes at its live_menu_text_resume
+#      constant 0x4032E134)
+#   -> 0x4032E134 (Stage 0 writes: b the relocated spaf_menu_text):
+#      SP labels 0xC40/0xC41 self-served; a miss runs the inline stock
+#      resolver and rets to the original caller.
+#
+# 0x403DB694 is a plain delayed hook, no chain: fenestra never hooks it
+# (its Stage 1 gate build.py 2122 asserts the stock word), apply_final
+# asserts the stock word and writes the branch after the audit.
+#
+# 0x40EA3638 needs no wiring at all: the fork's bl 0x409F262C is exactly
+# the Stage 1 pre-image, Stage 1 overwrites it with the fenestra
+# bl live_writer_wrap, and the runtime chain closes through the wrap's
+# baked live_old_writer constant (the fork precapture entry) back to the
+# original writer 0x406CC134.  0x40D60EC8, 0x40618B84 and 0x40618BE0
+# stay fenestra by the Task 7 skip rules.
+#
+# Register semantics review (Task 8 step 4, read off the vendored
+# shutter-sound source z8shuttersound/src/firmware.c 354..371 and the
+# fenestra sources work/src-fix37/ui/live_ui.c 149..153 and
+# work/src-fix37/hooks.S 136..141; no save/restore wrapper is needed):
+#
+# - The shutter-sound miss path (mark2_discovery_label's asm block)
+#   executes two compare-and-branch gates, the displaced stock word and
+#   the back-jump.  The gates write NZCV only; the displaced stock word
+#   is the resolver entry's own movz x9, #0xac48, so the whole path
+#   writes NZCV and x9 and never w0/w1/x2/x3.  Fenestra's
+#   live_old_menu_text replays that same movz x9 again (hooks.S
+#   138..141: live_old_menu_text = mov x9, #0xac48; b
+#   live_menu_text_resume), an idempotent constant load -- the double
+#   replay leaves x9 with the same value either way.
+# - The fenestra entry live_ui_menu_text(language w0, id w1, text x2,
+#   bytes x3) parks the four in w22/w21/x20/x19 right after its
+#   prologue and restores them in front of both lookup calls and the
+#   live_old_menu_text tail (0x401EC4A0..0x401EC4AC and
+#   0x401EC4F4..0x401EC510 in the P0 image), so the spaf segment
+#   receives them exactly as the stock caller passed them.
+#   tests/test_chain_exec.py pins this by execution: each hit path
+#   gates on w0/w1 and writes through x2/x3, so a corrupted argument
+#   would misroute or write wrong outputs.
+# - The spaf segment is a full wrapper (its own 0x30 frame, x19..x22
+#   saved and restored before ret).
+#
+# Label spaces are disjoint: WAV 0xD00..0xD14, SP 0xC40/0xC41, fenestra
+# 0x1F40..0x1F4A and 0x1F50..0x1F6F.  (The design section 9 wording
+# "fenestra 0xC52..0xCB6" names the fork's feature-string space, which
+# the chain serves through the final stock resolver reading the fork's
+# NFP superset tables -- the same code path as the all-miss input; the
+# fenestra segment's own label space is the 0x1F40/0x1F50 pair above.)
+
+SITE_HEAD = 0x4032E130      # the chain head (the stock resolver entry)
+SITE_INNER = 0x4032E134     # the inner link (Stage 0 writes it)
+SITE_SPAF = 0x403DB694      # the delayed spaf_menu_page hook
+T1 = 0x401EC470             # fenestra live_ui_menu_text
+
+CHAIN: dict[str, dict[str, str]] = {
+    '0x4032E130': {
+        # The pinned pre-image: the fenestra Stage 1 word b 0x401EC470
+        # (facts.json chain; P0 reference image verified).
+        'pinned_word': '0x17faf8d0',
+        # The relocated shutter-sound entry the head branch encodes
+        # (windows.json units.shuttersound.entries.mark2_discovery_label).
+        'fork_entry': '0x40a0c710',
+    },
+    '0x403DB694': {
+        # The pinned pre-image: the stock word 0x7100181F (cmp w0, #6;
+        # facts.json chain, the build.py 2122 gate asserts it).
+        'pinned_word': '0x7100181F',
+        # The relocated spaf_menu_page entry the delayed hook encodes
+        # (windows.json units.spaf-core.entries.spaf_menu_page).
+        'fork_entry': '0x40a31168',
+    },
+}
+
+# The fenestra Build ID site (build.py 145..149 stamp_build_id; ID_OFF
+# is the MAIN-relative offset build.py computes).  The four-line
+# implementation is carried below as _stamp_build_id, verbatim.
+BUILD_ID_VA = 0x401FE060
+ID_OFF = BUILD_ID_VA - BASE
+
+
+def _b_word(at: int, target: int) -> int:
+    """Encode a 4-byte B word (the A64 fixed encoding, no relocation)."""
+    delta = target - at
+    if delta % 4 or not -(1 << 27) <= delta < (1 << 27):
+        raise ValueError(f'branch {at:#x} -> {target:#x} is out of range')
+    return 0x14000000 | ((delta // 4) & 0x3FFFFFF)
+
+
+def _b_target(at: int, word: int) -> int:
+    """Decode a B/BL word's target; raises on a non-branch word."""
+    op = word >> 26
+    if op not in (5, 37):
+        raise ValueError(f'word {word:#010x} at {at:#x} is not a B/BL')
+    imm = ((word & 0x3FFFFFF) ^ 0x2000000) - 0x2000000
+    return at + imm * 4
+
+
+def _stamp_build_id(img: bytearray) -> int:
+    """The fenestra stamp_build_id (build.py 145..149), carried
+    verbatim: zero the site, hash the whole image, fold in the 0x01
+    version bit, write the id back."""
+    struct.pack_into('<I', img, ID_OFF, 0)
+    bid = struct.unpack('<I', hashlib.sha256(img).digest()[:4])[0] | 0x01000000
+    struct.pack_into('<I', img, ID_OFF, bid)
+    return bid
+
+
+def apply_final(img: bytearray) -> None:
+    """Install the two chain words and restamp the Build ID.
+
+    Runs on the live MAIN image after audit_nofenestra_final and before
+    final_main_sha (build.py 2578..2588; design section 7's final
+    block).  The sequence:
+
+    1. cross-check CHAIN against the frozen references (windows.json
+       entries, facts.json chain);
+    2. assert the 0x4032E130 pre-image is the pinned fenestra word
+       (b T1) and write the relocated shutter-sound chain-head branch;
+    3. assert the 0x403DB694 pre-image is the pinned stock word and
+       write the relocated spaf_menu_page branch;
+    4. re-decode both written words and the inner link 0x4032E134
+       (Stage 0 territory: apply_final verifies, never writes it);
+    5. restamp the Build ID with the fenestra formula and re-verify it
+       on the final image.
+
+    Eight bytes plus the Build ID, nothing else.  Every failure names
+    its site.
+    """
+    if not isinstance(img, bytearray):
+        raise TypeError('apply_final: img must be a mutable bytearray')
+    need = max(SITE_SPAF - BASE + 4, ID_OFF + 4)
+    if len(img) < need:
+        raise ValueError(f'apply_final: image is {len(img)} bytes, needs at '
+                         f'least {need} (the sites {SITE_HEAD:#x}/'
+                         f'{SITE_SPAF:#x} and the Build ID {BUILD_ID_VA:#x})')
+
+    windows = json.loads((HERE / 'windows.json').read_text())
+    facts = json.loads((HERE / 'reference' / 'facts.json').read_text())
+    chain_facts = facts['chain']
+    units = windows['units']
+
+    head = int(CHAIN['0x4032E130']['pinned_word'], 16)
+    spaf = int(CHAIN['0x403DB694']['pinned_word'], 16)
+    head_entry = int(CHAIN['0x4032E130']['fork_entry'], 16)
+    spaf_entry = int(CHAIN['0x403DB694']['fork_entry'], 16)
+    spaf_text = int(units['spaf-core']['entries']['spaf_menu_text'], 16)
+    t1 = int(windows['t1'], 16)
+
+    # ---- 1. CHAIN against the frozen references ------------------------
+    if head != int(chain_facts['0x4032E130']['word'], 16) \
+            or t1 != int(chain_facts['0x4032E130']['target'], 16):
+        raise ValueError(
+            'apply_final: CHAIN 0x4032E130 disagrees with facts.json '
+            f'(pinned {head:#010x} / T1 {t1:#x}); the frozen reference '
+            'changed under the pinned table')
+    if _b_target(SITE_HEAD, head) != t1:
+        raise ValueError(
+            f'apply_final: CHAIN 0x4032E130 pinned word {head:#010x} does '
+            f'not decode to T1 {t1:#x}')
+    if int(windows['t1'], 16) != T1:
+        raise ValueError(
+            f'apply_final: windows.json t1 {windows["t1"]} is not the '
+            f'chain terminal T1 {T1:#x}')
+    if head_entry != int(units['shuttersound']['entries']
+                         ['mark2_discovery_label'], 16):
+        raise ValueError(
+            f'apply_final: CHAIN 0x4032E130 fork_entry {head_entry:#x} is '
+            'not the relocated mark2_discovery_label windows.json pins')
+    if spaf != int(chain_facts['0x403DB694']['word'], 16):
+        raise ValueError(
+            f'apply_final: CHAIN 0x403DB694 pinned word {spaf:#010x} '
+            'disagrees with facts.json')
+    if spaf_entry != int(units['spaf-core']['entries']['spaf_menu_page'], 16):
+        raise ValueError(
+            f'apply_final: CHAIN 0x403DB694 fork_entry {spaf_entry:#x} is '
+            'not the relocated spaf_menu_page windows.json pins')
+    # The back-jump inside the relocated unit must already point at T1
+    # (the Task 6 rewrite; verified here because the whole chain hangs
+    # off it).
+    back = windows['pins']['shuttersound_backjump']
+    if int(back['new_target'], 16) != T1 \
+            or int(back['offset'], 16) + int(
+                units['shuttersound']['base'], 16) != 0x40A0C724:
+        raise ValueError(
+            'apply_final: windows.json shuttersound_backjump does not '
+            f'name the {0x40A0C724:#x} -> T1 {T1:#x} rewrite')
+
+    # ---- 2. the chain head 0x4032E130 -----------------------------------
+    word = struct.unpack_from('<I', img, SITE_HEAD - BASE)[0]
+    if word != head:
+        raise ValueError(
+            f'apply_final: {SITE_HEAD:#x} holds {word:#010x}, expected the '
+            f'pinned fenestra word {head:#010x} (b {T1:#x}, the Stage 1 '
+            'state; a stock word means Stage 1 has not run, a fork word '
+            'means apply() wrote the final site)')
+    struct.pack_into('<I', img, SITE_HEAD - BASE, _b_word(SITE_HEAD,
+                                                          head_entry))
+
+    # ---- 3. the delayed spaf hook 0x403DB694 -----------------------------
+    word = struct.unpack_from('<I', img, SITE_SPAF - BASE)[0]
+    if word != spaf:
+        raise ValueError(
+            f'apply_final: {SITE_SPAF:#x} holds {word:#010x}, expected the '
+            f'stock word {spaf:#010x} (cmp w0, #6; the build.py 2122 gate '
+            'asserts it, so anything else means the base is wrong)')
+    struct.pack_into('<I', img, SITE_SPAF - BASE, _b_word(SITE_SPAF,
+                                                          spaf_entry))
+
+    # ---- 4. decode re-check: both written words and the inner link -------
+    for site, entry, what in ((SITE_HEAD, head_entry, 'the chain head'),
+                              (SITE_SPAF, spaf_entry, 'the delayed hook')):
+        word = struct.unpack_from('<I', img, site - BASE)[0]
+        if _b_target(site, word) != entry:
+            raise ValueError(
+                f'apply_final: {site:#x} re-decodes to '
+                f'{_b_target(site, word):#x}, expected {entry:#x} '
+                f'({what})')
+    word = struct.unpack_from('<I', img, SITE_INNER - BASE)[0]
+    try:
+        inner_target = _b_target(SITE_INNER, word)
+    except ValueError:
+        inner_target = None
+    if inner_target != spaf_text:
+        raise ValueError(
+            f'apply_final: the inner link {SITE_INNER:#x} is '
+            + ('not a branch' if inner_target is None
+               else f'a branch to {inner_target:#x}')
+            + f', expected the Stage 0 branch to the relocated '
+            f'spaf_menu_text {spaf_text:#x} (apply() must have written '
+            'it before apply_final runs)')
+
+    # ---- 5. the Build ID restamp -----------------------------------------
+    bid = _stamp_build_id(img)
+    check = bytearray(img)
+    struct.pack_into('<I', check, ID_OFF, 0)
+    expected = struct.unpack(
+        '<I', hashlib.sha256(bytes(check)).digest()[:4])[0] | 0x01000000
+    if bid != expected:
+        raise ValueError(
+            f'apply_final: the Build ID at {BUILD_ID_VA:#x} is {bid:#010x}, '
+            f'the fenestra formula computes {expected:#010x} on the final '
+            'image')
+
+
 def __getattr__(name: str):
     """Re-export the P2 sibling modules lazily (they import this module)."""
     if name in ('relocate', 'map_edits', 'map_edits_stats', 'build',
-                'RelocatedUnit', 'WINDOWS', 'UNIT_OVERRIDES', 'T1',
+                'RelocatedUnit', 'WINDOWS', 'UNIT_OVERRIDES',
                 'default_compiler'):
         import relocation
         return getattr(relocation, name)
