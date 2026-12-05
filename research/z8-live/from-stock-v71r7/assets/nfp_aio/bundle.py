@@ -19,8 +19,14 @@ points:
                       every D hit is listed as rule-unmatched; Task 7 fills
                       the table until the unmatched list is empty).
 
-Object distinction: collect() eats the EG; compute_d()/report() eat MAIN
+_Object distinction: collect() eats the EG; compute_d()/report() eat MAIN
 images.  Nothing here writes firmware; apply() arrives in P2.
+
+P2 adds relocation.py (the window map, the category-3 unit
+recompilation and the edit rewriting); it is a sibling module so this
+file stays the compose-and-image skeleton, and its entry points are
+re-exported lazily below so bundle.relocate()/bundle.map_edits() work
+as the task interface documents.
 
 Only the standard library and the vendored tree are imported.  The
 vendored modules are loaded with the vendor directory at the front of
@@ -243,3 +249,13 @@ def report(base: bytes, stock: bytes) -> dict:
         'rule_unmatched': unmatched,
         'unmatched_samples': samples,
     }
+
+
+def __getattr__(name: str):
+    """Re-export relocation.py lazily (it imports this module)."""
+    if name in ('relocate', 'map_edits', 'map_edits_stats', 'build',
+                'RelocatedUnit', 'WINDOWS', 'UNIT_OVERRIDES', 'T1',
+                'default_compiler'):
+        import relocation
+        return getattr(relocation, name)
+    raise AttributeError(f'module {__name__!r} has no attribute {name!r}')

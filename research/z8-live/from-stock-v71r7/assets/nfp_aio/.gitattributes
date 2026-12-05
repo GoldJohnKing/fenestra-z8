@@ -4,3 +4,7 @@
 # .gitattributes rule "* text=auto eol=lf" would normalize the fork's
 # CRLF z8shuttersound/NOTICE, so the whole vendor tree opts out here.
 vendor/** -text
+# The relocated unit bytes are pinned by windows.json the same way; the
+# extension-less names keep them outside the root .gitignore's *.bin rule,
+# and -text keeps git from touching their bytes.
+units_relocated/** -text
