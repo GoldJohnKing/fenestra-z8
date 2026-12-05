@@ -1,0 +1,43 @@
+{
+  "vanilla_hashes": {
+    "stage0": "8a7339ed7480e82ec7bfc2de1e968dd36858f7efcc1401794de28dad60f18749",
+    "stage1": "b1769f7d812fb2c50a34aa417b67b52a49e6522a6a8caeb6808a660f6e3ba817",
+    "stage2": "948dfad5aec69e5f314c9a4a6dae00b3c1efc04d4ef67f50b3bc77d9e57e27fb",
+    "main": "34ab1a4d092601ce8db1abd3220200e6d7bb481e1d6a32c2dc63c28869e31609",
+    "package": "f3805d446033e5410eb499588ac8458c433aa52f6d2c2101512173ede89ac3f5"
+  },
+  "chain": {
+    "0x4032E130": {
+      "word": "0x17faf8d0",
+      "target": "0x401EC470"
+    },
+    "0x40D60EC8": {
+      "word": "0x17D22D93",
+      "target": "0x401EC514"
+    },
+    "0x403DB694": {
+      "word": "0x7100181F"
+    },
+    "0x40EA3638": {
+      "word": "0x97CD01C2",
+      "target": "0x401E3D40",
+      "fork_word": "0x97ED3BFD",
+      "fork_target": "0x409F262C"
+    }
+  },
+  "fenestra_values": {
+    "pool6_0": "0x5284000D",
+    "pool6_30": "0x72A0038D",
+    "loader_end_apply": "0x40B8A000",
+    "loader_end_final": "0x40C00000",
+    "playback_fit_word": "0x17EA31BC"
+  },
+  "occupancy": [
+    [
+      "0x40A02000",
+      "0x40A06000"
+    ]
+  ],
+  "string_tail": "0x40B50000",
+  "base_pre_nfp_sha256": "402dea02ab7941b35eb81a9126169f76470d0eb08a40921e8287d63b7767ce24"
+}
