@@ -15,18 +15,23 @@ points:
                       images (81,807,709 B each: the apply-point base and
                       the stock MAIN -- MAIN is the EG minus its CRC16).
   report(base, stock) Read-only classification of those intervals against
-                      the reconciliation rule table RULES (empty at P1, so
-                      every D hit is listed as rule-unmatched; Task 7 fills
-                      the table until the unmatched list is empty).
+                      the reconciliation rule table (apply.py's RULES,
+                      Task 7; the D bytes are matched by the UNION of rule
+                      intervals, so adjacent rule edges do not false-miss
+                      -- the Task 5 review ruling).
 
 _Object distinction: collect() eats the EG; compute_d()/report() eat MAIN
-images.  Nothing here writes firmware; apply() arrives in P2.
+images.
 
 P2 adds relocation.py (the window map, the category-3 unit
-recompilation and the edit rewriting); it is a sibling module so this
-file stays the compose-and-image skeleton, and its entry points are
-re-exported lazily below so bundle.relocate()/bundle.map_edits() work
-as the task interface documents.
+recompilation and the edit rewriting) and apply.py (the v0.4 revert
+manifest, the full rule table, bundle.apply() with the value-domain scan
+and the unit placement); both are sibling modules so this file stays the
+compose-and-image skeleton, and their entry points are re-exported
+lazily below so bundle.relocate()/bundle.map_edits()/bundle.apply()/
+bundle.RULES work as the task interface documents.  The AIO directory
+must be importable (it is on sys.path for the tests; the Stage-0 wiring
+in build.py will need the same).
 
 Only the standard library and the vendored tree are imported.  The
 vendored modules are loaded with the vendor directory at the front of
@@ -38,7 +43,6 @@ from __future__ import annotations
 import hashlib
 import sys
 from pathlib import Path
-from typing import Any
 
 HERE = Path(__file__).resolve().parent
 VENDOR = HERE / 'vendor'
@@ -48,13 +52,6 @@ VENDOR = HERE / 'vendor'
 BASE = 0x40160000
 EG_BYTES = 81807711      # stock EG: MAIN plus the trailing big-endian CRC16
 MAIN_BYTES = 81807709
-
-# Reconciliation rules, applied by report() here and by apply() in P2.
-# A rule is {'start': <MAIN offset>, 'end': <MAIN offset>, 'kind': <str>,
-# 'note': <str>}; a D span is matched when one rule fully covers it.
-# P1 ships the table empty -- the report's rule-unmatched list is exactly
-# what Task 7 works through.
-RULES: list[dict[str, Any]] = []
 
 # Every vendored z8patch.compiled.load() call, in call order: the compose
 # records one placement per load, so this log reconstructs them.
@@ -215,28 +212,47 @@ def report(base: bytes, stock: bytes) -> dict:
     (byte-exact, the design's per-byte D).  d_pages rolls the differing
     4 KiB pages up into merged spans for navigation, and unmatched_samples
     carries fully detailed entries (VA, heads) for the first spans.
+
+    Task 7 semantics: a D span is matched when the UNION of the rule
+    intervals (apply.RULES sites and family windows, expressed as MAIN
+    offsets) covers it -- adjacent rule edges combine instead of
+    false-missing a straddling span (the Task 5 review ruling).
     """
+    import apply as _apply
+    intervals = [(lo - BASE, hi - BASE)
+                 for lo, hi in _apply.rule_intervals()]
     spans = compute_d(base, stock)
     pages, page_entries = _page_spans(spans)
+    import bisect
     matched: list[list] = []
     unmatched: list[list[int]] = []
     samples: list[dict] = []
     for span in spans:
-        hit = next(((index, rule) for index, rule in enumerate(RULES)
-                    if rule['start'] <= span.start and span.stop <= rule['end']),
-                   None)
-        if hit is None:
+        pos, covered = span.start, True
+        index = bisect.bisect_right(intervals, (pos, 1 << 62)) - 1
+        if index < 0 or intervals[index][1] <= pos:
+            index += 1
+        while pos < span.stop and index < len(intervals):
+            lo, hi = intervals[index]
+            if lo > pos:
+                covered = False
+                break
+            pos = max(pos, hi)
+            index += 1
+        if pos < span.stop:
+            covered = False
+        if covered:
+            matched.append([span.start, span.stop])
+        else:
             unmatched.append([span.start, span.stop])
             if len(samples) < 32:
                 samples.append(_span_entry(span, base, stock))
-        else:
-            matched.append([span.start, span.stop, hit[0]])
     return {
-        'schema': 'nfp-aio.report/p1',
+        'schema': 'nfp-aio.report/p2',
         'image_bytes': len(base),
         'base_sha256': hashlib.sha256(base).hexdigest(),
         'stock_sha256': hashlib.sha256(stock).hexdigest(),
-        'rules': len(RULES),
+        'rules': len(_apply.RULES),
         'd_span_count': len(spans),
         'd_byte_count': sum(span.stop - span.start for span in spans),
         'd_page_count': len(pages),
@@ -252,10 +268,13 @@ def report(base: bytes, stock: bytes) -> dict:
 
 
 def __getattr__(name: str):
-    """Re-export relocation.py lazily (it imports this module)."""
+    """Re-export the P2 sibling modules lazily (they import this module)."""
     if name in ('relocate', 'map_edits', 'map_edits_stats', 'build',
                 'RelocatedUnit', 'WINDOWS', 'UNIT_OVERRIDES', 'T1',
                 'default_compiler'):
         import relocation
         return getattr(relocation, name)
+    if name in ('apply', 'RULES', 'ApplyReport', 'rule_intervals'):
+        import apply
+        return getattr(apply, name)
     raise AttributeError(f'module {__name__!r} has no attribute {name!r}')
