@@ -540,6 +540,38 @@ class WindowsTests(unittest.TestCase):
             for symbol, address in unit['entries'].items():
                 self.assertTrue(base <= int(address, 16) < end,
                                 f'{symbol} of {name} outside its span')
+            # the placement-source field names where Task 7/8 take the
+            # final placement bytes from, and old_base locates the
+            # compose placement edit for the compose-sourced units
+            self.assertIn(unit['placement_source'],
+                          ('compose_placements', 'units_relocated'), name)
+            old_base = int(unit['old_base'], 16)
+            family = unit['family']
+            segments = relocation.WINDOWS[family]
+            self.assertTrue(any(lo <= old_base < hi
+                                for lo, hi, _, _ in segments),
+                            f'{name} old base outside its family window')
+
+    def test_placement_source_split(self):
+        """The frozen JSON records which placement source applies.
+
+        The three units the fork's patchers post-process at compose time
+        must take their placement bytes from the mapped compose
+        placement edit; every other unit from units_relocated/ (spaf
+        core and shuttersound because their pinned rewrites only exist
+        in the recompiled bytes, the other twelve because the two paths
+        are byte-identical there).
+        """
+        units = self.windows['units']
+        compose = {name for name, unit in units.items()
+                   if unit['placement_source'] == 'compose_placements'}
+        self.assertEqual(compose, set(relocation.COMPOSE_PLACEMENT_UNITS))
+        self.assertEqual(compose, {'opengate', 'heif-format', 'area-quick'})
+        relocated = {name for name, unit in units.items()
+                     if unit['placement_source'] == 'units_relocated'}
+        self.assertEqual(len(relocated), 14)
+        self.assertIn('spaf-core', relocated)
+        self.assertIn('shuttersound', relocated)
 
     def test_windows_json_matches_code_constants(self):
         """The frozen map equals the in-code WINDOWS table (drift check)."""
@@ -597,10 +629,13 @@ class IntegrationTests(unittest.TestCase):
             self.assertEqual(mapped['offset'], edit['offset'] + delta)
         # no residual old-window value survives in any edit (a window
         # that did not move, like opengate's identity mapping, keeps
-        # its values)
+        # its values; unaligned string edits hold no aligned word for
+        # the rules, so they are skipped the same way here)
         for mapped in out:
             data = mapped['new']
             va = BASE + mapped['offset']
+            if va % 4:
+                continue
             for off in range(0, len(data) - 3, 4):
                 word = _word(data, off)
                 seg = relocation.segment_of(word)
@@ -613,11 +648,24 @@ class IntegrationTests(unittest.TestCase):
                     if seg is not None and seg[2] != seg[0]:
                         self.fail(f'residual branch to the vacated window '
                                   f'{target:#x} at {va + off:#x}')
+        # the three compose-sourced units really carry compose-time
+        # post-processing: their placement edits differ from the raw
+        # prebuilt bytes, which is why placement_source names the
+        # compose placements for them
+        windows = json.loads((AIO / 'windows.json').read_text())
+        for name, unit in windows['units'].items():
+            if unit['placement_source'] != 'compose_placements':
+                continue
+            old_base = int(unit['old_base'], 16)
+            edit = next(e for e in edits if BASE + e['offset'] == old_base)
+            self.assertNotEqual(edit['new'], _prebuilt(name),
+                                f'{name} placement is the raw unit bytes')
         # the rule workload matches the measured profile
         counts = relocation.map_edits_stats(edits)
         self.assertEqual(counts['site_shifted_edits'], 89)
         self.assertEqual(counts['chain_rewrites'], 16)
         self.assertEqual(counts['movz_rewrites'], 2)
+        self.assertEqual(counts['unaligned_edits'], 30)
         self.assertGreater(counts['branch_rewrites'], 0)
         self.assertGreater(counts['value_rewrites'], 0)
 

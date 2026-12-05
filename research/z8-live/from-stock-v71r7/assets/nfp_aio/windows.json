@@ -191,11 +191,13 @@
     "area-formula": {
       "family": "area-region",
       "base": "0x40b13800",
+      "old_base": "0x40b7d800",
       "limit": "0x40b14000",
       "end": "0x40b13888",
       "bytes": 136,
       "sha256": "f4cfe78553af591303713a4f11108ea886056d1342cd40bec40e96e077237f1e",
       "file": "area-formula.unit",
+      "placement_source": "units_relocated",
       "entries": {
         "crop_formula": "0x40b13800",
         "crop_tracking_from_sensor": "0x40b1385c",
@@ -208,11 +210,13 @@
     "area-quick": {
       "family": "area-region",
       "base": "0x40af1800",
+      "old_base": "0x40b91800",
       "limit": "0x40af2000",
       "end": "0x40af1d88",
       "bytes": 1416,
       "sha256": "dd3ed3f981eeb011e1192fe1c950a0cc48cd648f5161800bc86f6a1eafc4e2c7",
       "file": "area-quick.unit",
+      "placement_source": "compose_placements",
       "entries": {
         "advance": "0x40af18c0",
         "alternate_length": "0x40af1984",
@@ -258,11 +262,13 @@
     "area-sizes": {
       "family": "area-region",
       "base": "0x40b18000",
+      "old_base": "0x40b82000",
       "limit": "0x40b1a000",
       "end": "0x40b18190",
       "bytes": 400,
       "sha256": "edf6e4fc0fb68bcfb77b28a902f7aef32b47a2525001783fa6048f92f04b884d",
       "file": "area-sizes.unit",
+      "placement_source": "units_relocated",
       "entries": {
         "lms_alt_l_hook": "0x40b18050",
         "lms_alt_m_hook": "0x40b18088",
@@ -276,11 +282,13 @@
     "area-thumbnail": {
       "family": "area-region",
       "base": "0x40af1200",
+      "old_base": "0x40b91200",
       "limit": "0x40af1400",
       "end": "0x40af122c",
       "bytes": 44,
       "sha256": "7e665c92406f4ccb17a397f648d4e26ee20dc52b728c7696420719ae50011abc",
       "file": "area-thumbnail.unit",
+      "placement_source": "units_relocated",
       "entries": {
         "dimensions": "0x40af1228",
         "hif_size": "0x40af1200",
@@ -292,11 +300,13 @@
     "heif-capture": {
       "family": "heif-region",
       "base": "0x40af98d0",
+      "old_base": "0x40b718d0",
       "limit": "0x40af9950",
       "end": "0x40af9944",
       "bytes": 116,
       "sha256": "76813b43952dc198f1f36988827a7f92b2e06b3c16eaabc4808e44778d0a8ad3",
       "file": "heif-capture.unit",
+      "placement_source": "units_relocated",
       "entries": {
         "f9_capture_colour": "0x40af9924",
         "f9_movie_info": "0x40af98d0"
@@ -306,11 +316,13 @@
     "heif-drive": {
       "family": "heif-region",
       "base": "0x40af9b00",
+      "old_base": "0x40b71b00",
       "limit": "0x40af9d00",
       "end": "0x40af9c50",
       "bytes": 336,
       "sha256": "37a93b5a8ea111b3ad3a1401e484d9f58b09b070af1a67546d2879dfc5ec9a00",
       "file": "heif-drive.unit",
+      "placement_source": "units_relocated",
       "entries": {
         "drive_choice": "0x40af9b00",
         "drive_enter": "0x40af9b6c",
@@ -333,11 +345,13 @@
     "heif-format": {
       "family": "heif-region",
       "base": "0x40af8000",
+      "old_base": "0x40b70000",
       "limit": "0x40af98d0",
       "end": "0x40af8c20",
       "bytes": 3104,
       "sha256": "299d509318fb6f8e80fd5254ad864edb0851f65fe1382d036f0798fa44ad6d1f",
       "file": "heif-format.unit",
+      "placement_source": "compose_placements",
       "entries": {
         "f2_cs1e": "0x40af81f0",
         "f2_exif": "0x40af8208",
@@ -391,11 +405,13 @@
     "heif-icc": {
       "family": "heif-region",
       "base": "0x40af9d00",
+      "old_base": "0x40b71d00",
       "limit": "0x40afa000",
       "end": "0x40af9e08",
       "bytes": 264,
       "sha256": "5c51dcc9669c918bcf473e9477734b37fa2bcc0dec3fbfea9617c8f5f89cde3b",
       "file": "heif-icc.unit",
+      "placement_source": "units_relocated",
       "entries": {
         "done": "0x40af9df0",
         "emit": "0x40af9dbc",
@@ -408,11 +424,13 @@
     "heif-srgb": {
       "family": "heif-region",
       "base": "0x40af9950",
+      "old_base": "0x40b71950",
       "limit": "0x40af9a00",
       "end": "0x40af99ac",
       "bytes": 92,
       "sha256": "002c4412b3d41c9cbd16a5681f1bca416a38bd97b2f7e43ce3ceea42079d0b8e",
       "file": "heif-srgb.unit",
+      "placement_source": "units_relocated",
       "entries": {
         "clear_mark": "0x40af9974",
         "set_colour": "0x40af99a8",
@@ -424,11 +442,13 @@
     "opengate": {
       "family": "opengate",
       "base": "0x40960000",
+      "old_base": "0x40960000",
       "limit": "0x40970000",
       "end": "0x40967f40",
       "bytes": 32576,
       "sha256": "e5050c1284ef47319f206c0fab7f21b13dabb039ac4a72c7c5a9860e797dca09",
       "file": "opengate.unit",
+      "placement_source": "compose_placements",
       "entries": {
         "af_class1_hook": "0x40962550",
         "af_class2_hook": "0x40962610",
@@ -573,11 +593,13 @@
     "shuttersound": {
       "family": "shuttersound",
       "base": "0x40a08000",
+      "old_base": "0x40981000",
       "limit": "0x40a0d000",
       "end": "0x40a0c920",
       "bytes": 18720,
       "sha256": "9a86b7e65780d0cd6e78c0b77f975b5420190793fd6d95e0b72d07b7fe5a9894",
       "file": "shuttersound.unit",
+      "placement_source": "units_relocated",
       "entries": {
         "$d": "0x40a0c790",
         "$x": "0x40a08010",
@@ -733,11 +755,13 @@
     "spaf-arena": {
       "family": "spaf-arena-block",
       "base": "0x40a32000",
+      "old_base": "0x401e4000",
       "limit": "0x40a32500",
       "end": "0x40a3239c",
       "bytes": 924,
       "sha256": "87137706af993a562236ee9fec849acd71e84accac60e5f28f1a52ae47a8c763",
       "file": "spaf-arena.unit",
+      "placement_source": "units_relocated",
       "entries": {
         "spaf_shim": "0x40a32000"
       },
@@ -748,11 +772,13 @@
     "spaf-core": {
       "family": "spaf-core",
       "base": "0x40a31168",
+      "old_base": "0x401a0000",
       "limit": "0x40a31800",
       "end": "0x40a31778",
       "bytes": 1552,
       "sha256": "9bb42f677c18ce448d284cd4d3dd0293f3f427ed75c519737fbd31d085e02de8",
       "file": "spaf-core.unit",
+      "placement_source": "units_relocated",
       "entries": {
         "spaf_font_enter": "0x40a31250",
         "spaf_font_leave": "0x40a31268",
@@ -773,11 +799,13 @@
     "spaf-dualbox": {
       "family": "spaf-arena-block",
       "base": "0x40a33d50",
+      "old_base": "0x401e5d50",
       "limit": "0x40a33db0",
       "end": "0x40a33db0",
       "bytes": 96,
       "sha256": "813a510803d0423661d2f97dc3aa3c5e961b133a624dec030778ea5ec115f5e0",
       "file": "spaf-dualbox.unit",
+      "placement_source": "units_relocated",
       "entries": {
         "spaf_dualbox": "0x40a33d50"
       },
@@ -786,11 +814,13 @@
     "spaf-gate": {
       "family": "spaf-gate",
       "base": "0x40a31e00",
+      "old_base": "0x401b2000",
       "limit": "0x40a32000",
       "end": "0x40a31f3c",
       "bytes": 316,
       "sha256": "6eef7937a9e6fc932ff8dc65f3dd68a5efa03bba373d549460d76b573a9bc572",
       "file": "spaf-gate.unit",
+      "placement_source": "units_relocated",
       "entries": {
         "spaf_gate": "0x40a31e00"
       },
@@ -799,11 +829,13 @@
     "spaf-menu": {
       "family": "spaf-menu",
       "base": "0x40a31a00",
+      "old_base": "0x401aa000",
       "limit": "0x40a31e00",
       "end": "0x40a31da8",
       "bytes": 936,
       "sha256": "3abd5a3608b663216c12a39bae115751d97423f9ab997aa472fac7d67a54e877",
       "file": "spaf-menu.unit",
+      "placement_source": "units_relocated",
       "entries": {
         "spaf_cb_one": "0x40a31c4c",
         "spaf_cb_ret": "0x40a31c48",
@@ -820,11 +852,13 @@
     "spaf-text": {
       "family": "spaf-text",
       "base": "0x40a31800",
+      "old_base": "0x401a8000",
       "limit": "0x40a31a00",
       "end": "0x40a318b8",
       "bytes": 184,
       "sha256": "bb7fe36b5eb9732c635e4c1c92ef957d7b775c5ffd7962a74e46fde328f32178",
       "file": "spaf-text.unit",
+      "placement_source": "units_relocated",
       "entries": {
         "spaf_tramp_1": "0x40a31800",
         "spaf_tramp_2": "0x40a31818",

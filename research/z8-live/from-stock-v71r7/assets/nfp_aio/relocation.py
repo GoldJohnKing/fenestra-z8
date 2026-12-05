@@ -37,16 +37,23 @@ map_edits(edits, mapping)
                      shift with it (which covers the data-mirror 64-bit
                      pointers).
 
-The two paths agree byte-for-byte on every pure assembly unit (the
-integration test asserts this); the placement bytes Task 7/8 must use
-are the relocate() outputs, because only they carry the pinned LDR
-pool offsets of spaf-core, the T1 back-jump of the shutter-sound unit,
-and that unit's replay-slot fill.
+The two paths agree byte-for-byte on every unit whose compose placement
+is the raw unit bytes (the integration test asserts this).  The
+placement bytes Task 7/8 must apply come from two sources, and
+windows.json names the right one per unit in units[].placement_source:
+units_relocated/ for fourteen units -- including spaf-core (its LDR
+pool offsets only exist in the recompiled unit) and shuttersound (the
+T1 back-jump and the replay-slot fill) -- and the mapped compose
+placement edit for the three units the fork post-processes at compose
+time (opengate's 632-word tier-table patching, heif-format's drive
+redirects and template fills, area-quick's quick-record fill); the
+window rules carry those edits' address-sensitive parts, so the mapped
+placement is the complete byte set for them.
 
 Artifacts: windows.json (the frozen map with every relocated unit's
-base, limit, bytes, sha256 and entry table) and units_relocated/<name>
-(the placement bytes; extension-less so the repository's *.bin ignore
-rule does not hide them).
+base, limit, bytes, sha256, entry table and placement source) and
+units_relocated/<name> (the recompiled unit bytes; extension-less so
+the repository's *.bin ignore rule does not hide them).
 
 Only the standard library and the vendored tree are imported.
 """
@@ -152,6 +159,18 @@ UNIT_FAMILY: dict[str, str] = {
     'area-thumbnail': 'area-region', 'area-quick': 'area-region',
     'opengate': 'opengate',
 }
+
+# The three units whose compose placement edit is not the raw unit
+# bytes: the fork's patchers rewrite them at compose time (opengate's
+# 632 words of tier tables and pointers, heif-format's six drive
+# redirect branches and two template fills, area-quick's 26-word
+# quick-record fill).  Their final placement bytes are the mapped
+# compose placement edit, not the recompiled unit; windows.json records
+# this per unit as placement_source = 'compose_placements' (every other
+# unit reads 'units_relocated').
+COMPOSE_PLACEMENT_UNITS = ('opengate', 'heif-format', 'area-quick')
+PLACEMENT_SOURCE_COMPOSE = 'compose_placements'
+PLACEMENT_SOURCE_RELOCATED = 'units_relocated'
 
 # v0.5.1's region D: the Q3 stash RW alias moves 0xa0ff50000 ->
 # 0xa0ff52000 (the fenestra cjk_ext_1 fix); the Q3 code/data/gui tables
@@ -349,7 +368,7 @@ def _plan_value_rewrites(stream: list[tuple[int, int]],
              'value_rewrites_data_mirror': 0, 'movz_rewrites': 0,
              'chain_rewrites': 0}
 
-    def shift(value: int) -> int | None:
+    def shift(value: int, at: int) -> int | None:
         for old, old_hi, new, _ in segments:
             if old <= value < old_hi:
                 delta = new - old
@@ -357,8 +376,9 @@ def _plan_value_rewrites(stream: list[tuple[int, int]],
                     return None
                 shifted = value + delta
                 _require(0 < shifted < (1 << 32),
-                         f'value {value:#x} shifts to {shifted:#x}, outside '
-                         'the 32-bit image address range')
+                         f'value {value:#x} at {at:#x} shifts to '
+                         f'{shifted:#x}, outside the 32-bit image '
+                         'address range')
                 return shifted
         return None
 
@@ -367,7 +387,7 @@ def _plan_value_rewrites(stream: list[tuple[int, int]],
             continue
         if (word & _WORD_MASK) in (_MOVZ, _MOVK):
             continue
-        shifted = shift(word)
+        shifted = shift(word, va)
         if shifted is not None:
             plans[va] = shifted
             stats['value_rewrites'] += 1
@@ -382,7 +402,7 @@ def _plan_value_rewrites(stream: list[tuple[int, int]],
         hw, imm = (word >> 21) & 3, (word >> 5) & 0xFFFF
         if shape == _MOVZ:
             value = imm << (hw * 16)
-            shifted = shift(value)
+            shifted = shift(value, va)
             if shifted is not None:
                 plans[va] = (word & ~(0xFFFF << 5)) \
                     | ((shifted >> (hw * 16) & 0xFFFF) << 5)
@@ -396,7 +416,7 @@ def _plan_value_rewrites(stream: list[tuple[int, int]],
                 positions, value, _ = held
                 value = (value & ~(0xFFFF << hw * 16)) | (imm << hw * 16)
                 positions = positions + [(va, hw)]
-                shifted = shift(value)
+                shifted = shift(value, va)
                 if shifted is not None:
                     for pva, phw in positions:
                         source = words[pva]
@@ -515,7 +535,11 @@ def _apply_unit_rewrites(name: str, data: bytearray, base: int,
     if name == 'shuttersound':
         _rewrite_backjump(data, base, rewrites)
 
-    # Generic rules over the recompiled words.
+    # Generic rules over the recompiled words.  The word rules read
+    # 4-byte-aligned positions; every unit base is page-aligned.
+    _require(base % 4 == 0,
+             f'{name}: base {base:#x} is not 4-byte aligned for the '
+             'word rules')
     stream = [(base + off, _w(data, off))
               for off in range(0, len(data) - 3, 4)]
     plans, stats = _plan_value_rewrites(stream, segments)
@@ -666,7 +690,10 @@ def map_edits(edits: list[dict[str, Any]],
        half carries the address) and, through the MOVZ/MOVK planner,
        register chains that assemble one address across separate edits
        -- the label classifier's four words, the crop icon descriptor
-       pairs and the like.
+       pairs and the like.  Edits the compose places at unaligned
+       offsets (the prores help strings) hold no aligned word, so the
+       rules skip them; map_edits_stats() counts them as
+       unaligned_edits.
 
     Not covered here on purpose: the opengate Q3 stash word inside its
     placement (a RAM address, the region D redirect of the design's R
@@ -678,12 +705,14 @@ def map_edits(edits: list[dict[str, Any]],
     and 3.
 
     The placement edits of the category-3 units are transformed by the
-    same rules, but their mapped bytes are not the placement bytes to
-    apply: only relocate()'s outputs carry spaf-core's LDR pool offsets
-    and the shutter-sound T1 back-jump.  Task 7/8 place the units from
-    units_relocated/ (which equals the mapped placement bytes for every
-    unit whose compose placement is the raw unit bytes) and use this
-    mapping for the wiring edits.
+    same rules; Task 7/8 take each unit's placement bytes from the
+    source that windows.json names in units[].placement_source:
+    units_relocated/ for fourteen units (spaf-core and shuttersound
+    must come from there, since only the recompiled units carry the
+    pinned LDR pool offsets and the T1 back-jump), and the mapped
+    compose placement edit for the three units the fork post-processes
+    at compose time (opengate, heif-format, area-quick).  Use this
+    mapping for the wiring edits in every case.
     """
     return _map_edits_impl(edits, mapping)[0]
 
@@ -702,9 +731,9 @@ def _map_edits_impl(edits: list[dict[str, Any]],
              'branch_rewrites': 0, 'value_rewrites': 0,
              'value_rewrites_qword': 0,
              'value_rewrites_data_mirror': 0, 'movz_rewrites': 0,
-             'chain_rewrites': 0}
+             'chain_rewrites': 0, 'unaligned_edits': 0}
 
-    def shift(value: int) -> int | None:
+    def shift(value: int, at: int) -> int | None:
         for old, old_hi, new, _ in segments:
             if old <= value < old_hi:
                 delta = new - old
@@ -712,10 +741,18 @@ def _map_edits_impl(edits: list[dict[str, Any]],
         return None
 
     # The MOVZ/MOVK plans run over the merged words of the ORIGINAL
-    # edits (chains cross edit boundaries); they are keyed by VA.
+    # edits (chains cross edit boundaries); they are keyed by VA.  The
+    # three value rules read 4-byte-aligned words only (instructions
+    # and pointers are aligned; the design words rule 3 exactly that
+    # way), so the edits the compose places at unaligned offsets -- the
+    # prores help strings around 0x43292ff2 -- are counted and skipped
+    # instead of being decoded as garbage instructions.
     stream = []
     for edit in edits:
         va = BASE + edit['offset']
+        if va % 4:
+            stats['unaligned_edits'] += 1
+            continue
         for off in range(0, len(edit['new']) - 3, 4):
             stream.append((va + off, _w(edit['new'], off)))
     stream.sort()
@@ -727,7 +764,7 @@ def _map_edits_impl(edits: list[dict[str, Any]],
         'value_rewrites_data_mirror', 'movz_rewrites', 'chain_rewrites')})
 
     out: list[dict[str, Any]] = []
-    for index, edit in enumerate(edits):
+    for edit in edits:
         new_edit = dict(edit)
         va = BASE + edit['offset']
         end_va = BASE + edit['end']
@@ -744,21 +781,27 @@ def _map_edits_impl(edits: list[dict[str, Any]],
                 break
         new_va = BASE + new_edit['offset']
         data = bytearray(edit['new'])
-        for off in range(0, len(data) - 3, 4):
-            word = _w(data, off)
-            if word >> 26 in (0x05, 0x25):            # B/BL
-                target = _btarget(word, va + off)
-                moved = shift(target)
-                if moved is not None or new_va != va:
-                    new_word = _bencode(word, new_va + off,
-                                        moved if moved is not None else target)
-                    if new_word != word:
-                        struct.pack_into('<I', data, off, new_word)
-                        stats['branch_rewrites'] += 1
-                continue
-            site_va = va + off
-            if site_va in plans:
-                struct.pack_into('<I', data, off, plans[site_va])
+        if va % 4 == 0:
+            for off in range(0, len(data) - 3, 4):
+                word = _w(data, off)
+                if word >> 26 in (0x05, 0x25):            # B/BL
+                    target = _btarget(word, va + off)
+                    moved = shift(target, va + off)
+                    if moved is not None or new_va != va:
+                        new_word = _bencode(word, new_va + off,
+                                            moved if moved is not None else target)
+                        if new_word != word:
+                            struct.pack_into('<I', data, off, new_word)
+                            stats['branch_rewrites'] += 1
+                    continue
+                site_va = va + off
+                if site_va in plans:
+                    struct.pack_into('<I', data, off, plans[site_va])
+        elif len(data) >= 4:
+            # unaligned data edit: the site shift above still applies,
+            # but it holds no aligned word for the rules to read
+            _require(new_va % 4 == va % 4,
+                     f'edit at {va:#x} would lose its alignment class')
         new_edit['new'] = bytes(data)
         out.append(new_edit)
     return out, stats
@@ -771,14 +814,18 @@ def build(stock_eg: bytes | None = None) -> dict[str, Any]:
 
     Recompiles every category-3 unit under the canonical windows, fills
     the shutter-sound replay slots when `stock_eg` is given, writes the
-    placement bytes to units_relocated/<name> and freezes the window
-    map with per-unit hashes and entry tables into windows.json.
-    Returns the summary dict that was written.
+    recompiled unit bytes to units_relocated/<name> and freezes the
+    window map with per-unit hashes, entry tables and placement
+    sources into windows.json.  Returns the summary dict that was
+    written.
     """
+    bundle.ensure_vendor()
+    from z8patch import compiled
     compiler_path = str(default_compiler())
     units = relocate(compiler=compiler_path, stock_eg=stock_eg)
     compiler = subprocess.check_output(
         [compiler_path, '--version'], text=True).splitlines()[0]
+    old_bases = {name: compiled.unit_base(name) for name in units}
 
     UNITS_DIR.mkdir(exist_ok=True)
     for stale in UNITS_DIR.iterdir():
@@ -792,11 +839,21 @@ def build(stock_eg: bytes | None = None) -> dict[str, Any]:
         unit_records[name] = {
             'family': UNIT_FAMILY[name],
             'base': hex(unit.base),
+            'old_base': hex(old_bases[name]),
             'limit': hex(unit.limit),
             'end': hex(unit.end),
             'bytes': len(unit.bytes),
             'sha256': unit.sha256,
             'file': path.name,
+            # Where Task 7/8 take the final placement bytes from:
+            # units_relocated/ for every unit whose compose placement is
+            # the raw unit bytes plus the two pinned-rewrite units;
+            # compose_placements for the three units the fork
+            # post-processes at compose time (locate the placement edit
+            # in the collected compose by old_base).
+            'placement_source': (PLACEMENT_SOURCE_COMPOSE
+                                 if name in COMPOSE_PLACEMENT_UNITS
+                                 else PLACEMENT_SOURCE_RELOCATED),
             'entries': {symbol: hex(address)
                         for symbol, address in sorted(unit.entries.items())},
             'rewrites': list(unit.rewrites),
