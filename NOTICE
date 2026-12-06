@@ -30,6 +30,23 @@ archive. They are outside the Fenestra license and additional photography
 permission. See research/z8-live/from-stock/third-party/README.md and
 research/z8-live/nfp-builder/NOTICE.md for identities and provenance.
 
+The research/z8-live/from-stock-v71r7/assets/nfp_aio/vendor/ tree is the
+compose closure of NikonFirmwarePatch at the fork
+GoldJohnKing/NikonFirmwarePatch, branch feature/aio-six, commit
+519ab5727d7941e3e3357a2b7ec1ce0705764961, a fork of
+XinmiaoZhao/NikonFirmwarePatch. It carries the six-group generation mode
+(the seven groups minus video-orientation). vendor.lock.json pins every
+file. The relocated patch units this tree produces
+(assets/nfp_aio/units_relocated/) are built from that source. The tree,
+its lock and the relocated units are GPL-3.0-only and are outside the
+Fenestra license and the additional photography permission. The
+z8spaf/data bytes it carries come from
+South-Bridge/z8-single-point-subject-detection, release tag v36-lite,
+source commit f1f6ac97fc7eff3b04bfbce72c23597a351f88f0 (GPL-3.0-only),
+and include fragments derived from Nikon firmware. See
+research/z8-live/from-stock-v71r7/assets/nfp_aio/vendor/z8spaf/NOTICE
+and research/z8-live/from-stock-v71r7/assets/nfp_aio/README.md.
+
 QEMU-derived audio model headers, patches and fixtures in the V62 research
 verification directory retain their GPL-2.0-or-later SPDX notices and RdWing
 attribution. They are separate from the Fenestra license. See the accompanying

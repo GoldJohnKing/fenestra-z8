@@ -1495,8 +1495,15 @@ def build_stage0_nofenestra(
     patch_c64_imenu_ui = load_mod('patch_c64_imenu_ui_nf', V71_NF_BUILD / 'patch_c64_imenu_ui.py')
     patch_c64_imenu_ui.apply(img)
 
-    patch_nfp_v050 = load_mod('patch_nfp_v050_nf', V71_NF_BUILD / 'patch_nfp_v050.py')
-    patch_nfp_v050.apply(img, bundle_dir=ASSETS / 'nfp_v050')
+    # NFP all-in-one six-group bundle (replaces the embedded NFP v0.5.1 layer; assets/nfp_aio/README.md).
+    # host_handoff() is required here: build_nfp_rc2_4group() above left the rc2 toolkit's
+    # features/z8patch/z8prores modules in sys.modules under the names the vendored fork tree owns.
+    nfp_aio = load_mod('nfp_aio', ASSETS / 'nfp_aio' / 'bundle.py')
+    nfp_aio_handoff = nfp_aio.host_handoff()
+    nfp_aio_report = nfp_aio.apply(img)
+    print(f'  [NFP-AIO] Applied the six-group bundle (host hand-off evicted {len(nfp_aio_handoff["evicted"])} rc2 toolkit modules; '
+          f'revert {nfp_aio_report.reverted_windows} windows, {nfp_aio_report.edits_applied} edits, '
+          f'{nfp_aio_report.units_placed} relocated units, value scan {nfp_aio_report.value_scan_flagged} flagged)', flush=True)
 
     if not no_xm6:
         patch_xm6_elf0_stage0 = load_mod('patch_xm6_elf0_stage0_nf', V71_NF_BUILD / 'patch_xm6_elf0_stage0.py')
@@ -2583,6 +2590,16 @@ def main() -> None:
             stage3_meta,
         )
         print('  [Audit DONE] Whole-image 81.8 MB Zero-Fenestra audit PASSED!', flush=True)
+
+        # nfp_aio final step (after the audit, before the hashes and Stage 4): writes the two
+        # words the audit must still see untouched (0x4032E130 chain head, 0x403DB694 delayed
+        # spaf hook) and restamps the Build ID with stamp_build_id's formula.
+        nfp_aio = load_mod('nfp_aio', ASSETS / 'nfp_aio' / 'bundle.py')
+        img_final = bytearray(final_main.read_bytes())
+        nfp_aio.apply_final(img_final)
+        final_main.write_bytes(img_final)
+        print(f'  [NFP-AIO] apply_final: wrote 0x4032E130 + 0x403DB694, Build ID {struct.unpack_from("<I", img_final, ID_OFF)[0]:#010x}, '
+              f'final main.main SHA-256 = {sha(bytes(img_final))}', flush=True)
 
         # Stage 4: Pack Z_8_0416.bin
         final_main_sha = file_sha(final_main)

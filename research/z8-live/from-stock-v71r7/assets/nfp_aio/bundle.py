@@ -30,8 +30,12 @@ and the unit placement); both are sibling modules so this file stays the
 compose-and-image skeleton, and their entry points are re-exported
 lazily below so bundle.relocate()/bundle.map_edits()/bundle.apply()/
 bundle.RULES work as the task interface documents.  The AIO directory
-must be importable (it is on sys.path for the tests; the Stage-0 wiring
-in build.py will need the same).
+must be importable for that (it is on sys.path for the tests).  A host
+that loads this file by path, as the Stage 0 wiring in build.py does
+through load_mod('nfp_aio', bundle.py), calls host_handoff() between
+the load and apply(): it puts the AIO directory and the vendored tree on
+sys.path and evicts the modules an earlier in-process NFP toolkit left
+under the vendored names (see the hand-off block below).
 
 P2's final step lives here directly: CHAIN and apply_final() (Task 8).
 apply_final runs after audit_nofenestra_final and before final_main_sha
@@ -78,6 +82,100 @@ def ensure_vendor() -> None:
     """Put the vendored tree at the front of sys.path (once)."""
     if str(VENDOR) not in sys.path:
         sys.path.insert(0, str(VENDOR))
+
+
+# ------------------------------------------------------- the host hand-off
+#
+# build.py loads this file through its load_mod() helper
+# (importlib spec_from_file_location), which puts no directory on
+# sys.path, and it does so in an interpreter that composed the rc2 NFP
+# toolkit in-process a moment earlier (build_nfp_rc2_4group: `from
+# features import build`, `from z8prores.package import Package`; the
+# toolkit path is popped again, the imported modules stay in
+# sys.modules).  Two things follow for the Stage 0 call site:
+#
+#   * the AIO directory must be importable, because __getattr__ below
+#     resolves apply/relocation as sibling modules (import apply);
+#   * the cached rc2 modules hold the vendored tree's top-level names
+#     (features, z8patch, z8prores, z8anamorphic, ...), and a cached
+#     module wins over sys.path -- collect() would either refuse (its
+#     foreign-features guard) or, worse, compose with rc2 code.
+#
+# host_handoff() is the explicit bridge: the host calls it once between
+# load_mod and apply.  It adds the two directories and evicts every
+# cached module that holds a vendored top-level name without having been
+# imported from the vendored tree.  The eviction is not automatic inside
+# ensure_vendor() on purpose: dropping another toolkit's modules from
+# sys.modules is the host's decision to state, not a side effect of an
+# import.  A module that does come from the vendored tree is never
+# evicted, so collect()'s second guard (the vendored features imported
+# before bundle, recorder bypassed) keeps firing.
+
+
+def vendor_namespace() -> tuple[str, ...]:
+    """The top-level import names the vendored tree owns, sorted.
+
+    vendor.lock.json lists every file of the snapshot: a root-level *.py
+    is a module name, a directory with an __init__.py is a package name,
+    anything else (resources/) is data and stays out.
+    """
+    files = json.loads((HERE / 'vendor.lock.json').read_text())['files']
+    names = {rel[:-3] for rel in files
+             if '/' not in rel and rel.endswith('.py')}
+    names.update(rel.split('/')[0] for rel in files
+                 if '/' in rel and f'{rel.split("/")[0]}/__init__.py' in files)
+    return tuple(sorted(names))
+
+
+def foreign_namespace_holders(namespace: tuple[str, ...] | None = None
+                              ) -> list[str]:
+    """sys.modules names that hold a vendored top-level name but were not
+    imported from the vendored tree, sorted.
+
+    A module is vendored when its __file__ (and every __path__ entry)
+    lies under vendor/.  A module with no origin at all cannot prove
+    that, so it counts as foreign.
+    """
+    namespace = vendor_namespace() if namespace is None else namespace
+    holders = []
+    for name, module in list(sys.modules.items()):
+        if module is None or name.split('.')[0] not in namespace:
+            continue
+        origins = []
+        file = getattr(module, '__file__', None)
+        if isinstance(file, str):
+            origins.append(Path(file).resolve())
+        origins.extend(Path(str(entry)).resolve()
+                       for entry in getattr(module, '__path__', ()) or ())
+        if not origins or any(origin != VENDOR and VENDOR not in origin.parents
+                              for origin in origins):
+            holders.append(name)
+    return sorted(holders)
+
+
+def host_handoff() -> dict:
+    """Prepare a host interpreter for the bundle; returns what it changed.
+
+    Puts the vendored tree and the AIO directory at the front of sys.path
+    (vendored tree first, each once) and evicts the foreign holders of
+    the vendored namespace (foreign_namespace_holders).  Returns
+    {'sys_path_added': [...], 'evicted': [...]} for the host's log; a
+    second call on a prepared interpreter changes nothing.
+    """
+    vendor, here = str(VENDOR), str(HERE)
+    added = []
+    if here not in sys.path:
+        sys.path.insert(0, here)
+        added.append(here)
+    if vendor not in sys.path:
+        sys.path.insert(0, vendor)
+        added.append(vendor)
+    evicted = foreign_namespace_holders()
+    for name in evicted:
+        del sys.modules[name]
+    # Path order in the report: the vendored tree sits in front.
+    return {'sys_path_added': [p for p in (vendor, here) if p in added],
+            'evicted': evicted}
 
 
 def _install_load_recorder() -> None:
@@ -128,7 +226,9 @@ def collect(stock: bytes) -> tuple[list[dict], dict, list[dict], list[dict]]:
     if Path(features.__file__).resolve() != VENDOR / 'features.py':
         raise RuntimeError(
             'a foreign "features" module is already imported: '
-            f'{features.__file__}; import bundle first')
+            f'{features.__file__}; import bundle first, or call '
+            'bundle.host_handoff() when the host composed another NFP '
+            'toolkit in this interpreter (build.py build_nfp_rc2_4group)')
     if features.load is not compiled.load:
         raise RuntimeError(
             'the vendored features module was imported before bundle, so '

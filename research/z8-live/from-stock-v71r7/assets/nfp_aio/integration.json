@@ -1,0 +1,170 @@
+{
+  "schema": "nfp-aio.integration/v1",
+  "product": "fenestra-z8 V71.7-r31 No-Fenestra Pure EL1 x NikonFirmwarePatch all-in-one six-group (seven groups minus video-orientation)",
+  "identity": "04.16.p0",
+  "build_id": "0x85cbb1d3",
+  "eg_bytes": 81807711,
+  "main_bytes": 81807709,
+  "package_filename": "Z_8_0416.bin",
+  "pipeline": {
+    "builder": "research/z8-live/from-stock-v71r7/build.py --variant nofenestra (the default)",
+    "stage0": "nfp_aio.apply(img) replaces patch_nfp_v050.apply at the former nfp_v050 call site (after the C64 i-menu patch); nfp_aio.host_handoff() precedes it because build_nfp_rc2_4group leaves the rc2 toolkit modules in sys.modules",
+    "final": "nfp_aio.apply_final(img) runs after audit_nofenestra_final and before final_main_sha: it writes 0x4032E130 and 0x403DB694 and restamps the Build ID",
+    "command": "python3 -B research/z8-live/from-stock-v71r7/build.py --stock <path>/Z_8_0311.bin --qemu-root <path>/z8-qemu-ycx81 --core-clang <path>/clang-18 --output-dir <new directory>",
+    "toolchain": {
+      "fenestra_pipeline": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+      "movie_hook": "Ubuntu clang version 18.1.8 (20ubuntu8)",
+      "relocated_units": "clang version 19.1.7 (windows.json compiler; LLVM 19.1.7)"
+    },
+    "stage0_apply_report": {
+      "reverted_windows": 451,
+      "edits": 1425,
+      "edits_applied": 1417,
+      "edits_skipped": 8,
+      "units_placed": 14,
+      "value_scan_flagged": 0
+    },
+    "environment": "worktree Python venv (capstone, fonttools) and the LLVM 21 binutils on PATH; see README.md",
+    "stock_for_the_bundle": "apply() finds the stock package itself: NFP_AIO_STOCK_FW, then <worktree>/refs/NikonFirmwarePatch/firmware/Z_8_0311.bin, then that path in the primary checkout behind the linked worktree"
+  },
+  "hashes": {
+    "stage0": "9ff8120c9bdf50fd0810a3b19d668425b650e45a6c1c2b0080f3e2687ae39b3c",
+    "stage1": "91c1e283b6c0564b006c1fa70f16d77f4c77ca8dc8333d1a40406c1f36a914ba",
+    "stage2": "ae26963f5473c74d09ae709015bab66bcf47f2fd84801603a798583669779022",
+    "main": "d4ac38f28519e087792a04407e4471c5f4c5785c6161248c240c40a8c996cd29",
+    "package": "f143b802740049a8b7d1490f584844bb93b581638e3e16d4f927b8d6fdf178c8"
+  },
+  "hash_files": {
+    "stage0": "stage0/stage0-base.main",
+    "stage1": "stage1/stage1.main",
+    "stage2": "stage2/stage2.main",
+    "main": "main.main",
+    "package": "Z_8_0416.bin"
+  },
+  "pre_final_main_sha256": "a52b38e6d16105bb432d064411fe74a69fea12afee6f7aa5e59f78dfb023e20f",
+  "pre_final_build_id": "0xddf546b8",
+  "vanilla_reference": "reference/facts.json#vanilla_hashes: the vanilla r31 line (main 34ab1a4d..., package f3805d44..., Build ID 0xb99c5ff2). build.py's five EXPECTED_NF_* constants stay untouched; they only feed the printout and the receipt booleans, which read false on this line.",
+  "vendor_base_commit": "519ab5727d7941e3e3357a2b7ec1ce0705764961",
+  "vendor_lock": "vendor.lock.json",
+  "contract": {
+    "runner": "contract_runner.py",
+    "features": [
+      "video-recording",
+      "log-colour",
+      "still-photo-tools",
+      "raw-precapture",
+      "custom-shutter-sound",
+      "sp-af"
+    ],
+    "pins": {
+      "fenestra_kept_sites": {
+        "0x40d60ec8": {
+          "word": "0x17d22d93",
+          "target": "0x401ec514",
+          "owner": "Stage 1 hook live_ui_system_dispatch (stage1-ranges.json)",
+          "fork_stub": "spaf_system_dispatch (pass-through stub, relocated entry 0x40a31234)"
+        },
+        "0x40618b84": {
+          "word": "0x97edf870",
+          "target": "0x40196d44",
+          "owner": "Stage 0 pb_ui_wait_wrap (stage0-base.json exported_symbols)",
+          "fork_stub": "spaf_ui_wait (pass-through stub, relocated entry 0x40a31244)"
+        },
+        "0x40618be0": {
+          "word": "0x97edf6d6",
+          "target": "0x40196738",
+          "owner": "Stage 0 pb_ui_poll_wrap (stage0-base.json exported_symbols)",
+          "fork_stub": "spaf_ui_poll (pass-through stub, relocated entry 0x40a31238)"
+        }
+      },
+      "fenestra_overlay_site": {
+        "site": "0x40ea3638",
+        "word": "0x97cd01c2",
+        "target": "0x401e3d40",
+        "owner": "Stage 1 hook live_writer_wrap (stage1-ranges.json)",
+        "fork_target": "0x409f262c"
+      },
+      "shuttersound_zero_slot_sha256": "31e9575e051ce0cfc599ccf45aca9be4bde27e12d97ccb6f3e7e60058ed6d6f4",
+      "chain_resume_branch": "0x401fde3c"
+    },
+    "notes": {
+      "old_image": "the pure stock MAIN (the replay slots are compared with the stock words of their own sites)",
+      "shuttersound_zero_slot_note": "sha256 of units_relocated/shuttersound.unit with its ten replay slots zeroed (the zero-slot recipe form of the fork, computed on the relocated unit). windows.json pins the filled unit: 9a86b7e65780d0cd6e78c0b77f975b5420190793fd6d95e0b72d07b7fe5a9894.",
+      "chain_resume_note": "live_old_menu_text (0x401FDE38) is `movz x9,#0xac48; b live_menu_text_resume`; its b at +4 is the one word of the image that branches to 0x4032E134. The shutter-sound back-jump (relocated to 0x40A0C724) goes to T1 0x401EC470 instead.",
+      "how_the_fork_semantics_survive_at_the_overlay_site": "The fork word bl 0x409F262C is exactly the pre-image Stage 1 asserts. Stage 1 overwrites it with bl live_writer_wrap; live_writer_wrap bakes one bl live_old_writer (0x409F262C, the fork precapture_write_file entry) at 0x401E3DCC, so a Live Photo miss falls through to the fork RAW pre-capture wrapper and then to the stock writer 0x406CC134.",
+      "fork_word_at_the_overlay_site": "0x97ed3bfd",
+      "why_the_three_sites_stay_fenestra": {
+        "0x40d60ec8": "spaf_system_dispatch, a pass-through stub: it replays the stock prologue and jumps to the function body; chaining here would run the prologue twice",
+        "0x40618b84": "spaf_ui_wait, a pass-through stub: it loads the stock function pointer from a pool word and jumps",
+        "0x40618be0": "spaf_ui_poll, the same pass-through shape as spaf_ui_wait"
+      },
+      "pins_source": "contract.pins is the exact output of `contract_runner.py --build-dir <dir> --derive` on the pinned build. A re-freeze replaces it with the output for the new build."
+    }
+  },
+  "fenestra_font_windows": {
+    "cjk_ext_1": [
+      "0x408c6000",
+      "0x40951000"
+    ],
+    "cjk_ext_2": [
+      "0x40b8a000",
+      "0x40c00000"
+    ]
+  },
+  "fenestra_regions_note": "The 16 custom RX banks of build.py audit_nofenestra_final (custom_banks, parsed by AST at run time) plus the two Stage 3 font windows above are registered as occupied in the cross-region pointer census. nfp_v051 (0x40B66000..0x40B70000) is free on this line and stays reserved.",
+  "verification": {
+    "contract_runner": {
+      "status": "PASS",
+      "substitutions": 33,
+      "vendored_status": "PASS",
+      "core_hooks_through_the_vendored_loop": 29,
+      "fenestra_kept_sites": 3,
+      "fork_edits_present": 1416,
+      "fork_edits_skipped_by_rule": 8,
+      "fork_edits_replaced_by_units_relocated": 14,
+      "fork_edits_overwritten_by_fenestra": [
+        "0x40ea3638"
+      ],
+      "guard_a_units": 7,
+      "cross_region_pointer_fork_edits": 1439,
+      "cross_region_pointer_fork_units": 27,
+      "cross_region_pointer_fenestra_regions": 18,
+      "cross_region_pointer_fenestra_qwords_into_fork_units": 0,
+      "entry_contract_units": 27,
+      "z9_slice_reencoded_bl": 30,
+      "z9_slice_internal_branches": 109,
+      "z9_slice_relocated_sha256": "43b346e4823352147fe1df9500da38bdfb81c71573c6c1596a0797d26ff305cf",
+      "stage1_hooks": 82,
+      "ram_init_patches": 12
+    },
+    "diff_audit": {
+      "status": "PASS",
+      "diff_spans": 5105,
+      "diff_bytes": 29929,
+      "diff_pages": 64,
+      "bytes_by_class": {
+        "chain_final_sites": 8,
+        "build_id": 4,
+        "relocated_units": 19684,
+        "r_write_windows": 9345,
+        "revert_windows": 4,
+        "fork_edits": 884
+      },
+      "must_be_identical_regions": 26,
+      "outside": 0,
+      "apply_final_closure": true,
+      "sq_clone_source_identical": true
+    },
+    "reproducibility": {
+      "runs": [
+        "out-aio-a",
+        "out-aio-b",
+        "out-aio-c"
+      ],
+      "method": "three pipeline runs from three new output directories with the committed tree",
+      "five_hashes_identical": true,
+      "output_directories_identical": true,
+      "contract_and_audit_reports_identical": true
+    }
+  }
+}
