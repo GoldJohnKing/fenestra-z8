@@ -15,11 +15,9 @@
     "name": "V71.7-r31 No-Fenestra Pure EL1 x NikonFirmwarePatch all-in-one six-group (seven groups minus video-orientation)",
     "branch": "z8-c311-aio",
     "identity": "04.16.p0",
-    "build_id": "0x85cbb1d3",
-    "main_sha256": "d4ac38f28519e087792a04407e4471c5f4c5785c6161248c240c40a8c996cd29",
-    "package_sha256": "f143b802740049a8b7d1490f584844bb93b581638e3e16d4f927b8d6fdf178c8",
     "eg_bytes": 81807711,
-    "qualification": "offline only: from-stock pipeline PASS, vendored fork contract re-run PASS, differential audit against the vanilla r31 image closed, four independent runs byte-identical (out-aio-a/out-aio-b kept on disk, out-aio-c/out-aio-d deleted); physical_camera_verified=false; no z8-qemu smoke run yet",
+    "pins": "research/z8-live/from-stock-v71r7/assets/nfp_aio/integration.json holds the values of this line (build_id, hashes.stage0, hashes.stage1, hashes.stage2, hashes.main, hashes.package, pre_final_main_sha256, pre_final_build_id, contract.pins); this file does not copy them",
+    "qualification": "offline: from-stock pipeline PASS; vendored fork contract re-run PASS, including the RAM alias census and the Q3 stash fact; differential audit against the vanilla r31 image PASS, every differing byte attributed to its writer, revert residual empty; AIO unit tests PASS (collected, run and skipped counts in integration.json verification.unit_tests); fix wave 1 re-freeze: two pipeline runs byte-identical (integration.json verification.reproducibility). z8-qemu boot smoke PASS on the build that integration.json hashes.main names (research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/qemu-smoke.md, session aio-002: 208/208 checks, zero panics, clean stop). z8-qemu interactive smoke NOT done. Device flashing prerequisites NOT met. physical_camera_verified=false",
     "record": "research/z8-live/from-stock-v71r7/assets/nfp_aio/integration.json",
     "scope": "personal use; the firmware bytes are not published"
   },

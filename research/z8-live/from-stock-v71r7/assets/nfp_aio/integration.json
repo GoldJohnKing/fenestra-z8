@@ -254,12 +254,13 @@
     },
     "reproducibility": {
       "runs": [
-        "out-aio-f1"
+        "out-aio-f1",
+        "out-aio-f2"
       ],
-      "method": "fix wave 1: the first build of the re-freeze, run at the fix commit (the code of the wave committed, the pins of integration.json not yet updated); its [NFP-AIO] apply_final pins line says differs from for that reason",
-      "five_hashes_identical": null,
-      "output_directories_identical": null,
-      "contract_and_audit_reports_identical": null
+      "method": "fix wave 1: two complete pipeline runs from the committed tree. Run 1 (out-aio-f1) was built at the fix commit, before the pins moved: its [NFP-AIO] apply_final pins line says differs from. Run 2 (out-aio-f2) was built at the re-freeze commit: its line says matches for hashes.main and pre_final_build_id. A preliminary run of the same code (not kept) produced a directory byte-identical to out-aio-f1.",
+      "five_hashes_identical": true,
+      "output_directories_identical": true,
+      "contract_and_audit_reports_identical": true
     },
     "unit_tests": {
       "command": "python3 -B -m unittest discover -s research/z8-live/from-stock-v71r7/assets/nfp_aio/tests",
@@ -269,6 +270,54 @@
       "failed": 0,
       "skipped_names": [],
       "build_dir": "out-aio-f1"
-    }
+    },
+    "z8_qemu_smoke": {
+      "record": "reference/qemu-smoke.md",
+      "session": "aio-002",
+      "payload": "z8-qemu/.local/firmware/MAIN_0416p0.bi, cut from out-aio-f1/Z_8_0416.bin by reference/scripts/cut_main_payload.py; its SHA-256 equals hashes.main",
+      "checks_passed": 208,
+      "checks_total": 208,
+      "error": null,
+      "owned_qemu_stopped": true,
+      "ready_wall_seconds": 114.1,
+      "shooting_mode": "photo",
+      "submitted_inputs": 0,
+      "z8_unknown": 0,
+      "panics": 0,
+      "serial_frames": {
+        "main": 293,
+        "mcu": 290,
+        "bad": 0
+      },
+      "fenestra_activation_evidence": "the firmware wrote FENESTRA/SCSEL1.CFG to the card",
+      "interactive_smoke": "not done",
+      "device_flash": "prerequisites not met"
+    },
+    "ds_record_scan": {
+      "record": "reference/ds-record-scan.md",
+      "script": "reference/scripts/ds_scan.py (run with its default arguments on the build directory of this wave)",
+      "image_rows": 3204,
+      "integrated": {
+        "hits": 813,
+        "literals": 782,
+        "chains": 31,
+        "stock": 768,
+        "fork_owned": 45,
+        "fork_owned_literals": 14,
+        "fork_owned_chains": 31
+      },
+      "vanilla": {
+        "hits": 810,
+        "literals": 780,
+        "chains": 30,
+        "stock": 768,
+        "layer_owned": 42
+      },
+      "stock_hits": 768,
+      "fork_six_group_hits": 813,
+      "item_0x1257_plus2_hits": 0,
+      "rows_identical_to_the_first_freeze_scan": true
+    },
+    "status": "Boot smoke in z8-qemu: PASS on the build that hashes.main names (reference/qemu-smoke.md, session aio-002: 208/208 checks, zero panics, clean stop). Interactive smoke in z8-qemu: not done; the button sequences and the manual checks wait for the confirmation of the user. Flashing the camera: the prerequisites are not met (the two questions of reference/plan-device-stages.md step 0 have no answer); do not flash the build."
   }
 }

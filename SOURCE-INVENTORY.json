@@ -38,8 +38,8 @@
     },
     {
       "path": "PUBLICATION.json",
-      "bytes": 5341,
-      "sha256": "33f527e8dde4c2fb1455c4ef7c436502e688fe188d3f9b60f5508e325c1b1b46"
+      "bytes": 5898,
+      "sha256": "0e898baf894f6e7d16e0a03f37a89adb016594075f21041974f5778ee3a0cd1f"
     },
     {
       "path": "README.md",
@@ -56683,13 +56683,13 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/integration.json",
-      "bytes": 12562,
-      "sha256": "7c9a251ed590cf9a8cab83bc903d76379d00bb850f4b86b5221caa0a8964b877"
+      "bytes": 14721,
+      "sha256": "906b82a714e2e7ebfb8fa20b1efa312e32110bbb50db7027a727c091c2a5156a"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/ds-record-scan.md",
-      "bytes": 10372,
-      "sha256": "f8fc9b56fc25154137147c446a6b4eea1665f212f3bfbaeb052470424a394a85"
+      "bytes": 10378,
+      "sha256": "30646fa61869693e6c191aa98e4ae2ae614d30d3c167d73e105837654763bd95"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/extract.py",
@@ -56718,8 +56718,8 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/qemu-smoke.md",
-      "bytes": 5541,
-      "sha256": "394df288028b91430f37e4c7089b086a08ee3c8cb9d1116675c9f783b2cf0573"
+      "bytes": 8718,
+      "sha256": "eec94008ff1f28969554be37be26227204a2102a25676856c7ab6f0f9e3e10ae"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/scripts/cut_main_payload.py",

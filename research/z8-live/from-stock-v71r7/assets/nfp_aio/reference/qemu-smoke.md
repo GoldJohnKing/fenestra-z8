@@ -1,29 +1,56 @@
-# z8-qemu 冒烟记录：整合线 04.16.p0（Task 10 Step 2 自主部分）
+# z8-qemu 冒烟记录：整合线 04.16.p0
 
-日期：2026-12-06。被测载荷：整合线 `Z_8_0416.bin`（包 SHA-256 `f143b802740049a8b7d1490f584844bb93b581638e3e16d4f927b8d6fdf178c8`）切出的 MAIN。本记录只覆盖代理可自主完成的部分：启动到拍摄就绪、帧采集、日志检查、干净退出。拍照、录短片、快门声导入、spaf 勾选页涉及按键输入，只出方案不执行，见 `plan-qemu-button-sequences.md` 与 `plan-manual-checklist.md`。
+日期：2026-12-06。本文件记两次会话：aio-002（修复波次 1 之后的镜像，当前有效）和 aio-001（首次冻结的镜像，已被取代）。两次都只做代理可以自己完成的部分：启动到拍摄就绪、抓帧、查日志、正常退出。拍照、录短片、快门声导入、spaf 勾选页都要按键，只出方案不执行，见 `plan-qemu-button-sequences.md` 与 `plan-manual-checklist.md`。
 
-## 载荷制备
+## 当前状态（修复波次 1 之后）
 
-从 worktree `out-aio-a/Z_8_0416.bin` 出发：
+| 项 | 结果 |
+| --- | --- |
+| 引导冒烟 | 通过。会话 aio-002，被测镜像的 SHA-256 等于 `integration.json` 的 `hashes.main` |
+| 交互冒烟 | 未做。按键序列和人工核验等用户确认后再跑 |
+| 刷入真机 | 前置条件未满足。`plan-device-stages.md` 第 0 步的两个问题还没有回答，现在不要刷 |
 
-1. 复制到 `z8-qemu/.local/firmware/Z_8_0416.bin`。
-2. 用 nikon-fw-key-tool 的 `decrypt_firmware.py`（复用 firmware.md 恢复的密钥）解密。五个模块 CRC 加包 CRC 全部通过，模块表与 stock 同构，EG 模块 `eg2070_0416p0.bi` 在 body+0x8E0D4、长 0x4E0495F。
-3. 按 firmware.md 第四节的切法（body 偏移、去尾 2 字节 CRC）切出载荷 `.local/firmware/MAIN_0416p0.bi`：81,807,709 字节，SHA-256 `d4ac38f28519e087792a04407e4471c5f4c5785c6161248c240c40a8c996cd29`，与构建侧 `out-aio-a/main.main` 逐哈希一致。
+这三条与 `integration.json` 的 `verification.status`、`assets/nfp_aio/README.md` 的「Verification status」一节说的是同一件事。
 
-载荷是 Task 9 的最终镜像（loader 终点 0x40C00000，不是中间镜像的 0x40B8A000）。长度等于原厂 MAIN，落在 z8-qemu `feature/experimental-grown-main` 的长度区间门内。
+## aio-002：修复波次 1 之后的镜像
 
-## 卡制备
+### 载荷制备
 
-模板 `blank-card.raw` 已被早前会话写脏（根目录有 NIKON001.DSC 等旧条目），先用 `tools/make_card.py` 重新生成干净模板 `.local/blank-card-task10.raw`（mkfs.exfat 1.3.2，8 GiB，128 KiB 簇）。事后已用同一工具按标准输出路径重生成共享模板 `.local/blank-card.raw` 并核验为空白，后续会话可直接用回标准路径。
+从构建目录 `out-aio-f1` 出发（本波的构建目录见 `integration.json` 的 `verification.reproducibility.runs`）：
 
-卡内容按 inject_exfat.py 的直写方法（无挂载、无 root）制备 `.local/aio-card-001.raw`：
+1. 复制 `Z_8_0416.bin` 到 `z8-qemu/.local/firmware/Z_8_0416.bin`。
+2. 在 worktree 根目录运行 `reference/scripts/cut_main_payload.py`。脚本调用 nikon-fw-key-tool 的 `decrypt_firmware.py` 解密，再按模块表切出 MAIN。解密时五个模块 CRC 加包 CRC 全部通过，模块表与 stock 同构，EG 模块 `eg2070_0416p0.bi` 在 body+0x8E0D4、长 0x4E0495F。
+3. 脚本切出载荷 `.local/firmware/MAIN_0416p0.bi`：81,807,709 字节，去掉模块尾部 2 字节 CRC。脚本核对模块 CRC、长度，并核对载荷的 SHA-256 等于构建侧的 `main.main`。哈希值见 `integration.json` 的 `hashes.main`，本文不抄。
+
+```sh
+Z8Q=/home/gjk/git-repos/Nikon_Z8_RE/z8-qemu
+cp out-aio-f1/Z_8_0416.bin $Z8Q/.local/firmware/Z_8_0416.bin
+source .venv/bin/activate
+python3 -B research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/scripts/cut_main_payload.py \
+  --package "$PWD/out-aio-f1/Z_8_0416.bin" --main "$PWD/out-aio-f1/main.main" \
+  --dec $Z8Q/.local/firmware/Z_8_0416.dec --out $Z8Q/.local/firmware/MAIN_0416p0.bi \
+  --python $Z8Q/.local/venv/bin/python
+```
+
+载荷是最终镜像（loader 终点 0x40C00000，不是中间镜像的 0x40B8A000）。长度等于原厂 MAIN，落在 z8-qemu `feature/experimental-grown-main` 的长度范围内。首次冻结的三个文件改名保留在同目录（后缀 `.freeze1`），没有删除。
+
+### 卡制备
+
+从共享空白模板 `.local/blank-card.raw` 用 `reference/scripts/make_smoke_card.py` 制备 `.local/aio-card-002.raw`。方法仍是 `inject_exfat.py` 的直写（不挂载、不用 root），内容两项：
 
 - `FENESTRA/`：空目录（fenestra 激活条件）。
-- `CUSTOM_SOUND/test.wav`：96,044 字节，RIFF WAV、16-bit LE PCM、48 kHz 立体声、0.5 秒，符合 fork `docs/custom-shutter-sound.md` 的全部限制（PCM 96,000 字节 ≤ 288,000；容器 ≤ 524,288；ASCII 文件名）。
+- `CUSTOM_SOUND/test.wav`：96,044 字节，RIFF WAV、16-bit LE PCM、48 kHz 立体声、0.5 秒，符合 fork `docs/custom-shutter-sound.md` 的限制。文件由 `reference/scripts/make_smoke_wav.py` 生成，与首次冻结那张卡上的 `test.wav` 逐字节相同。
 
-验证：`catalog` 列表与预期一致；回读哈希与源文件一致；`fsck.exfat -n` 干净（3 目录 1 文件）。制备脚本 `/tmp/opencode/make_task10_card.py`，回执 `/tmp/opencode/task10-aio-card-001.json`（会话产物，不入 git）。
+```sh
+python3 research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/scripts/make_smoke_wav.py /tmp/opencode/test.wav
+python3 research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/scripts/make_smoke_card.py \
+  --z8-qemu $Z8Q --card $Z8Q/.local/aio-card-002.raw \
+  --wav /tmp/opencode/test.wav --receipt /tmp/opencode/aio-card-002.json
+```
 
-## 会话
+验证：`catalog` 列出 `FENESTRA`、`CUSTOM_SOUND`、`CUSTOM_SOUND/test.wav` 三项；回读哈希与源文件一致；`fsck.exfat -n` 干净（3 目录 1 文件）。回执在 `/tmp/opencode/aio-card-002.json`（会话产物，不入 git）。
+
+### 会话
 
 ```sh
 cd /home/gjk/git-repos/Nikon_Z8_RE/z8-qemu && source .local/env.sh
@@ -32,48 +59,73 @@ cd /home/gjk/git-repos/Nikon_Z8_RE/z8-qemu && source .local/env.sh
   --mcu .local/firmware/EX.bi \
   --qemu .local/build/qemu-system-aarch64 \
   --raw .local/liveview.raw \
-  --output .local/runs/aio-001 \
-  --port 8790 --native-controls --seconds 420 \
-  --experimental-main-sha256 d4ac38f28519e087792a04407e4471c5f4c5785c6161248c240c40a8c996cd29 \
-  --card .local/aio-card-001.raw
+  --output .local/runs/aio-002 \
+  --port 8792 --native-controls --seconds 420 \
+  --experimental-main-sha256 55e39877d24dc6c41971a1b9230c15edd56a5ab930f772dfa643f2e102a184ca \
+  --card .local/aio-card-002.raw
 ```
 
-运行目录 `z8-qemu/.local/runs/aio-001`（.local 不进 git）。全程零按键零拨盘输入（`/state` 的 `submitted_inputs` 为 0），只读状态和抓帧。监控脚本 `/tmp/opencode/task10_monitor.py`：轮询 `/state`、每 12 秒抓一帧 `/frame.png`、就绪后 5 秒再抓一帧、然后 POST `/stop`。
+命令里的哈希参数是 `integration.json` 的 `hashes.main` 在修复波次 1 之后的值，方便直接抄用；固件换过以后先核对 `integration.json`，再改这个值。
 
-## 判定
+运行目录 `z8-qemu/.local/runs/aio-002`（`.local` 不进 git）。全程零按键零拨盘输入（`/state` 的 `submitted_inputs` 一直是 0），只读状态和抓帧。监控用 `reference/scripts/smoke_monitor.py`：轮询 `/state`、每 12 秒抓一帧 `/frame.png`、看到就绪后 5 秒再抓一帧、然后 POST `/stop`。时间线写在运行目录的 `smoke-monitor.json`。
+
+```sh
+python3 research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/scripts/smoke_monitor.py \
+  /home/gjk/git-repos/Nikon_Z8_RE/z8-qemu/.local/runs/aio-002 8792 420
+```
+
+### 判定
 
 | 项 | 结果 |
 | --- | --- |
-| checks | 208/208 通过，0 失败 |
+| checks | 208/208 通过，0 失败（通道 8 时钟词 55 项、通道 9 时钟词 151 项、无未建模 MMIO 1 项、无意外停机 1 项） |
 | error | null |
-| owned_qemu_stopped | true（经 `/stop` 干净退出，无残留 QEMU 进程） |
-| firmware_sha256 | `d4ac38f2…`（实验钉接受的就是整合 MAIN） |
-| 拍摄就绪 | 墙钟 93.1 秒时 `ready` 为 true，`shooting_mode` = photo |
-| 串行帧 | main 288 / mcu 286，bad_frames 0 |
+| owned_qemu_stopped | true（经 `/stop` 退出，事后没有残留 QEMU 进程） |
+| firmware_sha256 | 等于 `integration.json` 的 `hashes.main`（实验钉接受的就是这份整合 MAIN） |
+| 拍摄就绪 | 墙钟 114.1 秒时 `/state` 的 `ready` 为 true，`shooting_mode` 为 photo |
+| 串行帧 | main 293 / mcu 290，bad_frames 0 |
 | Z8_UNKNOWN（未建模 MMIO） | 0 处 |
-| panic / abort / fault | 0 处（stderr.log 676 KB 全量扫描，命中的关键字均为良性指标名） |
+| panic / abort | 0 处 |
+| fault / assert / error 关键字 | 命中 7 行，全是良性内容：`default 128MiB`（fault 是 default 的一部分）、`Z8_152_RESET asserted=`（指标行）、`mean_abs_error`（指标名） |
 | 输入计数 | submitted_inputs 0 |
 
-对照 sp-af-native 冒烟（同机型同流程，fork 六组载荷）：同样是 208/208、error null、干净退出，就绪节奏相当（spafn-001 墙钟 181 秒含更长的收尾观察）。
+日志是运行目录的 `stderr.log`，688,270 字节，全量扫描。`uart-tx.log` 为空，与 aio-001 和 spafn 先例一致。
 
-## 帧产物
+### 帧产物
 
 | 文件 | 内容 |
 | --- | --- |
-| `frame-t000s.png` 到 `frame-t084s.png` | 就绪前面板未开扫，均为 1×1 占位帧（69 字节） |
-| `frame-ready.png`、`frame-ready-settled.png` | 就绪画面，1024×682，66,143 字节 |
-| `final.png` / `final.ppm` | 会话结束帧，与就绪画面同尺寸 |
+| `frame-t000s.png` 到 `frame-t108s.png` | 就绪前面板未开扫，均为 1×1 占位帧（69 字节） |
+| `frame-ready.png`、`frame-ready-settled.png` | 就绪画面，1024×682，66,143 字节（尺寸读自 PNG 头） |
+| `final.png` / `final.ppm` | 会话结束帧 |
 
-面板模型在开机阶段没有开机横幅可采：显示从空白直接进实时取景。本环境的「横幅」检查因此落在日志侧（上表零异常），画面留盘供用户人工查看。
+面板模型在开机阶段没有开机横幅可采：显示从空白直接进实时取景。所以「横幅」检查落在日志侧（上表零异常），画面留盘供用户人工查看。代理没有看截图判断界面。
 
-## 卡上的固件写入（fenestra 激活的客观证据）
+### 卡上的固件写入（fenestra 激活的客观证据）
 
 会话结束后重读卡目录，固件写入了：
 
 - `NIKON001.DSC`（512 字节）、`DCIM/`、`NIKON/Z_8`：原厂挂载初始化。
-- `FENESTRA/SCSEL1.CFG`（64 字节，头 4 字节 `ZSL1`，后带 CRC 字段）：fenestra 扩展的配置落盘。
+- `FENESTRA/SCSEL1.CFG`（64 字节）：fenestra 扩展的配置落盘。
 
-无卡或无 `FENESTRA/` 目录时 fenestra 整体休眠、不会写这个文件，所以 `FENESTRA/SCSEL1.CFG` 的出现证明整合镜像里 fenestra 的卡检测与 ext_cfg 落盘路径都在工作。这同时说明直写的 exFAT 元数据能被固件的原厂 exFAT 驱动正常读写。
+无卡或无 `FENESTRA/` 目录时 fenestra 整体休眠、不会写这个文件，所以 `FENESTRA/SCSEL1.CFG` 的出现说明整合镜像里 fenestra 的卡检测与配置落盘路径都在工作。
+
+### 与 aio-001 的对照
+
+| 项 | aio-001（首次冻结） | aio-002（修复波次 1 之后） |
+| --- | --- | --- |
+| checks | 208/208 | 208/208 |
+| error | null | null |
+| 退出 | 干净退出 | 干净退出 |
+| 就绪墙钟 | 93.1 秒 | 114.1 秒 |
+| 串行帧 | main 288 / mcu 286 | main 293 / mcu 290 |
+| 日志异常 | 0 | 0 |
+
+就绪墙钟两次不同，判定不看墙钟（墙钟随宿主负载变化）。串行帧计数随会话时长变化，也不是判定项。两次的 `frame-ready.png` 和 `final.png` 逐字节相同（`cmp` 核对，代理没有看图判断界面）。
+
+## aio-001：首次冻结的镜像（已被取代）
+
+首次冻结的镜像带着评审发现 C-1：Q3 代码里三条立即数链仍指向 0xA0FF50000，那是 0x40950000 的 RAM 别名，落在 fenestra 的 `cjk_ext_1` 字体窗里。那次会话的判定同样是 208/208、error null、干净退出。C-1 的故障要进菜单、走到 N-RAW 画质子页、往暂存字写数时才会出现，引导冒烟覆盖不到，所以那次通过不能说明镜像没有问题。镜像的哈希见 `integration.json` 的 `freeze.previous.hashes.main`。载荷保留为 `z8-qemu/.local/firmware/MAIN_0416p0.freeze1.bi`，卡是 `.local/aio-card-001.raw`，运行目录是 `.local/runs/aio-001`。
 
 ## 覆盖范围与未覆盖项
 
