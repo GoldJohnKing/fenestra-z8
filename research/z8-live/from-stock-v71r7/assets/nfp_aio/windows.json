@@ -776,7 +776,7 @@
       "limit": "0x40a31800",
       "end": "0x40a31778",
       "bytes": 1552,
-      "sha256": "9bb42f677c18ce448d284cd4d3dd0293f3f427ed75c519737fbd31d085e02de8",
+      "sha256": "095a0143d99caac2f881136cd82c0d00bc2674c0c6c74cafcfaf0a1c2dba8017",
       "file": "spaf-core.unit",
       "placement_source": "units_relocated",
       "entries": {
@@ -856,7 +856,7 @@
       "limit": "0x40a31a00",
       "end": "0x40a318b8",
       "bytes": 184,
-      "sha256": "bb7fe36b5eb9732c635e4c1c92ef957d7b775c5ffd7962a74e46fde328f32178",
+      "sha256": "7afb8ba28bfb6122eb18fd54c6cc3605f263b5bef89e4f51b0ca6ba3d8db65ef",
       "file": "spaf-text.unit",
       "placement_source": "units_relocated",
       "entries": {

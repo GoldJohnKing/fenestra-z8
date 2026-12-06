@@ -3864,11 +3864,11 @@
       },
       "source_sha256": {
         "z8spaf/src/arena.S": "e0d048fedc1ac96d3a0296a85cbd8974ca2d3a4940950bd3cebf1435c1b990ed",
-        "z8spaf/src/core.S": "e6284b03f0531d90073562ac9b0e6ca3c92ac86f5f0177edc4fd1e0164dc5019",
+        "z8spaf/src/core.S": "72e0aa51d615740ebf3ebb1f14e1538bbc88f63005082a7e56adcafa50d288be",
         "z8spaf/src/dualbox.S": "f4d27da96f196aeeef5b85d2bf3fbcb806a949557f0612f8a01dcf72c42eeefc",
         "z8spaf/src/gate.S": "9122f3836d90469006a0e49950fa8975b4af2a0716e699a743d87ce6cd13b950",
         "z8spaf/src/menu.S": "8410ca71a7a8b0c1f9edd68661b639e3d3266b234a51943fc646dc33b524f6eb",
-        "z8spaf/src/text.S": "4dda5f7f6cf1336b61f1cfb15e104a6c6e94cae3723ade42cf197661fb4c2872"
+        "z8spaf/src/text.S": "6ec5cd80c8c23ece62a42361f98c95ba4a382336db24044c43c42f4a2ada48ba"
       },
       "compiler": "clang version 19.1.7 (/home/runner/work/llvm-project/llvm-project/clang cd708029e0b2869e80abe31ddb175f7c35361f90)",
       "flags": [
@@ -3890,11 +3890,11 @@
       },
       "source_sha256": {
         "z8spaf/src/arena.S": "e0d048fedc1ac96d3a0296a85cbd8974ca2d3a4940950bd3cebf1435c1b990ed",
-        "z8spaf/src/core.S": "e6284b03f0531d90073562ac9b0e6ca3c92ac86f5f0177edc4fd1e0164dc5019",
+        "z8spaf/src/core.S": "72e0aa51d615740ebf3ebb1f14e1538bbc88f63005082a7e56adcafa50d288be",
         "z8spaf/src/dualbox.S": "f4d27da96f196aeeef5b85d2bf3fbcb806a949557f0612f8a01dcf72c42eeefc",
         "z8spaf/src/gate.S": "9122f3836d90469006a0e49950fa8975b4af2a0716e699a743d87ce6cd13b950",
         "z8spaf/src/menu.S": "8410ca71a7a8b0c1f9edd68661b639e3d3266b234a51943fc646dc33b524f6eb",
-        "z8spaf/src/text.S": "4dda5f7f6cf1336b61f1cfb15e104a6c6e94cae3723ade42cf197661fb4c2872"
+        "z8spaf/src/text.S": "6ec5cd80c8c23ece62a42361f98c95ba4a382336db24044c43c42f4a2ada48ba"
       },
       "compiler": "clang version 19.1.7 (/home/runner/work/llvm-project/llvm-project/clang cd708029e0b2869e80abe31ddb175f7c35361f90)",
       "flags": [
@@ -3916,11 +3916,11 @@
       },
       "source_sha256": {
         "z8spaf/src/arena.S": "e0d048fedc1ac96d3a0296a85cbd8974ca2d3a4940950bd3cebf1435c1b990ed",
-        "z8spaf/src/core.S": "e6284b03f0531d90073562ac9b0e6ca3c92ac86f5f0177edc4fd1e0164dc5019",
+        "z8spaf/src/core.S": "72e0aa51d615740ebf3ebb1f14e1538bbc88f63005082a7e56adcafa50d288be",
         "z8spaf/src/dualbox.S": "f4d27da96f196aeeef5b85d2bf3fbcb806a949557f0612f8a01dcf72c42eeefc",
         "z8spaf/src/gate.S": "9122f3836d90469006a0e49950fa8975b4af2a0716e699a743d87ce6cd13b950",
         "z8spaf/src/menu.S": "8410ca71a7a8b0c1f9edd68661b639e3d3266b234a51943fc646dc33b524f6eb",
-        "z8spaf/src/text.S": "4dda5f7f6cf1336b61f1cfb15e104a6c6e94cae3723ade42cf197661fb4c2872"
+        "z8spaf/src/text.S": "6ec5cd80c8c23ece62a42361f98c95ba4a382336db24044c43c42f4a2ada48ba"
       },
       "compiler": "clang version 19.1.7 (/home/runner/work/llvm-project/llvm-project/clang cd708029e0b2869e80abe31ddb175f7c35361f90)",
       "flags": [
@@ -3974,11 +3974,11 @@
       },
       "source_sha256": {
         "z8spaf/src/arena.S": "e0d048fedc1ac96d3a0296a85cbd8974ca2d3a4940950bd3cebf1435c1b990ed",
-        "z8spaf/src/core.S": "e6284b03f0531d90073562ac9b0e6ca3c92ac86f5f0177edc4fd1e0164dc5019",
+        "z8spaf/src/core.S": "72e0aa51d615740ebf3ebb1f14e1538bbc88f63005082a7e56adcafa50d288be",
         "z8spaf/src/dualbox.S": "f4d27da96f196aeeef5b85d2bf3fbcb806a949557f0612f8a01dcf72c42eeefc",
         "z8spaf/src/gate.S": "9122f3836d90469006a0e49950fa8975b4af2a0716e699a743d87ce6cd13b950",
         "z8spaf/src/menu.S": "8410ca71a7a8b0c1f9edd68661b639e3d3266b234a51943fc646dc33b524f6eb",
-        "z8spaf/src/text.S": "4dda5f7f6cf1336b61f1cfb15e104a6c6e94cae3723ade42cf197661fb4c2872"
+        "z8spaf/src/text.S": "6ec5cd80c8c23ece62a42361f98c95ba4a382336db24044c43c42f4a2ada48ba"
       },
       "compiler": "clang version 19.1.7 (/home/runner/work/llvm-project/llvm-project/clang cd708029e0b2869e80abe31ddb175f7c35361f90)",
       "flags": [
@@ -3991,7 +3991,7 @@
     },
     "spaf-text": {
       "bytes": 184,
-      "sha256": "9e186302bd594e3ea1e0b218d0660ed4cb19d2e03e1164510d220c6dfa9f72c7",
+      "sha256": "fa3bf200f0064a5b40b163625d0ef9f4d365e7d56b02ec35f10c1b0ba073f32e",
       "symbols": {
         "spaf_tramp_1": {
           "va": "0x401a8000",
@@ -4032,11 +4032,11 @@
       },
       "source_sha256": {
         "z8spaf/src/arena.S": "e0d048fedc1ac96d3a0296a85cbd8974ca2d3a4940950bd3cebf1435c1b990ed",
-        "z8spaf/src/core.S": "e6284b03f0531d90073562ac9b0e6ca3c92ac86f5f0177edc4fd1e0164dc5019",
+        "z8spaf/src/core.S": "72e0aa51d615740ebf3ebb1f14e1538bbc88f63005082a7e56adcafa50d288be",
         "z8spaf/src/dualbox.S": "f4d27da96f196aeeef5b85d2bf3fbcb806a949557f0612f8a01dcf72c42eeefc",
         "z8spaf/src/gate.S": "9122f3836d90469006a0e49950fa8975b4af2a0716e699a743d87ce6cd13b950",
         "z8spaf/src/menu.S": "8410ca71a7a8b0c1f9edd68661b639e3d3266b234a51943fc646dc33b524f6eb",
-        "z8spaf/src/text.S": "4dda5f7f6cf1336b61f1cfb15e104a6c6e94cae3723ade42cf197661fb4c2872"
+        "z8spaf/src/text.S": "6ec5cd80c8c23ece62a42361f98c95ba4a382336db24044c43c42f4a2ada48ba"
       },
       "compiler": "clang version 19.1.7 (/home/runner/work/llvm-project/llvm-project/clang cd708029e0b2869e80abe31ddb175f7c35361f90)",
       "flags": [
@@ -4049,7 +4049,7 @@
     },
     "spaf-core": {
       "bytes": 1552,
-      "sha256": "9d2048e339d1e45353aca12f7d05363a8b4f9a0b3e8d3898ebd9408d01b112e3",
+      "sha256": "f501d319a42b9e0680e2a99fe9619a9435d918629716120f2eb002665c944f44",
       "symbols": {
         "spaf_menu_page": {
           "va": "0x401a0000",
@@ -4090,11 +4090,11 @@
       },
       "source_sha256": {
         "z8spaf/src/arena.S": "e0d048fedc1ac96d3a0296a85cbd8974ca2d3a4940950bd3cebf1435c1b990ed",
-        "z8spaf/src/core.S": "e6284b03f0531d90073562ac9b0e6ca3c92ac86f5f0177edc4fd1e0164dc5019",
+        "z8spaf/src/core.S": "72e0aa51d615740ebf3ebb1f14e1538bbc88f63005082a7e56adcafa50d288be",
         "z8spaf/src/dualbox.S": "f4d27da96f196aeeef5b85d2bf3fbcb806a949557f0612f8a01dcf72c42eeefc",
         "z8spaf/src/gate.S": "9122f3836d90469006a0e49950fa8975b4af2a0716e699a743d87ce6cd13b950",
         "z8spaf/src/menu.S": "8410ca71a7a8b0c1f9edd68661b639e3d3266b234a51943fc646dc33b524f6eb",
-        "z8spaf/src/text.S": "4dda5f7f6cf1336b61f1cfb15e104a6c6e94cae3723ade42cf197661fb4c2872"
+        "z8spaf/src/text.S": "6ec5cd80c8c23ece62a42361f98c95ba4a382336db24044c43c42f4a2ada48ba"
       },
       "compiler": "clang version 19.1.7 (/home/runner/work/llvm-project/llvm-project/clang cd708029e0b2869e80abe31ddb175f7c35361f90)",
       "flags": [

@@ -21,8 +21,8 @@
   "file_count": 244,
   "files": {
     "features.py": {
-      "bytes": 14616,
-      "sha256": "3ef7b48ee4a36485a8ec14cc1389dd2b8cc4e275022999c9b492163335e45706"
+      "bytes": 14790,
+      "sha256": "9d9764b40a950083594ec577cf8317aa993a207175d917fe0fe79aa529bc1df3"
     },
     "patch.py": {
       "bytes": 10016,
@@ -50,11 +50,11 @@
     },
     "resources/combinations.json": {
       "bytes": 499723,
-      "sha256": "2dd274c9375fc066f330162f236ed290823d7d0c11f88fc114aff49b1d2ab34f"
+      "sha256": "c4476ac27c8a8b554884435bc0b13ecdf72fdcfb7bdb6fdd72fbc8626c038da4"
     },
     "resources/compiled.json": {
       "bytes": 109548,
-      "sha256": "791ef08590a48c0862f9af2d0d65fc82e11c318ed977323b5c25eeaff12d9f51"
+      "sha256": "7997327affd2d4ec3c22968a9294c770f7c1ce5989b57a20940dd97f0864fec1"
     },
     "resources/framing-fixes.bin": {
       "bytes": 2096,
@@ -142,7 +142,7 @@
     },
     "resources/spaf-core.bin": {
       "bytes": 1552,
-      "sha256": "9d2048e339d1e45353aca12f7d05363a8b4f9a0b3e8d3898ebd9408d01b112e3"
+      "sha256": "f501d319a42b9e0680e2a99fe9619a9435d918629716120f2eb002665c944f44"
     },
     "resources/spaf-dualbox.bin": {
       "bytes": 96,
@@ -158,7 +158,7 @@
     },
     "resources/spaf-text.bin": {
       "bytes": 184,
-      "sha256": "9e186302bd594e3ea1e0b218d0660ed4cb19d2e03e1164510d220c6dfa9f72c7"
+      "sha256": "fa3bf200f0064a5b40b163625d0ef9f4d365e7d56b02ec35f10c1b0ba073f32e"
     },
     "resources/video-orientation.bin": {
       "bytes": 704,
@@ -934,7 +934,7 @@
     },
     "z8spaf/data/page-data.bin": {
       "bytes": 5564,
-      "sha256": "c3ec68b4b8db73f30f9f238da4d7e80a118cc79a842263fb5d8315e834fa9ee7"
+      "sha256": "39d6665455d7eb691c1f09e2f9e4a9454207af6259525dd3cc4979495510ebba"
     },
     "z8spaf/data/rows96.bin": {
       "bytes": 4224,
@@ -945,8 +945,8 @@
       "sha256": "a03999b3c6b309d36040c12f1d2027437454c665b2b365b4da005054ec1bbd58"
     },
     "z8spaf/diff.py": {
-      "bytes": 15160,
-      "sha256": "d1cbc268af08487c9f76dee17ce4ae4e27938c9b6dcb094b6e43614989a8e4be"
+      "bytes": 15547,
+      "sha256": "c551b024360d404cd02de9a2a980d2ecd88fdd6b521fb16b5eea957a808c429c"
     },
     "z8spaf/patcher.py": {
       "bytes": 30518,
@@ -957,8 +957,8 @@
       "sha256": "e0d048fedc1ac96d3a0296a85cbd8974ca2d3a4940950bd3cebf1435c1b990ed"
     },
     "z8spaf/src/core.S": {
-      "bytes": 48247,
-      "sha256": "e6284b03f0531d90073562ac9b0e6ca3c92ac86f5f0177edc4fd1e0164dc5019"
+      "bytes": 49383,
+      "sha256": "72e0aa51d615740ebf3ebb1f14e1538bbc88f63005082a7e56adcafa50d288be"
     },
     "z8spaf/src/dualbox.S": {
       "bytes": 4595,
@@ -973,8 +973,8 @@
       "sha256": "8410ca71a7a8b0c1f9edd68661b639e3d3266b234a51943fc646dc33b524f6eb"
     },
     "z8spaf/src/text.S": {
-      "bytes": 5982,
-      "sha256": "4dda5f7f6cf1336b61f1cfb15e104a6c6e94cae3723ade42cf197661fb4c2872"
+      "bytes": 6722,
+      "sha256": "6ec5cd80c8c23ece62a42361f98c95ba4a382336db24044c43c42f4a2ada48ba"
     },
     "z8videoorientation/__init__.py": {
       "bytes": 0,
@@ -1001,6 +1001,6 @@
   "repository": "https://github.com/GoldJohnKing/NikonFirmwarePatch.git",
   "schema": "fenestra.nfp-aio-vendor/v1",
   "source_branch": "feature/aio-six",
-  "source_commit": "519ab5727d7941e3e3357a2b7ec1ce0705764961",
+  "source_commit": "2eba932967c576ab84b1dc5d346626a59c8e2959",
   "upstream": "https://github.com/XinmiaoZhao/NikonFirmwarePatch.git"
 }

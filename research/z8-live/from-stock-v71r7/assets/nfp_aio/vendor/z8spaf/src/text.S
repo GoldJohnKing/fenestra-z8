@@ -23,7 +23,7 @@
  * island 0x40F4123C (serves site 0x4032DB6C):
  *
  *   40f4123c  ldr  w8, [x0]        ; the group number word
- *   40f41240  cmp  w8, #0xc41      ; SP title message?
+ *   40f41240  cmp  w8, #0xc41      ; SP title message? (oracle id; native 0xCB3)
  *   40f41244  b.ne 40f4124c        ; miss: skip the early return
  *   40f41248  b    4032db54        ; hit: stock accessor in front of site
  *   40f4124c  mov  x9, #0xcd5c     ; replay of the displaced site word
@@ -33,7 +33,7 @@
  * per-island difference (listing of trampoline 2, island 0x40F41294,
  * serves site 0x4032E19C):
  *
- *   40f41294  cmp  w1, #0xc41      ; the message register
+ *   40f41294  cmp  w1, #0xc41      ; the message register (oracle id; native 0xCB3)
  *   40f41298  b.ne 40f412a0        ; miss: keep w1
  *   40f4129c  mov  w1, #0x70f      ; hit: look the title up as 0x70F
  *   40f412a0  mov  x8, #0xcd5c     ; replay of the displaced site word
@@ -41,9 +41,9 @@
  *
  * Disassembly conclusions (recorded per the brief before writing):
  *
- * - 0xC41 (decimal 3137) is the SP page title message number.
- *   Trampoline 1 reads it from [x0], the group number word.  Stubs 2
- *   to 9 test the message register w1 directly.
+ * - 0xC41 (decimal 3137) is the SP page title message number in the
+ *   oracle islands.  Trampoline 1 reads it from [x0], the group number
+ *   word.  Stubs 2 to 9 test the message register w1 directly.
  * - On a hit, stubs 2..9 rewrite w1 to 0x70F (zero-extending x1), so
  *   the redirected title lookup runs as message 0x70F.  On a miss w1
  *   keeps its incoming value.
@@ -68,9 +68,17 @@
  * The translation below is instruction-for-instruction: same register
  * roles, same replay immediates, same skip shape.  The unit sits at
  * 0x401A8000 while the islands sat at 0x40F41xxx, so the compiled
- * bytes differ from the oracle islands only in the B immediate
- * fields.  The differential proof in tests/test_spaf_diff_text.py is
- * the acceptance gate.
+ * bytes differ from the oracle islands in the B immediate fields.
+ * The title message id differs too (2026-12-06, the id move): the
+ * islands still carry the oracle's 0xC41, but 0xC41 is decimal 3137,
+ * the first opengate-nraw string id, and a camera with sp-af showed
+ * the SP title in place of the N-RAW 3:2 image-size page's first row.
+ * The native stubs compare 0xCB3 (decimal 3251, past the highest
+ * registered string id 3250, free in both table shapes) instead; the
+ * hit rewrite stays 0x70F.  The paired-scenario differential proof in
+ * tests/test_spaf_diff_text.py is the acceptance gate: the oracle hit
+ * (0xC41) and the native hit (0xCB3) take the same downstream path,
+ * and each crossed id falls through as a miss.
  */
 
 .text
@@ -82,7 +90,7 @@
 .global spaf_tramp_1
 spaf_tramp_1:
     ldr  w8, [x0]                   // the group number word
-    cmp  w8, #0xc41                  // SP title message?
+    cmp  w8, #0xcb3                 // SP title message? (moved off 0xC41: opengate-nraw owns 3137)
     b.ne 1f                          // miss: skip the early return
     b    original_4032db54           // hit: stock accessor early return
 1:  mov  x9, #0xcd5c                 // replay of the displaced site word
@@ -91,7 +99,7 @@ spaf_tramp_1:
 /* Trampolines 2..9: one 20 B island per site, all sharing this shape;
  * the site continuation is the only difference. */
 .macro title_tramp cont
-    cmp  w1, #0xc41                  // the message register
+    cmp  w1, #0xcb3                 // the message register (moved off 0xC41: opengate-nraw owns 3137)
     b.ne 1f                          // miss: keep w1
     mov  w1, #0x70f                  // hit: look the title up as 0x70F
 1:  mov  x8, #0xcd5c                 // replay of the displaced site word

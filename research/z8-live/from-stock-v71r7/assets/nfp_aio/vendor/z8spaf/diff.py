@@ -297,22 +297,29 @@ class Lab:
                              ' (w0..w30 as zero-extending aliases)' % reg)
 
 
-def assert_same(a, b):
+def assert_same(a, b, ignore=()):
     """Assert that two Lab runs of the same contract behaved identically.
 
     Compares exit, branch_target, x0..x18, x30, sp, calls and stores; pc is
     excluded because the two builds place their code at different
-    addresses.  Every compared register key must be present on both
-    sides: a key missing from both would otherwise compare None against
-    None and pass silently.  Raises AssertionError naming the first
-    differing field.
+    addresses.  ignore names compared registers to leave out: the paired
+    title scenarios feed the oracle and the unit different message ids
+    (the islands' 0xC41 against the native 0xCB3), so the register that
+    echoes that input legitimately differs there while every downstream
+    effect must still match.  Every compared register key must be present
+    on both sides: a key missing from both would otherwise compare None
+    against None and pass silently.  Raises AssertionError naming the
+    first differing field.
     """
     if a.exit != b.exit:
         raise AssertionError('exit differs: %r vs %r' % (a.exit, b.exit))
     if a.branch_target != b.branch_target:
         raise AssertionError('branch target differs: %s vs %s'
                              % (_hex(a.branch_target), _hex(b.branch_target)))
+    skip = frozenset(ignore)
     for reg in _COMPARED_REGS:
+        if reg in skip:
+            continue
         if reg not in a.regs or reg not in b.regs:
             raise AssertionError('compared register %s is missing from one '
                                  'of the runs' % reg)

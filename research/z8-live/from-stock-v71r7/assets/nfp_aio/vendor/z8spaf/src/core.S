@@ -353,7 +353,7 @@
  *   401a04cc  mov  w8, wzr
  *   401a04d0  cbz  x2, 401a0530          ; null string out: miss
  *   401a04d4  cbz  x3, 401a0530          ; null length out: miss
- *   401a04d8  cmp  w1, #0xc41            ; the title message
+ *   401a04d8  cmp  w1, #0xc41            ; the title message (oracle: 0xC41; native 0xCB3, see the id note)
  *   401a04dc  b.eq 401a04fc
  *   401a04e0  cmp  w1, #0xc40            ; the subtitle message
  *   401a04e4  b.ne 401a052c              ; neither: miss
@@ -412,9 +412,10 @@
  *   0xA02E8CA90, open_font 0x40881888, select_font 0x40880DB8, fallback
  *   data 0x42D93856, fallback bytes 0x29B0D, measure 0x4088C620,
  *   set_layout 0x4088BDAC), the font index metadata head, the SP
- *   message ids {0xC40, 0xC41, 0xC42}, the empty string (a UTF-16 NUL)
- *   the 0xC40 cell hands out, and the poll and wait function pointers
- *   the two adrp/ldr stubs load.
+ *   message ids (the oracle's {0xC40, 0xC41, 0xC42}; the native unit
+ *   carries {0xC40, 0xCB3, 0xC42} after the id move), the empty string
+ *   (a UTF-16 NUL) the 0xC40 cell hands out, and the poll and wait
+ *   function pointers the two adrp/ldr stubs load.
  *
  * Disassembly conclusions (checked against the listing above and the
  * Fenestra sources before writing, as the brief requires):
@@ -479,7 +480,7 @@
  * roles, same frames, same internal offsets (the blr sites at +0x150 and
  * +0x298 hand their return addresses to the caller through x30, the
  * profile and empty-string addresses flow out through x1 and *x2, so
- * the intra-unit layout is part of the contract).  One encoding change
+ * the intra-unit layout is part of the contract).  Two encoding changes
  * only: the two adrp instructions at +0xD0/+0xDC become
  * movz x8,#0x401a,lsl#16 -- the linker relocates nothing but branches,
  * and the movz produces the same register value (the unit's own page
@@ -488,7 +489,22 @@
  * state is unchanged.  The acceptance gates in
  * tests/test_spaf_diff_core.py are the differential scenarios and the
  * byte-identity check: the compiled unit must equal the oracle
- * word-for-word, these two words alone excepted.
+ * word-for-word, the exempted words alone excepted (the adrp pair
+ * above, plus the two id-move words of the note below).
+ *
+ * The title message id move (2026-12-06, the second deliberate
+ * divergence): the SP page title rode message 0xC41 (decimal 3137),
+ * which opengate-nraw owns as its first string id, so on a real camera
+ * the N-RAW 3:2 image-size page's first row showed the SP title text.
+ * The native unit compares 0xCB3 (decimal 3251) instead -- past the
+ * highest registered string id 3250, free in both the six-group and the
+ * seven-group table shapes -- in the classifier cmp at +0x4D8, and the
+ * data-tail id word at +0x5CC follows it.  0xC40 (3136, the stock empty
+ * string) and 0xC42 stay: nothing requests 0xC40 from the feature
+ * tables and 0xC42 is not an intercept.  The paired scenarios of
+ * tests/test_spaf_diff_core.py prove the oracle's 0xC41 hit and the
+ * unit's 0xCB3 hit produce the same outputs, and both crossed ids fall
+ * through as misses.
  */
 
 .text
@@ -884,7 +900,7 @@ spaf_font_line_metrics:
     mov   w8, wzr                      // 401a04cc
     cbz   x2, .Lclassify_ret           // 401a04d0: null string out
     cbz   x3, .Lclassify_ret           // 401a04d4: null length out
-    cmp   w1, #0xc41                   // 401a04d8: the title message
+    cmp   w1, #0xcb3                   // 401a04d8: the title message (moved off 0xC41: opengate-nraw owns 3137)
     b.eq  .Lclassify_title             // 401a04dc
     cmp   w1, #0xc40                   // 401a04e0: the subtitle message
     b.ne  .Lclassify_miss              // 401a04e4
@@ -956,7 +972,7 @@ spaf_font_line_metrics:
     .quad 0x4088C620                   // 401a05b0: measure
     .quad 0x4088BDAC                   // 401a05b8: set_layout
     .quad 0x0000000146415438           // 401a05c0: the metadata head
-    .word 0x0C40, 0x0C41, 0x0C42       // 401a05c8: the SP message ids
+    .word 0x0C40, 0x0CB3, 0x0C42       // 401a05c8: the SP message ids (title moved off 0xC41)
 .Lspaf_empty_string:
     .word 0                            // 401a05d4: the UTF-16 NUL
     .word 0x403DBDB4                   // 401a05d8 (inert in the lite)

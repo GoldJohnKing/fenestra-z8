@@ -224,14 +224,14 @@
       "bytes": 1552,
       "purpose": "sp-af: spaf-core unit: the menu observer core, nine pinned entries",
       "old_sha256": "07cb830e7cb76dc7d43b0fc8bc389e8225057335ffe80dda35b8c38e4b24f2c1",
-      "new_sha256": "9d2048e339d1e45353aca12f7d05363a8b4f9a0b3e8d3898ebd9408d01b112e3"
+      "new_sha256": "f501d319a42b9e0680e2a99fe9619a9435d918629716120f2eb002665c944f44"
     },
     {
       "offset": "0x48000",
       "bytes": 184,
       "purpose": "sp-af: spaf-text unit: the nine title-lookup trampolines",
       "old_sha256": "d81bfb50e59a9abbe66f6ae0c6b45c7b9c0bc6eead2cf982118ac4d62b6ffeda",
-      "new_sha256": "9e186302bd594e3ea1e0b218d0660ed4cb19d2e03e1164510d220c6dfa9f72c7"
+      "new_sha256": "fa3bf200f0064a5b40b163625d0ef9f4d365e7d56b02ec35f10c1b0ba073f32e"
     },
     {
       "offset": "0x4a000",
@@ -5110,7 +5110,7 @@
       "bytes": 5564,
       "purpose": "sp-af: checkbox page data: 5,564 B of carried bytes with the twelve code pointers re-encoded to spaf-menu entries",
       "old_sha256": "a8c1948628698bf08be6c5842c8b0a70a0e07f2ee2180025bf6ce65bc4db99f0",
-      "new_sha256": "45b840df1a298de5cadc67ad14d8d830b8cf742f8bec629f56ee5b2616827758"
+      "new_sha256": "c66a3e8e86b630bad1178a4dc4a18123f594fb77219d2b88a9aaa0e990da108f"
     },
     {
       "offset": "0x311c5a0",

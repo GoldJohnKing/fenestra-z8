@@ -26,9 +26,11 @@ def selected_features(features):
     # The seven groups are one product, with one sanctioned omission: the
     # six-group generation mode drops video-orientation. compose, build and
     # compatibility all pass through here, so every other selection stops
-    # with this one message.
+    # with this one message, which names both supported selections.
     require(set(features)==set(FEATURES) or set(features)==set(FEATURES)-{'video-orientation'},
-            'Only the full selection is supported: '+'+'.join(FEATURES))
+            'Only two selections are supported: the full selection '+'+'.join(FEATURES)
+            +' or the six-group generation mode '
+            +'+'.join(f for f in FEATURES if f!='video-orientation'))
     return [f for f in FEATURES if f in features]
 
 

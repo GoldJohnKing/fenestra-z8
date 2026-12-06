@@ -56879,7 +56879,7 @@
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/units_relocated/spaf-core.unit",
       "bytes": 1552,
-      "sha256": "9bb42f677c18ce448d284cd4d3dd0293f3f427ed75c519737fbd31d085e02de8"
+      "sha256": "095a0143d99caac2f881136cd82c0d00bc2674c0c6c74cafcfaf0a1c2dba8017"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/units_relocated/spaf-dualbox.unit",
@@ -56899,17 +56899,17 @@
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/units_relocated/spaf-text.unit",
       "bytes": 184,
-      "sha256": "bb7fe36b5eb9732c635e4c1c92ef957d7b775c5ffd7962a74e46fde328f32178"
+      "sha256": "7afb8ba28bfb6122eb18fd54c6cc3605f263b5bef89e4f51b0ca6ba3d8db65ef"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/vendor.lock.json",
       "bytes": 36112,
-      "sha256": "7bc4b202d3ad30f78225a8f31ea548c4245fa724a62074cf0d2b5d5e723bf69d"
+      "sha256": "5ef37c2369516581a22dccddcaf7d50b0f92a1e31cf5c19c0debc43493424502"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/vendor/features.py",
-      "bytes": 14616,
-      "sha256": "3ef7b48ee4a36485a8ec14cc1389dd2b8cc4e275022999c9b492163335e45706"
+      "bytes": 14790,
+      "sha256": "9d9764b40a950083594ec577cf8317aa993a207175d917fe0fe79aa529bc1df3"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/vendor/patch.py",
@@ -56919,12 +56919,12 @@
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/vendor/resources/combinations.json",
       "bytes": 499723,
-      "sha256": "2dd274c9375fc066f330162f236ed290823d7d0c11f88fc114aff49b1d2ab34f"
+      "sha256": "c4476ac27c8a8b554884435bc0b13ecdf72fdcfb7bdb6fdd72fbc8626c038da4"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/vendor/resources/compiled.json",
       "bytes": 109548,
-      "sha256": "791ef08590a48c0862f9af2d0d65fc82e11c318ed977323b5c25eeaff12d9f51"
+      "sha256": "7997327affd2d4ec3c22968a9294c770f7c1ce5989b57a20940dd97f0864fec1"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/vendor/resources/input.json",
@@ -57888,8 +57888,8 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/vendor/z8spaf/diff.py",
-      "bytes": 15160,
-      "sha256": "d1cbc268af08487c9f76dee17ce4ae4e27938c9b6dcb094b6e43614989a8e4be"
+      "bytes": 15547,
+      "sha256": "c551b024360d404cd02de9a2a980d2ecd88fdd6b521fb16b5eea957a808c429c"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/vendor/z8spaf/patcher.py",
@@ -57903,8 +57903,8 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/vendor/z8spaf/src/core.S",
-      "bytes": 48247,
-      "sha256": "e6284b03f0531d90073562ac9b0e6ca3c92ac86f5f0177edc4fd1e0164dc5019"
+      "bytes": 49383,
+      "sha256": "72e0aa51d615740ebf3ebb1f14e1538bbc88f63005082a7e56adcafa50d288be"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/vendor/z8spaf/src/dualbox.S",
@@ -57923,8 +57923,8 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/vendor/z8spaf/src/text.S",
-      "bytes": 5982,
-      "sha256": "4dda5f7f6cf1336b61f1cfb15e104a6c6e94cae3723ade42cf197661fb4c2872"
+      "bytes": 6722,
+      "sha256": "6ec5cd80c8c23ece62a42361f98c95ba4a382336db24044c43c42f4a2ada48ba"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/vendor/z8videoorientation/__init__.py",
@@ -57959,7 +57959,7 @@
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/windows.json",
       "bytes": 29265,
-      "sha256": "9c3eaa49f885f10f633e65050edeb81a1c695c96a14c61b6991e1bdac4f3ab10"
+      "sha256": "a43d88135b0e015ce9bfc8d63a91e4ac8668e3a3e1aa451d6266765ec35c9531"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_v050/build_nfp_v050_bundle.py",
