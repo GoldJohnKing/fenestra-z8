@@ -26,16 +26,17 @@ The fork is the GitHub repository `GoldJohnKing/NikonFirmwarePatch`, a fork of `
 | `vendor_snapshot.py` | Copies the closure from a fork worktree, writes and verifies the lock. |
 | `bundle.py` | Runs the vendored compose, computes D, and holds `CHAIN` and `apply_final()`. |
 | `relocation.py` | Recompiles the relocated units and rewrites the edits for the new windows. |
-| `apply.py` | Holds RULES and `apply()`, the Stage 0 step. |
+| `apply.py` | Holds RULES and `apply()`, the Stage 0 step, with the RAM alias census and the Q3 stash fact. |
 | `windows.json` | The frozen window map: new addresses, limits, hashes and entries of the 17 moved units. |
 | `units_relocated/` | The frozen bytes of the 17 moved units. `apply()` places 14 of them from this directory. |
 | `revert_manifest.json` | The 451 windows that restore the base from NFP v0.4.0-rc.2 to stock. |
 | `gen_revert.py` | Cross-checks the revert manifest against the rc2 toolkit. |
 | `reference/` | `extract.py` and `facts.json`: the pinned facts of the fenestra reference image. Also the Task 10 verification records: `ds-record-scan.md` (the DS record family writer table), `qemu-smoke.md` (the z8-qemu boot smoke), and the three plans `plan-qemu-button-sequences.md`, `plan-manual-checklist.md`, `plan-device-stages.md`. |
+| `reference/scripts/` | The tools behind the records: `ds_scan.py`, `run_unit_tests.py`, `update_integration_pins.py`, `cut_main_payload.py`, `make_smoke_wav.py`, `make_smoke_card.py` and `smoke_monitor.py`. Each docstring gives the usage. |
 | `contract_runner.py` | Re-runs the vendored fork contract on the integrated image. `--derive` prints the contract pins of a build. |
-| `diff_audit.py` | Compares the integrated image with the vanilla r31 image. |
-| `integration.json` | The pins of the integrated line: five hashes, Build ID, contract pins and the verification record. |
-| `tests/` | 91 unit tests. |
+| `diff_audit.py` | Compares the integrated image with the vanilla r31 image. Every differing byte is attributed to the writer that put it there. |
+| `integration.json` | The pins of the integrated line: five hashes, Build ID, contract pins and the verification record. It is the only file that holds these values. |
+| `tests/` | 189 unit tests. |
 
 ## How the pipeline uses this directory
 
@@ -51,7 +52,15 @@ The fork is the GitHub repository `GoldJohnKing/NikonFirmwarePatch`, a fork of `
 
    `host_handoff()` is necessary. Earlier in the same process, `build_nfp_rc2_4group()` imported the rc2 toolkit modules `features`, `z8patch` and `z8prores`. Their names are the names of the vendored tree. The hand-off puts the vendored tree and this directory on `sys.path` and removes the rc2 modules from `sys.modules`.
 
-   `apply(img)` then runs five steps. It restores the 451 revert windows to stock. It computes D. It sends every fork edit through RULES. A skip rule keeps the fenestra word. A window rule places a moved edit. An edit on a base difference without a rule stops the build and names the site. `apply()` places the 14 relocated units and the 3 compose-placed units. It scans the written values for addresses outside the valid domains. `apply()` never writes the final sites.
+   `apply(img)` then runs its steps. It restores the 451 revert windows to stock. It computes D. It sends every fork edit through RULES. A skip rule keeps the fenestra word. A window rule places a moved edit. An edit on a base difference without a rule stops the build and names the site. `apply()` places the 14 relocated units and the 3 compose-placed units. It scans the written values for addresses outside the valid domains. `apply()` never writes the final sites.
+
+   Three checks of the fix wave follow the value scan. Each one stops the build and names the site.
+
+   - Redirect completeness: every site of a redirect rule must be rewritten at least once. The first freeze redirected only the opengate unit's Q3 stash literal. The three MOVZ/MOVK chains of the Q3 code kept the address `0xA0FF50000`. That address is the RAM alias of `0x40950000`, which lies inside the fenestra `cjk_ext_1` font window on this line. The rule now carries all four sites (review finding C-1).
+   - The RAM alias census: the fork writes zero holes of the image as RAM through the alias offset `Q3_ALIAS` of the vendored `z8opengate/patcher.py`. Every 64-bit RAM constant in the fork's write ranges (a MOVZ/MOVK chain or an 8-byte literal) minus that offset must stay outside the 16 custom banks of `build.py` and the two font windows (finding I-3).
+   - The Q3 stash fact: the whole image must hold exactly four materializations of the stash page `0xA0FF5xxxx`, three chains and one literal. Each one must read `0xA0FF52000`, the value of vanilla r31 (finding C-1).
+
+   `apply()` also records the ranges it wrote (`ApplyReport.write_ranges` and the per-writer lists). The ranges equal `write_plan()`, or `apply()` stops. `diff_audit.py` attributes bytes with the same plan.
 
 2. After `audit_nofenestra_final`, before the final hash and Stage 4:
 
@@ -62,7 +71,9 @@ The fork is the GitHub repository `GoldJohnKing/NikonFirmwarePatch`, a fork of `
    final_main.write_bytes(img_final)
    ```
 
-   `apply_final(img)` asserts the two pre-images. At `0x4032E130` it finds the Stage 1 branch `b 0x401EC470`. It writes the branch to the relocated shutter-sound entry `0x40A0C710`. At `0x403DB694` it finds the stock word `0x7100181F`. It writes the branch to the relocated sp-af `spaf_menu_page` entry `0x40A31168`. It then recomputes the Build ID with the fenestra formula.
+   `apply_final(img)` first asserts the Build ID pre-image. The Build ID in the incoming image must equal the fenestra formula on that image. The `ID_OFF` of `build.py` (read from the source) must be the one of `bundle.py`. The function then asserts the two site pre-images. At `0x4032E130` it finds the Stage 1 branch `b 0x401EC470`. It writes the branch to the relocated shutter-sound entry `0x40A0C710`. At `0x403DB694` it finds the stock word `0x7100181F`. It writes the branch to the relocated sp-af `spaf_menu_page` entry `0x40A31168`. It then recomputes the Build ID with the fenestra formula and reads it back.
+
+   `apply_final(img)` returns a small record and prints one line, `[NFP-AIO] apply_final pins`. The line compares the `main.main` SHA-256 and the pre-final Build ID of the run with the fields `hashes.main` and `pre_final_build_id` of `integration.json`. A re-freeze builds before it updates the pins, so the first build of a re-freeze prints `differs from`. The comparison never stops the build.
 
 The audit must run before `apply_final()`. The audit reads the 82 Stage 1 hooks and expects the Stage 1 word at `0x4032E130` and the stock word at `0x403DB694`.
 
@@ -90,25 +101,27 @@ The relocated units are frozen in `units_relocated/`. A normal build does not co
      --output-dir out-aio-1
    ```
 
-4. Compare the output with the pins in `integration.json`.
+4. Compare the output with the pins in `integration.json`. That file is the only place that holds the values. Do not copy them into other documents.
 
-| Item | Pinned value |
-|---|---|
-| `stage0/stage0-base.main` | `9ff8120c9bdf50fd0810a3b19d668425b650e45a6c1c2b0080f3e2687ae39b3c` |
-| `stage1/stage1.main` | `91c1e283b6c0564b006c1fa70f16d77f4c77ca8dc8333d1a40406c1f36a914ba` |
-| `stage2/stage2.main` | `ae26963f5473c74d09ae709015bab66bcf47f2fd84801603a798583669779022` |
-| `main.main` | `d4ac38f28519e087792a04407e4471c5f4c5785c6161248c240c40a8c996cd29` |
-| `Z_8_0416.bin` | `f143b802740049a8b7d1490f584844bb93b581638e3e16d4f927b8d6fdf178c8` |
-| Build ID | `0x85cbb1d3` |
-| EG length | 81,807,711 bytes |
+   | Item | Field of `integration.json` |
+   |---|---|
+   | `stage0/stage0-base.main` | `hashes.stage0` |
+   | `stage1/stage1.main` | `hashes.stage1` |
+   | `stage2/stage2.main` | `hashes.stage2` |
+   | `main.main` | `hashes.main` |
+   | `Z_8_0416.bin` | `hashes.package` |
+   | Build ID | `build_id` |
+   | EG length | `eg_bytes` |
 
-The log line `[NFP-AIO] Applied the six-group bundle` shows the counts of the Stage 0 step: 451 reverted windows, 1417 edits and 14 relocated units. The line `[EXACT MATCH]` does not appear on this line. The five `EXPECTED_NF_*` constants of `build.py` hold the vanilla r31 hashes. Therefore the receipt shows `false` for both `exact_match` fields.
+   The `[NFP-AIO] apply_final pins` line of the build log makes the comparison for `main.main`. For the other files, run `contract_runner.py` on the output directory. The tool stops when a hash differs from the pin.
+
+   The log line `[NFP-AIO] Applied the six-group bundle` shows the counts of the Stage 0 step: 451 reverted windows, 1417 edits and 14 relocated units. The line `[EXACT MATCH]` does not appear on this line. The five `EXPECTED_NF_*` constants of `build.py` hold the vanilla r31 hashes. Therefore the receipt shows `false` for both `exact_match` fields.
 
 ## Verify a build
 
 The vanilla reference is the output of the unmodified r31 builder (commit `a2bd99b`), built with the same inputs into `out-p0-b`.
 
-1. Run the fork contract on the integrated image. The tool checks the five hashes against `integration.json` first.
+1. Run the fork contract on the integrated image. The tool checks the five hashes and the Build ID against `integration.json` first.
 
    ```bash
    python3 -B research/z8-live/from-stock-v71r7/assets/nfp_aio/contract_runner.py \
@@ -124,15 +137,21 @@ The vanilla reference is the output of the unmodified r31 builder (commit `a2bd9
      --build-dir out-aio-1 --vanilla-dir out-p0-b
    ```
 
-   Every byte that differs from the vanilla image must fall inside an expected window. The fenestra banks and the single-writer sites must be identical.
+   The audit computes where the two images differ. It attributes every differing byte to the writer that put it there: the two words of `apply_final`, the Build ID, the relocated units, or the fork edits. A byte inside a revert row that no `apply()` write covers goes on the list `revert_residual`. The differences inside revert rows that fork writes do explain go on the list `revert_window_differences`. Both lists are in the report. A byte outside every class stops the audit. The fenestra banks and the single-writer sites must be identical.
+
+   When `build/base_stage0_pre_nfp.bin` is present, the audit replays `apply()` on it. The fork writes of the replay must reach the final image unchanged. The one permitted change is the Stage 1 word at `0x40EA3638` (list `later_stage_overwrites`).
+
+   The lists of the current build are in `integration.json`, field `verification.diff_audit`.
 
 3. Run the tests.
 
    ```bash
-   python3 -B -m unittest discover -s research/z8-live/from-stock-v71r7/assets/nfp_aio/tests
+   python3 -B research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/scripts/run_unit_tests.py
    ```
 
-   The tests need the stock package and the build directory (`NFP_AIO_BUILD_DIR`, default `out-aio-a`). The audit tests need the vanilla directory (`NFP_AIO_VANILLA_DIR`, default `out-p0-b`). Two tests need `unicorn` 2.1.4. The real-base tests also need `build/base_stage0_pre_nfp.bin`. A missing fixture skips its test.
+   The script runs the tests of `tests/` and prints a JSON record (collected, run, skipped, failed) as its last line. `integration.json` keeps that record in `verification.unit_tests`.
+
+   The tests need the stock package and the build directory (`NFP_AIO_BUILD_DIR`, default `out-aio-f1`). The audit tests need the vanilla directory (`NFP_AIO_VANILLA_DIR`, default `out-p0-b`). The chain execution tests and the sp-af differential suite (`tests/test_spaf_relocated_exec.py`) need `unicorn` 2.1.4. The real-base tests also need `build/base_stage0_pre_nfp.bin`. A missing fixture skips its test, and the record then shows a count under `skipped`.
 
 ## What the contract runner does
 
@@ -149,9 +168,11 @@ The runner adds the facts that the vendored contract cannot state:
 - Pool #6, the loader end, `0x407138D0` and the identity keep the fenestra values.
 - the 46-row S&Q table of fenestra clones the 45 fork rows verbatim.
 - every applied fork edit is in the image. `0x40EA3638` is the one exception.
+- the RAM alias census on the final image: no fork RAM constant aliases a fenestra region (fix wave 1).
+- the Q3 stash fact on the final image: four materializations, all `0xA0FF52000`, at the same four sites as the vanilla image (fix wave 1).
 - Guard A passes on the 7 relocated sp-af and shutter-sound units.
 - no fork pointer names an address inside a fenestra region. No fenestra pointer names an address inside a fork unit.
-- the 82 Stage 1 hooks and the 12 RAM init patches read back. The Build ID formula holds.
+- the 82 Stage 1 hooks and the 12 RAM init patches read back. The Build ID formula holds. The Build ID pre-image (the two chain words restored and the Build ID restamped) equals `pre_final_build_id`, and the restored image hashes to `pre_final_main_sha256`.
 
 ## Re-freeze after a change
 
@@ -180,19 +201,41 @@ Do a re-freeze when the fenestra builder moves, when a fork unit changes, or whe
    ```
 
 6. Run the tests. `apply()` stops at the first base difference that no rule covers and names the site. Add a rule with its reason to `apply.py`, then run the tests again.
-7. Build into a new directory.
-8. Print the contract block of the new build.
+7. Build into a new directory. The `[NFP-AIO] apply_final pins` line of this first build says `differs from`, because the pins are not updated yet.
+8. Write the pins of the new build into `integration.json`. The tool reads the build directory and the `--derive` output of `contract_runner.py`. It prints each contract pin that changes.
 
    ```bash
-   python3 -B research/z8-live/from-stock-v71r7/assets/nfp_aio/contract_runner.py \
-     --build-dir out-aio-new --derive
+   python3 -B research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/scripts/update_integration_pins.py \
+     --build-dir out-aio-new
    ```
 
-9. Update `integration.json`: the five hashes, `build_id`, `pre_final_main_sha256`, `pre_final_build_id`, and the complete block `contract.pins`.
-10. Run `contract_runner.py` and `diff_audit.py` on the new directory.
-11. Build a second time into a second new directory. Compare the five hashes with `integration.json`.
+   Do not edit the five hashes, `build_id`, `pre_final_main_sha256` or `pre_final_build_id` by hand.
+9. Run `contract_runner.py` and `diff_audit.py` on the new directory, each with `--json`. Run the tests through `run_unit_tests.py`.
+10. Write the verification record into `integration.json` from those outputs.
 
-`revert_manifest.json` changes only when the NFP v0.4 layer of the base changes. `gen_revert.py --generate` writes it from the `nfp_v050` manifest. Without `--generate` the tool only cross-checks.
+    ```bash
+    python3 -B research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/scripts/update_integration_pins.py \
+      --contract-report contract.json --diff-audit-report audit.json \
+      --unit-tests tests.out --runs out-aio-new,out-aio-new2 --method "<how the runs were made>"
+    ```
+
+    Read the two lists of the audit report before you record them. `revert_residual` must be empty. `revert_window_differences` must hold only differences you can explain.
+11. Build a second time into a second new directory. Run `contract_runner.py` on it. The tool stops when one of the five hashes or the Build ID differs from the pins.
+12. Write the status into `integration.json` (`verification.status`) and into `reference/qemu-smoke.md`. Use the three statements of the section "Verification status" below. Each statement must be true for the build the pins name.
+
+`revert_manifest.json` changes only when the NFP v0.4 layer of the base changes. `gen_revert.py --generate` writes it from the `nfp_v050` manifest. Without `--generate` the tool only cross-checks. `--generate` asserts that the stock bytes of every row it writes hash to the stock SHA-256 of the source row.
+
+## Verification status
+
+The status of the integrated line has three statements. The same three statements stand in `integration.json` (`verification.status`), in this section and in `reference/qemu-smoke.md`. They name the build by the field `hashes.main` of `integration.json`, never by a copied value.
+
+- Boot smoke in z8-qemu: PASS on the build that `hashes.main` names. See `reference/qemu-smoke.md` for the run and its checks.
+- Interactive smoke in z8-qemu: not done. The button sequences and the manual checks of `reference/plan-qemu-button-sequences.md` and `reference/plan-manual-checklist.md` wait for the confirmation of the user.
+- Flashing the camera: the prerequisites are not met. The two questions of `reference/plan-device-stages.md` step 0 have no answer yet. Do not flash the build.
+
+## Scope note: the nfp-builder contract
+
+Fenestra's `research/z8-live/nfp-builder/z8livefilmsim/contract.py` is the structural contract of the nfp-builder CLI for the vanilla NFP line. It does not apply to the integrated line. The contract requires, for example, that `0x4032E130` lies inside the `live_primary` interval. On the integrated line, `0x4032E130` branches to the relocated shutter-sound window. The contract of the integrated line is `contract_runner.py`. An update of the nfp-builder contract belongs to phase P5 (the optional nfp-builder and macOS App phase, design section 13), together with the overlay span export and the metadata of the fifth group.
 
 ## Re-vendor after the fork moves
 

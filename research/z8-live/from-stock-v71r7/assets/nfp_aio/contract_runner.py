@@ -75,7 +75,7 @@ What verify() checks, in order:
 
 Usage (from research/z8-live/from-stock-v71r7/):
 
-  python3 assets/nfp_aio/contract_runner.py --build-dir out-aio-a \
+  python3 assets/nfp_aio/contract_runner.py --build-dir out-aio-f1 \
       [--vanilla-dir out-p0-b] [--json report.json]
 
 The tool first compares the five hashes of the build directory with

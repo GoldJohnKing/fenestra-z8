@@ -8,7 +8,11 @@
 
 ```sh
 cd /home/gjk/git-repos/Nikon_Z8_RE/z8-qemu && source .local/env.sh
-cp .local/blank-card-task10.raw .local/aio-manual-card-001.raw   # 新卡从该干净模板拷备（与方案 (a) 同源）
+# 卡要带 FENESTRA/ 目录和 CUSTOM_SOUND/test.wav（第 4 项要用；没有 FENESTRA/ 目录时 fenestra 休眠）。
+# 在 worktree 根目录先制备（脚本用法见 assets/nfp_aio/README.md 的 Files 表）：
+#   python3 research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/scripts/make_smoke_card.py \
+#     --z8-qemu /home/gjk/git-repos/Nikon_Z8_RE/z8-qemu --card /home/gjk/git-repos/Nikon_Z8_RE/z8-qemu/.local/aio-manual-card-001.raw \
+#     --wav /tmp/opencode/test.wav --receipt /tmp/opencode/aio-manual-card-001.json
 .local/venv/bin/python tools/run_native.py \
   --firmware .local/firmware/MAIN_0416p0.bi \
   --mcu .local/firmware/EX.bi \
@@ -16,11 +20,11 @@ cp .local/blank-card-task10.raw .local/aio-manual-card-001.raw   # 新卡从该�
   --raw .local/liveview.raw \
   --output .local/runs/aio-manual-001 \
   --port 8791 --native-controls --seconds 3600 \
-  --experimental-main-sha256 d4ac38f28519e087792a04407e4471c5f4c5785c6161248c240c40a8c996cd29 \
+  --experimental-main-sha256 55e39877d24dc6c41971a1b9230c15edd56a5ab930f772dfa643f2e102a184ca \
   --card .local/aio-manual-card-001.raw
 ```
 
-注意：原生会话里相机有真实省电行为（spafn-003 在虚拟 108.3 秒自行待机关机）。核验中途关机属正常，重开一个会话续做即可。就绪判定看 `/state` 的 `ready` 为 true（约 90 秒墙钟）。页面按键可用的在 `/state` 的 `allowed_buttons` 里列出。
+注意：原生会话里相机有真实省电行为（spafn-003 在虚拟 108.3 秒自行待机关机）。9 项宜分两个会话做：第 1 到 5 项一个会话，第 6 到 9 项一个会话。一个会话里做完 9 项，大约 108 虚拟秒后相机会自动待机。核验中途关机属正常，重开一个会话续做即可。会话命令里的哈希参数是 `integration.json` 的 `hashes.main` 在修复波次 1 之后的值，固件换过以后先核对该字段。就绪判定看 `/state` 的 `ready` 为 true（约 90 秒墙钟）。页面按键可用的在 `/state` 的 `allowed_buttons` 里列出。
 
 ## 核验项
 

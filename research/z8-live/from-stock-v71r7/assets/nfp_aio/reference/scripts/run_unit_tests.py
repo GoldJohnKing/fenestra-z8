@@ -42,6 +42,13 @@ def main() -> int:
     result = unittest.TextTestRunner(stream=stream, verbosity=1).run(suite)
     sys.stderr.write(stream.getvalue())
     skipped = result.skipped
+    worktree = AIO.parents[4].resolve()
+    build_dir = Path(os.environ.get('NFP_AIO_BUILD_DIR')
+                     or worktree / 'out-aio-f1').resolve()
+    try:
+        build_dir = build_dir.relative_to(worktree)
+    except ValueError:
+        pass
     record = {
         'command': 'python3 -B -m unittest discover -s '
                    'research/z8-live/from-stock-v71r7/assets/nfp_aio/tests',
@@ -51,8 +58,7 @@ def main() -> int:
         'failed': len(result.failures) + len(result.errors),
         'load_errors': len(loader.errors),
         'skipped_names': sorted(f'{test.id()}: {reason}' for test, reason in skipped),
-        'build_dir': os.environ.get('NFP_AIO_BUILD_DIR')
-        or str(AIO.parents[4] / 'out-aio-f1'),
+        'build_dir': str(build_dir),
     }
     print(json.dumps(record))
     return 0 if record['failed'] == 0 and record['load_errors'] == 0 else 1

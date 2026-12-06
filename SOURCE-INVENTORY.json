@@ -56608,8 +56608,8 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/README.md",
-      "bytes": 9091,
-      "sha256": "1a3ce2c51a0d7530f67fa152040e1ce84e2d7c9fd153c7587fa2f7ebdfc295f9"
+      "bytes": 9605,
+      "sha256": "b93f69988e9a3a2a986e6437307fb29a8a887de8f02453887cd266ec1fea9bcc"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/cardslot_v71r4/build_cardslot.py",
@@ -56653,8 +56653,8 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/README.md",
-      "bytes": 13990,
-      "sha256": "7b7cbe3b281978928ed84f3cbb9b53acb3b7f145b295f5fa9167886425054c8a"
+      "bytes": 20635,
+      "sha256": "13eb67a9613a098b402af8b4f12c828efc849d0bfc5bc1dd651685cadafe479b"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/apply.py",
@@ -56668,13 +56668,13 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/contract_runner.py",
-      "bytes": 71116,
-      "sha256": "5bfc656763b0533640bfdc6cbdefb0d3fabfbc3f2f360250a95c542dea16431c"
+      "bytes": 71117,
+      "sha256": "81e0d2d7f191d2797372cfe9a252da60bcdd855f7e5a7da27b4b1f99583d3321"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/diff_audit.py",
-      "bytes": 29901,
-      "sha256": "c4db58c54a0a463148bccf489757a84518dd122a871747529eaeb8e7f1609e3c"
+      "bytes": 29902,
+      "sha256": "0d4dd0800be2f1ca4aaa3935d427c0143420e0086fecc97084afa5b316f77f35"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/gen_revert.py",
@@ -56683,13 +56683,13 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/integration.json",
-      "bytes": 8507,
-      "sha256": "b057e282eb1473d05cc2b86c8c715006ac2f75d77ec70d047952cd7adb0dd331"
+      "bytes": 12562,
+      "sha256": "7c9a251ed590cf9a8cab83bc903d76379d00bb850f4b86b5221caa0a8964b877"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/ds-record-scan.md",
-      "bytes": 10007,
-      "sha256": "be57e544543f985c6ebf90245a9afd2762dc07492266cd5ae51b1df2bb2b0806"
+      "bytes": 10372,
+      "sha256": "f8fc9b56fc25154137147c446a6b4eea1665f212f3bfbaeb052470424a394a85"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/extract.py",
@@ -56703,18 +56703,18 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/plan-device-stages.md",
-      "bytes": 3574,
-      "sha256": "deb26ed6163e5257df4a770c48be8157311a5ec7adb704f94397d917f5b1ad5a"
+      "bytes": 3793,
+      "sha256": "b0d508c9b3862f1032ebcb1eb8b0c5a9478d9fb179bd09ef9615187f0a0b26f2"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/plan-manual-checklist.md",
-      "bytes": 3938,
-      "sha256": "1f7e4e99eb4450ba1171c0ae5e9d42017b185e54f64b971f9bcfaa1b38fef665"
+      "bytes": 4663,
+      "sha256": "302e340232704ec009cb569d2d38949d94f2b7dbf326bb0fada41db89b371146"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/plan-qemu-button-sequences.md",
-      "bytes": 7646,
-      "sha256": "ce4f391fa6124997cf1b1bba4605978c3e3e0bc8167144e2e48ad0db67fc9549"
+      "bytes": 8615,
+      "sha256": "de9a147bcafb81283cde7d1f3c7ea1ded083beb0cbe6777233901112318a0d5f"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/qemu-smoke.md",
@@ -56723,8 +56723,8 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/scripts/cut_main_payload.py",
-      "bytes": 6356,
-      "sha256": "0ad4584774180f27bdc0da4b08311d1688e3e85ae37b10097fe7336eb231530a"
+      "bytes": 6847,
+      "sha256": "79896bced4296f6e4becc8018ba89c1b8114183c74526d8385afb60eca65a3ef"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/scripts/ds_scan.py",
@@ -56743,8 +56743,8 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/scripts/run_unit_tests.py",
-      "bytes": 2213,
-      "sha256": "9e3829b850b16f7b883798da2e9b4f0d46e679d775dd62c21a00e3701ef27c92"
+      "bytes": 2399,
+      "sha256": "3de3f2dd5f4e42c9ab1a1218aa316a113d24a5d19332737ba8e45f1b6f14c0d0"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/scripts/smoke_monitor.py",
@@ -56753,8 +56753,8 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/scripts/update_integration_pins.py",
-      "bytes": 11188,
-      "sha256": "483067f408c4f63785a92eed1a55ae2e8f3f434d8d5baea94e0cbc7b00b5c7e5"
+      "bytes": 11513,
+      "sha256": "d87925ece90ab1f0a3dc3e1277fcd6ee401e3066b011c8f9a08e9c96f3b5ae6e"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/relocation.py",
@@ -56788,8 +56788,8 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/tests/test_contract_runner.py",
-      "bytes": 23381,
-      "sha256": "bddb5a92a9e34a546813391794f49a4c2d26d5181589471be97c9d1a2cc65e28"
+      "bytes": 23383,
+      "sha256": "c9869efa08f174362d90312ec47f3aee3b214eacd7f4df838bbd98a0b19d054e"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/tests/test_diff_audit.py",

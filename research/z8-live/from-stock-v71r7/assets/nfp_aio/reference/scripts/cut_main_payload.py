@@ -17,8 +17,7 @@ docs/z8-qemu/firmware.md section 4 does for the stock package:
      `main.main` of the build directory;
   5. write the payload under the name z8-qemu loads.
 
-Usage (from the repository root that holds z8-qemu/ and
-nikon-fw-key-tool/):
+Usage (from the worktree root, the Python environment of README.md):
 
   python3 research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/scripts/cut_main_payload.py \\
       --package <out dir>/Z_8_0416.bin --main <out dir>/main.main \\
@@ -50,9 +49,11 @@ TABLE = 0x20         # module directory offset within the body
 
 
 def primary_checkout() -> Path | None:
-    """The primary checkout behind this linked worktree, the one that
-    holds z8-qemu/ and nikon-fw-key-tool/ (the same lookup apply.py uses
-    for the stock package)."""
+    """The main repository above this worktree: the directory that
+    holds z8-qemu/ and nikon-fw-key-tool/.  The fenestra sources are a
+    submodule, so the lookup walks up from the common git directory
+    until a directory has both (the same walk apply.py and ds_scan.py
+    use for the stock package and the fork worktree)."""
     try:
         common = subprocess.run(
             ['git', '-C', str(WORKTREE), 'rev-parse',
@@ -60,7 +61,14 @@ def primary_checkout() -> Path | None:
             capture_output=True, text=True, check=True).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         return None
-    return Path(common).resolve().parent
+    # The test is on files, not on directory names: the git module
+    # directory of a submodule can carry the same name (modules/
+    # nikon-fw-key-tool).
+    for parent in Path(common).resolve().parents:
+        if (parent / 'nikon-fw-key-tool/decrypt_firmware.py').is_file() \
+                and (parent / 'z8-qemu/tools').is_dir():
+            return parent
+    return None
 
 
 def modules(plain: bytes) -> list[tuple[str, int, int]]:

@@ -202,6 +202,13 @@ def main() -> int:
         if record['failed'] or record['load_errors']:
             raise SystemExit('update_integration_pins: the unit test record '
                              'holds failures')
+        # The build directory goes in as a worktree-relative name when
+        # it lies inside the worktree (out-aio-f1, not an absolute path).
+        build_dir = Path(record['build_dir']).resolve()
+        try:
+            build_dir = build_dir.relative_to(AIO.parents[4].resolve())
+        except ValueError:
+            pass
         verification['unit_tests'] = {
             'command': record['command'],
             'collected': record['collected'],
@@ -209,7 +216,7 @@ def main() -> int:
             'skipped': record['skipped'],
             'failed': record['failed'],
             'skipped_names': record['skipped_names'],
-            'build_dir': record['build_dir'],
+            'build_dir': str(build_dir),
         }
     if args.runs:
         verification.setdefault('reproducibility', {})['runs'] = [

@@ -2,7 +2,7 @@
   "schema": "nfp-aio.integration/v1",
   "product": "fenestra-z8 V71.7-r31 No-Fenestra Pure EL1 x NikonFirmwarePatch all-in-one six-group (seven groups minus video-orientation)",
   "identity": "04.16.p0",
-  "build_id": "0x85cbb1d3",
+  "build_id": "0xc769a4d5",
   "eg_bytes": 81807711,
   "main_bytes": 81807709,
   "package_filename": "Z_8_0416.bin",
@@ -18,21 +18,29 @@
     },
     "stage0_apply_report": {
       "reverted_windows": 451,
-      "edits": 1425,
+      "edits": 1417,
       "edits_applied": 1417,
       "edits_skipped": 8,
       "units_placed": 14,
-      "value_scan_flagged": 0
+      "redirect_rewrites": 4,
+      "value_scan_flagged": 0,
+      "ram_alias_chains": 309,
+      "ram_alias_literals": 253,
+      "ram_alias_flagged": 0,
+      "stash_materializations": {
+        "chains": 3,
+        "literals": 1
+      }
     },
     "environment": "worktree Python venv (capstone, fonttools) and the LLVM 21 binutils on PATH; see README.md",
     "stock_for_the_bundle": "apply() finds the stock package itself: NFP_AIO_STOCK_FW, then <worktree>/refs/NikonFirmwarePatch/firmware/Z_8_0311.bin, then that path in the primary checkout behind the linked worktree"
   },
   "hashes": {
-    "stage0": "9ff8120c9bdf50fd0810a3b19d668425b650e45a6c1c2b0080f3e2687ae39b3c",
-    "stage1": "91c1e283b6c0564b006c1fa70f16d77f4c77ca8dc8333d1a40406c1f36a914ba",
-    "stage2": "ae26963f5473c74d09ae709015bab66bcf47f2fd84801603a798583669779022",
-    "main": "d4ac38f28519e087792a04407e4471c5f4c5785c6161248c240c40a8c996cd29",
-    "package": "f143b802740049a8b7d1490f584844bb93b581638e3e16d4f927b8d6fdf178c8"
+    "stage0": "ef4fb8bb22906b35f73bd04c376f7a573e59f73a1ad6f156f502871b6c989b9b",
+    "stage1": "e4eba340b141c4e8603e44c7e3861b8b32dc4a9d53e37701ff0ad0bb8f66ea97",
+    "stage2": "39a8725558a56bd0ec1da005d35032c89b93fb39bd6313ac8c5917429097a93d",
+    "main": "55e39877d24dc6c41971a1b9230c15edd56a5ab930f772dfa643f2e102a184ca",
+    "package": "a9ae8e507ede9304cf394e6656bc36b2b5636d2204e5e4e1094bd197a0442565"
   },
   "hash_files": {
     "stage0": "stage0/stage0-base.main",
@@ -41,11 +49,42 @@
     "main": "main.main",
     "package": "Z_8_0416.bin"
   },
-  "pre_final_main_sha256": "a52b38e6d16105bb432d064411fe74a69fea12afee6f7aa5e59f78dfb023e20f",
-  "pre_final_build_id": "0xddf546b8",
-  "vanilla_reference": "reference/facts.json#vanilla_hashes: the vanilla r31 line (main 34ab1a4d..., package f3805d44..., Build ID 0xb99c5ff2). build.py's five EXPECTED_NF_* constants stay untouched; they only feed the printout and the receipt booleans, which read false on this line.",
+  "pre_final_main_sha256": "4f2330be429101002448beec755b3e24baa7c7bd70f7f6b69d81baa669eda718",
+  "pre_final_build_id": "0x33d11b9e",
+  "vanilla_reference": "reference/facts.json#vanilla_hashes: the vanilla r31 line. This file does not copy its values. build.py's five EXPECTED_NF_* constants stay untouched; they only feed the printout and the receipt booleans, which read false on this line.",
   "vendor_base_commit": "519ab5727d7941e3e3357a2b7ec1ce0705764961",
   "vendor_lock": "vendor.lock.json",
+  "freeze": {
+    "wave": "fix wave 1 (2026-12-06)",
+    "reason": "final whole-branch review of the first freeze: C-1 (the three Q3 generator chains of the Q3 code kept the stash address 0xA0FF50000, the RAM alias of 0x40950000 inside the fenestra cjk_ext_1 font window; the redirect rule now carries all four materializations), I-2 (the differential audit attributes by apply() write ranges), I-3 (the RAM alias census)",
+    "image_delta": "the image differs from the previous freeze in seven bytes: the three redirect bytes of the Q3 code (0x40951402, 0x40951426, 0x409514BA) and the four Build ID bytes",
+    "previous": {
+      "wave": "first freeze (2026-12-06, plan Task 9)",
+      "build_id": "0x85cbb1d3",
+      "hashes": {
+        "stage0": "9ff8120c9bdf50fd0810a3b19d668425b650e45a6c1c2b0080f3e2687ae39b3c",
+        "stage1": "91c1e283b6c0564b006c1fa70f16d77f4c77ca8dc8333d1a40406c1f36a914ba",
+        "stage2": "ae26963f5473c74d09ae709015bab66bcf47f2fd84801603a798583669779022",
+        "main": "d4ac38f28519e087792a04407e4471c5f4c5785c6161248c240c40a8c996cd29",
+        "package": "f143b802740049a8b7d1490f584844bb93b581638e3e16d4f927b8d6fdf178c8"
+      },
+      "pre_final_main_sha256": "a52b38e6d16105bb432d064411fe74a69fea12afee6f7aa5e59f78dfb023e20f",
+      "pre_final_build_id": "0xddf546b8",
+      "status": "superseded; it carried review finding C-1. Its z8-qemu boot smoke record is the aio-001 section of reference/qemu-smoke.md.",
+      "reproducibility": {
+        "runs": [
+          "out-aio-a",
+          "out-aio-b",
+          "out-aio-c",
+          "out-aio-d"
+        ],
+        "method": "four pipeline runs from the same committed tree; two output directories kept on disk (out-aio-a, out-aio-b), two deleted (out-aio-c, out-aio-d)",
+        "five_hashes_identical": true,
+        "output_directories_identical": true,
+        "contract_and_audit_reports_identical": true
+      }
+    }
+  },
   "contract": {
     "runner": "contract_runner.py",
     "features": [
@@ -130,42 +169,106 @@
       "cross_region_pointer_fork_units": 27,
       "cross_region_pointer_fenestra_regions": 18,
       "cross_region_pointer_fenestra_qwords_into_fork_units": 0,
+      "ram_alias_chains": 309,
+      "ram_alias_literals": 253,
+      "ram_alias_flagged": 0,
+      "q3_stash_value": "0xa0ff52000",
+      "q3_stash_materializations": {
+        "chains": 3,
+        "literals": 1
+      },
+      "q3_stash_vanilla_identical": true,
       "entry_contract_units": 27,
       "z9_slice_reencoded_bl": 30,
       "z9_slice_internal_branches": 109,
       "z9_slice_relocated_sha256": "43b346e4823352147fe1df9500da38bdfb81c71573c6c1596a0797d26ff305cf",
       "stage1_hooks": 82,
-      "ram_init_patches": 12
+      "ram_init_patches": 12,
+      "build_id_preimage": "0x33d11b9e"
     },
     "diff_audit": {
       "status": "PASS",
-      "diff_spans": 5105,
-      "diff_bytes": 29929,
-      "diff_pages": 64,
+      "diff_spans": 5102,
+      "diff_bytes": 29926,
+      "diff_pages": 63,
       "bytes_by_class": {
         "chain_final_sites": 8,
         "build_id": 4,
         "relocated_units": 19684,
-        "r_write_windows": 9345,
-        "revert_windows": 4,
-        "fork_edits": 884
+        "fork_edits": 10230,
+        "revert_residual": 0
       },
-      "must_be_identical_regions": 26,
+      "attribution": {
+        "source": "apply.write_plan",
+        "fork_write_ranges": 1162,
+        "edit_ranges": 1150,
+        "unit_ranges": 14,
+        "edits_written": 1417,
+        "edits_skipped": 8,
+        "edits_superseded": 14
+      },
+      "must_be_identical": 26,
       "outside": 0,
+      "revert_residual": [],
+      "revert_window_differences": [
+        {
+          "row": "0x40980000",
+          "purpose": "shared bank and refresh code",
+          "bytes": 122,
+          "first": "0x40980009",
+          "integrated_qword": "0xb940018c5800080c",
+          "vanilla_qword": "0xb940018c5800070c"
+        },
+        {
+          "row": "0x44d53a80",
+          "purpose": "shared video refresh dispatcher",
+          "bytes": 1,
+          "first": "0x44d53a80",
+          "integrated_qword": "0x409800b0",
+          "vanilla_qword": "0x40980090"
+        }
+      ],
+      "apply_replay": {
+        "base_sha256": "402dea02ab7941b35eb81a9126169f76470d0eb08a40921e8287d63b7767ce24",
+        "write_ranges_equal_plan": true,
+        "fork_write_ranges": 1162,
+        "later_stage_overwrites": [
+          [
+            "0x40ea3638",
+            "0x40ea363b"
+          ]
+        ],
+        "ram_alias": {
+          "chains": 309,
+          "literals": 253,
+          "flagged": 0
+        },
+        "stash_materializations": {
+          "chains": 3,
+          "literals": 1
+        },
+        "redirect_rewrites": 4
+      },
       "apply_final_closure": true,
       "sq_clone_source_identical": true
     },
     "reproducibility": {
       "runs": [
-        "out-aio-a",
-        "out-aio-b",
-        "out-aio-c",
-        "out-aio-d"
+        "out-aio-f1"
       ],
-      "method": "four pipeline runs from the same committed tree; two output directories kept on disk (out-aio-a, out-aio-b), two deleted (out-aio-c, out-aio-d)",
-      "five_hashes_identical": true,
-      "output_directories_identical": true,
-      "contract_and_audit_reports_identical": true
+      "method": "fix wave 1: the first build of the re-freeze, run at the fix commit (the code of the wave committed, the pins of integration.json not yet updated); its [NFP-AIO] apply_final pins line says differs from for that reason",
+      "five_hashes_identical": null,
+      "output_directories_identical": null,
+      "contract_and_audit_reports_identical": null
+    },
+    "unit_tests": {
+      "command": "python3 -B -m unittest discover -s research/z8-live/from-stock-v71r7/assets/nfp_aio/tests",
+      "collected": 189,
+      "run": 189,
+      "skipped": 0,
+      "failed": 0,
+      "skipped_names": [],
+      "build_dir": "out-aio-f1"
     }
   }
 }

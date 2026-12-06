@@ -18,7 +18,7 @@ Two proofs frame that mechanism:
     relocation-dependent fact.
 
 The integrated-image cases use the pipeline output directory
-(NFP_AIO_BUILD_DIR, default <worktree>/out-aio-a) and skip when absent.
+(NFP_AIO_BUILD_DIR, default <worktree>/out-aio-f1) and skip when absent.
 """
 import hashlib
 import inspect
@@ -232,7 +232,7 @@ class IdentityTests(unittest.TestCase):
 
 def _build_dir() -> Path | None:
     override = os.environ.get('NFP_AIO_BUILD_DIR')
-    for candidate in (override, WORKTREE_ROOT / 'out-aio-a'):
+    for candidate in (override, WORKTREE_ROOT / 'out-aio-f1'):
         if candidate and (Path(candidate) / 'main.main').is_file() \
                 and (Path(candidate) / 'stage1' / 'stage1-ranges.json').is_file():
             return Path(candidate)

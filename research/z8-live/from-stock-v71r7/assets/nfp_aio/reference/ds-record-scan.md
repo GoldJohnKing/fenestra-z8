@@ -1,6 +1,8 @@
 # DS 记录族静态全像核对表（Task 10 Step 5）
 
-日期：2026-12-06。被测对象：整合线 `main.main`（`out-aio-a/main.main`，SHA-256 `d4ac38f28519e087792a04407e4471c5f4c5785c6161248c240c40a8c996cd29`）。
+日期：2026-12-06。被测对象：整合线 `main.main`（`out-aio-f1/main.main`，SHA-256 见 `integration.json` 的 `hashes.main`，本表不抄该值）。
+
+修复波次 1 换过整合镜像（Q3 暂存地址的修复只动 Q3 代码的三个字节）。在新镜像上重跑本扫描：3204 行命中与首次冻结那次逐行相同，总量表与下表的数字不变。
 
 本表回答三件事：
 
@@ -14,7 +16,7 @@
 
 | 镜像 | 来源 | 作用 |
 | --- | --- | --- |
-| 整合镜像 | `out-aio-a/main.main` | 被测对象 |
+| 整合镜像 | `out-aio-f1/main.main` | 被测对象 |
 | vanilla r31 | `out-p0-b/main.main` | 基线（fenestra + NFP v0.5.x 层） |
 | stock | `Z_8_0311.bin` 解出的 MAIN | 原厂参照 |
 | fork 六组 | `refs/NikonFirmwarePatch/.worktrees/aio-six/build/six/Z_8_0447.bin` 的 EG 载荷 | 「照常」参照 |
@@ -28,11 +30,11 @@
 
 族范围：`0xA03D5C000..0xA03D5CFFF` 为记录族本体，`0xA03D5B000..0xA03D5BFFF` 与 `0xA03D5D000..0xA03D5DFFF` 为警戒带（一并报告），`0xA03D49D00..0xA03D49D10` 为 spaf 掩码族。另外核对了 Stage 1 的 12 条 RAM 初始化补丁的 `new_hex`。
 
-扫描脚本在本机 `/tmp/opencode/ds_scan.py`，完整命中清单在 `/tmp/opencode/ds-scan/scan.json`（会话产物，不入 git）。
+扫描脚本在 `reference/scripts/ds_scan.py`，参数见它的文档串。本表两次运行的参数都是默认值（`--build out-aio-f1 --vanilla out-p0-b --out out-aio-ds-scan`）。完整命中清单在 `<worktree>/out-aio-ds-scan/scan.json`（会话产物，不入 git）。
 
 ## 总量
 
-计数单位是行：每处物化一行，归属逐行判定。核对表的「fork 写入者」单元格列的是位点，多数未标形式（字面量还是立即数链）；45 行的 14 字面量加 31 链拆分以重跑输出为准（`/tmp/opencode/ds-scan/summary-fixed.txt` 与 `scan.json` 的 `kind` 字段）。
+计数单位是行：每处物化一行，归属逐行判定。核对表的「fork 写入者」单元格列的是位点，多数未标形式（字面量还是立即数链）；45 行的 14 字面量加 31 链拆分以重跑输出为准（`ds_scan.py` 的汇总打印，以及 `out-aio-ds-scan/scan.json` 的 `kind` 字段）。
 
 | 镜像 | 族内命中（按形式） | 原厂继承 | fork/v0.5.x 层拥有 |
 | --- | --- | --- | --- |
