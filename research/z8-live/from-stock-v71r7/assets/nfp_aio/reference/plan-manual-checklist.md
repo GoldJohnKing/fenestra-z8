@@ -8,6 +8,7 @@
 
 ```sh
 cd /home/gjk/git-repos/Nikon_Z8_RE/z8-qemu && source .local/env.sh
+cp .local/blank-card-task10.raw .local/aio-manual-card-001.raw   # 新卡从该干净模板拷备（与方案 (a) 同源）
 .local/venv/bin/python tools/run_native.py \
   --firmware .local/firmware/MAIN_0416p0.bi \
   --mcu .local/firmware/EX.bi \

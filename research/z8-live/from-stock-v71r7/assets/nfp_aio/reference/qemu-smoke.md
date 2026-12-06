@@ -14,7 +14,7 @@
 
 ## 卡制备
 
-模板 `blank-card.raw` 已被早前会话写脏（根目录有 NIKON001.DSC 等旧条目），先用 `tools/make_card.py` 重新生成干净模板 `.local/blank-card-task10.raw`（mkfs.exfat 1.3.2，8 GiB，128 KiB 簇）。
+模板 `blank-card.raw` 已被早前会话写脏（根目录有 NIKON001.DSC 等旧条目），先用 `tools/make_card.py` 重新生成干净模板 `.local/blank-card-task10.raw`（mkfs.exfat 1.3.2，8 GiB，128 KiB 簇）。事后已用同一工具按标准输出路径重生成共享模板 `.local/blank-card.raw` 并核验为空白，后续会话可直接用回标准路径。
 
 卡内容按 inject_exfat.py 的直写方法（无挂载、无 root）制备 `.local/aio-card-001.raw`：
 

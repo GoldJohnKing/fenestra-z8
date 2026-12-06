@@ -56688,8 +56688,8 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/ds-record-scan.md",
-      "bytes": 8534,
-      "sha256": "8ffa545616d90641fb472ee6b1b4c77e69950dfb89601b6ed056422eae752e2e"
+      "bytes": 9411,
+      "sha256": "d455285f0126a6a3511755cfa37c9889b212a8af082037463bb6c9de2767274a"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/extract.py",
@@ -56708,8 +56708,8 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/plan-manual-checklist.md",
-      "bytes": 3814,
-      "sha256": "bd7a3d028dc2a8fad6f75ca8509305e5bd27d128c436d8c1e546078d7b872d0b"
+      "bytes": 3938,
+      "sha256": "1f7e4e99eb4450ba1171c0ae5e9d42017b185e54f64b971f9bcfaa1b38fef665"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/plan-qemu-button-sequences.md",
@@ -56718,8 +56718,8 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/qemu-smoke.md",
-      "bytes": 5387,
-      "sha256": "0b4febc33714eb52b9d071e5b421358394dbd576c4f9cac9b7bce614609beb2f"
+      "bytes": 5541,
+      "sha256": "394df288028b91430f37e4c7089b086a08ee3c8cb9d1116675c9f783b2cf0573"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/relocation.py",
