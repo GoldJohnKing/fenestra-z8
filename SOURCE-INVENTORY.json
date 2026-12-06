@@ -13,8 +13,8 @@
     },
     {
       "path": ".gitignore",
-      "bytes": 72,
-      "sha256": "123c5ef043cda52ebdcceabbdb935532e02618942d9e6ae368d603d4ff71c9ae"
+      "bytes": 93,
+      "sha256": "cd079d26e2015771da8128e0abea21e131d76b23156db482ac057377c2d4702c"
     },
     {
       "path": "EXCEPTIONS.md",
@@ -38,8 +38,8 @@
     },
     {
       "path": "PUBLICATION.json",
-      "bytes": 5111,
-      "sha256": "db5d3166579828523cccced7f413e67652e73dc17f1606fca4426b31ccbf4147"
+      "bytes": 5341,
+      "sha256": "33f527e8dde4c2fb1455c4ef7c436502e688fe188d3f9b60f5508e325c1b1b46"
     },
     {
       "path": "README.md",
@@ -56608,8 +56608,8 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/README.md",
-      "bytes": 6934,
-      "sha256": "3a51153f8948f12394e870d197f9c986fa36b74eec0ca6a8c7022baf0d55a05f"
+      "bytes": 9091,
+      "sha256": "1a3ce2c51a0d7530f67fa152040e1ce84e2d7c9fd153c7587fa2f7ebdfc295f9"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/cardslot_v71r4/build_cardslot.py",
@@ -56653,8 +56653,8 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/README.md",
-      "bytes": 13746,
-      "sha256": "2f19f71d1f2404dff7ebd8e16087faf8a1178346776332b18c7dd2c50e905fd5"
+      "bytes": 13990,
+      "sha256": "7b7cbe3b281978928ed84f3cbb9b53acb3b7f145b295f5fa9167886425054c8a"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/apply.py",
@@ -56683,8 +56683,13 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/integration.json",
-      "bytes": 8420,
-      "sha256": "aba6cbbb9bad17e425666cdc32a484a4dfa95f11dd2a239392fc43fd59d11913"
+      "bytes": 8507,
+      "sha256": "b057e282eb1473d05cc2b86c8c715006ac2f75d77ec70d047952cd7adb0dd331"
+    },
+    {
+      "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/ds-record-scan.md",
+      "bytes": 8534,
+      "sha256": "8ffa545616d90641fb472ee6b1b4c77e69950dfb89601b6ed056422eae752e2e"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/extract.py",
@@ -56695,6 +56700,26 @@
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/facts.json",
       "bytes": 1227,
       "sha256": "1fd9d2fb85151e260cb2267385820740385632185b20fd594d87d53099bdfd8b"
+    },
+    {
+      "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/plan-device-stages.md",
+      "bytes": 3574,
+      "sha256": "deb26ed6163e5257df4a770c48be8157311a5ec7adb704f94397d917f5b1ad5a"
+    },
+    {
+      "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/plan-manual-checklist.md",
+      "bytes": 3814,
+      "sha256": "bd7a3d028dc2a8fad6f75ca8509305e5bd27d128c436d8c1e546078d7b872d0b"
+    },
+    {
+      "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/plan-qemu-button-sequences.md",
+      "bytes": 7646,
+      "sha256": "ce4f391fa6124997cf1b1bba4605978c3e3e0bc8167144e2e48ad0db67fc9549"
+    },
+    {
+      "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/qemu-smoke.md",
+      "bytes": 5387,
+      "sha256": "0b4febc33714eb52b9d071e5b421358394dbd576c4f9cac9b7bce614609beb2f"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/relocation.py",
@@ -57948,8 +57973,8 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/build.py",
-      "bytes": 138376,
-      "sha256": "cb8b19fc70fb2ce3ecbb731f605c5c2c3da09309bb02b749371aa3899f8c342c"
+      "bytes": 138820,
+      "sha256": "3537fad7998895af3dfa28406989b7872ca07343511ed26df0067f362f08c86f"
     },
     {
       "path": "research/z8-live/from-stock/.gitignore",

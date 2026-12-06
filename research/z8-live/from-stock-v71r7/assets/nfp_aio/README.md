@@ -31,7 +31,7 @@ The fork is the GitHub repository `GoldJohnKing/NikonFirmwarePatch`, a fork of `
 | `units_relocated/` | The frozen bytes of the 17 moved units. `apply()` places 14 of them from this directory. |
 | `revert_manifest.json` | The 451 windows that restore the base from NFP v0.4.0-rc.2 to stock. |
 | `gen_revert.py` | Cross-checks the revert manifest against the rc2 toolkit. |
-| `reference/` | `extract.py` and `facts.json`: the pinned facts of the fenestra reference image. |
+| `reference/` | `extract.py` and `facts.json`: the pinned facts of the fenestra reference image. Also the Task 10 verification records: `ds-record-scan.md` (the DS record family writer table), `qemu-smoke.md` (the z8-qemu boot smoke), and the three plans `plan-qemu-button-sequences.md`, `plan-manual-checklist.md`, `plan-device-stages.md`. |
 | `contract_runner.py` | Re-runs the vendored fork contract on the integrated image. `--derive` prints the contract pins of a build. |
 | `diff_audit.py` | Compares the integrated image with the vanilla r31 image. |
 | `integration.json` | The pins of the integrated line: five hashes, Build ID, contract pins and the verification record. |
