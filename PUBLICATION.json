@@ -17,7 +17,7 @@
     "identity": "04.16.p0",
     "eg_bytes": 81807711,
     "pins": "research/z8-live/from-stock-v71r7/assets/nfp_aio/integration.json holds the values of this line (build_id, hashes.stage0, hashes.stage1, hashes.stage2, hashes.main, hashes.package, pre_final_main_sha256, pre_final_build_id, contract.pins); this file does not copy them",
-    "qualification": "offline: from-stock pipeline PASS; vendored fork contract re-run PASS, including the RAM alias census and the Q3 stash fact; differential audit against the vanilla r31 image PASS, every differing byte attributed to its writer, revert residual empty; AIO unit tests PASS (collected, run and skipped counts in integration.json verification.unit_tests); fix wave 1 re-freeze: two pipeline runs byte-identical (integration.json verification.reproducibility). z8-qemu boot smoke PASS on the build that integration.json hashes.main names (research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/qemu-smoke.md, session aio-002: 208/208 checks, zero panics, clean stop). z8-qemu interactive smoke NOT done. Device flashing prerequisites NOT met. physical_camera_verified=false",
+    "qualification": "offline: from-stock pipeline PASS; vendored fork contract re-run PASS, including the RAM alias census and the Q3 stash fact; differential audit against the vanilla r31 image PASS, every differing byte attributed to its writer, revert residual empty; AIO unit tests PASS (collected, run and skipped counts in integration.json verification.unit_tests); fix spaf title id re-freeze: two pipeline runs byte-identical (integration.json verification.reproducibility). z8-qemu boot smoke PASS on the build that integration.json hashes.main names (research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/qemu-smoke.md, session aio-003: 208/208 checks, zero panics, clean stop). z8-qemu interactive smoke NOT done on this build. Device flashing NOT done with this build: device stage 1 on the previous freeze found the sp-af title id defect that this re-freeze fixes. physical_camera_verified=false",
     "record": "research/z8-live/from-stock-v71r7/assets/nfp_aio/integration.json",
     "scope": "personal use; the firmware bytes are not published"
   },
@@ -45,7 +45,7 @@
     {
       "name": "NikonFirmwarePatch all-in-one, GoldJohnKing fork (V71.7-r31 integration base)",
       "versions": [
-        "six-group generation mode at commit 519ab5727d7941e3e3357a2b7ec1ce0705764961 (branch feature/aio-six)"
+        "six-group generation mode at commit 2eba932967c576ab84b1dc5d346626a59c8e2959 (branch feature/aio-six)"
       ],
       "license": "GPL-3.0-only",
       "location": "research/z8-live/from-stock-v71r7/assets/nfp_aio/vendor/ (lock: vendor.lock.json; relocated units: units_relocated/)",

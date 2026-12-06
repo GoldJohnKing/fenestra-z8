@@ -20,11 +20,11 @@ cd /home/gjk/git-repos/Nikon_Z8_RE/z8-qemu && source .local/env.sh
   --raw .local/liveview.raw \
   --output .local/runs/aio-manual-001 \
   --port 8791 --native-controls --seconds 3600 \
-  --experimental-main-sha256 55e39877d24dc6c41971a1b9230c15edd56a5ab930f772dfa643f2e102a184ca \
+  --experimental-main-sha256 77918a573dac9c3df4f5c890e19b0fb8ec4c75e4df6c357b2438c760c14442c6 \
   --card .local/aio-manual-card-001.raw
 ```
 
-注意：原生会话里相机有真实省电行为（spafn-003 在虚拟 108.3 秒自行待机关机）。10 项宜分两个会话做：第 1 到 5 项一个会话，第 6 到 10 项一个会话。一个会话里做完 10 项，大约 108 虚拟秒后相机会自动待机。核验中途关机属正常，重开一个会话续做即可。会话命令里的哈希参数是 `integration.json` 的 `hashes.main` 在修复波次 1 之后的值，固件换过以后先核对该字段。就绪判定看 `/state` 的 `ready` 为 true（约 90 秒墙钟）。页面按键可用的在 `/state` 的 `allowed_buttons` 里列出。
+注意：原生会话里相机有真实省电行为（spafn-003 在虚拟 108.3 秒自行待机关机）。13 项宜分两个会话做：第 1 到 6 项一个会话，第 7 到 13 项一个会话。一个会话里做完十余项，大约 108 虚拟秒后相机会自动待机。核验中途关机属正常，重开一个会话续做即可。会话命令里的哈希参数是 `integration.json` 的 `hashes.main` 在 spaf 标题 id 修复（会话 aio-003 所测镜像）之后的值，固件换过以后先核对该字段。就绪判定看 `/state` 的 `ready` 为 true（约 90 秒墙钟）。页面按键可用的在 `/state` 的 `allowed_buttons` 里列出。
 
 ## 核验项
 
@@ -42,10 +42,15 @@ cd /home/gjk/git-repos/Nikon_Z8_RE/z8-qemu && source .local/env.sh
 | 8 | 六组各自的菜单行与取值 | 逐组核对：video-recording（opengate N-RAW/文件类型/码率等行）、log 色彩、照片工具（画质/星级族）、RAW 预拍、快门声（第 4 项已含）、spaf（第 5 项已含） | 每组的行存在、取值可选可存、改完返回不丢 |
 | 9 | 菜单文字链回归 | 以上各项来回进出、中英文界面各抽一页 | 任何页面不出现乱码、白屏、卡死；stderr.log 全程零 Z8_UNKNOWN 零 panic |
 | 10 | N-RAW 画质子页 | 视频拍摄菜单 → 视频画质/文件类型族 → N-RAW 画质子页，进入后返回 | 子页可进可退，行文本正常；stderr.log 零异常 |
+| 11 | 画幅尺寸页首行文本 | 文件类型设为 N-RAW，进视频拍摄菜单里选影像区域（画面尺寸）的那一页，看第一行；菜单项名称以相机显示为准 | 第一行（3:2 的 FX 档）显示该档的画面尺寸与帧率标签（英文界面 `[FX] 8256×5504  30p`，中文界面 `[FX] 8256x5504;  30p`），不是 SP 页标题（英文 Active subject detection options，中文「活动拍摄对象侦测选项」）；下面几个 3:2 档的标签同样正常 |
+| 12 | 视频 i 菜单主拨盘条的 3:2 档标签 | 视频模式按 i 键，看主拨盘条（影像区域条）上第一个 3:2 档的标签 | 标签是该档的尺寸文本，不是 SP 页标题 |
+| 13 | SP 勾选页的页标题 | 第 5 项的 spaf 勾选页，进入后看页标题 | 页标题仍是 SP 的标题（英文 Active subject detection options，中文「活动拍摄对象侦测选项」），行文本正常 |
 
 第 9 项对应 Task 9 评审关注点：0x4032E130 链（菜单文字路径）与 0x40EA3638 链的异常要靠这轮交互才会暴露，冒烟的零日志异常只覆盖到就绪为止。
 
 第 10 项覆盖修复波次 1 的 Q3 暂存修复（C-1 redirect）的运行期路径：进 N-RAW 画质子页会跑起 Q3 代码，那段代码要按重定向后的暂存地址 0xA0FF52000 取录像数据块；地址仍是旧值时会在此处访问到 cjk_ext_1 字库窗，表现为乱码或当机。
+
+第 11 到 13 项覆盖 2026-12-06 的 spaf 标题 id 修复（`fix-spafid.md`）。修复前 spaf 段在 0x4032E130 链上拦截消息 id 3137，画幅尺寸页首行和视频 i 菜单主拨盘条第一个 3:2 档的标签被换成 SP 页标题（真机第一阶段发现）。修复后拦截 id 是 0xCB3，3137 落到 fork 字符串表。第 13 项确认标题搬到新 id 之后，SP 页自己的标题没有丢。
 
 ## 记录方式
 

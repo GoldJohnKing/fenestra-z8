@@ -21,7 +21,7 @@ The fork is the GitHub repository `GoldJohnKing/NikonFirmwarePatch`, a fork of `
 
 | Path | Content |
 |---|---|
-| `vendor/` | The fork compose closure at commit `519ab5727d7941e3e3357a2b7ec1ce0705764961` (`feature/aio-six`). GPL-3.0-only. |
+| `vendor/` | The fork compose closure at commit `2eba932967c576ab84b1dc5d346626a59c8e2959` (`feature/aio-six`). GPL-3.0-only. |
 | `vendor.lock.json` | Path, size and SHA-256 of every file of `vendor/`. |
 | `vendor_snapshot.py` | Copies the closure from a fork worktree, writes and verifies the lock. |
 | `bundle.py` | Runs the vendored compose, computes D, and holds `CHAIN` and `apply_final()`. |
@@ -31,12 +31,12 @@ The fork is the GitHub repository `GoldJohnKing/NikonFirmwarePatch`, a fork of `
 | `units_relocated/` | The frozen bytes of the 17 moved units. `apply()` places 14 of them from this directory. |
 | `revert_manifest.json` | The 451 windows that restore the base from NFP v0.4.0-rc.2 to stock. |
 | `gen_revert.py` | Cross-checks the revert manifest against the rc2 toolkit. |
-| `reference/` | `extract.py` and `facts.json`: the pinned facts of the fenestra reference image. Also the Task 10 verification records: `ds-record-scan.md` (the DS record family writer table), `qemu-smoke.md` (the z8-qemu boot smoke), and the three plans `plan-qemu-button-sequences.md`, `plan-manual-checklist.md`, `plan-device-stages.md`. |
+| `reference/` | `extract.py` and `facts.json`: the pinned facts of the fenestra reference image. Also the Task 10 verification records: `ds-record-scan.md` (the DS record family writer table), `qemu-smoke.md` (the z8-qemu boot smoke), the three plans `plan-qemu-button-sequences.md`, `plan-manual-checklist.md`, `plan-device-stages.md`, and the record of the sp-af title id fix, `fix-spafid.md`. |
 | `reference/scripts/` | The tools behind the records: `ds_scan.py`, `run_unit_tests.py`, `update_integration_pins.py`, `cut_main_payload.py`, `make_smoke_wav.py`, `make_smoke_card.py` and `smoke_monitor.py`. Each docstring gives the usage. |
 | `contract_runner.py` | Re-runs the vendored fork contract on the integrated image. `--derive` prints the contract pins of a build. |
 | `diff_audit.py` | Compares the integrated image with the vanilla r31 image. Every differing byte is attributed to the writer that put it there. |
 | `integration.json` | The pins of the integrated line: five hashes, Build ID, contract pins and the verification record. It is the only file that holds these values. |
-| `tests/` | 193 unit tests. |
+| `tests/` | 197 unit tests. |
 
 ## How the pipeline uses this directory
 
@@ -153,6 +153,8 @@ The vanilla reference is the output of the unmodified r31 builder (commit `a2bd9
 
    The tests need the stock package and the build directory (`NFP_AIO_BUILD_DIR`, default `out-aio-f1`). The audit tests need the vanilla directory (`NFP_AIO_VANILLA_DIR`, default `out-p0-b`). The chain execution tests and the sp-af differential suite (`tests/test_spaf_relocated_exec.py`) need `unicorn` 2.1.4. The real-base tests also need `build/base_stage0_pre_nfp.bin`. A missing fixture skips its test, and the record then shows a count under `skipped`.
 
+`test_string_id_3137_reaches_the_fork_tables` in `tests/test_chain_exec.py` is the regression case of the sp-af title id move. It needs the build directory. It runs string id 3137 through the `0x4032E130` chain with the fork string tables of the integrated image and requires the text of the fork table, not the sp-af page title.
+
 ## What the contract runner does
 
 The vendored `z8patch/contract.py` holds its facts as literals. The runner does not edit that file. It reads the source of `verify_contract()` and applies 33 pinned text substitutions in memory. Each substitution must find its exact text the pinned number of times, or the tool stops. The relocated values come from `windows.json`.
@@ -230,8 +232,18 @@ Do a re-freeze when the fenestra builder moves, when a fork unit changes, or whe
 The status of the integrated line has three statements. The same three statements stand in `integration.json` (`verification.status`), in this section and in `reference/qemu-smoke.md`. They name the build by the field `hashes.main` of `integration.json`, never by a copied value.
 
 - Boot smoke in z8-qemu: PASS on the build that `hashes.main` names. See `reference/qemu-smoke.md` for the run and its checks.
-- Interactive smoke in z8-qemu: not done. The button sequences and the manual checks of `reference/plan-qemu-button-sequences.md` and `reference/plan-manual-checklist.md` wait for the confirmation of the user.
-- Flashing the camera: the prerequisites are not met. The two questions of `reference/plan-device-stages.md` step 0 have no answer yet. Do not flash the build.
+- Interactive smoke in z8-qemu: not done on this build. The button sequences and the manual checks of `reference/plan-qemu-button-sequences.md` and `reference/plan-manual-checklist.md` wait for the confirmation of the user.
+- Flashing the camera: not done with this build. The device stages of `reference/plan-device-stages.md` start again at step 0 for it. Do not flash the build before the user confirms step 0.
+
+## Freeze record
+
+`integration.json` holds the values of each wave. This section names the waves and copies no value.
+
+- First freeze (2026-12-06, plan Task 9): the first integrated build. Fields `freeze.previous.previous` of `integration.json`.
+- Fix wave 1 (2026-12-06): the re-freeze for review findings C-1, I-2 and I-3. Fix wave 2 changed tools and records only. Its build `out-aio-f3` reproduced the five hashes of fix wave 1. Device stage 1 on this build found the sp-af title id defect. Fields `freeze.previous`.
+- Fix spaf title id (2026-12-06): the current pins. The sp-af page title rode message id `0xC41`. That number is decimal 3137, the first string id of opengate-nraw, so the spaf segment of the `0x4032E130` chain answered that id first. The fork moved the title id to `0xCB3`. This wave re-vendored the fork at commit `2eba932967c576ab84b1dc5d346626a59c8e2959`, recompiled the relocated `spaf-core` and `spaf-text` units and updated the pins. The image differs from the previous wave in 27 bytes (field `freeze.image_delta`). `reference/fix-spafid.md` holds the record. Fields `freeze`, `hashes` and `build_id`.
+
+The runs of the current wave are in `verification.reproducibility`. Each superseded wave keeps its runs in the `reproducibility` field of its `freeze` node.
 
 ## Scope note: the nfp-builder contract
 

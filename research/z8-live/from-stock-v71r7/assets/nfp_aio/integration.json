@@ -2,7 +2,7 @@
   "schema": "nfp-aio.integration/v1",
   "product": "fenestra-z8 V71.7-r31 No-Fenestra Pure EL1 x NikonFirmwarePatch all-in-one six-group (seven groups minus video-orientation)",
   "identity": "04.16.p0",
-  "build_id": "0xc769a4d5",
+  "build_id": "0x3917f427",
   "eg_bytes": 81807711,
   "main_bytes": 81807709,
   "package_filename": "Z_8_0416.bin",
@@ -36,11 +36,11 @@
     "stock_for_the_bundle": "apply() finds the stock package itself: NFP_AIO_STOCK_FW, then <worktree>/refs/NikonFirmwarePatch/firmware/Z_8_0311.bin, then that path in the primary checkout behind the linked worktree"
   },
   "hashes": {
-    "stage0": "ef4fb8bb22906b35f73bd04c376f7a573e59f73a1ad6f156f502871b6c989b9b",
-    "stage1": "e4eba340b141c4e8603e44c7e3861b8b32dc4a9d53e37701ff0ad0bb8f66ea97",
-    "stage2": "39a8725558a56bd0ec1da005d35032c89b93fb39bd6313ac8c5917429097a93d",
-    "main": "55e39877d24dc6c41971a1b9230c15edd56a5ab930f772dfa643f2e102a184ca",
-    "package": "a9ae8e507ede9304cf394e6656bc36b2b5636d2204e5e4e1094bd197a0442565"
+    "stage0": "8aededa9ca7bb482a9a15672778d5742b2812b5cff15aac2e022dfe188ff47e1",
+    "stage1": "2ef6a6aa6c9601c239b987799f131c52b851c25302b60732058da5b0a33e5888",
+    "stage2": "ebd3f31f7d0dadf3d2eae3261739e68b3499ad5fcfad37cf62e7c1ff265bc693",
+    "main": "77918a573dac9c3df4f5c890e19b0fb8ec4c75e4df6c357b2438c760c14442c6",
+    "package": "6e494f6fcb47e2ea4a509b3171ea3d63742364ccdb40279c67c5c80670357404"
   },
   "hash_files": {
     "stage0": "stage0/stage0-base.main",
@@ -49,39 +49,69 @@
     "main": "main.main",
     "package": "Z_8_0416.bin"
   },
-  "pre_final_main_sha256": "4f2330be429101002448beec755b3e24baa7c7bd70f7f6b69d81baa669eda718",
-  "pre_final_build_id": "0x33d11b9e",
+  "pre_final_main_sha256": "dff0844dfe5d569fe493fedc2cfea418b5ec5ae96bca4de1c04824149f272176",
+  "pre_final_build_id": "0x355630df",
   "vanilla_reference": "reference/facts.json#vanilla_hashes: the vanilla r31 line. This file does not copy its values. build.py's five EXPECTED_NF_* constants stay untouched; they only feed the printout and the receipt booleans, which read false on this line.",
-  "vendor_base_commit": "519ab5727d7941e3e3357a2b7ec1ce0705764961",
+  "vendor_base_commit": "2eba932967c576ab84b1dc5d346626a59c8e2959",
   "vendor_lock": "vendor.lock.json",
   "freeze": {
-    "wave": "fix wave 1 (2026-12-06)",
-    "reason": "final whole-branch review of the first freeze: C-1 (the three Q3 generator chains of the Q3 code kept the stash address 0xA0FF50000, the RAM alias of 0x40950000 inside the fenestra cjk_ext_1 font window; the redirect rule now carries all four materializations), I-2 (the differential audit attributes by apply() write ranges), I-3 (the RAM alias census)",
-    "image_delta": "the image differs from the previous freeze in seven bytes: the three redirect bytes of the Q3 code (0x40951402, 0x40951426, 0x409514BA) and the four Build ID bytes",
+    "wave": "fix spaf title id (2026-12-06)",
+    "reason": "device stage 1 of the previous freeze: the sp-af page title rode message id 0xC41 (decimal 3137), the first string id of opengate-nraw. The spaf segment of the 0x4032E130 chain answered that id first, so the image-size page of the composed menu showed the SP title in place of the N-RAW 3:2 row. The fork moved the title id to 0xCB3 (commits 2a514d8 and 2eba932). This re-freeze re-vendors that fork (vendor_base_commit) and recompiles the two relocated units that carry the id. The windows, the entries, the rules of apply.py and the two call points of build.py do not change",
+    "image_delta": "the image differs from the previous freeze in 27 bytes at 13 sites: the classifier compare and the data-tail id word of the relocated spaf-core unit (words 0x40A31640 and 0x40A31734, 3 bytes), the nine trampoline compares of the relocated spaf-text unit (words 0x40A31804 to 0x40A318A4, 18 bytes), the two page-data words that request the title (0x4327A15C and 0x4327A60C, 2 bytes) and the Build ID (0x401FE060, 4 bytes). No other byte differs (the old payload MAIN_0416p0.freeze2.bi against the new main.main)",
     "previous": {
-      "wave": "first freeze (2026-12-06, plan Task 9)",
-      "build_id": "0x85cbb1d3",
+      "wave": "fix wave 1 (2026-12-06)",
+      "reason": "final whole-branch review of the first freeze: C-1 (the three Q3 generator chains of the Q3 code kept the stash address 0xA0FF50000, the RAM alias of 0x40950000 inside the fenestra cjk_ext_1 font window; the redirect rule now carries all four materializations), I-2 (the differential audit attributes by apply() write ranges), I-3 (the RAM alias census)",
+      "image_delta": "the image differs from the previous freeze in seven bytes: the three redirect bytes of the Q3 code (0x40951402, 0x40951426, 0x409514BA) and the four Build ID bytes",
+      "build_id": "0xc769a4d5",
       "hashes": {
-        "stage0": "9ff8120c9bdf50fd0810a3b19d668425b650e45a6c1c2b0080f3e2687ae39b3c",
-        "stage1": "91c1e283b6c0564b006c1fa70f16d77f4c77ca8dc8333d1a40406c1f36a914ba",
-        "stage2": "ae26963f5473c74d09ae709015bab66bcf47f2fd84801603a798583669779022",
-        "main": "d4ac38f28519e087792a04407e4471c5f4c5785c6161248c240c40a8c996cd29",
-        "package": "f143b802740049a8b7d1490f584844bb93b581638e3e16d4f927b8d6fdf178c8"
+        "stage0": "ef4fb8bb22906b35f73bd04c376f7a573e59f73a1ad6f156f502871b6c989b9b",
+        "stage1": "e4eba340b141c4e8603e44c7e3861b8b32dc4a9d53e37701ff0ad0bb8f66ea97",
+        "stage2": "39a8725558a56bd0ec1da005d35032c89b93fb39bd6313ac8c5917429097a93d",
+        "main": "55e39877d24dc6c41971a1b9230c15edd56a5ab930f772dfa643f2e102a184ca",
+        "package": "a9ae8e507ede9304cf394e6656bc36b2b5636d2204e5e4e1094bd197a0442565"
       },
-      "pre_final_main_sha256": "a52b38e6d16105bb432d064411fe74a69fea12afee6f7aa5e59f78dfb023e20f",
-      "pre_final_build_id": "0xddf546b8",
-      "status": "superseded; it carried review finding C-1. Its z8-qemu boot smoke record is the aio-001 section of reference/qemu-smoke.md.",
+      "pre_final_main_sha256": "4f2330be429101002448beec755b3e24baa7c7bd70f7f6b69d81baa669eda718",
+      "pre_final_build_id": "0x33d11b9e",
+      "status": "superseded; it carried the sp-af title id collision (the page title rode message id 0xC41, decimal 3137, the first opengate-nraw string id; found in device stage 1). Its z8-qemu boot smoke record is the aio-002 section of reference/qemu-smoke.md. The user ran the interactive checks of reference/plan-manual-checklist.md on it in session aio-manual-002, and device stage 1 on the camera.",
       "reproducibility": {
         "runs": [
-          "out-aio-a",
-          "out-aio-b",
-          "out-aio-c",
-          "out-aio-d"
+          "out-aio-f1",
+          "out-aio-f2"
         ],
-        "method": "four pipeline runs from the same committed tree; two output directories kept on disk (out-aio-a, out-aio-b), two deleted (out-aio-c, out-aio-d)",
+        "method": "fix wave 1: two complete pipeline runs from the committed tree. Run 1 (out-aio-f1) was built at the fix commit, before the pins moved: its [NFP-AIO] apply_final pins line says differs from. Run 2 (out-aio-f2) was built at the re-freeze commit: its line says matches for hashes.main and pre_final_build_id. A preliminary run of the same code (not kept) produced a directory byte-identical to out-aio-f1.",
         "five_hashes_identical": true,
         "output_directories_identical": true,
-        "contract_and_audit_reports_identical": true
+        "contract_and_audit_reports_identical": true,
+        "later_identical_runs": [
+          "out-aio-f3"
+        ],
+        "later_runs_note": "out-aio-f3 is the run of fix wave 2 (tool fixes, no image change): the same five hashes and a byte-identical output directory"
+      },
+      "previous": {
+        "wave": "first freeze (2026-12-06, plan Task 9)",
+        "build_id": "0x85cbb1d3",
+        "hashes": {
+          "stage0": "9ff8120c9bdf50fd0810a3b19d668425b650e45a6c1c2b0080f3e2687ae39b3c",
+          "stage1": "91c1e283b6c0564b006c1fa70f16d77f4c77ca8dc8333d1a40406c1f36a914ba",
+          "stage2": "ae26963f5473c74d09ae709015bab66bcf47f2fd84801603a798583669779022",
+          "main": "d4ac38f28519e087792a04407e4471c5f4c5785c6161248c240c40a8c996cd29",
+          "package": "f143b802740049a8b7d1490f584844bb93b581638e3e16d4f927b8d6fdf178c8"
+        },
+        "pre_final_main_sha256": "a52b38e6d16105bb432d064411fe74a69fea12afee6f7aa5e59f78dfb023e20f",
+        "pre_final_build_id": "0xddf546b8",
+        "status": "superseded; it carried review finding C-1. Its z8-qemu boot smoke record is the aio-001 section of reference/qemu-smoke.md.",
+        "reproducibility": {
+          "runs": [
+            "out-aio-a",
+            "out-aio-b",
+            "out-aio-c",
+            "out-aio-d"
+          ],
+          "method": "four pipeline runs from the same committed tree; two output directories kept on disk (out-aio-a, out-aio-b), two deleted (out-aio-c, out-aio-d)",
+          "five_hashes_identical": true,
+          "output_directories_identical": true,
+          "contract_and_audit_reports_identical": true
+        }
       }
     }
   },
@@ -184,7 +214,7 @@
       "z9_slice_relocated_sha256": "43b346e4823352147fe1df9500da38bdfb81c71573c6c1596a0797d26ff305cf",
       "stage1_hooks": 82,
       "ram_init_patches": 12,
-      "build_id_preimage": "0x33d11b9e"
+      "build_id_preimage": "0x355630df"
     },
     "diff_audit": {
       "status": "PASS",
@@ -256,48 +286,48 @@
     },
     "reproducibility": {
       "runs": [
-        "out-aio-f1",
-        "out-aio-f2"
+        "out-aio-g1",
+        "out-aio-g2"
       ],
-      "method": "fix wave 1: two complete pipeline runs from the committed tree. Run 1 (out-aio-f1) was built at the fix commit, before the pins moved: its [NFP-AIO] apply_final pins line says differs from. Run 2 (out-aio-f2) was built at the re-freeze commit: its line says matches for hashes.main and pre_final_build_id. A preliminary run of the same code (not kept) produced a directory byte-identical to out-aio-f1.",
+      "method": "fix spaf title id: two complete pipeline runs with the same build inputs (the vendored tree and its lock at 2eba932, the recompiled units_relocated/ and windows.json). Run 1 (out-aio-g1) was built before the pins moved: its [NFP-AIO] apply_final pins line says differs from. Run 2 (out-aio-g2) was built after the pins moved: its line says matches for hashes.main and pre_final_build_id. The two output directories are byte-identical file for file (338 files), and the contract and audit reports of the two runs are byte-identical.",
       "five_hashes_identical": true,
       "output_directories_identical": true,
       "contract_and_audit_reports_identical": true
     },
     "unit_tests": {
       "command": "python3 -B research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/scripts/run_unit_tests.py",
-      "collected": 193,
-      "run": 193,
+      "collected": 197,
+      "run": 197,
       "skipped": 0,
       "failed": 0,
       "skipped_names": [],
-      "build_dir": "out-aio-f3"
+      "build_dir": "out-aio-g2"
     },
     "z8_qemu_smoke": {
       "record": "reference/qemu-smoke.md",
-      "session": "aio-002",
-      "payload": "z8-qemu/.local/firmware/MAIN_0416p0.bi, cut from out-aio-f1/Z_8_0416.bin by reference/scripts/cut_main_payload.py; its SHA-256 equals hashes.main",
+      "session": "aio-003",
+      "payload": "z8-qemu/.local/firmware/MAIN_0416p0.bi, cut from out-aio-g2/Z_8_0416.bin by reference/scripts/cut_main_payload.py; its SHA-256 equals hashes.main",
       "checks_passed": 208,
       "checks_total": 208,
       "error": null,
       "owned_qemu_stopped": true,
-      "ready_wall_seconds": 114.1,
+      "ready_wall_seconds": 123.1,
       "shooting_mode": "photo",
       "submitted_inputs": 0,
       "z8_unknown": 0,
       "panics": 0,
       "serial_frames": {
-        "main": 293,
+        "main": 292,
         "mcu": 290,
         "bad": 0
       },
       "fenestra_activation_evidence": "the firmware wrote FENESTRA/SCSEL1.CFG to the card",
-      "interactive_smoke": "not done",
-      "device_flash": "prerequisites not met"
+      "interactive_smoke": "not done on this build",
+      "device_flash": "not done with this build"
     },
     "ds_record_scan": {
       "record": "reference/ds-record-scan.md",
-      "script": "reference/scripts/ds_scan.py (run with its default arguments on the build directory of this wave)",
+      "script": "reference/scripts/ds_scan.py (run on the build directory of this wave with --vanilla out-p0-b and the fork six-group package of the vendored commit, fork worktree build/sixfix/Z_8_0447.bin)",
       "image_rows": 3204,
       "integrated": {
         "hits": 813,
@@ -320,6 +350,6 @@
       "item_0x1257_plus2_hits": 0,
       "rows_identical_to_the_first_freeze_scan": true
     },
-    "status": "Boot smoke in z8-qemu: PASS on the build that hashes.main names (reference/qemu-smoke.md, session aio-002: 208/208 checks, zero panics, clean stop). Interactive smoke in z8-qemu: not done; the button sequences and the manual checks wait for the confirmation of the user. Flashing the camera: the prerequisites are not met (the two questions of reference/plan-device-stages.md step 0 have no answer); do not flash the build."
+    "status": "Boot smoke in z8-qemu: PASS on the build that hashes.main names (reference/qemu-smoke.md, session aio-003: 208/208 checks, zero panics, clean stop). Interactive smoke in z8-qemu: not done on this build; the button sequences and the manual checks wait for the confirmation of the user. Flashing the camera: not done with this build; the device stages of reference/plan-device-stages.md start again at step 0 for it, and the user must confirm that step before anyone flashes the build."
   }
 }

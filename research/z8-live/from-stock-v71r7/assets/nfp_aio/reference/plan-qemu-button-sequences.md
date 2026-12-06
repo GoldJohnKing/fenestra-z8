@@ -25,7 +25,7 @@ cd /home/gjk/git-repos/Nikon_Z8_RE/z8-qemu && source .local/env.sh
   --raw .local/liveview.raw \
   --output .local/runs/aio-0NN \
   --port 879N --native-controls --seconds 600 \
-  --experimental-main-sha256 55e39877d24dc6c41971a1b9230c15edd56a5ab930f772dfa643f2e102a184ca \
+  --experimental-main-sha256 77918a573dac9c3df4f5c890e19b0fb8ec4c75e4df6c357b2438c760c14442c6 \
   --card .local/aio-card-0NN.raw
 ```
 
@@ -44,7 +44,7 @@ menu,down,down,down,down,down,down,down,down,down,down,ok,up,ok,menu,menu
 ```sh
 .local/venv/bin/python .local/run_patched_capture.py \
   --main .local/firmware/MAIN_0416p0.bi \
-  --main-sha256 55e39877d24dc6c41971a1b9230c15edd56a5ab930f772dfa643f2e102a184ca \
+  --main-sha256 77918a573dac9c3df4f5c890e19b0fb8ec4c75e4df6c357b2438c760c14442c6 \
   --identity 04.16.p0 --output .local/runs/aio-cap-001
 ```
 
@@ -60,7 +60,7 @@ menu,down,down,down,down,down,down,down,down,down,down,ok,up,ok,menu,menu
 cp .local/blank-card.raw .local/aio-movie-card-001.raw
 .local/venv/bin/python .local/run_patched_movie.py \
   --main .local/firmware/MAIN_0416p0.bi \
-  --main-sha256 55e39877d24dc6c41971a1b9230c15edd56a5ab930f772dfa643f2e102a184ca \
+  --main-sha256 77918a573dac9c3df4f5c890e19b0fb8ec4c75e4df6c357b2438c760c14442c6 \
   --identity 04.16.p0 \
   --mcu .local/firmware/EX.bi \
   --qemu .local/build/qemu-system-aarch64 \
