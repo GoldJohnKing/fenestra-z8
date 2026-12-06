@@ -2,7 +2,7 @@
 
 The fork proves its six sp-af units by differential runs under unicorn
 (tests/test_spaf_diff_*.py and tests/test_spaf_toggle_unmocked.py at
-the vendored commit 519ab572): the composed v36-lite oracle bytes and
+the vendored commit 2eba932): the composed v36-lite oracle bytes and
 the native compose run under the same initial state, and assert_same
 checks that both runs ended the same way with the same visible
 effects.  The integrated line places those six units (and the carried
@@ -15,6 +15,17 @@ way the fork executes its own: every scenario of the fork's suites,
 with the oracle at its original address in one Lab and the frozen
 relocated unit (units_relocated/, the bytes apply() places) at its new
 base in the other.
+
+The title message id move (2026-12-06, fork commit 2a514d8).  The SP
+page title rode message id 0xC41, which is decimal 3137, the first
+string id of opengate-nraw.  The oracle bytes still intercept 0xC41;
+the relocated unit intercepts 0xCB3 (decimal 3251).  The hit scenarios
+are therefore paired ones: the oracle runs with 0xC41 and the relocated
+unit with 0xCB3, each side takes its own hit path, and the comparison
+pins per side the register that echoes the input.  Two crossed
+scenarios feed each side the id of the other and require a miss on
+both.  A static test pins the two words of the move against the
+oracle.
 
 Port method.  The scenario inputs are the fork's, copied by hand from
 its test files (the vendored tree carries the units and the oracle
@@ -32,7 +43,8 @@ the scenario matrices, all with the fork's names.  Three things change.
     from the unit's own base, because the oracle and the relocated
     unit sit at different addresses.  A register that legitimately
     differs is named with a pin for each side (the spaf-core page
-    floor of ui_poll and ui_wait).
+    floor of ui_poll and ui_wait; the input echo of the paired title
+    scenarios).
   * The contract assertions of the fork (the pinned calls, stores and
     registers per scenario) run on both sides with the unit-internal
     values taken per side.
@@ -40,9 +52,11 @@ the scenario matrices, all with the fork's names.  Three things change.
 The suites, in file order: spaf-text (the nine trampolines), spaf-core
 (the nine pinned entries), spaf-gate, spaf-dualbox, spaf-arena with the
 real Z9 slice, spaf-menu (the page machinery and the toggle flow), and
-the toggle under the genuine, unmocked stock settings core.  A static
-test heads them: the relocated sp-af units differ from the fork's
-units only in the words the relocation rewrites.
+the toggle under the genuine, unmocked stock settings core.  Two static
+tests head them: the relocated sp-af units differ from the fork's
+units only in the words the relocation rewrites, and the relocated
+spaf-core differs from its oracle only in those words and the two of
+the title id move.
 
 Needs unicorn 2.1.4.  The unmocked settings-core class also needs the
 stock C3.11 package; it skips when the fixture is absent.
@@ -235,17 +249,67 @@ class StaticRelocationTests(unittest.TestCase):
                 if name == 'spaf-core':
                     self.assertEqual(changed, [0xD0, 0xD4, 0xDC, 0xE0])
 
+    def test_core_differs_from_the_oracle_in_the_relocation_and_the_id_move(self):
+        """The fork's byte-identity gate (compiled unit against the
+        oracle core), moved to the relocated unit: the words that
+        differ are the four the relocation rewrites (the two MOVZ self
+        references and their LDR pool offsets) and the two of the
+        title id move, nothing else.  Each id-move word must be
+        exactly the move: at +0x4D8 both sides carry a 32-bit cmp w1,
+        the oracle with imm12 0xC41 and the relocated unit with imm12
+        0xCB3, every field outside imm12 equal; at +0x5CC the words
+        are the id values themselves (the data-tail SP message id the
+        font index metadata carries)."""
+        oracle, native = CORE.read_bytes(), unit('spaf-core')
+        self.assertEqual(len(native), len(oracle))
+        differing = [off for off in range(0, len(oracle), 4)
+                     if oracle[off:off + 4] != native[off:off + 4]]
+        self.assertEqual(differing,
+                         [0xD0, 0xD4, 0xDC, 0xE0, *ID_MOVE_OFFSETS])
+        oracle_word = struct.unpack_from('<I', oracle, CLASSIFY_CMP_OFF)[0]
+        native_word = struct.unpack_from('<I', native, CLASSIFY_CMP_OFF)[0]
+        for word, imm in ((oracle_word, TITLE_MSG_ORACLE),
+                          (native_word, TITLE_MSG_UNIT)):
+            # 32-bit cmp (SUBS immediate, 32-bit): bits 31..29 = 011,
+            # bits 28..24 = 10001; the source register is w1.
+            self.assertEqual((word >> 29) & 0x7, 0x3,
+                             'the word at +0x4D8 is not a 32-bit SUBS')
+            self.assertEqual((word >> 24) & 0x1F, 0x11,
+                             'the word at +0x4D8 is not a SUBS immediate')
+            self.assertEqual((word >> 10) & 0xFFF, imm,
+                             f'the word at +0x4D8 does not compare {imm:#x}')
+            self.assertEqual((word >> 5) & 0x1F, 1,
+                             'the word at +0x4D8 does not read w1')
+        self.assertEqual(oracle_word & ~(0xFFF << 10),
+                         native_word & ~(0xFFF << 10),
+                         'the compare at +0x4D8 changed beyond the imm12')
+        self.assertEqual(struct.unpack_from('<I', oracle, ID_WORD_OFF)[0],
+                         TITLE_MSG_ORACLE,
+                         'the oracle data-tail id word is not 0xC41')
+        self.assertEqual(struct.unpack_from('<I', native, ID_WORD_OFF)[0],
+                         TITLE_MSG_UNIT,
+                         'the relocated data-tail id word is not 0xCB3')
+
 
 # ------------------------------------------------------------ spaf-text
 #
 # tests/test_spaf_diff_text.py: the nine title-lookup trampolines.
 
 STUB1_EARLY_RETURN = 0x4032DB54  # the hit path: the stock accessor
-TITLE_MSG = 0xC41                # SP page title message number
-SUBSTITUTE_MSG = 0x70F           # the hit rewrite: look the title up as 0x70F
-REPLAY_IMM = 0xCD5C              # the replayed site instruction's constant
-W1_HIT, W1_MISS = TITLE_MSG, 0x100
-X0_HIT, X0_MISS = TITLE_MSG, 0x200
+
+# The title message id per side (the 2026-12-06 id move).  The oracle
+# islands still intercept 0xC41, but 0xC41 is decimal 3137, the first
+# opengate-nraw string id, and on a real camera the SP title replaced
+# the N-RAW 3:2 image-size page's first row.  The relocated unit
+# compares 0xCB3 (decimal 3251, past the highest registered string id
+# 3250).  The paired scenarios below feed each side its own id and
+# prove the downstream behavior matches.
+TITLE_MSG_ORACLE = 0xC41        # the islands' title message
+TITLE_MSG_UNIT = 0xCB3          # the relocated unit's title message
+SUBSTITUTE_MSG = 0x70F          # the hit rewrite: look the title up as 0x70F
+REPLAY_IMM = 0xCD5C             # the replayed site instruction's constant
+W1_MISS = 0x100                 # stubs 2..9: a message neither side intercepts
+X0_MISS = 0x200                 # stub 1: a group word neither side intercepts
 DATA_VA = 0x50000000             # synthetic argument page for stub 1
 W1_CANARY = 0x357
 TEXT_X2_CANARY = 0x22224444
@@ -258,38 +322,68 @@ from z8spaf.patcher import TRAMPOLINE_SITES  # noqa: E402
 
 @skip_without_lab
 class TextTests(unittest.TestCase):
-    def run_pair(self, idx, word, w1, x9=None):
+    def run_pair(self, idx, word, w1, x9=None, word_unit=None, w1_unit=None):
+        """Run the oracle island and the relocated trampoline.
+
+        word_unit (defaulting to word) and w1_unit (defaulting to w1)
+        carry the relocated side's group word and message register:
+        the same input for the miss scenarios, each side's own title id
+        for the paired hit ones and each side's crossed id for the
+        crossed ones."""
+        if word_unit is None:
+            word_unit = word
+        if w1_unit is None:
+            w1_unit = w1
         labs = []
-        for code, code_va in ((TAIL.read_bytes(), TAIL_VA),
-                              (unit('spaf-text'), int(UNITS['spaf-text']['base'], 16))):
+        for group_word, code, code_va in (
+                (word, TAIL.read_bytes(), TAIL_VA),
+                (word_unit, unit('spaf-text'),
+                 int(UNITS['spaf-text']['base'], 16))):
             lab = Lab()
             lab.map(code_va, code)
             page = bytearray(0x1000)
-            struct.pack_into('<I', page, 0, word)
+            struct.pack_into('<I', page, 0, group_word)
             lab.map(DATA_VA, bytes(page))
             labs.append(lab)
-        regs = dict(x0=DATA_VA, w1=w1, x2=TEXT_X2_CANARY)
-        if x9 is not None:
-            regs['x9'] = x9
-        return (labs[0].call(ISLAND_VAS[idx], **regs),
-                labs[1].call(entry('spaf-text', f'spaf_tramp_{idx}'), **regs))
+
+        def call(lab, va, message):
+            regs = dict(x0=DATA_VA, w1=message, x2=TEXT_X2_CANARY)
+            if x9 is not None:
+                regs['x9'] = x9
+            return lab.call(va, **regs)
+
+        return (call(labs[0], ISLAND_VAS[idx], w1),
+                call(labs[1], entry('spaf-text', f'spaf_tramp_{idx}'), w1_unit))
 
     def assert_branch_exit(self, result, target):
         self.assertEqual(result.exit, 'branch')
         self.assertEqual(result.branch_target, target)
 
     def test_stub1_hit_takes_the_stock_accessor_early_return(self):
-        oracle, native = self.run_pair(1, X0_HIT, W1_CANARY)
-        for result in (oracle, native):
+        # The paired hit: the oracle's group word 0xC41 and the
+        # relocated unit's moved 0xCB3 both name the title message, so
+        # each side takes its own hit path -- the branch to the stock
+        # accessor 0x4032DB54 in front of the site; the replay and its
+        # x9 write never run.  x8 holds the loaded group word, so it
+        # echoes each side's id (pinned per side); everything
+        # downstream must match.
+        oracle, native = self.run_pair(1, TITLE_MSG_ORACLE, W1_CANARY,
+                                       word_unit=TITLE_MSG_UNIT)
+        for result, title in ((oracle, TITLE_MSG_ORACLE),
+                              (native, TITLE_MSG_UNIT)):
             self.assert_branch_exit(result, STUB1_EARLY_RETURN)
-            self.assertEqual(result.regs['x8'], TITLE_MSG)
-            self.assertEqual(result.regs['x9'], 0)
-            self.assertEqual(result.regs['x1'], W1_CANARY)
+            self.assertEqual(result.regs['x8'], title)       # the ldr word
+            self.assertEqual(result.regs['x9'], 0)           # replay skipped
+            self.assertEqual(result.regs['x1'], W1_CANARY)   # w1 passes through
             self.assertEqual(result.stores, [])
             self.assertEqual(result.calls, [])
-        assert_same_relocated(oracle, native, 'text')
+        assert_same_relocated(oracle, native, 'text',
+                              {'x8': (TITLE_MSG_ORACLE, TITLE_MSG_UNIT)})
 
     def test_stub1_miss_replays_the_site_instruction(self):
+        # [x0] names no title message on either side: w8 keeps the
+        # loaded word, the island replays mov x9, #0xCD5C and returns
+        # to the site continuation.
         oracle, native = self.run_pair(1, X0_MISS, W1_CANARY)
         for result in (oracle, native):
             self.assert_branch_exit(result, TRAMPOLINE_SITES[1] + 4)
@@ -299,19 +393,48 @@ class TextTests(unittest.TestCase):
         assert_same_relocated(oracle, native, 'text')
 
     def test_stub1_w1_hit_with_x0_miss_still_replays(self):
-        # Stub 1 gates on the group word [x0] alone: the crossed case
-        # is the miss path.
-        oracle, native = self.run_pair(1, X0_MISS, W1_HIT)
+        # The crossed case: each side's own title id rides in w1 but the
+        # group word [x0] does not name it.  Stub 1 gates on the group
+        # word alone, so this is the miss path -- the replay runs and w1
+        # passes through untouched (x1 echoes each side's id).
+        oracle, native = self.run_pair(1, X0_MISS, TITLE_MSG_ORACLE,
+                                       w1_unit=TITLE_MSG_UNIT)
+        for result, title in ((oracle, TITLE_MSG_ORACLE),
+                              (native, TITLE_MSG_UNIT)):
+            self.assert_branch_exit(result, TRAMPOLINE_SITES[1] + 4)
+            self.assertEqual(result.regs['x9'], REPLAY_IMM)
+            self.assertEqual(result.regs['x1'], title)
+        assert_same_relocated(oracle, native, 'text',
+                              {'x1': (TITLE_MSG_ORACLE, TITLE_MSG_UNIT)})
+
+    def test_stub1_crossed_group_word_still_replays(self):
+        # The crossed-id case: the unit's 0xCB3 fed to the oracle
+        # islands and the islands' 0xC41 fed to the unit.  Neither
+        # side intercepts the other's id, so both miss, replay
+        # mov x9, #0xCD5C and return to the site continuation.  x8
+        # echoes each side's crossed group word.
+        oracle, native = self.run_pair(1, TITLE_MSG_UNIT, W1_CANARY,
+                                       word_unit=TITLE_MSG_ORACLE)
         for result in (oracle, native):
             self.assert_branch_exit(result, TRAMPOLINE_SITES[1] + 4)
             self.assertEqual(result.regs['x9'], REPLAY_IMM)
-            self.assertEqual(result.regs['x1'], W1_HIT)
-        assert_same_relocated(oracle, native, 'text')
+            self.assertEqual(result.regs['x1'], W1_CANARY)
+            self.assertEqual(result.stores, [])
+            self.assertEqual(result.calls, [])
+        assert_same_relocated(oracle, native, 'text',
+                              {'x8': (TITLE_MSG_UNIT, TITLE_MSG_ORACLE)})
 
     def test_stubs_2_to_9_hit_rewrite_the_title_message(self):
+        # The paired hit: w1 = the islands' 0xC41 on the oracle and the
+        # unit's 0xCB3 on the relocated run.  Each side rewrites the
+        # message to 0x70F, so x1 is equal on both sides and the full
+        # comparison runs without a pin.
         for idx in range(2, 10):
             with self.subTest(idx=idx):
-                oracle, native = self.run_pair(idx, X0_MISS, W1_HIT, x9=TEXT_X9_CANARY)
+                oracle, native = self.run_pair(idx, X0_MISS,
+                                               TITLE_MSG_ORACLE,
+                                               x9=TEXT_X9_CANARY,
+                                               w1_unit=TITLE_MSG_UNIT)
                 for result in (oracle, native):
                     self.assert_branch_exit(result, TRAMPOLINE_SITES[idx] + 4)
                     self.assertEqual(result.regs['x1'], SUBSTITUTE_MSG)
@@ -321,6 +444,9 @@ class TextTests(unittest.TestCase):
                 assert_same_relocated(oracle, native, 'text')
 
     def test_stubs_2_to_9_miss_pass_the_message_through(self):
+        # w1 = 0x100 on both sides: the rewrite is skipped, but the
+        # replayed instruction still sets x8 = 0xCD5C (the miss path
+        # replays the site instruction; it is not a pure passthrough).
         for idx in range(2, 10):
             with self.subTest(idx=idx):
                 oracle, native = self.run_pair(idx, X0_MISS, W1_MISS, x9=TEXT_X9_CANARY)
@@ -330,6 +456,29 @@ class TextTests(unittest.TestCase):
                     self.assertEqual(result.regs['x8'], REPLAY_IMM)
                     self.assertEqual(result.regs['x9'], TEXT_X9_CANARY)
                 assert_same_relocated(oracle, native, 'text')
+
+    def test_stubs_2_to_9_crossed_message_passes_through(self):
+        # The crossed-id case: the unit's 0xCB3 fed to the oracle
+        # islands and the islands' 0xC41 fed to the unit.  Neither
+        # side intercepts the other's id, so both take the miss path:
+        # no rewrite, the replay sets x8 = 0xCD5C, and the crossed
+        # message passes through unchanged (x1 echoes it, pinned per
+        # side).
+        for idx in range(2, 10):
+            with self.subTest(idx=idx):
+                oracle, native = self.run_pair(idx, X0_MISS,
+                                               TITLE_MSG_UNIT,
+                                               x9=TEXT_X9_CANARY,
+                                               w1_unit=TITLE_MSG_ORACLE)
+                for result, message in ((oracle, TITLE_MSG_UNIT),
+                                        (native, TITLE_MSG_ORACLE)):
+                    self.assert_branch_exit(result, TRAMPOLINE_SITES[idx] + 4)
+                    self.assertEqual(result.regs['x1'], message)
+                    self.assertEqual(result.regs['x8'], REPLAY_IMM)
+                    self.assertEqual(result.regs['x9'], TEXT_X9_CANARY)
+                    self.assertEqual(result.stores, [])
+                assert_same_relocated(oracle, native, 'text',
+                                      {'x1': (TITLE_MSG_UNIT, TITLE_MSG_ORACLE)})
 
 
 # ------------------------------------------------------------ spaf-core
@@ -385,7 +534,11 @@ X22_CANARY = 0x2207220722072207
 X25_CANARY = 0x2507250725072507
 TEXT_STR_X20_OFF = 0xB0
 TEXT_STR_X19_OFF = 0xB4
-CLASSIFY_CMP_OFF = 0x4D8
+CLASSIFY_CMP_OFF = 0x4D8    # the classifier's title compare (cmp w1, imm12)
+ID_WORD_OFF = 0x5CC         # the data-tail SP message id word
+# The two words of the title id move: the second exemption from byte
+# identity with the oracle (the first is the relocation's own rewrites).
+ID_MOVE_OFFSETS = (CLASSIFY_CMP_OFF, ID_WORD_OFF)
 NOP = 0xD503201F
 
 
@@ -454,10 +607,18 @@ class CoreTests(unittest.TestCase):
             labs.append(lab)
         return labs
 
-    def run_pair(self, name, native_code=None, **regs):
+    def run_pair(self, name, native_code=None, msg_unit=None, **regs):
+        """Run the oracle entry and the relocated entry with one state.
+
+        msg_unit (defaulting to regs['w1']) carries the relocated
+        side's message id: identical ids for the miss scenarios, each
+        side's own title id for the paired hit ones."""
         oracle_lab, native_lab = self.twin_labs(native_code)
+        unit_regs = dict(regs)
+        if msg_unit is not None:
+            unit_regs['w1'] = msg_unit
         return (oracle_lab.call(CORE_VA + PINNED_ENTRIES[name], **regs),
-                native_lab.call(self.native_entries[name], **regs))
+                native_lab.call(self.native_entries[name], **unit_regs))
 
     def run_mocked_pair(self, name, mocks, native_code=None, **regs):
         oracle_lab, native_lab = self.twin_labs(native_code)
@@ -504,11 +665,22 @@ class CoreTests(unittest.TestCase):
 
     # -- spaf_menu_text -------------------------------------------------
 
-    def expected_text_stores(self, msg, lang, unit_base):
+    def expected_text_stores(self, msg, lang, unit_base, title):
+        """The two output stores menu_text performs for one cell.
+
+        0xC40 writes the in-unit empty string with length 0 (the
+        language is not consulted); the title message named by `title`
+        (the oracle's 0xC41 or the relocated unit's 0xCB3) writes the
+        page-data title string (64 B, or the 20 B language-8 variant);
+        every other id falls through to the stock resolver body -- the
+        boundary word clamps the index, so 0x100 reads its own entry
+        while 0xC50 (the NFP extended range, past the synthetic limit)
+        clamps to string 0.
+        """
         if msg == 0xC40:
             return [(OUT_STR_VA, 8, unit_base + EMPTY_STRING_OFF),
                     (OUT_LEN_VA, 4, 0)]
-        if msg == 0xC41:
+        if msg == title:
             if lang == 8:
                 return [(OUT_STR_VA, 8, TITLE_LANG8_VA),
                         (OUT_LEN_VA, 4, TITLE_LANG8_LEN)]
@@ -521,26 +693,96 @@ class CoreTests(unittest.TestCase):
         return [(OUT_STR_VA, 8, pool + start), (OUT_LEN_VA, 4, end - start)]
 
     def test_menu_text_matrix(self):
+        # The scenario grid, two languages each:
+        # - 0xC40 (the subtitle id that never moved) and the miss ids
+        #   0x100 (stock range) and 0xC50 (NFP range, clamped) run with
+        #   the same id on both sides: hit cells prove the intercept
+        #   constant, miss cells prove the stock resolver body (the
+        #   boundary word, the two directory loads, the offset pair,
+        #   both output stores).
+        # - The paired title cell: the oracle runs 0xC41 and the
+        #   relocated unit its moved 0xCB3, each side hitting with its
+        #   own id; the stores, the hit return in x0 and every register
+        #   except the message echo x1 must match (x1 is pinned per
+        #   side).
+        # - The two crossed cells: 0xC41 fed to both sides (the oracle
+        #   hits, the relocated unit must treat it as a miss through
+        #   the stock resolver) and 0xCB3 fed to both sides (the
+        #   relocated unit hits, the oracle must miss).  Each side is
+        #   asserted against its own expected stores, so a side
+        #   silently intercepting the other side's id fails here.
+        sides = (TITLE_MSG_ORACLE, TITLE_MSG_UNIT)
         for lang in (0, 8):
-            for msg in (0xC40, 0xC41, 0x100, 0xC50):
+            for msg in (0xC40, 0x100, 0xC50):
                 with self.subTest(lang=lang, msg=msg):
                     oracle, native = self.run_pair(
                         'spaf_menu_text', x0=lang, w1=msg,
                         x2=OUT_STR_VA, x3=OUT_LEN_VA,
                         x4=X4_CANARY, x11=X11_CANARY)
-                    for result, base in zip((oracle, native), self.bases()):
+                    for result, title, base in zip((oracle, native), sides,
+                                                    self.bases()):
                         self.assert_return(result)
                         self.assertEqual(result.stores,
-                                         self.expected_text_stores(msg, lang, base))
+                                         self.expected_text_stores(msg, lang, base, title))
                         self.assertEqual(result.regs['x4'], X4_CANARY)
                         self.assertEqual(result.regs['x11'], X11_CANARY)
-                        if msg in (0xC40, 0xC41):
+                    if msg == 0xC40:
+                        # The classifier's hit return survives in x0.
+                        for result in (oracle, native):
                             self.assertEqual(result.regs['x0'], 1)
-                        else:
-                            _, _, string_va = self.expected_text_stores(
-                                msg, lang, base)[0]
+                    else:
+                        # The miss path leaves the string pointer in x9.
+                        _, _, string_va = self.expected_text_stores(
+                            msg, lang, CORE_VA, TITLE_MSG_ORACLE)[0]
+                        for result in (oracle, native):
                             self.assertEqual(result.regs['x9'], string_va)
                     assert_same_relocated(oracle, native, 'core')
+            with self.subTest(lang=lang, msg='paired title'):
+                oracle, native = self.run_pair(
+                    'spaf_menu_text', x0=lang, w1=TITLE_MSG_ORACLE,
+                    x2=OUT_STR_VA, x3=OUT_LEN_VA,
+                    x4=X4_CANARY, x11=X11_CANARY,
+                    msg_unit=TITLE_MSG_UNIT)
+                for result, msg, base in zip((oracle, native), sides,
+                                              self.bases()):
+                    self.assert_return(result)
+                    self.assertEqual(result.stores,
+                                     self.expected_text_stores(msg, lang, base, msg))
+                    # The classifier's hit return survives in x0.
+                    self.assertEqual(result.regs['x0'], 1)
+                    self.assertEqual(result.regs['x4'], X4_CANARY)
+                    self.assertEqual(result.regs['x11'], X11_CANARY)
+                assert_same_relocated(oracle, native, 'core',
+                                      {'x1': (TITLE_MSG_ORACLE, TITLE_MSG_UNIT)})
+            for crossed in (TITLE_MSG_ORACLE, TITLE_MSG_UNIT):
+                with self.subTest(lang=lang, msg='crossed', crossed=crossed):
+                    oracle, native = self.run_pair(
+                        'spaf_menu_text', x0=lang, w1=crossed,
+                        x2=OUT_STR_VA, x3=OUT_LEN_VA,
+                        x4=X4_CANARY, x11=X11_CANARY)
+                    for result, title, base in zip((oracle, native), sides,
+                                                    self.bases()):
+                        self.assert_return(result)
+                        self.assertEqual(
+                            result.stores,
+                            self.expected_text_stores(crossed, lang, base, title))
+                        self.assertEqual(result.regs['x4'], X4_CANARY)
+                        self.assertEqual(result.regs['x11'], X11_CANARY)
+                        if crossed == title:
+                            # The side that owns the crossed id hits:
+                            # the classifier's return survives in x0.
+                            self.assertEqual(result.regs['x0'], 1)
+                        else:
+                            # The other side treats the crossed id as a
+                            # miss: the stock resolver leaves the string
+                            # pointer in x9.
+                            _, _, string_va = self.expected_text_stores(
+                                crossed, lang, base, title)[0]
+                            self.assertEqual(result.regs['x9'], string_va)
+                    # The two sides behave differently here by design
+                    # (one hits, one misses), so there is no
+                    # assert_same_relocated: each side met its own
+                    # expectation above.
 
     # -- spaf_menu_page: the delayed hook's target -----------------------
 
@@ -729,29 +971,45 @@ class CoreTests(unittest.TestCase):
 
     # -- the negative controls (a doctored relocated unit must fail) ----
 
-    def doctor_word(self, offset, word, what):
+    def doctor_word(self, offset, word, what, id_move=False):
         """Patch one instruction word of the relocated unit.  The word
         must still equal the oracle's there (the layout self-check),
-        or the doctor would patch the wrong instruction."""
-        self.assertEqual(self.native[offset:offset + 4],
-                         self.oracle[offset:offset + 4],
-                         f'layout drift at {offset:#x}: cannot doctor {what}')
+        or the doctor would patch the wrong instruction.  The two words
+        of the title id move differ from the oracle by design: a doctor
+        there must name id_move and rely on the shape assertions the
+        caller made."""
+        if id_move:
+            self.assertIn(offset, ID_MOVE_OFFSETS,
+                          f'an id-move doctor must name one of {ID_MOVE_OFFSETS}')
+        else:
+            self.assertEqual(self.native[offset:offset + 4],
+                             self.oracle[offset:offset + 4],
+                             f'layout drift at {offset:#x}: cannot doctor {what}')
         doctored = bytearray(self.native)
         struct.pack_into('<I', doctored, offset, word)
         return bytes(doctored)
 
     def test_negative_wrong_message_id(self):
+        # The classifier's title comparison doctored from the relocated
+        # unit's 0xCB3 to 0xC42: the paired hit scenario (the oracle
+        # running 0xC41, the relocated unit 0xCB3) now falls through to
+        # the stock resolver body on the relocated side, reads the
+        # synthetic tables with the clamped index and writes different
+        # outputs, so assert_same_relocated must fail.
         word = struct.unpack_from('<I', self.native, CLASSIFY_CMP_OFF)[0]
-        self.assertEqual((word >> 10) & 0xFFF, 0xC41)
+        self.assertEqual((word >> 10) & 0xFFF, TITLE_MSG_UNIT,
+                         f'the pinned word is not the {TITLE_MSG_UNIT:#x} compare')
         doctored = self.doctor_word(
             CLASSIFY_CMP_OFF, (word & ~(0xFFF << 10)) | (0xC42 << 10),
-            'the title message compare')
+            'the title message compare', id_move=True)
         oracle, broken = self.run_pair(
-            'spaf_menu_text', native_code=doctored, x0=0, w1=0xC41,
+            'spaf_menu_text', native_code=doctored, x0=0,
+            w1=TITLE_MSG_ORACLE, msg_unit=TITLE_MSG_UNIT,
             x2=OUT_STR_VA, x3=OUT_LEN_VA)
         self.assertNotEqual(oracle.stores, broken.stores)
         with self.assertRaises(AssertionError):
-            assert_same_relocated(oracle, broken, 'core')
+            assert_same_relocated(oracle, broken, 'core',
+                                  {'x1': (TITLE_MSG_ORACLE, TITLE_MSG_UNIT)})
 
     def test_negative_wrong_output_pointer(self):
         word = struct.unpack_from('<I', self.native, TEXT_STR_X20_OFF)[0]

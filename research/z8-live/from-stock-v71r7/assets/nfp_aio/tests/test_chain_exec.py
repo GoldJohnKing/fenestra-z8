@@ -29,13 +29,27 @@ live_menu_text_resume constant), and the relocated spaf-core unit
   0x1F50/0x1F).  0xC52..0xCB6 is the fork's feature-string space, which
   the chain serves through the final stock resolver reading the fork's
   NFP superset tables -- the same code path as the all-miss input.
-* 0xC41 (language 0): the spaf segment self-serves (the SP page title
-  intercept: string 0x4327AA00, length 64).
+* 0xCB3 (language 0): the spaf segment self-serves (the SP page title
+  intercept: string 0x4327AA00, length 64).  The title id moved here
+  from 0xC41 on 2026-12-06 (see the next test).
 * 0x100 (language 0): every segment misses; the spaf segment's inline
   stock resolver serves the id from the synthetic RAM tables.
 
 Every run must return to the original caller (the Lab sentinel holds
 x30) with the stack pointer back at its entry value.
+
+test_string_id_3137_reaches_the_fork_tables is the regression case of
+that id move.  0xC41 is decimal 3137, the first string id of the fork's
+opengate-nraw group (vendor/z8patch/shared.py STRING_IDS).  Before the
+move the spaf segment intercepted the id, and the image-size page of the
+composed menu showed the SP title in place of the N-RAW 3:2 row.  The
+run maps the fork string tables of the integrated image
+(NFP_AIO_BUILD_DIR) in their firmware shape: the stock directory pair
+the resolver reads, the language directory, the superset offset table
+of the language and its feature text block.  The chain must return the
+text of id 3137, and that text must differ from the SP title.  The
+expectation comes from the stock string the fork derives the label from
+(z8opengate/e1.py labels), not from the image under test.
 
 test_writer_chain_path walks the 0x40EA3638 natural chain in its
 post-Stage-1 state: the fenestra word bl live_writer_wrap (0x401E3D40,
@@ -53,8 +67,11 @@ the caller's (op, mode, J) intact, the return code flows back, and the
 stack is balanced.
 
 Fixtures: out-p0-b/main.main (the P0 reference image) and the frozen
-unit files.  Classes skip when a fixture or unicorn is absent.
+unit files.  The regression case also needs the integrated pipeline
+output (NFP_AIO_BUILD_DIR, default <worktree>/out-aio-f1).  Tests skip
+when a fixture or unicorn is absent.
 """
+import os
 import struct
 import sys
 import unittest
@@ -76,6 +93,7 @@ UNITS = AIO / 'units_relocated'
 PRECAPTURE = AIO / 'vendor' / 'resources' / 'precapture.bin'
 
 _P0_BYTES: bytes | None = None
+_INTEGRATED_BYTES: bytes | None = None
 
 
 def _p0() -> bytes:
@@ -84,6 +102,24 @@ def _p0() -> bytes:
     if _P0_BYTES is None:
         _P0_BYTES = P0_MAIN.read_bytes()
     return _P0_BYTES
+
+
+def _build_dir() -> Path | None:
+    """The integrated pipeline output directory (NFP_AIO_BUILD_DIR,
+    default <worktree>/out-aio-f1), or None when it is absent."""
+    override = os.environ.get('NFP_AIO_BUILD_DIR')
+    for candidate in (override, WORKTREE_ROOT / 'out-aio-f1'):
+        if candidate and (Path(candidate) / 'main.main').is_file():
+            return Path(candidate)
+    return None
+
+
+def _integrated() -> bytes:
+    """The integrated image bytes of the build directory, read once."""
+    global _INTEGRATED_BYTES
+    if _INTEGRATED_BYTES is None:
+        _INTEGRATED_BYTES = (_build_dir() / 'main.main').read_bytes()
+    return _INTEGRATED_BYTES
 
 try:
     bundle.ensure_vendor()
@@ -150,7 +186,9 @@ def _fixture_ok() -> bool:
     return P0_MAIN.is_file() and UNITS.is_dir() and PRECAPTURE.is_file()
 
 
-def _skip_without_fixtures(test):
+def _skip_missing(test, integrated: bool):
+    """Skip a test when unicorn or a fixture is absent.  integrated
+    also needs the integrated pipeline output directory."""
     if Lab is None:
         return unittest.skip(
             f'unicorn import failed: {LAB_IMPORT_ERROR}')(test)
@@ -158,7 +196,19 @@ def _skip_without_fixtures(test):
         return unittest.skip(
             'missing fixtures (out-p0-b/main.main, units_relocated, '
             'vendor/resources/precapture.bin)')(test)
+    if integrated and _build_dir() is None:
+        return unittest.skip(
+            'missing fixture (the integrated build directory: '
+            'NFP_AIO_BUILD_DIR or out-aio-f1)')(test)
     return test
+
+
+def _skip_without_fixtures(test):
+    return _skip_missing(test, integrated=False)
+
+
+def _skip_without_integrated(test):
+    return _skip_missing(test, integrated=True)
 
 
 # ------------------------------------------------------- the mapped state
@@ -193,9 +243,14 @@ FEN_LABEL = 0x1F50
 FEN_TABLE_BASE = 0x401C6E98     # the ext-menu title table (language 0)
 
 # The spaf hit input: the SP page title (core.S .Lclassify_title).
-SPAF_TITLE_MSG = 0xC41
+# The title message id moved from 0xC41 to 0xCB3 on 2026-12-06: 0xC41 is
+# decimal 3137, the first string id of the fork's opengate-nraw group,
+# and the intercept put the SP title in place of the N-RAW 3:2 row.
+SPAF_TITLE_MSG = 0xCB3
 SPAF_TITLE_VA = 0x4327AA00      # the title string constant (language 0)
 SPAF_TITLE_LEN = 0x40           # 64
+SPAF_TITLE_LANG8_VA = 0x4327AA40  # the language-8 title variant
+SPAF_TITLE_LANG8_LEN = 0x14     # 20
 
 # The all-miss input: a stock message id served by the inline resolver.
 STOCK_MSG = 0x100
@@ -231,11 +286,138 @@ TEXT_LIMIT = 0xFFFF             # the stock boot value: no limit
 OUT_STR_VA = 0x50020000
 OUT_LEN_VA = 0x50020008
 
+# ------------------------------------------------- the fork string tables
+#
+# The integrated image carries the tables the fork compose writes
+# (vendor/z8patch/shared.py, Strings.emit).  The stock resolver and its
+# directory pair stay; every language directory entry names a new
+# offset table, the offsets stay relative to the stock string pool of
+# the language, and the feature strings are UTF-16 from FORK_TEXT_VA.
+# The stock initializer 0x403EDF3C installs the directory pair through
+# the two four-word x0 loads below (core.S, the RAM work tables note).
+LANGUAGES = 36
+STOCK_POOL_DIR_VA = 0x439DAF58
+STOCK_LANG_DIR_VA = 0x4327C5A0
+STOCK_INIT_POOL_LOAD = 0x403EE44C
+STOCK_INIT_LANG_LOAD = 0x403EE474
+FORK_TEXT_VA = 0x40A50000
+# The registry of the fork's string ids: STRING_IDS[name] = (first id,
+# count).  opengate-nraw owns 3137, the id the SP title used to ride.
+from z8patch.shared import STRING_IDS  # noqa: E402  (the vendored registry)
+
+NRAW_LABEL_ID = STRING_IDS['opengate-nraw'][0]
+FORK_FIRST_ID = min(first for first, count in STRING_IDS.values())
+# The stock string the fork derives that label from: z8opengate/e1.py
+# labels() swaps the 3:2 height into stock string 2034.
+STOCK_SIZE_LABEL_ID = 2034
+# The boot data mirror: RAM 0xA02808000 holds image offset 0x4B13000
+# (z8patch/image.py DATA_VA and DATA_OFF).
+MIRROR_VA, MIRROR_OFF = 0xA02808000, 0x4B13000
+
 STACK_TOP = 0x7E001000          # the Lab's sp at every call start
 SENTINEL_VA = 0x7E100000        # where a returning function lands
 
 # Canary register no chain segment writes (prove pass-through).
 X4_CANARY = 0x4444AAAA4444BBBB
+
+
+def _image_bytes(image: bytes, va: int, size: int) -> bytes:
+    """size bytes of an image at the firmware address va."""
+    return bytes(image[va - BASE:va - BASE + size])
+
+
+def _movz_chain(image: bytes, va: int) -> int:
+    """The value the four-word movz/movk chain at va builds."""
+    value = 0
+    for step in range(4):
+        word = struct.unpack('<I', _image_bytes(image, va + 4 * step, 4))[0]
+        shift = ((word >> 21) & 3) * 16
+        part = (word >> 5) & 0xFFFF
+        if word & 0xFF800000 == 0xD2800000:      # movz
+            value = part << shift
+        else:
+            assert word & 0xFF800000 == 0xF2800000, \
+                f'not a movk at {va + 4 * step:#x}'
+            value |= part << shift
+    return value
+
+
+def _string_at(image: bytes, language: int, ident: int) -> str:
+    """String ident of one language through the stock directory pair of
+    an image: the resolver's rule, in Python."""
+    table = struct.unpack('<Q', _image_bytes(
+        image, STOCK_LANG_DIR_VA + 8 * language, 8))[0]
+    pool = struct.unpack('<Q', _image_bytes(
+        image, STOCK_POOL_DIR_VA + 8 * language, 8))[0]
+    start, end = struct.unpack('<ii', _image_bytes(image, table + 4 * ident, 8))
+    return _image_bytes(image, pool + start, end - start).decode('utf-16le')
+
+
+class _ForkStringTables:
+    """The fork string tables of one language of the integrated image.
+
+    The object reads what the resolver of spaf_menu_text walks: the
+    language directory entry and the pool directory entry of the
+    language, the offset table the first one names, and the text block
+    the table's feature ids point into.  mount() maps each piece at its
+    firmware address.  The string of NRAW_LABEL_ID is read ahead as
+    (string_va, length) for the assertions.
+    """
+
+    def __init__(self, image: bytes, language: int):
+        self.image = image
+        self.language = language
+        self.lang_dir = _image_bytes(image, STOCK_LANG_DIR_VA, 8 * LANGUAGES)
+        self.pool_dir = _image_bytes(image, STOCK_POOL_DIR_VA, 8 * LANGUAGES)
+        self.table_va = struct.unpack_from('<Q', self.lang_dir, 8 * language)[0]
+        self.pool_va = struct.unpack_from('<Q', self.pool_dir, 8 * language)[0]
+        # The languages share one table length: a neighbour's entry
+        # gives the stride of this language's table.
+        neighbour = language + 1 if language + 1 < LANGUAGES else language - 1
+        stride = abs(struct.unpack_from('<Q', self.lang_dir, 8 * neighbour)[0]
+                     - self.table_va)
+        assert stride % 4 == 0 and stride // 4 > NRAW_LABEL_ID + 1, \
+            'the offset table is too short'
+        self.entries = stride // 4
+        self.table = _image_bytes(image, self.table_va, stride)
+        # The feature text block of the language runs from its first
+        # feature string to the end mark behind its last one.  The
+        # label of opengate-nraw is a string inside the block.
+        self.block_va = self.pool_va + self.offset(FORK_FIRST_ID)
+        block_end = self.pool_va + self.offset(self.entries - 1)
+        start, end = self.offsets(NRAW_LABEL_ID)
+        self.string_va = self.pool_va + start
+        self.length = end - start
+        assert FORK_TEXT_VA <= self.block_va <= self.string_va < block_end
+        self.block = _image_bytes(image, self.block_va, block_end - self.block_va)
+
+    def offset(self, index: int) -> int:
+        """The pool offset at one table index.  The offsets are signed
+        32-bit words (the resolver sign-extends them); the last index is
+        the end mark behind the last string."""
+        return struct.unpack_from('<i', self.table, 4 * index)[0]
+
+    def offsets(self, ident: int) -> tuple[int, int]:
+        """The (start, end) pool offsets of string ident: the table
+        entry and the one behind it."""
+        return self.offset(ident), self.offset(ident + 1)
+
+    def mount(self, lab: 'Lab') -> None:
+        """Map the tables in their firmware shape."""
+        # The directory pair in the resolver's globals page.
+        lab.map(GLOBALS_PAGE,
+                _globals_page(STOCK_POOL_DIR_VA, STOCK_LANG_DIR_VA))
+        # The boundary word, on the boot data mirror page that holds it.
+        lab.map(LIMIT_PAGE, _image_bytes(
+            self.image, BASE + MIRROR_OFF + (LIMIT_PAGE - MIRROR_VA), PAGE))
+        lab.map(STOCK_LANG_DIR_VA, self.lang_dir)
+        lab.map(STOCK_POOL_DIR_VA, self.pool_dir)
+        lab.map(self.table_va, self.table)
+        lab.map(self.block_va, self.block)
+        # The fork page data that carries the SP title strings.
+        lab.map(SPAF_TITLE_VA, _image_bytes(
+            self.image, SPAF_TITLE_VA,
+            SPAF_TITLE_LANG8_VA + SPAF_TITLE_LANG8_LEN - SPAF_TITLE_VA))
 
 
 def _picker_page() -> bytes:
@@ -251,8 +433,13 @@ def _picker_page() -> bytes:
     return bytes(page)
 
 
-def _menu_lab() -> 'Lab':
-    """One machine holding the integrated chain's mapped state."""
+def _menu_lab(tables: _ForkStringTables | None = None) -> 'Lab':
+    """One machine holding the integrated chain's mapped state.
+
+    tables None mounts the synthetic resolver tables of the four-input
+    walk.  A _ForkStringTables object mounts the fork string tables of
+    the integrated image in their firmware shape instead.
+    """
     import json
     lab = Lab()
     windows = json.loads((AIO / 'windows.json').read_text())
@@ -274,28 +461,34 @@ def _menu_lab() -> 'Lab':
                  FEN_EXT_TABLES_PAGE, FEN_EXT_STRING_PAGE,
                  FEN_OLD_MENU_PAGE):
         lab.map(page, _p0_page(page))
-    # Synthetic RAM: the resolver globals, the boundary word, the
-    # per-language directories, the offset table, the pool, the outputs.
-    lab.map(GLOBALS_PAGE, _globals_page())
-    limit = bytearray(PAGE)
-    struct.pack_into('<I', limit, 0xA0281CD5C - LIMIT_PAGE, TEXT_LIMIT)
-    lab.map(LIMIT_PAGE, bytes(limit))
-    lab.map(LANG_DIR_VA, _dir_array(LANG0_TABLE_VA))
-    lab.map(POOL_DIR_VA, _dir_array(LANG0_POOL_VA))
-    table = bytearray(PAGE)
-    struct.pack_into('<II', table, 4 * STOCK_MSG, 0, len(LANG0_POOL))
-    lab.map(LANG0_TABLE_VA, bytes(table))
-    lab.map(LANG0_POOL_VA, LANG0_POOL)
+    if tables is None:
+        # Synthetic RAM: the resolver globals, the boundary word, the
+        # per-language directories, the offset table, the pool, the
+        # outputs.
+        lab.map(GLOBALS_PAGE, _globals_page(POOL_DIR_VA, LANG_DIR_VA))
+        limit = bytearray(PAGE)
+        struct.pack_into('<I', limit, 0xA0281CD5C - LIMIT_PAGE, TEXT_LIMIT)
+        lab.map(LIMIT_PAGE, bytes(limit))
+        lab.map(LANG_DIR_VA, _dir_array(LANG0_TABLE_VA))
+        lab.map(POOL_DIR_VA, _dir_array(LANG0_POOL_VA))
+        table = bytearray(PAGE)
+        struct.pack_into('<II', table, 4 * STOCK_MSG, 0, len(LANG0_POOL))
+        lab.map(LANG0_TABLE_VA, bytes(table))
+        lab.map(LANG0_POOL_VA, LANG0_POOL)
+    else:
+        tables.mount(lab)
     lab.map(OUT_STR_VA & -PAGE, bytes(PAGE))
     # The picker state behind K (one scanned WAV entry).
     lab.map(PICKER_K & -PAGE, _picker_page())
     return lab
 
 
-def _globals_page() -> bytes:
+def _globals_page(pool_dir: int, lang_dir: int) -> bytes:
+    """The resolver's globals page: the pool directory pointer at
+    0xA02F2AC38 and the language directory pointer at 0xA02F2AC48."""
     page = bytearray(PAGE)
-    struct.pack_into('<Q', page, 0xA02F2AC38 - GLOBALS_PAGE, POOL_DIR_VA)
-    struct.pack_into('<Q', page, 0xA02F2AC48 - GLOBALS_PAGE, LANG_DIR_VA)
+    struct.pack_into('<Q', page, 0xA02F2AC38 - GLOBALS_PAGE, pool_dir)
+    struct.pack_into('<Q', page, 0xA02F2AC48 - GLOBALS_PAGE, lang_dir)
     return bytes(page)
 
 
@@ -327,7 +520,7 @@ class MenuTextChainTests(unittest.TestCase):
              [(OUT_STR_VA, 8, 0), (OUT_LEN_VA, 4, 0)]),
             ('fenestra hit 0x1F50', 0, FEN_LABEL,
              [(OUT_STR_VA, 8, string_va), (OUT_LEN_VA, 4, string_len)]),
-            ('spaf hit 0xC41', 0, SPAF_TITLE_MSG,
+            ('spaf hit 0xCB3', 0, SPAF_TITLE_MSG,
              [(OUT_STR_VA, 8, SPAF_TITLE_VA), (OUT_LEN_VA, 4, SPAF_TITLE_LEN)]),
             ('all miss 0x100', 0, STOCK_MSG,
              [(OUT_STR_VA, 8, LANG0_POOL_VA), (OUT_LEN_VA, 4, len(LANG0_POOL))]),
@@ -352,6 +545,65 @@ class MenuTextChainTests(unittest.TestCase):
                 # The segment that hit wrote exactly its outputs.
                 self.assertEqual(result.stores, expected,
                                  f'stores: {result.stores!r}')
+
+    @_skip_without_integrated
+    def test_string_id_3137_reaches_the_fork_tables(self):
+        """The regression case of the title id move (2026-12-06).
+
+        Before the move the spaf segment intercepted 0xC41 (decimal
+        3137): the image-size page of the composed menu asked for
+        string 3137 and got the SP title.  Now every segment misses the
+        id, and the spaf segment's inline stock resolver serves it from
+        the fork string tables of the integrated image.  The expected
+        text follows the fork's rule for that label: the stock string
+        2034 of the language with the 3:2 height (z8opengate/e1.py
+        labels(); these two languages write the height without a
+        separator).
+        """
+        image = _integrated()
+        self.assertEqual(NRAW_LABEL_ID, 0xC41)
+        self.assertEqual(FORK_FIRST_ID, NRAW_LABEL_ID)
+        # The directory pair the Lab installs is the pair the stock
+        # initializer of this image installs.
+        self.assertEqual(_movz_chain(image, STOCK_INIT_POOL_LOAD),
+                         STOCK_POOL_DIR_VA)
+        self.assertEqual(_movz_chain(image, STOCK_INIT_LANG_LOAD),
+                         STOCK_LANG_DIR_VA)
+        pinned = {0: '[FX] 8256×5504  30p', 8: '[FX] 8256x5504;  30p'}
+        for language in (0, 8):
+            with self.subTest(language=language):
+                expected = _string_at(_p0(), language,
+                                      STOCK_SIZE_LABEL_ID).replace('4644', '5504')
+                self.assertEqual(expected, pinned[language])
+                tables = _ForkStringTables(image, language)
+                lab = _menu_lab(tables)
+                result = lab.call(SITE_HEAD, w0=language, w1=NRAW_LABEL_ID,
+                                  x2=OUT_STR_VA, x3=OUT_LEN_VA,
+                                  x4=X4_CANARY)
+                self.assertEqual(result.exit, 'return',
+                                 f'pc stopped at {result.regs["pc"]:#x}')
+                self.assertEqual(result.regs['sp'], STACK_TOP)
+                self.assertEqual(result.regs['x30'], SENTINEL_VA)
+                self.assertEqual(result.regs['x4'], X4_CANARY)
+                # The resolver wrote its two outputs.
+                self.assertEqual([(va, width) for va, width, _ in result.stores],
+                                 [(OUT_STR_VA, 8), (OUT_LEN_VA, 4)])
+                _, _, string_va = result.stores[0]
+                _, _, length = result.stores[1]
+                shown = bytes(lab._uc.mem_read(string_va, length)).decode('utf-16le')
+                # The text is the fork table's string 3137.
+                self.assertEqual(shown, expected)
+                self.assertEqual((string_va, length),
+                                 (tables.string_va, tables.length))
+                # The answer before the fix was the SP title of the
+                # language: neither the pointer nor the text may be it.
+                if language == 8:
+                    title_va, title_len = SPAF_TITLE_LANG8_VA, SPAF_TITLE_LANG8_LEN
+                else:
+                    title_va, title_len = SPAF_TITLE_VA, SPAF_TITLE_LEN
+                self.assertNotEqual((string_va, length), (title_va, title_len))
+                title = bytes(lab._uc.mem_read(title_va, title_len)).decode('utf-16le')
+                self.assertNotEqual(shown, title)
 
     @_skip_without_fixtures
     def test_shuttersound_hit_runs_the_wav_label_lookup(self):

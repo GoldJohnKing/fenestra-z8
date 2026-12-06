@@ -56778,8 +56778,8 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/tests/test_chain_exec.py",
-      "bytes": 20781,
-      "sha256": "bee159bafc5b541499de1702b0e388dd69c9fbe8870f2718c53c3bf32f20eff2"
+      "bytes": 33344,
+      "sha256": "2a89ac816c99b0cef20ab11efea76d6009f45c5523e9ea7f588ed309de90b30d"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/tests/test_collect.py",
@@ -56813,8 +56813,8 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/tests/test_spaf_relocated_exec.py",
-      "bytes": 112914,
-      "sha256": "826682f5fb61c857ff2ea40f4e564adb53ce42c5e29a8b0e50f358ec071bb067"
+      "bytes": 128433,
+      "sha256": "5e7e92ad87644ad6ac53fd004c056c0dc18d3a79a551e41c86daae2510de7e8b"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/units_relocated/area-formula.unit",
