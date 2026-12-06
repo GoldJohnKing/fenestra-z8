@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
 """Standalone from-stock builder for Nikon Z8 C3.11 V71.7 (No-Fenestra Pure EL1 & Fenestra).
 
+NOTE (branch `z8-c311-aio`): a default `--variant nofenestra` run on this branch applies
+the NikonFirmwarePatch all-in-one six-group bundle (`assets/nfp_aio/`) and produces the
+integrated line (identity `04.16.p0`, Build ID `0x85cbb1d3`). The five pinned hashes of
+that line live in `assets/nfp_aio/integration.json`. The vanilla `r31` values below
+describe the pre-integration builder, and a default run on this branch does not produce
+them.
+
 Reconstructs either:
   - `--variant nofenestra` (default, recommended):
       V71.7-r31 No-Fenestra Pure EL1 (`main.main` and `Z_8_0416.bin`, internal `04.16.p0`,

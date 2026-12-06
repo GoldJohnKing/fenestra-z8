@@ -70,6 +70,16 @@ Zero Nikon firmware bytes, zero Nikon keys, and zero `ZF_GRAIN.BIN` tables are i
 - **Final `main.main`**: `34ab1a4d092601ce8db1abd3220200e6d7bb481e1d6a32c2dc63c28869e31609` (`build_id 0xb99c5ff2`)
 - **Final `Z_8_0416.bin`**: `f3805d446033e5410eb499588ac8458c433aa52f6d2c2101512173ede89ac3f5`
 
+### Integrated Line on Branch `z8-c311-aio` (`--variant nofenestra`, `04.16.p0`, Build ID `0x85cbb1d3`)
+
+On the `z8-c311-aio` branch, the default `--variant nofenestra` build applies the NikonFirmwarePatch all-in-one six-group bundle on top of the vanilla `r31` pipeline above. The bundle lives in `assets/nfp_aio/`. See that directory's `README.md` for the details of the layer itself. The integrated firmware keeps identity `04.16.p0` and restamps the Build ID to `0x85cbb1d3`. The five pinned hashes of this line live in `assets/nfp_aio/integration.json`, field `hashes`. The vanilla `r31` values listed above describe the pre-integration builder, and a default run on this branch does not produce them.
+
+Reading the build log of an integrated build:
+
+- The final `main.main` SHA-256 is the value printed on the `[NFP-AIO] apply_final` line and on every line after it (`[Stage 4 DONE]`, the receipt JSON). `nfp_aio.apply_final` runs after `audit_nofenestra_final`. It writes `0x4032E130` and `0x403DB694`, and it restamps the Build ID. The `[Stage 3 DONE] final main.main SHA-256` line printed earlier is the value before `apply_final` ran. `integration.json` pins that earlier value as `pre_final_main_sha256`, with the pre-final Build ID `0xddf546b8`.
+- The `[0.5] Applied EVF Pool #6 + C64 UI + NFP v0.5.1 + CEVA-XM6 DSP` line is old wording. The embedded NFP v0.5.1 layer it names was replaced by the `nfp_aio` six-group bundle, which the `[NFP-AIO] Applied the six-group bundle` line printed just above it reports. EVF Pool #6, the C64 i-menu UI and the CEVA-XM6 DSP overlay still apply as before.
+- `nfp_aio.host_handoff()` runs once between `build_nfp_rc2_4group()` and `nfp_aio.apply(img)`. After the hand-off, do not call `build_nfp_rc2_4group()` again in the same Python process. The hand-off evicts the rc2 toolkit modules from `sys.modules` and puts the vendored fork tree at the front of `sys.path`. `nfp_aio.apply(img)` then imports `features`, `z8patch` and `z8prores` from the vendored tree. A second `build_nfp_rc2_4group()` call in that process finds those cached modules and imports the fork's code instead of the rc2 toolkit's code.
+
 ### `V71.7-r17` Fenestra 5-Plugin Edition (`--variant fenestra`, `04.06.p0` / `Z_8_0406.bin`)
 
 - **Stage 0 (`stage0-base.main`)**: `1f093eddb1a0a9863ca5282552e997840bace1ad6e64aedd0862405a5322af0e`

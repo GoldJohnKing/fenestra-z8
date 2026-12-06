@@ -159,9 +159,10 @@
       "runs": [
         "out-aio-a",
         "out-aio-b",
-        "out-aio-c"
+        "out-aio-c",
+        "out-aio-d"
       ],
-      "method": "three pipeline runs from three new output directories with the committed tree",
+      "method": "four pipeline runs from the same committed tree; two output directories kept on disk (out-aio-a, out-aio-b), two deleted (out-aio-c, out-aio-d)",
       "five_hashes_identical": true,
       "output_directories_identical": true,
       "contract_and_audit_reports_identical": true

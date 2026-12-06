@@ -7,3 +7,5 @@ __pycache__/
 *.wlm
 *.fxpatch
 .venv/
+out-aio-*/
+out-p0-*/
