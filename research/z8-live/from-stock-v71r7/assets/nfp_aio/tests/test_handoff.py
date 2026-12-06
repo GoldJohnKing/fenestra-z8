@@ -141,7 +141,10 @@ class HandoffTests(unittest.TestCase):
         # may have put the AIO directory on sys.path already
         # (gen_revert.crosscheck inserts it unguarded).  The property is
         # that a hand-off never duplicates an entry and never evicts a
-        # vendored module.
+        # vendored module.  ensure_vendor() first, so the measured
+        # "before" is a prepared interpreter even when this module runs
+        # alone.
+        bundle.ensure_vendor()
         before = (sys.path.count(str(VENDOR)), sys.path.count(str(HERE)))
         first = bundle.host_handoff()
         second = bundle.host_handoff()
@@ -225,6 +228,53 @@ print(json.dumps(dict(leaked=True)))
         self.assertIn('foreign "features" module is already imported',
                       str(ctx.exception))
         self.assertIn('host_handoff', str(ctx.exception))
+
+    def test_collect_refuses_a_foreign_z8patch_module(self):
+        """Fix wave 1 (M-8): the provenance guard names the vendored
+        z8patch package and its modules, not only features.  A foreign
+        z8patch.compiled cached in sys.modules used to fail with the
+        recorder message (or to run, when the fake supplied load())."""
+        with self.assertRaises(AssertionError) as ctx:
+            _fresh(f'''
+import types
+sys.path.insert(0, {str(VENDOR)!r})
+fake = types.ModuleType('z8patch.compiled')
+fake.__file__ = '/elsewhere/z8patch/compiled.py'
+fake.load = lambda *a, **k: (b'', {{}})
+fake.unit_base = lambda name: 0
+fake.unit_sources = lambda name: []
+fake.unit_asm_sources = lambda: []
+sys.modules['z8patch.compiled'] = fake
+import features                  # vendored, but it binds the foreign load
+sys.path.pop(0)
+b = load_mod('nfp_aio', {BUNDLE_PY!r})
+b.collect(b'')
+print(json.dumps(dict(leaked=True)))
+''')
+        self.assertIn('foreign "z8patch.compiled" module', str(ctx.exception))
+        self.assertIn('/elsewhere/z8patch/compiled.py', str(ctx.exception))
+        self.assertIn('host_handoff', str(ctx.exception))
+
+    def test_require_vendored_reads_origins_like_the_handoff(self):
+        import types
+        bundle.ensure_vendor()
+        import z8patch.compiled as vendored
+        bundle.require_vendored(vendored, 'z8patch.compiled')    # passes
+        foreign = types.ModuleType('z8patch.contract')
+        foreign.__file__ = '/elsewhere/z8patch/contract.py'
+        with self.assertRaises(RuntimeError) as ctx:
+            bundle.require_vendored(foreign, 'z8patch.contract')
+        self.assertIn('foreign "z8patch.contract" module', str(ctx.exception))
+
+    def test_fenestra_banks_come_from_build_py(self):
+        """Fix wave 1 (I-3): the RAM alias census needs the sixteen
+        custom banks of build.py's audit; one AST reader serves apply()
+        and contract_runner.py."""
+        banks = bundle.fenestra_banks()
+        self.assertEqual(len(banks), 16)
+        self.assertEqual(banks[0], ('pb_fix37', 0x40196000, 0x4019F020))
+        self.assertEqual(banks[-1], ('nfp_v051', 0x40B66000, 0x40B70000))
+        self.assertIn(('lut_menu', 0x40981000, 0x40990000), banks)
 
     def test_guard_still_refuses_vendored_features_imported_early(self):
         """After the hand-off, a vendored features that was imported

@@ -132,15 +132,32 @@ class ChainTableTests(unittest.TestCase):
                 ['spaf_menu_page'], 16))
 
 
+def _apply_final_quiet(img: bytearray) -> dict:
+    """apply_final with its pin-comparison line captured (the test log
+    stays readable)."""
+    import contextlib
+    import io
+    with contextlib.redirect_stdout(io.StringIO()):
+        return bundle.apply_final(img)
+
+
 class ApplyFinalTests(unittest.TestCase):
+
+    def _stamped(self) -> bytearray:
+        """A synthetic post-Stage-3 image: the pinned words, the inner
+        link and a Build ID the fenestra formula computes (the host
+        stamps it before apply_final runs)."""
+        img = _seeded_image()
+        _seed_inner(img, _spaf_menu_text())
+        struct.pack_into('<I', img, ID_OFF, _formula_bid(img))
+        return img
 
     def test_apply_final_writes_two_words(self):
         # Seed the inner link with the Stage 0 branch: the relocated
         # spaf_menu_text entry from windows.json.
-        img = _seeded_image()
-        _seed_inner(img, _spaf_menu_text())
+        img = self._stamped()
         before = bytes(img)
-        bundle.apply_final(img)
+        _apply_final_quiet(img)
         # The two sites decode to CHAIN's fork entries.
         head_word = struct.unpack_from('<I', img, SITE_HEAD - BASE)[0]
         spaf_word = struct.unpack_from('<I', img, SITE_SPAF - BASE)[0]
@@ -160,55 +177,113 @@ class ApplyFinalTests(unittest.TestCase):
             + list(range(ID_OFF, ID_OFF + 4)))
         self.assertEqual(changed, expected)
 
-    def test_apply_final_rejects_wrong_preimage(self):
+    def test_apply_final_refuses_an_unstamped_pre_image(self):
+        """Fix wave 1 (M-1): the restamp re-check recomputed the formula
+        on the image it had just stamped, so it could not fail.  The
+        check that can fail is on the pre-image: the host must have
+        stamped the incoming image with the same formula at the same
+        site."""
         cases = []
-        # The 0x4032E130 head still holds the stock word (Stage 1 has not
-        # run): a realistic wrong pre-image.
         img = _seeded_image()
-        struct.pack_into('<I', img, SITE_HEAD - BASE, STOCK_HEAD)
         _seed_inner(img, _spaf_menu_text())
-        cases.append(('0x4032E130 stock word', img, SITE_HEAD))
+        cases.append(('Build ID site never stamped (zero)', img))
+        img = _seeded_image()
+        _seed_inner(img, _spaf_menu_text())
+        struct.pack_into('<I', img, ID_OFF, 0x04060000)
+        cases.append(('a stale 04.06-era id', img))
+        img = self._stamped()
+        img[0x1000] ^= 1                # the image changed after the stamp
+        cases.append(('image changed after the host stamped it', img))
+        for name, img in cases:
+            with self.subTest(name):
+                with self.assertRaises(ValueError) as caught:
+                    bundle.apply_final(img)
+                self.assertIn(f'{BUILD_ID_VA:#x}', str(caught.exception))
+                self.assertIn('pre-image', str(caught.exception))
+        # The refusal happens before anything is written.
+        self.assertEqual(struct.unpack_from('<I', img, SITE_HEAD - BASE)[0],
+                         PINNED_HEAD)
+
+    def test_apply_final_reports_the_pin_comparison(self):
+        """Fix wave 1 (I-5): apply_final compares the result with the
+        pins of integration.json and prints one line, so a build log
+        shows the comparison without a hand-copied hash."""
+        import contextlib
+        import io
+        import json
+        img = self._stamped()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            result = bundle.apply_final(img)
+        integration = json.loads((AIO / 'integration.json').read_text())
+        self.assertEqual(result['main_sha256'],
+                         hashlib.sha256(bytes(img)).hexdigest())
+        self.assertEqual(result['pinned_main_sha256'],
+                         integration['hashes']['main'])
+        self.assertEqual(result['pinned_pre_build_id'],
+                         int(integration['pre_final_build_id'], 16))
+        self.assertEqual(result['build_id'],
+                         struct.unpack_from('<I', img, ID_OFF)[0])
+        self.assertEqual(result['pre_build_id'], _formula_bid(self._stamped()))
+        # A synthetic image is not the pinned build: both comparisons
+        # say so, and the tool never fails on it (a re-freeze builds
+        # before it updates the pins).
+        self.assertFalse(result['main_matches_pin'])
+        self.assertFalse(result['pre_build_id_matches_pin'])
+        lines = [line for line in out.getvalue().splitlines()
+                 if 'integration.json' in line]
+        self.assertEqual(len(lines), 1)
+        self.assertIn('[NFP-AIO]', lines[0])
+        self.assertIn(result['main_sha256'], lines[0])
+        self.assertIn('differs', lines[0])
+
+    def _broken(self, site: int, word: int) -> bytearray:
+        """A correctly stamped image whose chain word at `site` is
+        `word`: the host stamped the image after the bad word was in
+        it, so the Build ID pre-image holds and the site check is the
+        one that must fire."""
+        img = self._stamped()
+        struct.pack_into('<I', img, site - BASE, word)
+        struct.pack_into('<I', img, ID_OFF, _formula_bid(img))
+        return img
+
+    def test_apply_final_rejects_wrong_preimage(self):
+        # The 0x4032E130 head still holds the stock word (Stage 1 has
+        # not run): a realistic wrong pre-image.
+        cases = [('0x4032E130 stock word',
+                  self._broken(SITE_HEAD, STOCK_HEAD), SITE_HEAD)]
         # A mutated fenestra word at the head.
-        img = _seeded_image()
-        struct.pack_into('<I', img, SITE_HEAD - BASE, PINNED_HEAD ^ 0x40)
-        _seed_inner(img, _spaf_menu_text())
-        cases.append(('0x4032E130 mutated fenestra word', img, SITE_HEAD))
+        cases.append(('0x4032E130 mutated fenestra word',
+                      self._broken(SITE_HEAD, PINNED_HEAD ^ 0x40), SITE_HEAD))
         # The 0x403DB694 site holds something other than the stock word
         # (its pinned pre-image IS the stock word 0x7100181F).
-        img = _seeded_image()
-        struct.pack_into('<I', img, SITE_SPAF - BASE, PINNED_SPAF + 0x10)
-        _seed_inner(img, _spaf_menu_text())
-        cases.append(('0x403DB694 non-stock word', img, SITE_SPAF))
+        cases.append(('0x403DB694 non-stock word',
+                      self._broken(SITE_SPAF, PINNED_SPAF + 0x10), SITE_SPAF))
         # The inner link 0x4032E134 is not the Stage 0 spaf branch.
-        img = _seeded_image()
-        struct.pack_into('<I', img, SITE_INNER - BASE, 0xD299AB88)
-        cases.append(('0x4032E134 stock movz, no Stage 0 branch', img,
-                      SITE_INNER))
+        cases.append(('0x4032E134 stock movz, no Stage 0 branch',
+                      self._broken(SITE_INNER, 0xD299AB88), SITE_INNER))
         for name, img, site in cases:
             with self.subTest(name):
                 with self.assertRaises(ValueError) as caught:
                     bundle.apply_final(img)
                 self.assertIn(f'{site:#x}', str(caught.exception),
-                              'the failure must name the site')
+                              'the failure must name its site')
 
     def test_apply_final_restamps_build_id(self):
-        img = _seeded_image()
-        _seed_inner(img, _spaf_menu_text())
-        stale = 0x04060000  # a stale 04.06-era style id
-        struct.pack_into('<I', img, ID_OFF, stale)
-        bundle.apply_final(img)
+        img = self._stamped()
+        before = struct.unpack_from('<I', img, ID_OFF)[0]
+        result = _apply_final_quiet(img)
         stamped = struct.unpack_from('<I', img, ID_OFF)[0]
         # The formula is self-consistent on the final image.
         self.assertEqual(stamped, _formula_bid(bytes(img)))
-        # The restamp really happened.
-        self.assertNotEqual(stamped, stale)
+        self.assertEqual(result['build_id'], stamped)
+        # The restamp really happened: the chain bytes apply_final wrote
+        # are covered by the Build ID, so the id moved off the host's.
+        self.assertNotEqual(stamped, before)
+        self.assertEqual(result['pre_build_id'], before)
         img2 = bytearray(img)
-        # The Build ID covers the chain bytes apply_final wrote: flip
-        # one byte of the written chain word in the final image and the
-        # formula computes a different id on the mutated image.
         img2[SITE_HEAD - BASE] ^= 0xFF
         self.assertNotEqual(_formula_bid(bytes(img2)), stamped)
-        self.assertNotEqual(_formula_bid(bytes(img2)), stale)
 
 
 if __name__ == '__main__':

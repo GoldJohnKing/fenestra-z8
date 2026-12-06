@@ -179,6 +179,56 @@ class IdentityTests(unittest.TestCase):
         self.assertIn('cave,tables_at,cave_end=0x40981000,0x40986000,0x40990000',
                       str(ctx.exception))
 
+    def test_vendored_refuses_a_foreign_contract_module(self):
+        """Fix wave 1 (M-8): the provenance guard of vendored() names a
+        z8patch.contract cached from another toolkit (the rc2 one the
+        host imported earlier), instead of running its facts."""
+        import types
+        import z8patch
+        real = sys.modules['z8patch.contract']
+        saved_cache = dict(runner._VENDORED)
+        fake = types.ModuleType('z8patch.contract')
+        fake.__file__ = '/elsewhere/z8patch/contract.py'
+        fake.verify_contract = lambda old, new, features: {'status': 'PASS'}
+        try:
+            # The shape an earlier toolkit leaves behind: the dotted name
+            # in sys.modules and the attribute on the package.
+            sys.modules['z8patch.contract'] = fake
+            z8patch.contract = fake
+            runner._VENDORED.pop('contract', None)
+            with self.assertRaises(ValueError) as ctx:
+                runner.vendored()
+            self.assertIn('foreign z8patch.contract module', str(ctx.exception))
+            self.assertIn('/elsewhere/z8patch/contract.py', str(ctx.exception))
+            # Nothing was cached from the foreign module.
+            self.assertNotIn('contract', runner._VENDORED)
+        finally:
+            sys.modules['z8patch.contract'] = real
+            z8patch.contract = real
+            runner._VENDORED.clear()
+            runner._VENDORED.update(saved_cache)
+        self.assertIs(runner.vendored(), real)
+
+    def test_build_id_site_is_build_py_s_site(self):
+        """Fix wave 1 (M-1): bundle.ID_OFF must be the offset build.py
+        stamps (parsed from the source by AST), or the restamp lands
+        four bytes away from the host's Build ID."""
+        geometry = runner.build_id_geometry()
+        self.assertEqual(geometry, {'build_id_va': bundle.BUILD_ID_VA,
+                                    'base': bundle.BASE,
+                                    'id_off': bundle.ID_OFF})
+        self.assertEqual(geometry['id_off'], 0x9E060)
+        # A build.py whose ID_OFF disagrees with the bundle is refused.
+        import tempfile
+        source = (runner.HERE.parents[1] / 'build.py').read_text()
+        with tempfile.TemporaryDirectory() as tmp:
+            broken = Path(tmp) / 'build.py'
+            broken.write_text(source.replace(
+                'ID_OFF = BUILD_ID_VA - BASE', 'ID_OFF = BUILD_ID_VA - BASE + 4'))
+            with self.assertRaises(ValueError) as ctx:
+                runner.build_id_geometry(broken)
+        self.assertIn('ID_OFF', str(ctx.exception))
+
 
 def _build_dir() -> Path | None:
     override = os.environ.get('NFP_AIO_BUILD_DIR')
@@ -231,6 +281,66 @@ class IntegratedTests(unittest.TestCase):
         self.assertEqual(report['fenestra_readback'],
                          {'stage1_hooks': 82, 'ram_init_patches': 12,
                           'build_id': self.ctx.integration['build_id'].lower()})
+        # Fix wave 1: the RAM alias census, the Q3 stash fact and the
+        # Build ID pre-image (their own tests pin the details).
+        self.assertEqual(report['ram_alias']['flagged'], 0)
+        self.assertEqual(report['q3_stash']['value'], '0xa0ff52000')
+        self.assertTrue(report['q3_stash']['vanilla_identical'])
+        self.assertEqual(report['build_id_preimage']['pre_build_id'],
+                         self.ctx.integration['pre_final_build_id'])
+
+    def test_ram_alias_census_passes_on_the_integrated_image(self):
+        census = runner.ram_alias_fact(self.main, self.ctx)
+        self.assertEqual((census['chains'], census['literals'],
+                          census['flagged']), (309, 253, 0))
+        self.assertEqual(census['fenestra_regions'], 18)
+        self.assertEqual(census['unseeded'], 3)
+        self.assertGreater(census['write_ranges'], 1000)
+
+    def test_ram_constant_aliasing_a_fenestra_bank_fails(self):
+        # The opengate unit literal back at the fork value: 0xA0FF50000
+        # aliases 0x40950000 inside the cjk_ext_1 font window.
+        def mutate(image):
+            struct.pack_into('<Q', image, 0x409628F0 - BASE, 0xA0FF50000)
+        self._fact_fails(runner.ram_alias_fact, mutate, 'cjk_ext_1')
+
+    def test_q3_stash_fact_passes_and_equals_vanilla(self):
+        stash = runner.q3_stash_fact(self.main, self.ctx)
+        self.assertEqual(stash, {
+            'value': '0xa0ff52000', 'chains': 3, 'literals': 1,
+            'sites': [['chain', '0x40951408'], ['chain', '0x4095142c'],
+                      ['chain', '0x409514c0'], ['literal', '0x409628f0']],
+            'image_alias': '0x40952000', 'hole_zero': True,
+            'vanilla_identical': True})
+
+    def test_q3_generator_chain_back_at_the_fork_value_fails(self):
+        # The C-1 defect reproduced: the first generator chain's movz
+        # reset to the fork word.  The whole-image run stops at the
+        # fork-edit fact; the stash fact itself names the chain word.
+        def mutate(image):
+            struct.pack_into('<I', image, 0x40951400 - BASE, 0xD280000A)
+        self._fact_fails(runner.q3_stash_fact, mutate, '0x40951408')
+        self._fails(mutate, 'fork edit at 0x40951402')
+
+    def test_q3_stash_hole_filled_fails(self):
+        def mutate(image):
+            image[0x40952000 - BASE] = 1
+        self._fact_fails(runner.q3_stash_fact, mutate, '0x40952000')
+
+    def test_build_id_preimage_is_the_pinned_pre_final_id(self):
+        pre = runner.build_id_preimage(self.main, self.ctx)
+        self.assertEqual(pre, {
+            'pre_build_id': self.ctx.integration['pre_final_build_id'],
+            'pre_final_main_sha256':
+                self.ctx.integration['pre_final_main_sha256']})
+        # A chain word changed after apply_final: the pre-image no
+        # longer restamps to the pinned pre-final hash.
+        def mutate(image):
+            image[0x40A08000 - BASE] ^= 0xFF
+        # Any changed byte moves the pre-image Build ID first; that
+        # pin fails before the hash is compared.
+        self._fact_fails(runner.build_id_preimage, mutate,
+                         'pre_final_build_id')
 
     def _fails(self, mutate, needle: str):
         image = bytearray(self.main)

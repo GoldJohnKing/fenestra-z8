@@ -54,6 +54,30 @@ apply never writes the two final sites 0x4032E130 and 0x403DB694
 audit_nofenestra_final); a hard guard fails the run if any write
 reaches them.
 
+Three checks the final review of the first freeze added (fix wave 1):
+
+  * redirect completeness -- every site of every redirect rule must be
+    rewritten at least once; a site that no applied edit reaches means
+    a stale rule or a missing edit, and the run stops with the site
+    named.  The first freeze redirected the opengate unit's Q3_STASH
+    literal but not the three MOVZ/MOVK chains the vendored generator
+    (vendor/z8opengate/quality.py) emits into the Q3 code, so the stash
+    stayed at 0xA0FF50000, the RAM alias of 0x40950000 inside the
+    fenestra cjk_ext_1 font window (review finding C-1);
+  * the RAM alias census -- every 64-bit RAM constant the fork writes
+    (a MOVZ/MOVK chain or an 8-byte literal in [0xA00000000,
+    0xB00000000)) minus the vendored alias offset Q3_ALIAS
+    (0x9CF600000: the image section's RAM address is its VA plus this)
+    must not land in one of the fenestra regions (the 16 custom banks
+    of build.py's audit and the two font windows of
+    integration.json).  A hit names fenestra code as scratch RAM, and
+    a store through it rewrites that code at run time (finding I-3);
+  * the Q3 stash fact -- every materialization of the stash page
+    0xA0FF5xxxx in the whole image must equal the unit literal's
+    value 0xA0FF52000, and there must be exactly four (three chains
+    and one literal).  The stash word's image alias 0x40952000 is a
+    zero hole there (vanilla r31's region D).
+
 Sibling module, like relocation.py: bundle.py re-exports apply/RULES/
 ApplyReport lazily so the task interface bundle.apply(...) works.
 Only the standard library, the vendored tree and the sibling modules
@@ -65,9 +89,10 @@ import bisect
 import hashlib
 import json
 import os
+import re
 import struct
 import subprocess
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, field
 from pathlib import Path
 from typing import Any
 
@@ -83,6 +108,7 @@ REVERT_MANIFEST_PATH = HERE / 'revert_manifest.json'
 WINDOWS_PATH = HERE / 'windows.json'
 UNITS_DIR = HERE / 'units_relocated'
 FACTS_PATH = HERE / 'reference' / 'facts.json'
+INTEGRATION_PATH = HERE / 'integration.json'
 
 # The valid value domains (design section 6.6).
 EG_LO, EG_HI = 0x40160000, 0x40C00000
@@ -210,11 +236,35 @@ RULES: list[dict[str, Any]] = [
               'option tables), fork six-group version written wholesale'),
 
     # ---- redirect: value rewrites ---------------------------------------
-    dict(kind='redirect', sites=[(0x409628F0, 0x409628F8)],
-         values={0x0FF50000: 0x0FF52000},
-         note='opengate Q3_STASH literal: fenestra region D moves the RW '
-              'alias 0xa0ff50000 -> 0xa0ff52000 (windows.json '
-              'opengate.word_diffs); the Q3 code/data/gui tables at '
+    # The Q3 stash moves with vanilla r31's region D: the RW alias
+    # 0xa0ff50000 (image VA 0x40950000, inside the fenestra cjk_ext_1
+    # font window on this line) -> 0xa0ff52000 (image VA 0x40952000, a
+    # zero hole between the Q3 code end 0x40951538 and Q3_DATA).  The
+    # fork materializes the address four times, and every form needs
+    # its own rewrite:
+    #   0x409628F0  the opengate unit's pool literal (the low half of
+    #                the qword; windows.json opengate.word_diffs);
+    #   0x40951400  Q3 code, movz x10 chain head (+0x1400 of the Q3 code
+    #   0x40951424  edit), x8 chain heads at +0x1424 and +0x14B8: the
+    #   0x409514B8  vendored generator emits `movz xN,#0` followed by
+    #                three movk (quality.py mov_x64 over STASH_AT), so
+    #                only the movz immediate changes, #0 -> #0x2000.
+    # vanilla's builder patched the generator constant (region D of
+    # build_nfp_v050_bundle.py); the vendored tree is frozen here, so
+    # the redirect carries all four sites (review finding C-1).
+    dict(kind='redirect',
+         sites=[(0x409628F0, 0x409628F8),
+                (0x40951400, 0x40951404),
+                (0x40951424, 0x40951428),
+                (0x409514B8, 0x409514BC)],
+         values={0x0FF50000: 0x0FF52000,
+                 0xD280000A: 0xD284000A,     # movz x10,#0 -> movz x10,#0x2000
+                 0xD2800008: 0xD2840008},    # movz x8, #0 -> movz x8, #0x2000
+         note='Q3 stash: the RW alias 0xa0ff50000 -> 0xa0ff52000 in all '
+              'four materializations (the opengate unit literal at '
+              '0x409628F0 and the three movz/movk chains the vendored '
+              'generator emits into the Q3 code at 0x40951400/0x40951424/'
+              '0x409514B8); the Q3 code/data/gui tables at '
               '0x40953000/0x409533F0 stay'),
 
     # ---- write: scan-coverage for stock-site writes ---------------------
@@ -328,8 +378,18 @@ RULES: list[dict[str, Any]] = [
 
 @dataclass
 class ApplyReport:
-    """What apply() did; every count is over the run that produced it."""
-    schema: str = 'nfp-aio.apply/v1'
+    """What apply() did; every count is over the run that produced it.
+
+    The write ranges are MAIN-relative merged sorted [start, end)
+    intervals.  edit_write_ranges holds the fork edit payloads,
+    unit_write_ranges the relocated unit placements,
+    revert_write_ranges the v0.4 revert rows, write_ranges their union
+    (everything apply() wrote) and write_plan_ranges what write_plan()
+    predicted for the edits and units; apply() stops when the last two
+    disagree.  diff_audit.py attributes the integrated-versus-vanilla
+    difference with these ranges, never with the rule regions.
+    """
+    schema: str = 'nfp-aio.apply/v2'
     reverted_windows: int = 0
     reverted_bytes: int = 0
     revert_rows: int = 0
@@ -346,9 +406,19 @@ class ApplyReport:
     unit_placement_bytes: int = 0
     written_bytes: int = 0
     redirect_rewrites: int = 0
+    redirect_sites_unrewritten: list[int] = field(default_factory=list)
     value_scan_words: int = 0
     value_scan_ram_qwords: int = 0
     value_scan_flagged: int = 0
+    ram_alias_chains: int = 0
+    ram_alias_literals: int = 0
+    ram_alias_flagged: int = 0
+    stash_materializations: dict[str, int] = field(default_factory=dict)
+    edit_write_ranges: list[tuple[int, int]] = field(default_factory=list)
+    unit_write_ranges: list[tuple[int, int]] = field(default_factory=list)
+    revert_write_ranges: list[tuple[int, int]] = field(default_factory=list)
+    write_ranges: list[tuple[int, int]] = field(default_factory=list)
+    write_plan_ranges: list[tuple[int, int]] = field(default_factory=list)
     out_sha256: str = ''
 
     def to_dict(self) -> dict:
@@ -503,8 +573,14 @@ def _resolve_stock_package() -> Path | None:
 
 
 def _redirect_payload(edit: dict, redirect_rules: list[dict],
-                      counter: list[int]) -> bytes:
-    """The edit's new bytes with every ruled word value rewritten."""
+                      counter: list[int],
+                      hits: dict[int, int] | None = None) -> bytes:
+    """The edit's new bytes with every ruled word value rewritten.
+
+    hits, when given, collects per site (its start VA) how many words
+    the rewrite replaced there; apply() refuses a site that stays at
+    zero (redirect completeness).
+    """
     data = bytearray(edit['new'])
     edit_lo = BASE + edit['offset']
     edit_hi = BASE + edit['end']
@@ -518,11 +594,13 @@ def _redirect_payload(edit: dict, redirect_rules: list[dict],
                 if word in rule['values']:
                     struct.pack_into('<I', data, off, rule['values'][word])
                     counter[0] += 1
+                    if hits is not None:
+                        hits[lo] = hits.get(lo, 0) + 1
     return bytes(data)
 
 
 class _Writes:
-    """The byte ranges apply wrote, merged on demand."""
+    """The byte ranges one writer class wrote, merged on demand."""
 
     def __init__(self):
         self.ranges: list[tuple[int, int]] = []
@@ -533,8 +611,68 @@ class _Writes:
     def merged(self) -> list[tuple[int, int]]:
         return _merge(self.ranges)
 
-    def touches(self, lo: int, hi: int) -> bool:
-        return any(off < hi and lo < end for off, end in self.ranges)
+
+def write_plan(edits: list[dict], rules: list[dict[str, Any]] | None = None,
+               units_table: dict[str, Any] | None = None) -> dict[str, Any]:
+    """The fork edits apply() will write, decided before any write.
+
+    Two edit classes never reach the image: an edit whose span equals a
+    units_relocated unit's placement span (apply() drops it and writes
+    the frozen unit file instead) and an edit a skip rule covers (a
+    single-writer site fenestra owns).  An edit a skip rule only partly
+    covers is an error here exactly as in apply(): the rule is extended
+    or the edit is split, never partially applied.  Everything else is
+    written.  apply() iterates this plan, so the plan's ranges are by
+    construction the ranges apply() writes; diff_audit.py and
+    contract_runner.py read the same plan to attribute bytes.
+
+    Returns {'stream': the edits to write, in order, 'edit_ranges':
+    their merged MAIN-relative spans, 'unit_ranges': the merged spans
+    of the unit placements, 'skipped_edits': the edits the skip rules
+    suppress (apply() still asserts their stock pre-image), 'dropped':
+    the units whose placement edit was dropped, 'skipped' and
+    'superseded': the counts}.
+    """
+    rules = RULES if rules is None else rules
+    units_table = {} if units_table is None else units_table
+    skip_sites = [(lo, hi) for rule in rules if rule['kind'] == 'skip'
+                  for lo, hi in rule['sites']]
+    placement_spans = {
+        (int(record['base'], 16), int(record['base'], 16) + record['bytes']):
+        name for name, record in units_table.items()}
+    stream, skipped_edits, dropped = [], [], {}
+    for edit in edits:
+        span = (BASE + edit['offset'], BASE + edit['end'])
+        name = placement_spans.get(span)
+        if name is not None and units_table[name].get(
+                'placement_source', 'units_relocated') == 'units_relocated':
+            dropped.setdefault(name, []).append(edit)
+            continue
+        skipping = [(lo, hi) for lo, hi in skip_sites
+                    if lo < span[1] and span[0] < hi]
+        if skipping:
+            if not _Cover(skipping).contains(span[0], span[1]):
+                raise ValueError(
+                    f'apply: edit at {span[0]:#x}..{span[1]:#x} is only '
+                    'partly covered by a skip rule -- extend the rule or '
+                    'split the edit')
+            skipped_edits.append(edit)
+            continue
+        stream.append(edit)
+    unit_ranges = sorted(
+        (int(record['base'], 16) - BASE,
+         int(record['base'], 16) - BASE + record['bytes'])
+        for record in units_table.values()
+        if record.get('placement_source', 'units_relocated') == 'units_relocated')
+    return {
+        'stream': stream,
+        'skipped_edits': skipped_edits,
+        'skipped': len(skipped_edits),
+        'superseded': sum(len(v) for v in dropped.values()),
+        'dropped': {name: len(edits) for name, edits in dropped.items()},
+        'edit_ranges': _merge([(e['offset'], e['end']) for e in stream]),
+        'unit_ranges': _merge(unit_ranges),
+    }
 
 
 # ------------------------------------------------------------------ apply
@@ -655,18 +793,9 @@ def apply(img: bytearray, *,
             raise ValueError(f'apply: units {span_to_unit[span]} and '
                              f'{name} share the placement span')
         span_to_unit[span] = name
-    stream: list[dict] = []
-    dropped: set[str] = set()
-    for edit in edits:
-        span = (BASE + edit['offset'], BASE + edit['end'])
-        name = span_to_unit.get(span)
-        if name is not None and \
-                units_table[name].get('placement_source',
-                                      'units_relocated') == 'units_relocated':
-            dropped.add(name)
-            report.edits_dropped_for_placement += 1
-            continue
-        stream.append(edit)
+    plan = write_plan(edits, rules, units_table)
+    stream: list[dict] = plan['stream']
+    report.edits_dropped_for_placement = plan['superseded']
     for name, record in units_table.items():
         base_va, nbytes = int(record['base'], 16), record['bytes']
         span = (base_va, base_va + nbytes)
@@ -676,7 +805,7 @@ def apply(img: bytearray, *,
                              f'placement_source {source!r}')
         present = span in span_to_unit and any(
             (BASE + e['offset'], BASE + e['end']) == span for e in stream)
-        if source == 'units_relocated' and name not in dropped:
+        if source == 'units_relocated' and name not in plan['dropped']:
             raise ValueError(
                 f'apply: unit {name} ({record["base"]}, {nbytes} B) has no '
                 'compose placement edit to drop -- the collected edits and '
@@ -687,35 +816,36 @@ def apply(img: bytearray, *,
                 'mapped compose placement edit -- the collected edits and '
                 'windows.json disagree')
 
-    # ---- 3. every edit through the rules ---------------------------------
-    writes = _Writes()
-    redirect_hits = [0]
+    # ---- 3. every planned edit through the rules -------------------------
+    edits_written = _Writes()
+    units_written = _Writes()
+    revert_written = _Writes()
+    redirect_hits: dict[int, int] = {}
+    redirect_count = [0]
     report.edits = len(stream)
     d_stops = [s.stop for s in d_spans]
+    for rec in revert_rows:
+        revert_written.write(rec['offset'], bytes(rec['size']))
+
+    # The skip rules' stock pre-image assertions run on the reverted
+    # base for every edit the plan suppresses.
+    for edit in plan['skipped_edits']:
+        off, end = edit['offset'], edit['end']
+        site = (BASE + off, BASE + end)
+        for rule in skip_rules:
+            if not any(s < site[1] and site[0] < e for s, e in rule['sites']):
+                continue
+            if rule.get('expect_stock') and bytes(img[off:end]) != edit['old']:
+                raise ValueError(
+                    f'apply: skip rule at {site[0]:#x} asserts the '
+                    'stock pre-image, but the base holds '
+                    f'{bytes(img[off:end]).hex()} (edit old '
+                    f'{edit["old"].hex()}) -- {rule["note"]}')
+        report.edits_skipped += 1
+
     for edit in stream:
         off, end = edit['offset'], edit['end']
         site = (BASE + off, BASE + end)
-
-        # skip rules first: never write, optionally assert the base.
-        skipping = [r for r in skip_rules
-                    if any(s < site[1] and site[0] < e for s, e in r['sites'])]
-        if skipping:
-            cover = _Cover([s for r in skipping for s in r['sites']])
-            if not cover.contains(site[0], site[1]):
-                raise ValueError(
-                    f'apply: edit at {site[0]:#x}..{site[1]:#x} is only '
-                    'partly covered by a skip rule -- extend the rule or '
-                    'split the edit')
-            for rule in skipping:
-                if rule.get('expect_stock') and \
-                        bytes(img[off:end]) != edit['old']:
-                    raise ValueError(
-                        f'apply: skip rule at {site[0]:#x} asserts the '
-                        'stock pre-image, but the base holds '
-                        f'{bytes(img[off:end]).hex()} (edit old '
-                        f'{edit["old"].hex()}) -- {rule["note"]}')
-            report.edits_skipped += 1
-            continue
 
         # window-interior edits: the relocated family placement.
         segment = next(((lo, hi, fam) for lo, hi, fam in window_segments
@@ -727,9 +857,10 @@ def apply(img: bytearray, *,
                     f'{segment[1]:#x}) has a non-zero pre-image under the '
                     f'edit at {site[0]:#x}..{site[1]:#x} -- the placement '
                     'pre-image must be the zero hole (occupancy conflict?)')
-            payload = _redirect_payload(edit, redirect_rules, redirect_hits)
+            payload = _redirect_payload(edit, redirect_rules, redirect_count,
+                                        redirect_hits)
             img[off:end] = payload
-            writes.write(off, payload)
+            edits_written.write(off, payload)
             report.edits_applied += 1
             report.edits_window_interior += 1
             continue
@@ -746,9 +877,10 @@ def apply(img: bytearray, *,
                     f'{site[0]:#x}..{site[1]:#x} ({edit["purpose"]}): the '
                     f'base differs from stock first at {BASE + diff_va:#x} '
                     'and no expect/redirect/region rule covers the site')
-            payload = _redirect_payload(edit, redirect_rules, redirect_hits)
+            payload = _redirect_payload(edit, redirect_rules, redirect_count,
+                                        redirect_hits)
             img[off:end] = payload
-            writes.write(off, payload)
+            edits_written.write(off, payload)
             report.edits_applied += 1
             report.edits_d_tolerated += 1
             continue
@@ -760,9 +892,10 @@ def apply(img: bytearray, *,
                 f'({edit["purpose"]}): the base is neither stock (edit old '
                 f'{edit["old"][:8].hex()}) nor covered by a rule (base '
                 f'{bytes(img[off:end])[:8].hex()})')
-        payload = _redirect_payload(edit, redirect_rules, redirect_hits)
+        payload = _redirect_payload(edit, redirect_rules, redirect_count,
+                                    redirect_hits)
         img[off:end] = payload
-        writes.write(off, payload)
+        edits_written.write(off, payload)
         report.edits_applied += 1
 
     # ---- 4. place the units_relocated bytes ------------------------------
@@ -792,23 +925,53 @@ def apply(img: bytearray, *,
                 f'apply: unit {name} pre-image at {base_va:#x}..'
                 f'{base_va + nbytes:#x} is not the zero hole')
         img[off:end] = data
-        writes.write(off, data)
+        units_written.write(off, data)
         report.units_placed += 1
         report.unit_placement_bytes += nbytes
 
-    report.redirect_rewrites = redirect_hits[0]
-    merged = writes.merged()
-    report.written_bytes = sum(hi - lo for lo, hi in merged)
+    # ---- the write ranges, and their agreement with the plan -------------
+    report.redirect_rewrites = redirect_count[0]
+    report.edit_write_ranges = edits_written.merged()
+    report.unit_write_ranges = units_written.merged()
+    report.revert_write_ranges = revert_written.merged()
+    # fork_ranges: what the fork layer wrote (edits and units); the
+    # guards, the value scan and the census read it.  The revert rows
+    # restored stock and are reported apart.
+    fork_ranges = _merge(edits_written.ranges + units_written.ranges)
+    merged = fork_ranges
+    report.write_ranges = _merge(edits_written.ranges + units_written.ranges
+                                 + revert_written.ranges)
+    report.written_bytes = sum(hi - lo for lo, hi in report.write_ranges)
+    plan_ranges = _merge(plan['edit_ranges'] + plan['unit_ranges'])
+    report.write_plan_ranges = plan_ranges
+    if merged != plan_ranges:
+        raise ValueError(
+            'apply: the bytes written differ from write_plan(): the plan '
+            f'covers {len(plan_ranges)} ranges, the run wrote '
+            f'{len(merged)} -- the plan and the edit loop disagree')
+
+    # ---- redirect completeness --------------------------------------------
+    unrewritten = sorted(
+        lo for rule in redirect_rules for lo, _hi in rule['sites']
+        if not redirect_hits.get(lo))
+    report.redirect_sites_unrewritten = unrewritten
+    if unrewritten:
+        raise ValueError(
+            'apply: redirect site(s) never rewritten: '
+            + ', '.join(f'{va:#x}' for va in unrewritten)
+            + ' -- no applied edit carried a mapped word there (a stale '
+            'rule, or the edit that carries it was skipped or dropped)')
 
     # ---- guards -----------------------------------------------------------
+    writes = merged
     for va, va_end in FINAL_SITES:
-        if writes.touches(va - BASE, va_end - BASE):
+        if _touches(writes, va - BASE, va_end - BASE):
             raise ValueError(
                 f'apply: the final site {va:#x} was written -- apply must '
                 'never write it (apply_final owns it; add a skip rule)')
     for rule in skip_rules:
         for lo, hi in rule['sites']:
-            if writes.touches(lo - BASE, hi - BASE):
+            if _touches(writes, lo - BASE, hi - BASE):
                 raise ValueError(
                     f'apply: a write landed in the skip rule window '
                     f'[{lo:#x}..{hi:#x}) ({rule["note"]})')
@@ -821,13 +984,319 @@ def apply(img: bytearray, *,
                          + (f'\n  (+{len(failures) - 8} more)'
                             if len(failures) > 8 else ''))
 
+    # ---- 5b. the RAM alias census over everything the fork wrote ---------
+    hits = ram_constants(img, BASE, ranges=fork_ranges)
+    report.ram_alias_chains = sum(h['kind'] == 'chain' for h in hits)
+    report.ram_alias_literals = sum(h['kind'] == 'literal' for h in hits)
+    flagged = ram_alias_census(hits, fenestra_regions())
+    report.ram_alias_flagged = len(flagged)
+    if flagged:
+        raise ValueError('apply: RAM alias census failures (a fork '
+                         'constant names a fenestra region as RAM):\n  '
+                         + '\n  '.join(flagged[:8])
+                         + (f'\n  (+{len(flagged) - 8} more)'
+                            if len(flagged) > 8 else ''))
+
+    # ---- 5c. the Q3 stash fact over the whole image ----------------------
+    stash = ram_constants(img, BASE, band=STASH_PAGE)
+    report.stash_materializations = {
+        'chains': sum(h['kind'] == 'chain' for h in stash),
+        'literals': sum(h['kind'] == 'literal' for h in stash)}
+    wrong = [h for h in stash if h['value'] != STASH_VALUE]
+    if wrong:
+        raise ValueError(
+            'apply: Q3 stash materializations that differ from '
+            f'{STASH_VALUE:#x}:\n  '
+            + '\n  '.join(f"{h['kind']} {h['value']:#x} at {h['va']:#x}"
+                          + (f" (chain start {h['start']:#x})"
+                             if h['kind'] == 'chain' else '')
+                          for h in wrong[:8])
+            + (f'\n  (+{len(wrong) - 8} more)' if len(wrong) > 8 else ''))
+    # The count pin holds for the vendored compose's own edit set (the
+    # default path); a test's hand-written edit list carries what it
+    # carries, and the value check above still applies to it.
+    if edits is None and report.stash_materializations != dict(STASH_EXPECTED):
+        raise ValueError(
+            'apply: the image carries '
+            + ', '.join(f'{n} {kind}' for kind, n in sorted(
+                report.stash_materializations.items()))
+            + f' materialization(s) of the Q3 stash page '
+            f'[{STASH_PAGE[0]:#x}..{STASH_PAGE[1]:#x}); the fork emits '
+            + ', '.join(f'{n} {kind}' for kind, n in sorted(
+                STASH_EXPECTED.items()))
+            + ' (three generator chains and the opengate unit literal) '
+            '-- re-audit the redirect rule and the vendored generator')
+
     # ---- revert rows the fork writes never touch --------------------------
     for rec in revert_rows:
-        if not writes.touches(rec['offset'], rec['offset'] + rec['size']):
+        if not _touches(fork_ranges, rec['offset'],
+                        rec['offset'] + rec['size']):
             report.revert_rows_not_rewritten += 1
 
     report.out_sha256 = hashlib.sha256(bytes(img)).hexdigest()
     return report
+
+
+def _touches(merged: list[tuple[int, int]], lo: int, hi: int) -> bool:
+    """[lo, hi) intersects a sorted merged interval list."""
+    pos = bisect.bisect_right(merged, (lo, 1 << 62)) - 1
+    return pos >= 0 and merged[pos][0] < hi and lo < merged[pos][1]
+
+
+# ------------------------------------------------ the RAM constant scanner
+#
+# The firmware's main image section also lives in RAM at its image VA
+# plus the vendored alias offset (z8opengate/patcher.py Q3_ALIAS =
+# 0x9CF600000: section VA 0x40200000 is RAM 0xA0F800000), so a fork
+# constant in [0xA00000000, 0xB00000000) names an image VA as RAM.  The
+# fork writes zero holes of the image that way (the Q3 movie-block
+# stash); the same arithmetic turns a fenestra bank into scratch RAM
+# when a reconciliation moves the wrong half of a value (review finding
+# C-1).  A value in that band is materialized in exactly two forms: a
+# 64-bit MOVZ/MOVK chain (the band needs the shift-32 half, so the
+# chain always contains a wide move with hw 2 or 3) or an 8-byte
+# literal.  Both prefilters below select candidate positions at C
+# speed; the Python side decodes a few words per candidate.
+
+_MASK64 = (1 << 64) - 1
+_CHAIN_REACH = 36       # bytes between two words of one chain (the
+                        # vendored planner's nine words)
+_CHAIN_BACK = 64        # bytes scanned back for the chain's seed
+# 64-bit MOVZ/MOVN/MOVK, little-endian bytes b0 b1 b2 b3: b3 is
+# 0x92/0xD2/0xF2 (sf=1, opc 00/10/11) and b2 carries the fixed bits 1,0,
+# hw and the top five immediate bits, so b2 is 0x80..0xEF.
+_WIDE_OPCODES = b'[\x92\xd2\xf2]'
+# A RAM-band value needs its shift-32 half, so one word of every chain
+# is a wide move with hw 2 or 3 (b2 = 0xC0..0xEF): the band-wide
+# prefilter.  A 64 KiB page of the band also fixes the shift-16 half,
+# so a page band selects on that word instead (built per band below).
+_WIDE_HW2_3 = re.compile(rb'(?=[\x00-\xff][\x00-\xff][\xc0-\xef]'
+                         + _WIDE_OPCODES + b')')
+_PREFILTERS: dict[tuple[int, int], tuple] = {}
+
+
+def _prefilters(band: tuple[int, int]) -> tuple:
+    """(chain regex, literal tail regex, tail offset) for a value band.
+
+    The literal tail is the fixed high part of every in-band value: for
+    a band no wider than one page that is bytes 2..7 of the qword, for
+    a wider band bytes 4..7 must all agree (the RAM band reads
+    0x0000000A_xxxxxxxx, so they are 0A 00 00 00).
+    """
+    lo, hi = band
+    if band in _PREFILTERS:
+        return _PREFILTERS[band]
+    if hi - lo == 0x10000 and lo % 0x10000 == 0:
+        imm = (lo >> 16) & 0xFFFF
+        low, high = (imm & 7) << 5, ((imm & 7) << 5) | 0x1F
+        chain_re = re.compile(
+            rb'(?=[' + bytes([low]) + b'-' + bytes([high])
+            + bytes([(imm >> 3) & 0xFF, 0xA0 | (imm >> 11)])
+            + _WIDE_OPCODES + b')')
+        tail, shift = lo.to_bytes(8, 'little')[2:], 2
+    else:
+        assert (lo | (hi - 1)) >> 40 == 0, 'band wider than the RAM band'
+        assert (lo >> 32, (hi - 1) >> 32) == (0xA, 0xA), \
+            'the literal tail rule holds for the RAM band only'
+        chain_re, tail, shift = _WIDE_HW2_3, b'\x0a\x00\x00\x00', 4
+    built = (chain_re, re.compile(b'(?=' + re.escape(tail) + b')'), shift)
+    _PREFILTERS[band] = built
+    return built
+
+
+# The Q3 stash facts: vanilla r31's region D value, the page the fork's
+# own value shares with it, and the materializations the fork emits.
+STASH_VALUE = 0xA0FF52000
+STASH_PAGE = (0xA0FF50000, 0xA0FF60000)
+STASH_EXPECTED = {'chains': 3, 'literals': 1}
+
+
+def q3_alias() -> int:
+    """The vendored image-VA-to-RAM alias offset (z8opengate.patcher
+    Q3_ALIAS), read from the vendored module and provenance-checked."""
+    bundle.ensure_vendor()
+    import z8opengate.patcher as opengate
+    bundle.require_vendored(opengate, 'z8opengate.patcher')
+    return opengate.Q3_ALIAS
+
+
+def fenestra_regions() -> list[tuple[str, int, int]]:
+    """The regions the fork must not name as RAM: the sixteen custom RX
+    banks of build.py's audit_nofenestra_final and the two font windows
+    of integration.json fenestra_font_windows."""
+    font = json.loads(INTEGRATION_PATH.read_text()).get(
+        'fenestra_font_windows', {})
+    return list(bundle.fenestra_banks()) + [
+        (name, int(lo, 16), int(hi, 16)) for name, (lo, hi) in font.items()]
+
+
+def _wide_move(word: int) -> tuple[str, int, int, int] | None:
+    """(kind, hw, imm16, rd) of a 64-bit MOVZ/MOVN/MOVK word, else None."""
+    shape = word & 0xFF800000
+    if shape == 0xD2800000:
+        kind = 'movz'
+    elif shape == 0xF2800000:
+        kind = 'movk'
+    elif shape == 0x92800000:
+        kind = 'movn'
+    else:
+        return None
+    return kind, (word >> 21) & 3, (word >> 5) & 0xFFFF, word & 31
+
+
+def _previous_move(word, end: int, register: int):
+    """The nearest earlier wide move on `register` within _CHAIN_REACH
+    bytes before `end`: (offset, decoded) or None."""
+    probe = end - 4
+    while probe >= 0 and end - probe <= _CHAIN_REACH:
+        move = _wide_move(word(probe))
+        if move is not None and move[3] == register:
+            return probe, move
+        probe -= 4
+    return None
+
+
+def _chain_through(data, base_va: int, off: int) -> list[dict]:
+    """Every RAM-band value the MOVZ/MOVK chain over the wide move at
+    `off` puts into its register.
+
+    The chain starts at the nearest MOVZ/MOVN on the same register
+    with each earlier word within _CHAIN_REACH bytes and at most
+    _CHAIN_BACK bytes in all (a MOVK without a seed in that window is
+    an unseeded chain: the halves below its first shift are unknown and
+    read as zero, flagged seeded=False).  It ends at the last MOVK on
+    that register with each next word within _CHAIN_REACH bytes, the
+    reach the vendored value planner (relocation._plan_value_rewrites)
+    reads; a new MOVZ/MOVN on the register ends it.  The fork's block
+    assembler derives a second constant from a finished one with more
+    MOVK words (mov_x64 then a low-half movk), so every word after
+    which the register holds a RAM-band value is one hit, not only the
+    last.  Instructions on other registers may interleave; a write to
+    the chain register by any other instruction ends no chain here,
+    the same limit the vendored planner has.
+    """
+    def word(at: int) -> int:
+        return struct.unpack_from('<I', data, at)[0]
+
+    move = _wide_move(word(off))
+    if move is None:
+        return []
+    register = move[3]
+    first = off
+    while off - first < _CHAIN_BACK:
+        previous = _previous_move(word, first, register)
+        if previous is None:
+            break
+        first = previous[0]
+        if previous[1][0] != 'movk':
+            break
+    value, previous, seeded, pos = 0, None, False, first
+    hits = []
+    while True:
+        kind, hw, imm, _rd = _wide_move(word(pos))
+        shift = 16 * hw
+        if kind == 'movz':
+            value, seeded = imm << shift, True
+        elif kind == 'movn':
+            value, seeded = ~(imm << shift) & _MASK64, True
+        else:
+            value = (value & ~(0xFFFF << shift) & _MASK64) | (imm << shift)
+        # A MOVK that writes the half the register already holds (the
+        # zero top half of mov_x64) leaves the value: no new constant.
+        if RAM_BAND[0] <= value < RAM_BAND[1] and value != previous \
+                and pos >= off:
+            hits.append({'kind': 'chain', 'va': base_va + pos,
+                         'start': base_va + first, 'value': value,
+                         'register': register, 'seeded': seeded})
+        previous = value
+        following = None
+        probe = pos + 4
+        while probe <= pos + _CHAIN_REACH and probe + 4 <= len(data):
+            nxt = _wide_move(word(probe))
+            if nxt is not None and nxt[3] == register:
+                if nxt[0] == 'movk':
+                    following = probe
+                break               # a new seed ends the chain
+            probe += 4
+        if following is None:
+            break
+        pos = following
+    return hits
+
+
+def ram_constants(data, base_va: int,
+                  ranges: list[tuple[int, int]] | None = None,
+                  band: tuple[int, int] = RAM_BAND) -> list[dict]:
+    """Every 64-bit constant in `data` (mapped at `base_va`) whose value
+    lies in `band`, as MOVZ/MOVK chains and 8-byte-aligned literals.
+
+    `ranges` limits the scan to merged sorted data-relative [start,
+    end) intervals (each one scanned as its own slice, widened by the
+    chain reach); None scans everything.  A chain hit is one word of
+    a chain after which the register holds an in-band value:
+    {'kind': 'chain', 'va', 'start', 'value', 'register', 'seeded'}.
+    A literal hit is {'kind': 'literal', 'va', 'value'}.  Hits come
+    sorted by VA.
+    """
+    lo, hi = band
+    chain_re, tail_re, tail_shift = _prefilters(band)
+    # Without ranges the regexes run over the whole buffer once; with
+    # ranges each merged range is scanned as its own slice, widened by
+    # the chain reach on both sides so a chain word at a range edge
+    # still finds its seed, and only hits inside the range count.
+    if ranges is None:
+        slices = [(0, len(data), 0, len(data))]
+    else:
+        slices = [(max(0, lo - _CHAIN_BACK), min(len(data), hi + _CHAIN_REACH),
+                   lo, hi) for lo, hi in ranges]
+    chains: dict[tuple[int, int], dict] = {}
+    literals: dict[int, dict] = {}
+    for begin, stop, keep_lo, keep_hi in slices:
+        piece = data[begin:stop]
+        piece_va = base_va + begin
+        for match in chain_re.finditer(piece):
+            off = match.start()
+            if (piece_va + off) % 4:
+                continue
+            for hit in _chain_through(piece, piece_va, off):
+                if lo <= hit['value'] < hi \
+                        and keep_lo <= hit['va'] - base_va < keep_hi:
+                    chains.setdefault((hit['start'], hit['va']), hit)
+        for match in tail_re.finditer(piece):
+            off = match.start() - tail_shift
+            if off < 0 or off + 8 > len(piece) or (piece_va + off) % 8:
+                continue
+            value = struct.unpack_from('<Q', piece, off)[0]
+            if lo <= value < hi and keep_lo <= begin + off < keep_hi:
+                literals[begin + off] = {'kind': 'literal',
+                                         'va': piece_va + off,
+                                         'value': value}
+    return sorted(list(chains.values()) + list(literals.values()),
+                  key=lambda h: (h['va'], h['kind']))
+
+
+def ram_alias_census(hits: list[dict],
+                     regions: list[tuple[str, int, int]],
+                     alias: int | None = None) -> list[str]:
+    """The hits whose RAM alias (value minus the vendored Q3_ALIAS) lies
+    inside one of `regions`, one message per hit."""
+    alias = q3_alias() if alias is None else alias
+    flagged = []
+    for hit in hits:
+        va = hit['value'] - alias
+        for name, lo, hi in regions:
+            # An unseeded chain reads its halves below the first shift
+            # as zero: the real alias lies somewhere in that 64 KiB page.
+            page = 0x10000 if hit.get('seeded') is False else 1
+            if lo < va + page and va < hi:
+                where = (f" (chain start {hit['start']:#x}"
+                         + (', unseeded' if page != 1 else '') + ')'
+                         if hit['kind'] == 'chain' else '')
+                flagged.append(
+                    f"{hit['kind']} constant {hit['value']:#x} at "
+                    f"{hit['va']:#x}{where} aliases {va:#x} inside the "
+                    f"fenestra region {name} [{lo:#x}..{hi:#x})")
+    return flagged
 
 
 def _value_scan(img: bytearray, merged: list[tuple[int, int]],
@@ -872,4 +1341,6 @@ def _value_scan(img: bytearray, merged: list[tuple[int, int]],
     return failures
 
 
-__all__ = ['apply', 'RULES', 'ApplyReport', 'rule_intervals']
+__all__ = ['apply', 'RULES', 'ApplyReport', 'rule_intervals', 'write_plan',
+           'ram_constants', 'ram_alias_census', 'fenestra_regions',
+           'q3_alias']

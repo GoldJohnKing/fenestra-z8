@@ -200,6 +200,22 @@ SPAF_TITLE_LEN = 0x40           # 64
 # The all-miss input: a stock message id served by the inline resolver.
 STOCK_MSG = 0x100
 
+# The shutter-sound hit below the language guard: the picker state the
+# label lookup reads.  vendor/z8shuttersound/firmware/picker.c puts the
+# struct picker behind the pointer constant K = 0xA04B89600; the compiled
+# unit reads count at +0xC, label_bytes[] at +0x4C and files[] at +0x9C
+# (226 B per file, the UTF-16 label first).  The fork's own integration
+# test (verify_integration.py) reaches the same lookup through a real
+# card import; here the scanned state is planted the way its Lab plants
+# the record (fix wave 1, finding I-4).
+PICKER_K = 0xA04B89600
+PICKER_COUNT = PICKER_K + 0xC
+PICKER_LABEL_BYTES = PICKER_K + 0x4C
+PICKER_FILES = PICKER_K + 0x9C
+PICKER_FILE_BYTES = 0xE2
+WAV_NAME = 'test.wav'              # the card's scanned entry (18 B UTF-16)
+PICKER_LABEL_1 = 0xD01                  # picker label 1 (0xD00 is the Load row)
+
 # Synthetic RAM tables for the spaf segment's inline stock resolver (the
 # same shape as the fork's test_spaf_diff_core synthetic memory).
 GLOBALS_PAGE = 0xA02F2A000      # [0xA02F2AC38] pool dir, [0xA02F2AC48] lang dir
@@ -220,6 +236,19 @@ SENTINEL_VA = 0x7E100000        # where a returning function lands
 
 # Canary register no chain segment writes (prove pass-through).
 X4_CANARY = 0x4444AAAA4444BBBB
+
+
+def _picker_page() -> bytes:
+    """The picker record after one WAV was scanned: count 1, its label
+    length and its display label."""
+    page = bytearray(PAGE)
+    label = WAV_NAME.encode('utf-16le')
+    struct.pack_into('<I', page, PICKER_COUNT - (PICKER_K & -PAGE), 1)
+    struct.pack_into('<I', page,
+                     PICKER_LABEL_BYTES - (PICKER_K & -PAGE), len(label))
+    at = PICKER_FILES - (PICKER_K & -PAGE)
+    page[at:at + len(label)] = label
+    return bytes(page)
 
 
 def _menu_lab() -> 'Lab':
@@ -258,6 +287,8 @@ def _menu_lab() -> 'Lab':
     lab.map(LANG0_TABLE_VA, bytes(table))
     lab.map(LANG0_POOL_VA, LANG0_POOL)
     lab.map(OUT_STR_VA & -PAGE, bytes(PAGE))
+    # The picker state behind K (one scanned WAV entry).
+    lab.map(PICKER_K & -PAGE, _picker_page())
     return lab
 
 
@@ -292,7 +323,7 @@ class MenuTextChainTests(unittest.TestCase):
         string_va, string_len = _fen_hit_expectation()
         cases = [
             # (name, w0, w1, expected stores)
-            ('shuttersound hit 0xD00', WAV_LANG, WAV_LABEL,
+            ('shuttersound hit 0xD00', WAV_LANG, PICKER_LABEL_1,
              [(OUT_STR_VA, 8, 0), (OUT_LEN_VA, 4, 0)]),
             ('fenestra hit 0x1F50', 0, FEN_LABEL,
              [(OUT_STR_VA, 8, string_va), (OUT_LEN_VA, 4, string_len)]),
@@ -321,6 +352,47 @@ class MenuTextChainTests(unittest.TestCase):
                 # The segment that hit wrote exactly its outputs.
                 self.assertEqual(result.stores, expected,
                                  f'stores: {result.stores!r}')
+
+    @_skip_without_fixtures
+    def test_shuttersound_hit_runs_the_wav_label_lookup(self):
+        """Fix wave 1 (I-4).  The 0xD00 hit above leaves through the
+        language-36 early return.  Below the guard, with a picker label,
+        the shutter-sound segment reads the scanned entry out of the
+        picker record K and returns its label pointer and byte length:
+        the lookup path the first freeze never executed, for every
+        language the guard lets through."""
+        label = WAV_NAME.encode('utf-16le')
+        lab = _menu_lab()
+        for language in range(36):
+            with self.subTest(language=language):
+                result = lab.call(SITE_HEAD, w0=language, w1=PICKER_LABEL_1,
+                                  x2=OUT_STR_VA, x3=OUT_LEN_VA,
+                                  x4=X4_CANARY)
+                self.assertEqual(result.exit, 'return',
+                                 f'pc stopped at {result.regs["pc"]:#x}')
+                self.assertEqual(result.regs['sp'], STACK_TOP)
+                self.assertEqual(result.regs['x30'], SENTINEL_VA)
+                self.assertEqual(result.regs['x4'], X4_CANARY)
+                self.assertEqual(result.stores,
+                                 [(OUT_STR_VA, 8, PICKER_FILES),
+                                  (OUT_LEN_VA, 4, len(label))])
+                # The pointer names the scanned entry's label.
+                shown = bytes(lab._uc.mem_read(PICKER_FILES, len(label)))
+                self.assertEqual(shown.decode('utf-16le'), WAV_NAME)
+        # The controls inside the same path: a label past the scanned
+        # count reaches the lookup and comes back empty, and so does
+        # the first label once the record holds no entry.
+        empty = [(OUT_STR_VA, 8, 0), (OUT_LEN_VA, 4, 0)]
+        result = lab.call(SITE_HEAD, w0=0, w1=PICKER_LABEL_1 + 1,
+                          x2=OUT_STR_VA, x3=OUT_LEN_VA, x4=X4_CANARY)
+        self.assertEqual(result.exit, 'return')
+        self.assertEqual(result.stores, empty)
+        lab = _menu_lab()
+        lab._uc.mem_write(PICKER_COUNT, struct.pack('<I', 0))
+        result = lab.call(SITE_HEAD, w0=0, w1=PICKER_LABEL_1,
+                          x2=OUT_STR_VA, x3=OUT_LEN_VA, x4=X4_CANARY)
+        self.assertEqual(result.exit, 'return')
+        self.assertEqual(result.stores, empty)
 
 
 class WriterChainTests(unittest.TestCase):

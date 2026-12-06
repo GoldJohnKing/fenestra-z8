@@ -57,12 +57,21 @@ What verify() checks, in order:
   8. every relocated unit sits byte-exact at its window;
   9. every applied fork edit is present in the image (the one documented
      exception: 0x40EA3638, which Stage 1 overwrites on purpose);
-  10. Guard A (code cave read-only) on the relocated sp-af and
+  10. the RAM alias census: every 64-bit RAM constant in the fork's
+      write ranges (MOVZ/MOVK chains and literals) minus the vendored
+      alias offset Q3_ALIAS must stay out of the fenestra regions, and
+      the Q3 stash fact: the stash page holds exactly the three
+      generator chains and the opengate unit literal, all at
+      0xA0FF52000, with a zero image hole and the same four sites as
+      the vanilla image (fix wave 1, findings C-1 and I-3);
+  11. Guard A (code cave read-only) on the relocated sp-af and
       shutter-sound units, the cross-region pointer census with the
       fenestra regions registered as occupied, the entry contract;
-  11. the fenestra layer read back from the final image (82 Stage 1
-      hooks, 12 RAM init patches) and the Build ID formula -- last, so
-      a mutated image fails at the fact it mutates.
+  12. the fenestra layer read back from the final image (82 Stage 1
+      hooks, 12 RAM init patches) and the Build ID formula, then the
+      Build ID pre-image: restoring the two chain words and restamping
+      must give the pinned pre-final Build ID and main.main hash --
+      last, so a mutated image fails at the fact it mutates.
 
 Usage (from research/z8-live/from-stock-v71r7/):
 
@@ -82,6 +91,7 @@ import argparse
 import ast
 import binascii
 import hashlib
+import importlib
 import inspect
 import json
 import struct
@@ -129,10 +139,25 @@ _VENDORED: dict[str, object] = {}
 
 def vendored():
     """The vendored z8patch.contract module, unmodified (vendor.lock.json
-    is the record of its bytes)."""
+    is the record of its bytes).
+
+    The module must come from the vendored tree: a z8patch.contract
+    cached in sys.modules from another toolkit (the rc2 one the host
+    imported earlier) would run its facts under this runner's name
+    (fix wave 1, finding M-8).
+    """
     if 'contract' not in _VENDORED:
         bundle.ensure_vendor()
-        from z8patch import contract
+        # import_module honors sys.modules first; `from z8patch import
+        # contract` would return the package attribute even when another
+        # toolkit's module sits under the dotted name.
+        contract = importlib.import_module('z8patch.contract')
+        if not bundle.is_vendored(contract):
+            raise ContractError(
+                'a foreign z8patch.contract module is already imported: '
+                f'{getattr(contract, "__file__", None)}; import bundle '
+                'first, or call bundle.host_handoff() when the host '
+                'composed another NFP toolkit in this interpreter')
         _VENDORED['contract'] = contract
     return _VENDORED['contract']
 
@@ -532,34 +557,25 @@ def integrated_layout(windows: dict | None = None) -> SimpleNamespace:
 # ------------------------------------------------------------- the context
 
 def _ast_custom_banks(build_py: Path) -> list[tuple[str, int, int]]:
-    """build.py audit_nofenestra_final's custom_banks list, by AST: the
-    sixteen fenestra RX banks the pipeline's own audit scans."""
-    tree = ast.parse(build_py.read_text())
-    for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef) and node.name == 'audit_nofenestra_final':
-            for statement in node.body:
-                if not (isinstance(statement, ast.Assign) and any(
-                        isinstance(target, ast.Name) and target.id == 'custom_banks'
-                        for target in statement.targets)):
-                    continue
-                banks = []
-                rows = getattr(statement.value, 'elts', None)
-                for element in rows or []:
-                    fields = getattr(element, 'elts', None)
-                    if not fields or len(fields) != 3 or not all(
-                            isinstance(field, ast.Constant) for field in fields):
-                        raise ContractError(
-                            f'{build_py}: custom_banks holds a row that is not '
-                            'three literals (name, low VA, high VA)')
-                    name, lo, hi = (field.value for field in fields)
-                    if not (isinstance(name, str) and isinstance(lo, int)
-                            and isinstance(hi, int) and lo < hi):
-                        raise ContractError(
-                            f'{build_py}: bad custom_banks row {name!r} {lo!r} {hi!r}')
-                    banks.append((name, lo, hi))
-                if banks:
-                    return banks
-    raise ContractError(f'{build_py} carries no audit_nofenestra_final custom_banks list')
+    """build.py audit_nofenestra_final's custom_banks list: the sixteen
+    fenestra RX banks the pipeline's own audit scans.  bundle.
+    fenestra_banks() is the one AST reader; apply()'s RAM alias census
+    reads the same list (fix wave 1, finding I-3)."""
+    try:
+        return bundle.fenestra_banks(build_py)
+    except ValueError as error:
+        raise ContractError(str(error)) from error
+
+
+def build_id_geometry(build_py: Path | None = None) -> dict[str, int]:
+    """The Build ID site as build.py computes it (BUILD_ID_VA, BASE,
+    ID_OFF, by AST), refused when it disagrees with bundle.ID_OFF: the
+    contract's Build ID facts read the word the host stamps (fix wave
+    1, finding M-1)."""
+    try:
+        return bundle.build_id_geometry(build_py)
+    except ValueError as error:
+        raise ContractError(str(error)) from error
 
 
 def _stock_package() -> Path:
@@ -603,10 +619,11 @@ def load_context(build_dir, vanilla_dir=None) -> SimpleNamespace:
              f'{pinned["shuttersound_zero_slot_sha256"]} differs from the hash '
              f'{layout.ss_zero_sha256} of the frozen relocated unit with '
              'zeroed replay slots (re-freeze: run --derive)')
-    build_py = HERE.parents[1] / 'build.py'
-    regions = [(name, lo, hi) for name, lo, hi in _ast_custom_banks(build_py)]
-    for name, (lo, hi) in integration.get('fenestra_font_windows', {}).items():
-        regions.append((name, int(lo, 16), int(hi, 16)))
+    # The fenestra regions (the sixteen custom banks plus the two font
+    # windows) come from apply.fenestra_regions(): the same list the
+    # RAM alias census of apply() reads.
+    regions = apply_mod.fenestra_regions()
+    build_id_geometry()
     vanilla = None
     if vanilla_dir is not None and (Path(vanilla_dir) / 'main.main').is_file():
         vanilla = (Path(vanilla_dir) / 'main.main').read_bytes()
@@ -652,8 +669,9 @@ def _branches_to(image, target, lo=None, hi=None):
 # verify() runs the fact groups below in order.  Each group is a
 # function (new, old, ctx) -> its part of the report, so a test can aim
 # one mutation at one group.  The vendored contract runs first: it owns
-# every fork fact.  The Build ID formula runs last: any mutation makes
-# the Build ID stale, so an earlier group must name a mutated fact.
+# every fork fact.  The Build ID formula and its pre-image run last:
+# any mutation makes the Build ID stale, so an earlier group must name
+# a mutated fact.
 
 def verify(new: bytes, old: bytes, ctx: SimpleNamespace) -> dict:
     """Run every contract fact on `new` (integrated MAIN) against `old`
@@ -674,6 +692,8 @@ def verify(new: bytes, old: bytes, ctx: SimpleNamespace) -> dict:
     report['sq_clone'] = sq_clone_facts(new, ctx)
     report['relocated_units'] = relocated_unit_facts(new, ctx)
     report['fork_edits_present'] = fork_edits_present(new, ctx)
+    report['ram_alias'] = ram_alias_fact(new, ctx)
+    report['q3_stash'] = q3_stash_fact(new, ctx)
     report['guard_a'] = guard_a(new, ctx)
     report['cross_region_pointers'] = run_census(ctx)
     crossing = fenestra_qwords_into_fork_units(new, ctx)
@@ -682,6 +702,7 @@ def verify(new: bytes, old: bytes, ctx: SimpleNamespace) -> dict:
     report['cross_region_pointers']['fenestra_qwords_into_fork_units'] = 0
     report['entry_contract'] = entry_contract(ctx)
     report['fenestra_readback'] = fenestra_readback(new, ctx)
+    report['build_id_preimage'] = build_id_preimage(new, ctx)
     report['status'] = 'PASS'
     return report
 
@@ -1002,6 +1023,132 @@ def _redirected(edit: dict, ctx) -> bytes:
     rewrite apply() performs)."""
     import apply as apply_mod
     return apply_mod._redirect_payload(edit, ctx.redirect_rules, [0])
+
+
+def fork_write_ranges(ctx: SimpleNamespace) -> tuple[list, dict]:
+    """The MAIN-relative ranges apply() wrote for the fork layer (the
+    edit payloads and the relocated unit placements) and the plan they
+    come from: apply.write_plan() over the mapped edits, the frozen
+    RULES and the windows.json units.  apply() iterates the same plan
+    and stops when its writes differ from it, so the ranges are the
+    build's actual fork writes."""
+    import apply as apply_mod
+    plan = apply_mod.write_plan(ctx.edits, apply_mod.RULES,
+                                ctx.windows['units'])
+    return apply_mod._merge(plan['edit_ranges'] + plan['unit_ranges']), plan
+
+
+def ram_alias_fact(new: bytes, ctx: SimpleNamespace) -> dict:
+    """10a. The RAM alias census on the final image.
+
+    Every 64-bit RAM constant inside the fork's write ranges (a
+    MOVZ/MOVK chain or an 8-byte literal in [0xA00000000,
+    0xB00000000)) minus the vendored alias offset Q3_ALIAS must stay
+    out of the fenestra regions.  apply() runs the same census at
+    Stage 0 over what it wrote; this fact reads the final image, so a
+    later stage that moved a fork byte into the band is seen too."""
+    import apply as apply_mod
+    ranges, plan = fork_write_ranges(ctx)
+    hits = apply_mod.ram_constants(new, BASE, ranges=ranges)
+    flagged = apply_mod.ram_alias_census(hits, ctx.regions)
+    need(not flagged,
+         'RAM alias census, a fork constant names a fenestra region as '
+         'RAM: ' + '; '.join(flagged[:6])
+         + (f' (+{len(flagged) - 6} more)' if len(flagged) > 6 else ''))
+    return {'chains': sum(h['kind'] == 'chain' for h in hits),
+            'literals': sum(h['kind'] == 'literal' for h in hits),
+            'unseeded': sum(h.get('seeded') is False for h in hits),
+            'flagged': 0,
+            'write_ranges': len(ranges),
+            'edits_written': len(plan['stream']),
+            'fenestra_regions': len(ctx.regions)}
+
+
+def q3_stash_fact(new: bytes, ctx: SimpleNamespace) -> dict:
+    """10b. The Q3 stash fact on the whole image.
+
+    The Q3 movie-block stash address is materialized four times (the
+    three MOVZ/MOVK chains the vendored generator emits into the Q3
+    code and the opengate unit's pool literal).  Every materialization
+    in the stash page must read 0xA0FF52000, vanilla r31's region D
+    value: its image alias 0x40952000 is a zero hole, while the fork's
+    own 0xA0FF50000 aliases 0x40950000 inside the fenestra cjk_ext_1
+    font window (fix wave 1, finding C-1).  The four sites must be the
+    ones the redirect rule names, and with a vanilla reference the
+    vanilla image must carry the same four."""
+    import apply as apply_mod
+    hits = apply_mod.ram_constants(new, BASE, band=apply_mod.STASH_PAGE)
+    value = apply_mod.STASH_VALUE
+    wrong = [h for h in hits if h['value'] != value]
+    need(not wrong,
+         'Q3 stash materializations that differ from '
+         f'{value:#x}: ' + '; '.join(
+             f"{h['kind']} {h['value']:#x} at {h['va']:#x}" for h in wrong))
+    counts = {'chains': sum(h['kind'] == 'chain' for h in hits),
+              'literals': sum(h['kind'] == 'literal' for h in hits)}
+    need(counts == dict(apply_mod.STASH_EXPECTED),
+         f'the image carries {counts["chains"]} chains and '
+         f'{counts["literals"]} literals of the Q3 stash page; expected '
+         f'{apply_mod.STASH_EXPECTED["chains"]} chains and '
+         f'{apply_mod.STASH_EXPECTED["literals"]} literal (three '
+         'generator chains and the opengate unit literal)')
+    sites = [[h['kind'], f"{h['va']:#x}"] for h in hits]
+    redirect = [rule for rule in ctx.redirect_rules]
+    expected = []
+    for rule in redirect:
+        for lo, hi in rule['sites']:
+            expected.append(['chain' if hi - lo == 4 else 'literal',
+                             f"{lo + (8 if hi - lo == 4 else 0):#x}"])
+    need(sites == sorted(expected),
+         'the Q3 stash materializations sit at ' + str(sites)
+         + '; the redirect rule names ' + str(sorted(expected)))
+    alias_va = value - apply_mod.q3_alias()
+    hole_zero = new[alias_va - BASE:alias_va - BASE + 8] == bytes(8)
+    need(hole_zero and not any(lo <= alias_va < hi
+                               for _n, lo, hi in ctx.regions),
+         f'the Q3 stash image alias {alias_va:#x} is not a free zero '
+         'hole outside the fenestra regions')
+    vanilla_identical = None
+    if ctx.vanilla is not None:
+        theirs = apply_mod.ram_constants(ctx.vanilla, BASE,
+                                         band=apply_mod.STASH_PAGE)
+        vanilla_identical = [
+            (h['kind'], h['va'], h['value']) for h in theirs] == [
+            (h['kind'], h['va'], h['value']) for h in hits]
+        need(vanilla_identical,
+             'the vanilla r31 image does not carry the same four Q3 '
+             'stash materializations at the same sites and value')
+    return {'value': f'{value:#x}', **counts, 'sites': sites,
+            'image_alias': f'{alias_va:#x}', 'hole_zero': bool(hole_zero),
+            'vanilla_identical': vanilla_identical}
+
+
+def build_id_preimage(new: bytes, ctx: SimpleNamespace) -> dict:
+    """12. The Build ID pre-image: restoring the two chain words
+    apply_final wrote and restamping with the fenestra formula must
+    give back the pre-final Build ID and the pre-final main.main hash
+    Stage 3 produced (both pinned in integration.json).  apply_final
+    asserts the pre-image before it writes; this reads the fact off
+    the final image (fix wave 1, finding M-1)."""
+    undo = bytearray(new)
+    facts = ctx.facts['chain']
+    struct.pack_into('<I', undo, bundle.SITE_HEAD - BASE,
+                     int(facts['0x4032E130']['word'], 16))
+    struct.pack_into('<I', undo, bundle.SITE_SPAF - BASE,
+                     int(facts['0x403DB694']['word'], 16))
+    pre = bundle._formula_build_id(undo)
+    struct.pack_into('<I', undo, bundle.ID_OFF, pre)
+    integration = ctx.integration
+    need(f'{pre:#010x}' == integration['pre_final_build_id'].lower(),
+         f'the Build ID pre-image is {pre:#010x}, integration.json pins '
+         f'pre_final_build_id {integration["pre_final_build_id"]}')
+    undone = hashlib.sha256(bytes(undo)).hexdigest()
+    need(undone == integration['pre_final_main_sha256'],
+         'restoring the apply_final pre-images gives '
+         f'{undone}, not the pinned pre_final_main_sha256 '
+         f'{integration["pre_final_main_sha256"]}')
+    return {'pre_build_id': f'{pre:#010x}',
+            'pre_final_main_sha256': undone}
 
 
 def guard_a(new: bytes, ctx: SimpleNamespace) -> dict:

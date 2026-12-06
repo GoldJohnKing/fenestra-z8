@@ -14,7 +14,9 @@ images run the real RULES against seeded sites.  The real-fixture tests
 (extracted apply-point base plus the stock package) run the full default
 pipeline; they skip when the fixtures are absent.
 """
+import contextlib
 import hashlib
+import io
 import json
 import os
 import struct
@@ -24,6 +26,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+Path_read_text = Path.read_text
+
 TESTS = Path(__file__).resolve().parent
 AIO = TESTS.parent
 if str(AIO) not in sys.path:
@@ -31,6 +35,9 @@ if str(AIO) not in sys.path:
 
 import bundle  # noqa: E402  (module under test, one directory up)
 import apply as apply_mod  # noqa: E402  (module under test)
+from test_ram_alias_census import (  # noqa: E402  (the Q3 stash edits)
+    CHAIN_SITES, OPENGATE_LITERAL, VANILLA_STASH, opengate_edit,
+    q3_code_edit, word_at)
 
 WORKTREE_ROOT = TESTS.parents[5]
 BASE = bundle.BASE
@@ -318,6 +325,74 @@ class RuleKindTests(unittest.TestCase):
                             revert_rows=[], units={})
 
 
+# ------------------------------------------------------ gen_revert manifest
+class GenRevertManifestTests(unittest.TestCase):
+    """Fix wave 1 (M-4): --generate reproduces the committed manifest,
+    and every row that embeds stock bytes carries the stock digest
+    those bytes must hash to."""
+
+    def test_generate_reproduces_the_committed_manifest(self):
+        import tempfile
+        from unittest import mock
+        import gen_revert
+        committed = json.loads((AIO / 'revert_manifest.json').read_text())
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'revert_manifest.json'
+            with contextlib.redirect_stdout(io.StringIO()):
+                with mock.patch.object(gen_revert, 'REVERT_PATH', out):
+                    manifest = gen_revert.generate()
+            self.assertEqual(json.loads(out.read_text()), committed)
+        self.assertEqual(manifest, committed)
+        self.assertEqual(len(committed['rows']), 451)
+
+    def test_every_embedded_stock_row_hashes_to_its_digest(self):
+        rows = json.loads((AIO / 'revert_manifest.json').read_text())['rows']
+        source = json.loads((AIO.parent / 'nfp_v050' / 'manifest.json').read_text())
+        pinned = {row['offset']: row['stock_sha256']
+                  for row in source['revert_v040'] if 'stock_sha256' in row}
+        hex_rows = [row for row in rows if 'stock_hex' in row]
+        zero_rows = [row for row in rows if row.get('stock_zero')]
+        self.assertEqual((len(hex_rows), len(zero_rows)), (373, 78))
+        self.assertEqual(len(pinned), 373)
+        for row in hex_rows:
+            self.assertEqual(hashlib.sha256(bytes.fromhex(row['stock_hex'])).hexdigest(),
+                             pinned[row['offset']], row['va'])
+
+    def test_generate_asserts_the_digest_of_the_blob_rows_too(self):
+        # The six zlib-blob rows carry their stock bytes only on the
+        # row --generate writes; before fix wave 1 (M-4) the assertion
+        # read the source row for the bytes and skipped exactly those
+        # six.  A wrong digest stops --generate for a hex row and for a
+        # blob row alike, before the manifest is replaced.
+        import shutil
+        import tempfile
+        from unittest import mock
+        import gen_revert
+        source = gen_revert.NFP_V050
+        manifest = json.loads((source / 'manifest.json').read_text())
+        hex_index = next(i for i, row in enumerate(manifest['revert_v040'])
+                         if 'stock_hex' in row)
+        blob_index = next(i for i, row in enumerate(manifest['revert_v040'])
+                          if 'stock_blob_off' in row)
+        self.assertEqual(blob_index - hex_index > 0, True)
+        for name, index in (('hex row', hex_index), ('blob row', blob_index)):
+            with self.subTest(name):
+                bad = json.loads(json.dumps(manifest))
+                bad['revert_v040'][index]['stock_sha256'] = '0' * 64
+                with tempfile.TemporaryDirectory() as tmp:
+                    doctored = Path(tmp) / 'nfp_v050'
+                    doctored.mkdir()
+                    (doctored / 'manifest.json').write_text(json.dumps(bad))
+                    shutil.copy(source / 'v050_bundle.bin',
+                                doctored / 'v050_bundle.bin')
+                    out = Path(tmp) / 'revert_manifest.json'
+                    with mock.patch.object(gen_revert, 'NFP_V050', doctored), \
+                            mock.patch.object(gen_revert, 'REVERT_PATH', out):
+                        with self.assertRaises(AssertionError):
+                            gen_revert.generate()
+                    self.assertFalse(out.exists())
+
+
 # --------------------------------------------- real RULES, synthetic images
 class RealRulesTests(unittest.TestCase):
     """The shipped RULES against an 81 MB zero image with seeded sites.
@@ -372,6 +447,10 @@ class RealRulesTests(unittest.TestCase):
                      'sp-af: core hook: bl spaf_ui_wait'),
             _va_edit(0x40618BE0, _word(0x94106196), _word(0x97f6f97d),
                      'sp-af: core hook: bl spaf_ui_poll'),
+            # The two edits that carry the Q3 stash materializations:
+            # the redirect rule is strict (every site must be
+            # rewritten), so the rule-table runs need all four sites.
+            q3_code_edit(), opengate_edit(),
         ]
 
     def test_apply_skips_pool6_and_asserts_fenestra_value(self):
@@ -442,18 +521,21 @@ class RealRulesTests(unittest.TestCase):
         self.assertIn('0x4032e130', str(ctx.exception).lower())
         self.assertIn('final', str(ctx.exception).lower())
 
-    def test_apply_redirect_rule_rewrites_value(self):
+    def test_apply_redirect_rule_rewrites_all_stash_sites(self):
+        # The Q3 stash redirect covers all four materializations: the
+        # opengate unit literal and the three generator chains (the
+        # details live in test_ram_alias_census).
         img = self._image()
-        # A synthetic opengate-like placement edit whose Q3_STASH literal
-        # still names the old region D alias 0xa0ff50000.
-        data = bytearray(0x3000)
-        struct.pack_into('<Q', data, 0x28F0, 0xA0FF50000)
-        edit = _va_edit(0x40960000, bytes(data))
-        report = apply_mod.apply(img, stock=self.stock, edits=[edit],
+        report = apply_mod.apply(img, stock=self.stock,
+                                 edits=[q3_code_edit(), opengate_edit()],
                                  rules=None, revert_rows=[], units={})
-        self.assertEqual(report.redirect_rewrites, 1)
-        self.assertEqual(struct.unpack_from('<Q', img, 0x409628F0 - BASE)[0],
-                         0xA0FF52000)
+        self.assertEqual(report.redirect_rewrites, 4)
+        self.assertEqual(
+            struct.unpack_from('<Q', img, OPENGATE_LITERAL - BASE)[0],
+            VANILLA_STASH)
+        for va, vanilla_word in zip(CHAIN_SITES,
+                                    (0xD284000A, 0xD2840008, 0xD2840008)):
+            self.assertEqual(word_at(img, va), vanilla_word, hex(va))
 
     def test_rules_carry_a_reason_note(self):
         for rule in apply_mod.RULES:

@@ -145,7 +145,7 @@ def _extract_toolkit(out: Path) -> Path:
     return toolkit
 
 
-def export_rc2(stock_pkg: Path, out: Path) -> tuple[bytes, bytes]:
+def export_rc2(stock_pkg: Path) -> tuple[bytes, bytes]:
     """(stock MAIN, rc2 4-group MAIN) re-exported by the toolkit itself."""
     with tempfile.TemporaryDirectory() as tmp:
         toolkit = _extract_toolkit(Path(tmp))
@@ -190,7 +190,11 @@ def generate() -> dict:
             bo = rec['stock_blob_off']
             row['stock_hex'] = blob[bo:bo + rec['size']].hex()
             row['stock_sha256'] = rec['stock_sha256']
-        if 'stock_sha256' in rec and 'stock_hex' in rec:
+        # The digest comes from the source row, the bytes from the row
+        # about to be written: the six zlib-blob rows carry their bytes
+        # only on the output row (fix wave 1, finding M-4 -- the test
+        # used to read the source row for both and skipped those six).
+        if 'stock_sha256' in rec and 'stock_hex' in row:
             assert _sha(bytes.fromhex(row['stock_hex'])) \
                 == rec['stock_sha256'], rec['va']
         rows.append(row)
@@ -223,7 +227,10 @@ def crosscheck(stock_pkg: Path) -> int:
     if len(rows) != 451:
         problems.append(f'row count {len(rows)} != 451')
 
-    stock, rc2 = export_rc2(stock_pkg, Path(tempfile.mkdtemp()))
+    # export_rc2() extracts the toolkit into a temporary directory it
+    # removes itself; the first freeze left an empty mkdtemp directory
+    # behind on every cross-check (review finding M-4).
+    stock, rc2 = export_rc2(stock_pkg)
     if len(stock) != MAIN_BYTES or len(rc2) != MAIN_BYTES:
         problems.append('exported MAIN length is not 81,807,709')
     if _sha(stock) != '2b43a31c9de838f84b12416de4348a7004e65be07f853ec56ec2b10f3a8e3853':

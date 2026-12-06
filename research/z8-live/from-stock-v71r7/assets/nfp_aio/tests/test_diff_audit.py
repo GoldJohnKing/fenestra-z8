@@ -2,18 +2,41 @@
 
 The integrated main.main against the vanilla r31 main.main (out-p0-b):
 every differing byte must fall inside an expected window derived from
-the artifacts -- the R write windows (apply.RULES), the relocated units
-(windows.json), the v0.4 revert windows (revert_manifest.json), the
-applied fork edits, the two words apply_final writes (CHAIN) and the
-Build ID site.  One byte outside fails and names its site.  The fenestra
-banks and the single-writer sites must be byte-identical to vanilla.
+the artifacts, and the attribution is by the ranges apply() actually
+wrote (fix wave 1, finding I-2).  The first freeze attributed a
+differing byte to a class when it merely lay inside one of the 451
+revert windows or one of the big rule regions; a byte that no fork
+write explained was absorbed all the same.  Now:
 
-The audit closes apply_final: restoring the two pinned pre-images and
-restamping the Build ID must give back the Stage 3 main.main hash the
-pipeline printed before apply_final ran.
+  chain_final_sites   the two words apply_final writes: 0x4032E130 (the
+                      chain head) and 0x403DB694 (the delayed sp-af
+                      hook); bundle.CHAIN
+  build_id            the Build ID word at 0x401FE060
+  relocated_units     the windows.json unit spans that apply() wrote
+  fork_edits          the rest of apply()'s edit payload writes
+  revert_residual     the bytes inside the revert rows that no apply()
+                      write covers: an explicit list, never a count
+
+apply.write_plan() gives the ranges (apply() iterates that plan and
+stops when its writes differ from it).  The differences inside the
+revert windows that fork writes do explain come out as an explicit
+list too, one group per revert row and writer.  A byte outside every
+class fails and names its site.  The fenestra banks plus the
+single-writer sites must be byte-identical.
+
+With the apply-point base on disk (build/base_stage0_pre_nfp.bin, the
+hash facts.json pins) the audit replays apply() and checks that the
+fork writes reach the final image unchanged: the only later-stage
+overwrite is the Stage 1 word at 0x40EA3638.
+
+The audit also closes apply_final: restoring the two pinned pre-images
+and restamping the Build ID must give back the main.main hash Stage 3
+produced before apply_final ran (stage3/main.json, pinned in
+integration.json as pre_final_main_sha256), with the pinned pre-final
+Build ID.
 
 Integrated-image cases use the pipeline output directories
-(NFP_AIO_BUILD_DIR, default <worktree>/out-aio-a, and out-p0-b beside
+(NFP_AIO_BUILD_DIR, default <worktree>/out-aio-f1, and out-p0-b beside
 it) and skip when absent.
 """
 import hashlib
@@ -44,6 +67,10 @@ def _word(image, va):
     return struct.unpack_from('<I', image, va - BASE)[0]
 
 
+def _qword(image, va):
+    return struct.unpack_from('<Q', image, va - BASE)[0]
+
+
 def _target(va, word):
     if word >> 26 not in (5, 37):
         return None
@@ -52,6 +79,14 @@ def _target(va, word):
 
 def _off(va):
     return va - BASE
+
+
+def _dirs():
+    build = os.environ.get('NFP_AIO_BUILD_DIR', WORKTREE_ROOT / 'out-aio-f1')
+    vanilla = os.environ.get('NFP_AIO_VANILLA_DIR', WORKTREE_ROOT / 'out-p0-b')
+    if (Path(build) / 'main.main').is_file() and (Path(vanilla) / 'main.main').is_file():
+        return Path(build), Path(vanilla)
+    return None
 
 
 class WindowTests(unittest.TestCase):
@@ -63,7 +98,7 @@ class WindowTests(unittest.TestCase):
         # CHAIN: the two words apply_final writes
         self.assertEqual(windows['chain_final_sites'],
                          [(_off(bundle.SITE_HEAD), _off(bundle.SITE_HEAD) + 4),
-                          (_off(bundle.SITE_SPAF), _off(bundle.SITE_SPAF) + 4)])
+                           (_off(bundle.SITE_SPAF), _off(bundle.SITE_SPAF) + 4)])
         self.assertEqual(windows['build_id'],
                          [(_off(BUILD_ID_VA), _off(BUILD_ID_VA) + 4)])
         # windows.json units: every relocated unit span, nothing more
@@ -72,7 +107,7 @@ class WindowTests(unittest.TestCase):
                       for r in pinned.values())
         self.assertEqual(sorted(windows['relocated_units']), want)
         self.assertIn((_off(0x40A08000), _off(0x40A0C920)), windows['relocated_units'])
-        # the R write windows carry the relocated family windows and the
+        # The rule windows carry the relocated family windows and the
         # whole-region fork writes ...
         r = windows['r_write_windows']
         for lo, hi in ((0x40A08000, 0x40A10000), (0x40A31168, 0x40A33DB0),
@@ -90,6 +125,14 @@ class WindowTests(unittest.TestCase):
         total = sum(e - s for s, e in windows['revert_windows'])
         self.assertGreater(total, 900_000)
         self.assertLessEqual(total, sum(r['size'] for r in rows))
+
+    def test_rule_regions_no_longer_explain_a_difference(self):
+        """Fix wave 1 (I-2): the attribution classes are the apply()
+        write ranges and the explicit revert residual; the rule regions
+        and the raw revert windows are reference lists only."""
+        self.assertEqual(audit_mod.CLASSES,
+                         ('chain_final_sites', 'build_id', 'relocated_units',
+                          'fork_edits', 'revert_residual'))
 
     def test_fork_edit_windows_exclude_skipped_and_superseded(self):
         dirs = audit_mod.default_dirs()
@@ -115,14 +158,6 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(audit_mod.uncovered(merged, 12, 14), [])
 
 
-def _dirs():
-    build = os.environ.get('NFP_AIO_BUILD_DIR', WORKTREE_ROOT / 'out-aio-a')
-    vanilla = os.environ.get('NFP_AIO_VANILLA_DIR', WORKTREE_ROOT / 'out-p0-b')
-    if (Path(build) / 'main.main').is_file() and (Path(vanilla) / 'main.main').is_file():
-        return Path(build), Path(vanilla)
-    return None
-
-
 @unittest.skipUnless(_dirs() is not None, 'integrated or vanilla build directory missing')
 class AuditTests(unittest.TestCase):
     @classmethod
@@ -144,7 +179,7 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(by_class['chain_final_sites']['bytes'], 8)
         self.assertEqual(by_class['build_id']['bytes'], 4)
         for wanted in ('chain_final_sites', 'build_id', 'relocated_units',
-                       'r_write_windows', 'revert_windows', 'fork_edits'):
+                       'fork_edits'):
             self.assertIn(wanted, by_class)
             self.assertGreater(by_class[wanted]['bytes'], 0, wanted)
         # The fenestra banks are byte-identical: nothing of the diff
@@ -153,6 +188,54 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(len(report['outside']), 0)
         self.assertTrue(report['apply_final_closure'])
         self.assertTrue(report['sq_clone_source_identical'])
+        # The attribution came from apply()'s write ranges.
+        self.assertEqual(report['attribution']['source'], 'apply.write_plan')
+        self.assertGreater(report['attribution']['fork_write_ranges'], 1000)
+        self.assertEqual(report['attribution']['unit_ranges'], 14)
+
+    def test_revert_residual_is_empty_and_the_differences_are_listed(self):
+        """Fix wave 1 (I-2).  Every differing byte inside a revert row
+        was written by apply(): nothing is left over.  The fork writes
+        that differ from the vanilla layer inside revert rows are two:
+        the five-slot shared bank/refresh code (122 B, inside its rule
+        region) and the one data byte at 0x44D53A80, the refresh entry
+        the five-slot shared unit displaces (0x409800B0 against the
+        vanilla 0x40980090)."""
+        report = audit_mod.audit(self.main, self.ctx)
+        self.assertEqual(report['revert_residual'], [])
+        self.assertEqual({t['class']: t['bytes'] for t in report['tally']}
+                         ['revert_residual'], 0)
+        listed = report['revert_window_differences']
+        self.assertEqual(len(listed), 2)
+        self.assertEqual([(g['row'], g['bytes'], g['first']) for g in listed],
+                         [('0x40980000', 122, '0x40980009'),
+                          ('0x44d53a80', 1, '0x44d53a80')])
+        self.assertEqual(listed[0]['purpose'], 'shared bank and refresh code')
+        self.assertEqual(listed[1]['purpose'],
+                         'shared video refresh dispatcher')
+        self.assertEqual(listed[1]['integrated_qword'], '0x409800b0')
+        self.assertEqual(listed[1]['vanilla_qword'], '0x40980090')
+        self.assertEqual(listed[1]['writer'], 'shared video refresh dispatcher')
+        # The C-1 bytes are gone: the Q3 code equals the vanilla image.
+        q3 = slice(_off(0x40951000), _off(0x40951538))
+        self.assertEqual(self.main[q3], self.vanilla[q3])
+        self.assertEqual(_word(self.main, 0x40951400), 0xD284000A)
+
+    def test_apply_replay_reaches_the_final_image(self):
+        """apply() replayed on the apply-point base writes exactly the
+        plan's ranges, and its fork writes reach the final image except
+        the Stage 1 word at 0x40EA3638."""
+        report = audit_mod.audit(self.main, self.ctx)
+        replay = report['apply_replay']
+        self.assertIsNotNone(replay, 'the apply-point base fixture is missing')
+        facts = json.loads((AIO / 'reference' / 'facts.json').read_text())
+        self.assertEqual(replay['base_sha256'], facts['base_pre_nfp_sha256'])
+        self.assertTrue(replay['write_ranges_equal_plan'])
+        self.assertEqual(replay['fork_write_ranges'],
+                         report['attribution']['fork_write_ranges'])
+        # The BL word differs in three of its four bytes.
+        self.assertEqual(replay['later_stage_overwrites'],
+                         [['0x40ea3638', '0x40ea363b']])
 
     def test_one_byte_outside_every_window_fails(self):
         image = bytearray(self.main)
@@ -161,6 +244,38 @@ class AuditTests(unittest.TestCase):
             audit_mod.audit(bytes(image), self.ctx)
         self.assertIn('0x40200000', str(ctx.exception))
         self.assertIn('outside', str(ctx.exception))
+
+    def test_a_byte_only_a_revert_row_covers_is_a_residual(self):
+        # A revert row the fork does not rewrite: the integrated image
+        # holds stock there.  Corrupting that stock byte leaves the
+        # revert row as the only cover, so the attribution lists it as
+        # a residual instead of absorbing it into a count.
+        rows = json.loads((AIO / 'revert_manifest.json').read_text())['rows']
+        _ranges, plan = audit_mod.apply_write_ranges(self.ctx)
+        covered = audit_mod.merge(plan['edit_ranges'] + plan['unit_ranges'])
+        banks = [(lo - BASE, hi - BASE) for _n, lo, hi in self.ctx.regions]
+
+        def free(row):
+            lo, hi = row['offset'], row['offset'] + row['size']
+            if any(a < hi and lo < b for a, b in covered + banks):
+                return False
+            return self.main[lo:hi] == self.vanilla[lo:hi]
+
+        row = next(r for r in rows if free(r))
+        at = row['offset']
+        self.assertEqual(audit_mod.attribute(self.main, self.ctx)['revert_residual'], [])
+        image = bytearray(self.main)
+        image[at] ^= 0xFF
+        attribution = audit_mod.attribute(bytes(image), self.ctx)
+        self.assertEqual(attribution['revert_residual'],
+                         [[hex(BASE + at), hex(BASE + at + 1)]])
+        self.assertEqual(attribution['outside'], [])
+        by_class = {t['class']: t['bytes'] for t in attribution['tally']}
+        self.assertEqual(by_class['revert_residual'], 1)
+        # The whole-image audit still stops at the stale Build ID.
+        with self.assertRaises(ValueError) as ctx:
+            audit_mod.audit(bytes(image), self.ctx)
+        self.assertIn('build id', str(ctx.exception).lower())
 
     def test_a_fenestra_bank_byte_fails(self):
         image = bytearray(self.main)

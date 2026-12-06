@@ -56658,28 +56658,28 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/apply.py",
-      "bytes": 41978,
-      "sha256": "cccaff8513916e293a54d262d0327e755b2814074dbac6c6e01013e1372f295f"
+      "bytes": 65065,
+      "sha256": "d9423c56a053588640b4baf49598c01f02f27b6e2f62faf46456ecf0a15e74f6"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/bundle.py",
-      "bytes": 29553,
-      "sha256": "2e23d3be20d1b245681cc05e67be7f358c3599554a9bfd16314f595578b3f118"
+      "bytes": 38962,
+      "sha256": "c9d057004bfacfd5a3318850ff8d3d2a2b581b75f45d591078445e7aa40280ae"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/contract_runner.py",
-      "bytes": 63748,
-      "sha256": "83c41448d9bbf62b8e47ec36cc922c81df0aea3a951f620883b393153dfb0c67"
+      "bytes": 71116,
+      "sha256": "5bfc656763b0533640bfdc6cbdefb0d3fabfbc3f2f360250a95c542dea16431c"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/diff_audit.py",
-      "bytes": 19002,
-      "sha256": "7e9ec01e0e9ab03e7d6e485e50c660af5cbc20c9bf7f7d160554df4a84650c73"
+      "bytes": 29901,
+      "sha256": "c4db58c54a0a463148bccf489757a84518dd122a871747529eaeb8e7f1609e3c"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/gen_revert.py",
-      "bytes": 14012,
-      "sha256": "3f68c81346e6c3c9deb9597254568effb58789a9364fdf0a8dea42997d425947"
+      "bytes": 14456,
+      "sha256": "fbe895696b67556d5bb55727ff45a82ab7e264363cda647fbb5df41998e447c6"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/integration.json",
@@ -56722,6 +56722,41 @@
       "sha256": "394df288028b91430f37e4c7089b086a08ee3c8cb9d1116675c9f783b2cf0573"
     },
     {
+      "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/scripts/cut_main_payload.py",
+      "bytes": 6356,
+      "sha256": "0ad4584774180f27bdc0da4b08311d1688e3e85ae37b10097fe7336eb231530a"
+    },
+    {
+      "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/scripts/ds_scan.py",
+      "bytes": 17045,
+      "sha256": "6a23cf87c69003b3ed2ed4b75f97adaf9a177b71aeca8831063306b3f7b17e7e"
+    },
+    {
+      "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/scripts/make_smoke_card.py",
+      "bytes": 10089,
+      "sha256": "baefaaa3d10b0b803127a90a6235b8b97ea19d86529afd7cad9b51ee10034436"
+    },
+    {
+      "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/scripts/make_smoke_wav.py",
+      "bytes": 1438,
+      "sha256": "68fbc39f22fc191701e729e4ff0068f75997e7c0f563785d0a3e8b2821c31b6b"
+    },
+    {
+      "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/scripts/run_unit_tests.py",
+      "bytes": 2213,
+      "sha256": "9e3829b850b16f7b883798da2e9b4f0d46e679d775dd62c21a00e3701ef27c92"
+    },
+    {
+      "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/scripts/smoke_monitor.py",
+      "bytes": 4111,
+      "sha256": "67429249a156629b80de556265b2fa75a9c32bf22b2d9d80addf7bd7562e8676"
+    },
+    {
+      "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/scripts/update_integration_pins.py",
+      "bytes": 11188,
+      "sha256": "483067f408c4f63785a92eed1a55ae2e8f3f434d8d5baea94e0cbc7b00b5c7e5"
+    },
+    {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/relocation.py",
       "bytes": 43927,
       "sha256": "cd7202310b32ed8a1be909175feb800885dee6616f6072712996c49a902de74c"
@@ -56733,18 +56768,18 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/tests/test_apply.py",
-      "bytes": 26155,
-      "sha256": "df27ae3355561d0623c0c3d498c9ea12ccc66b06ef88b62bf0a8a064edf14634"
+      "bytes": 30491,
+      "sha256": "07ef9252c97664a3097b53c2834e5265722cc9a841085d73c9616e03898ebcee"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/tests/test_chain.py",
-      "bytes": 9496,
-      "sha256": "7618f0b3af87331bca7b79982b155f55deafb594d5561b0da1809684ffe26b51"
+      "bytes": 13119,
+      "sha256": "7815217754b6f9fb8bb382d8c05a092146a89ca0f23cfa3d6ad9f17674b67531"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/tests/test_chain_exec.py",
-      "bytes": 17005,
-      "sha256": "ef90c468c2dfbe02bc05f29825be6b70a0370b75a2063e4d82f1604e99613052"
+      "bytes": 20781,
+      "sha256": "bee159bafc5b541499de1702b0e388dd69c9fbe8870f2718c53c3bf32f20eff2"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/tests/test_collect.py",
@@ -56753,23 +56788,33 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/tests/test_contract_runner.py",
-      "bytes": 17664,
-      "sha256": "6effbd9691f7811d33506285947374abdbf70994e892d853943ebc79337b2a90"
+      "bytes": 23381,
+      "sha256": "bddb5a92a9e34a546813391794f49a4c2d26d5181589471be97c9d1a2cc65e28"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/tests/test_diff_audit.py",
-      "bytes": 8884,
-      "sha256": "67b3198a0984b8ae8ea70f71e35a446412413bfc15e1015f9e754bf8664c2179"
+      "bytes": 15213,
+      "sha256": "2bfd3c8273847c32b9b7b26c3eb8251e482b34da2481756eb99d213dfbf223f7"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/tests/test_handoff.py",
-      "bytes": 13443,
-      "sha256": "7fbc63975f60681d2688d9bf85e04616bad7974fbc802938219780c888d784e3"
+      "bytes": 15825,
+      "sha256": "b668be9832a48e0fdc1cbc7be23f498ce493fb537bdce4d63f698828cbc0fc13"
+    },
+    {
+      "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/tests/test_ram_alias_census.py",
+      "bytes": 21517,
+      "sha256": "e00a56ea4cd5706c40260e19d60546b76ed8db781b730f81e4e4ded94641abcf"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/tests/test_relocate.py",
       "bytes": 34564,
       "sha256": "2311e7cc03613f35a604caf907ce7ac29e8adfad0e5257a1531f482a4a9a00b9"
+    },
+    {
+      "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/tests/test_spaf_relocated_exec.py",
+      "bytes": 112914,
+      "sha256": "826682f5fb61c857ff2ea40f4e564adb53ce42c5e29a8b0e50f358ec071bb067"
     },
     {
       "path": "research/z8-live/from-stock-v71r7/assets/nfp_aio/units_relocated/area-formula.unit",
@@ -57973,8 +58018,8 @@
     },
     {
       "path": "research/z8-live/from-stock-v71r7/build.py",
-      "bytes": 138820,
-      "sha256": "3537fad7998895af3dfa28406989b7872ca07343511ed26df0067f362f08c86f"
+      "bytes": 138959,
+      "sha256": "d5dbb1934e12e7594083683bef766b8555d01aae80a98da62f00e4dfc4747ccb"
     },
     {
       "path": "research/z8-live/from-stock/.gitignore",

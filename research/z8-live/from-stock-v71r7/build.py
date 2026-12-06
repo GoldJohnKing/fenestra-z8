@@ -3,10 +3,11 @@
 
 NOTE (branch `z8-c311-aio`): a default `--variant nofenestra` run on this branch applies
 the NikonFirmwarePatch all-in-one six-group bundle (`assets/nfp_aio/`) and produces the
-integrated line (identity `04.16.p0`, Build ID `0x85cbb1d3`). The five pinned hashes of
-that line live in `assets/nfp_aio/integration.json`. The vanilla `r31` values below
-describe the pre-integration builder, and a default run on this branch does not produce
-them.
+integrated line (identity `04.16.p0`). The Build ID, the five pinned hashes and the
+verification record of that line live in `assets/nfp_aio/integration.json` (fields
+`build_id`, `hashes`, `verification`); the `[NFP-AIO] apply_final pins` log line compares
+a run with those pins. The vanilla `r31` values below describe the pre-integration
+builder, and a default run on this branch does not produce them.
 
 Reconstructs either:
   - `--variant nofenestra` (default, recommended):

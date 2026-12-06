@@ -54,6 +54,7 @@ unit placements (name, base, entry table) come back with the edits.
 """
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 import struct
@@ -62,6 +63,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 VENDOR = HERE / 'vendor'
+# The fenestra from-stock builder that hosts this bundle
+# (research/z8-live/from-stock-v71r7/build.py): its audit's custom_banks
+# and its Build ID site are read from the source by AST.
+BUILD_PY = HERE.parents[1] / 'build.py'
 
 # MAIN image geometry (z8patch/image.py BASE; the fenestra side uses the
 # same base for its stage images).
@@ -178,6 +183,124 @@ def host_handoff() -> dict:
             'evicted': evicted}
 
 
+def is_vendored(module) -> bool:
+    """Does this module object come from the vendored tree?  Every
+    origin it names (its __file__ and its __path__ entries) must lie
+    under vendor/; a module with no origin cannot prove it."""
+    origins = []
+    file = getattr(module, '__file__', None)
+    if isinstance(file, str):
+        origins.append(Path(file).resolve())
+    origins.extend(Path(str(entry)).resolve()
+                   for entry in getattr(module, '__path__', ()) or ())
+    return bool(origins) and all(
+        origin == VENDOR or VENDOR in origin.parents for origin in origins)
+
+
+def require_vendored(module, name: str) -> None:
+    """Refuse a module that holds a vendored name but was imported from
+    elsewhere (the rc2 toolkit the host composed earlier, or any other
+    tree).  collect() ran this check for `features` only; the fix wave
+    of the first freeze extended it to the z8patch package and its
+    compiled and contract modules (review finding M-8)."""
+    if not is_vendored(module):
+        raise RuntimeError(
+            f'a foreign "{name}" module is already imported: '
+            f'{getattr(module, "__file__", None) or getattr(module, "__path__", None)}; '
+            'import bundle first, or call bundle.host_handoff() when the '
+            'host composed another NFP toolkit in this interpreter '
+            '(build.py build_nfp_rc2_4group)')
+
+
+def integration_json() -> dict:
+    """The pins of the integrated line (integration.json)."""
+    return json.loads((HERE / 'integration.json').read_text())
+
+
+def _literal_assignments(build_py: Path, names: tuple[str, ...]) -> dict:
+    """Module-level constants of `build_py` by AST: int literals and
+    differences of two of those names (BUILD_ID_VA, BASE, ID_OFF)."""
+    wanted: dict[str, int] = {}
+    for node in ast.parse(build_py.read_text()).body:
+        if not (isinstance(node, ast.Assign) and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Name)):
+            continue
+        name, value = node.targets[0].id, node.value
+        if name not in names or name in wanted:
+            continue
+        if isinstance(value, ast.Constant) and isinstance(value.value, int):
+            wanted[name] = value.value
+        elif (isinstance(value, ast.BinOp) and isinstance(value.op, ast.Sub)
+              and isinstance(value.left, ast.Name)
+              and isinstance(value.right, ast.Name)
+              and value.left.id in wanted and value.right.id in wanted):
+            wanted[name] = wanted[value.left.id] - wanted[value.right.id]
+    return wanted
+
+
+def fenestra_banks(build_py: Path | None = None
+                   ) -> list[tuple[str, int, int]]:
+    """build.py audit_nofenestra_final's custom_banks list, by AST: the
+    sixteen fenestra RX banks the pipeline's own audit scans, as
+    (name, low VA, high VA).  apply()'s RAM alias census and
+    contract_runner's cross-region pointer census both read the regions
+    from here, so the two checks cannot drift apart."""
+    build_py = BUILD_PY if build_py is None else Path(build_py)
+    tree = ast.parse(build_py.read_text())
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef) \
+                and node.name == 'audit_nofenestra_final':
+            for statement in node.body:
+                if not (isinstance(statement, ast.Assign) and any(
+                        isinstance(target, ast.Name)
+                        and target.id == 'custom_banks'
+                        for target in statement.targets)):
+                    continue
+                banks = []
+                rows = getattr(statement.value, 'elts', None)
+                for element in rows or []:
+                    fields = getattr(element, 'elts', None)
+                    if not fields or len(fields) != 3 or not all(
+                            isinstance(field, ast.Constant) for field in fields):
+                        raise ValueError(
+                            f'{build_py}: custom_banks holds a row that is '
+                            'not three literals (name, low VA, high VA)')
+                    name, lo, hi = (field.value for field in fields)
+                    if not (isinstance(name, str) and isinstance(lo, int)
+                            and isinstance(hi, int) and lo < hi):
+                        raise ValueError(
+                            f'{build_py}: bad custom_banks row '
+                            f'{name!r} {lo!r} {hi!r}')
+                    banks.append((name, lo, hi))
+                if banks:
+                    return banks
+    raise ValueError(f'{build_py} carries no audit_nofenestra_final '
+                     'custom_banks list')
+
+
+def build_id_geometry(build_py: Path | None = None) -> dict[str, int]:
+    """The Build ID site as build.py computes it, parsed from the
+    source by AST: BUILD_ID_VA, BASE and ID_OFF.  bundle.ID_OFF must
+    equal it, or apply_final would restamp four bytes (or more) away
+    from the host's Build ID (review finding M-1)."""
+    build_py = BUILD_PY if build_py is None else Path(build_py)
+    wanted = _literal_assignments(
+        build_py, ('BUILD_ID_VA', 'BASE', 'ID_OFF'))
+    geometry = {'build_id_va': wanted.get('BUILD_ID_VA'),
+                'base': wanted.get('BASE'), 'id_off': wanted.get('ID_OFF')}
+    if None in geometry.values():
+        raise ValueError(f'{build_py}: BUILD_ID_VA, BASE or ID_OFF is not '
+                         'a literal or a literal difference')
+    if (geometry['build_id_va'], geometry['base'], geometry['id_off']) \
+            != (BUILD_ID_VA, BASE, ID_OFF):
+        raise ValueError(
+            f'{build_py}: BUILD_ID_VA {geometry["build_id_va"]:#x}, BASE '
+            f'{geometry["base"]:#x} and ID_OFF {geometry["id_off"]:#x} '
+            f'disagree with the bundle ({BUILD_ID_VA:#x}, {BASE:#x}, '
+            f'{ID_OFF:#x}) -- apply_final would restamp the wrong word')
+    return geometry
+
+
 def _install_load_recorder() -> None:
     """Wrap vendored z8patch.compiled.load() so collect() sees placements."""
     import z8patch.compiled as compiled
@@ -222,13 +345,16 @@ def collect(stock: bytes) -> tuple[list[dict], dict, list[dict], list[dict]]:
     ensure_vendor()
     _install_load_recorder()
     import features
+    import z8patch
     import z8patch.compiled as compiled
-    if Path(features.__file__).resolve() != VENDOR / 'features.py':
-        raise RuntimeError(
-            'a foreign "features" module is already imported: '
-            f'{features.__file__}; import bundle first, or call '
-            'bundle.host_handoff() when the host composed another NFP '
-            'toolkit in this interpreter (build.py build_nfp_rc2_4group)')
+    # Provenance: every module the compose runs through must come from
+    # the vendored tree.  The check covers features and the z8patch
+    # package (the parent, compiled and, below, contract): a cached
+    # rc2 toolkit module under one of these names would compose with
+    # the wrong code or fail under a misleading message.
+    require_vendored(features, 'features')
+    require_vendored(z8patch, 'z8patch')
+    require_vendored(compiled, 'z8patch.compiled')
     if features.load is not compiled.load:
         raise RuntimeError(
             'the vendored features module was imported before bundle, so '
@@ -238,8 +364,10 @@ def collect(stock: bytes) -> tuple[list[dict], dict, list[dict], list[dict]]:
     img, detail, rows = features.compose(stock, six,
                                          code_source='prebuilt',
                                          check_recipe=True)
-    from z8patch.compiled import unit_base, unit_sources
-    from z8patch.contract import registered_unit_entries
+    import z8patch.contract as contract_mod
+    require_vendored(contract_mod, 'z8patch.contract')
+    unit_base, unit_sources = compiled.unit_base, compiled.unit_sources
+    registered_unit_entries = contract_mod.registered_unit_entries
     placements = []
     for name, code, meta in _LOAD_LOG:
         unit = unit_base(name)
@@ -494,6 +622,16 @@ def _b_target(at: int, word: int) -> int:
     return at + imm * 4
 
 
+def _formula_build_id(img: bytes | bytearray) -> int:
+    """The fenestra stamp_build_id formula on an image whose Build ID
+    site reads zero: sha256 over the whole image, the first four bytes
+    little-endian, the 0x01 version bit set (build.py 152..156)."""
+    scratch = bytearray(img)
+    scratch[ID_OFF:ID_OFF + 4] = bytes(4)
+    return struct.unpack('<I', hashlib.sha256(bytes(scratch)).digest()[:4])[0] \
+        | 0x01000000
+
+
 def _stamp_build_id(img: bytearray) -> int:
     """The fenestra stamp_build_id (build.py 145..149), carried
     verbatim: zero the site, hash the whole image, fold in the 0x01
@@ -504,13 +642,18 @@ def _stamp_build_id(img: bytearray) -> int:
     return bid
 
 
-def apply_final(img: bytearray) -> None:
+def apply_final(img: bytearray) -> dict:
     """Install the two chain words and restamp the Build ID.
 
     Runs on the live MAIN image after audit_nofenestra_final and before
     final_main_sha (build.py 2578..2588; design section 7's final
     block).  The sequence:
 
+    0. the Build ID pre-image: the host's stamp must already satisfy
+       the fenestra formula on the incoming image, and build.py's
+       ID_OFF must be this module's (read from build.py by AST).  The
+       first freeze re-checked only the image it had just stamped, a
+       check that could not fail (review finding M-1); this one can;
     1. cross-check CHAIN against the frozen references (windows.json
        entries, facts.json chain);
     2. assert the 0x4032E130 pre-image is the pinned fenestra word
@@ -519,11 +662,18 @@ def apply_final(img: bytearray) -> None:
        write the relocated spaf_menu_page branch;
     4. re-decode both written words and the inner link 0x4032E134
        (Stage 0 territory: apply_final verifies, never writes it);
-    5. restamp the Build ID with the fenestra formula and re-verify it
-       on the final image.
+    5. restamp the Build ID with the fenestra formula and read the
+       written word back.
 
     Eight bytes plus the Build ID, nothing else.  Every failure names
-    its site.
+    its site.  The return value and one printed line compare the
+    result with integration.json (hashes.main, pre_final_build_id): a
+    re-freeze builds before it updates the pins, so a mismatch is
+    reported, never fatal.
+
+    Returns {'build_id', 'pre_build_id', 'main_sha256',
+    'pinned_main_sha256', 'pinned_pre_build_id', 'main_matches_pin',
+    'pre_build_id_matches_pin'}.
     """
     if not isinstance(img, bytearray):
         raise TypeError('apply_final: img must be a mutable bytearray')
@@ -544,6 +694,20 @@ def apply_final(img: bytearray) -> None:
     spaf_entry = int(CHAIN['0x403DB694']['fork_entry'], 16)
     spaf_text = int(units['spaf-core']['entries']['spaf_menu_text'], 16)
     t1 = int(windows['t1'], 16)
+
+    # ---- 0. the Build ID pre-image and the site build.py stamps --------
+    # build_id_geometry() refuses a build.py whose BUILD_ID_VA, BASE or
+    # ID_OFF disagree with this module's.
+    build_id_geometry()
+    pre_build_id = struct.unpack_from('<I', img, ID_OFF)[0]
+    computed = _formula_build_id(img)
+    if pre_build_id != computed:
+        raise ValueError(
+            f'apply_final: the Build ID pre-image at {BUILD_ID_VA:#x} is '
+            f'{pre_build_id:#010x}, but the fenestra formula computes '
+            f'{computed:#010x} on the incoming image -- the host did not '
+            'stamp this image with that formula at that site, or the '
+            'image changed after the stamp')
 
     # ---- 1. CHAIN against the frozen references ------------------------
     if head != int(chain_facts['0x4032E130']['word'], 16) \
@@ -628,17 +792,42 @@ def apply_final(img: bytearray) -> None:
             f'spaf_menu_text {spaf_text:#x} (apply() must have written '
             'it before apply_final runs)')
 
-    # ---- 5. the Build ID restamp -----------------------------------------
+    # ---- 5. the Build ID restamp, and the word read back ----------------
     bid = _stamp_build_id(img)
-    check = bytearray(img)
-    struct.pack_into('<I', check, ID_OFF, 0)
-    expected = struct.unpack(
-        '<I', hashlib.sha256(bytes(check)).digest()[:4])[0] | 0x01000000
-    if bid != expected:
+    written = struct.unpack_from('<I', img, ID_OFF)[0]
+    if written != bid or bid == pre_build_id:
         raise ValueError(
-            f'apply_final: the Build ID at {BUILD_ID_VA:#x} is {bid:#010x}, '
-            f'the fenestra formula computes {expected:#010x} on the final '
-            'image')
+            f'apply_final: the Build ID at {BUILD_ID_VA:#x} reads back '
+            f'{written:#010x} after the restamp wrote {bid:#010x} '
+            f'(pre-image {pre_build_id:#010x})')
+
+    # ---- the pins of integration.json, for the log and the caller --------
+    main_sha256 = hashlib.sha256(bytes(img)).hexdigest()
+    try:
+        pins = integration_json()
+    except (OSError, ValueError):
+        pins = {}
+    pinned_main = pins.get('hashes', {}).get('main')
+    pinned_pre = pins.get('pre_final_build_id')
+    result = {
+        'build_id': bid,
+        'pre_build_id': pre_build_id,
+        'main_sha256': main_sha256,
+        'pinned_main_sha256': pinned_main,
+        'pinned_pre_build_id': int(pinned_pre, 16) if pinned_pre else None,
+        'main_matches_pin': pinned_main == main_sha256,
+        'pre_build_id_matches_pin':
+            int(pinned_pre, 16) == pre_build_id if pinned_pre else None,
+    }
+    main_verdict = ('matches' if result['main_matches_pin']
+                    else 'differs from')
+    pre_verdict = ('matches' if result['pre_build_id_matches_pin']
+                   else 'differs from')
+    print(f'  [NFP-AIO] apply_final pins: main.main SHA-256 {main_sha256} '
+          f'{main_verdict} integration.json hashes.main; pre-final Build '
+          f'ID {pre_build_id:#010x} {pre_verdict} integration.json '
+          'pre_final_build_id', flush=True)
+    return result
 
 
 def __getattr__(name: str):
