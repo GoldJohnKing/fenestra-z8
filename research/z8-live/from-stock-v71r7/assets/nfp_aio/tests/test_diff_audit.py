@@ -17,8 +17,9 @@ write explained was absorbed all the same.  Now:
   revert_residual     the bytes inside the revert rows that no apply()
                       write covers: an explicit list, never a count
 
-apply.write_plan() gives the ranges (apply() iterates that plan and
-stops when its writes differ from it).  The differences inside the
+apply.write_plan() gives the ranges (apply() iterates that plan, so
+they are the writes by construction; the replay below is the check
+that compares them independently).  The differences inside the
 revert windows that fork writes do explain come out as an explicit
 list too, one group per revert row and writer.  A byte outside every
 class fails and names its site.  The fenestra banks plus the
@@ -221,13 +222,16 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(self.main[q3], self.vanilla[q3])
         self.assertEqual(_word(self.main, 0x40951400), 0xD284000A)
 
+    @unittest.skipUnless(audit_mod.BASE_FIX.is_file(),
+                         'apply-point base fixture missing')
     def test_apply_replay_reaches_the_final_image(self):
         """apply() replayed on the apply-point base writes exactly the
         plan's ranges, and its fork writes reach the final image except
-        the Stage 1 word at 0x40EA3638."""
+        the Stage 1 word at 0x40EA3638.  The base dump is a gitignored
+        build artifact, so a missing fixture skips the test (README.md:
+        a missing fixture skips its test)."""
         report = audit_mod.audit(self.main, self.ctx)
         replay = report['apply_replay']
-        self.assertIsNotNone(replay, 'the apply-point base fixture is missing')
         facts = json.loads((AIO / 'reference' / 'facts.json').read_text())
         self.assertEqual(replay['base_sha256'], facts['base_pre_nfp_sha256'])
         self.assertTrue(replay['write_ranges_equal_plan'])

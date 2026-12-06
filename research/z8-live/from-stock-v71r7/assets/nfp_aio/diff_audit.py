@@ -27,9 +27,10 @@ that put it in the image:
   revert_residual     the bytes inside the revert rows that no apply()
                       write covers: reported as an explicit list
 
-apply.write_plan() gives the ranges: apply() iterates that plan and
-stops when its writes differ from it, so the plan is the build's
-actual fork writes.  The differences inside the revert rows that fork
+apply.write_plan() gives the ranges: apply() iterates that plan, so the
+plan is the build's actual fork writes.  apply_replay() below is the
+independent defense: it re-runs apply() on the apply-point base and
+compares.  The differences inside the revert rows that fork
 writes do explain come out as an explicit list too, one group per
 revert row and writer.  The rule regions (apply.RULES) stay in the
 report as reference windows and explain nothing by themselves.  A

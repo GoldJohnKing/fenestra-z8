@@ -26,8 +26,6 @@ import tempfile
 import unittest
 from pathlib import Path
 
-Path_read_text = Path.read_text
-
 TESTS = Path(__file__).resolve().parent
 AIO = TESTS.parent
 if str(AIO) not in sys.path:
@@ -325,6 +323,40 @@ class RuleKindTests(unittest.TestCase):
                             revert_rows=[], units={})
 
 
+# ------------------------------------------------------ interval touching
+class TouchesTests(unittest.TestCase):
+    """Fix wave 2 (A1): _touches() across a gap between merged ranges.
+
+    The bisect lands on the last interval that starts at or before the
+    query.  When that interval ends at or before the query start, the
+    query can still reach into the next interval; the old code never
+    looked there, so the final-site guard, the skip-rule guard and the
+    revert-rows count all missed intersections across gaps (the real
+    run counted 33 revert rows not rewritten; the manifest expects 32).
+    """
+
+    def test_a_query_across_a_gap_touches_the_next_interval(self):
+        merged = [(0, 10), (12, 20)]
+        self.assertTrue(apply_mod._touches(merged, 10, 14))
+        self.assertTrue(apply_mod._touches(merged, 11, 13))
+        # A query that spans several intervals and gaps still touches.
+        self.assertTrue(apply_mod._touches(
+            [(0, 10), (12, 20), (25, 30)], 10, 26))
+
+    def test_a_query_inside_the_gap_or_beyond_does_not_touch(self):
+        merged = [(0, 10), (12, 20)]
+        self.assertFalse(apply_mod._touches(merged, 10, 12))
+        self.assertFalse(apply_mod._touches(merged, 21, 25))
+        self.assertTrue(apply_mod._touches(merged, 2, 5))
+
+    def test_a_query_before_the_first_interval(self):
+        # pos is -1 here: no interval starts at or before the query,
+        # but the first interval can still intersect it.
+        self.assertTrue(apply_mod._touches([(10, 20)], 5, 12))
+        self.assertFalse(apply_mod._touches([(10, 20)], 5, 7))
+        self.assertFalse(apply_mod._touches([], 5, 7))
+
+
 # ------------------------------------------------------ gen_revert manifest
 class GenRevertManifestTests(unittest.TestCase):
     """Fix wave 1 (M-4): --generate reproduces the committed manifest,
@@ -565,6 +597,12 @@ class RealBaseTests(unittest.TestCase):
         self.assertEqual(first.units_placed, 14)
         self.assertGreater(first.written_bytes, 1_000_000)
         self.assertEqual(first.value_scan_flagged, 0)
+        # Fix wave 2 (A1): the gap miss in _touches() made this count
+        # 33; the manifest's fork-coverage cross-check (gen_revert.py)
+        # pins 32, and the two must agree.
+        manifest = json.loads((AIO / 'revert_manifest.json').read_text())
+        self.assertEqual(first.revert_rows_not_rewritten,
+                         manifest['source']['rows_not_rewritten_expected'])
 
     def test_apply_keeps_pinned_fenestra_values(self):
         img = bytearray(self.base)

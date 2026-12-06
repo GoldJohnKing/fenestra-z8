@@ -313,6 +313,21 @@ class IntegratedTests(unittest.TestCase):
             'image_alias': '0x40952000', 'hole_zero': True,
             'vanilla_identical': True})
 
+    def test_a_second_redirect_rule_keeps_out_of_the_stash_expectation(self):
+        """Fix wave 2 (A4): only the redirect rule that rewrites the
+        fork stash word names stash materialization sites.  A redirect
+        rule for another value names its own sites; the old fact folded
+        every redirect rule's sites into the expectation, so a second
+        rule would have failed the fact on a correct image."""
+        import copy
+        ctx = copy.copy(self.ctx)
+        ctx.redirect_rules = list(self.ctx.redirect_rules) + [dict(
+            kind='redirect', sites=[(0x40A50000, 0x40A50008)],
+            values={0x11223344: 0x55667788},
+            note='a future second value redirect (test decoy)')]
+        self.assertEqual(runner.q3_stash_fact(self.main, ctx),
+                         runner.q3_stash_fact(self.main, self.ctx))
+
     def test_q3_generator_chain_back_at_the_fork_value_fails(self):
         # The C-1 defect reproduced: the first generator chain's movz
         # reset to the fork word.  The whole-image run stops at the

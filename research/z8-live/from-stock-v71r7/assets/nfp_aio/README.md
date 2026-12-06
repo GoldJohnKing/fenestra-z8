@@ -36,7 +36,7 @@ The fork is the GitHub repository `GoldJohnKing/NikonFirmwarePatch`, a fork of `
 | `contract_runner.py` | Re-runs the vendored fork contract on the integrated image. `--derive` prints the contract pins of a build. |
 | `diff_audit.py` | Compares the integrated image with the vanilla r31 image. Every differing byte is attributed to the writer that put it there. |
 | `integration.json` | The pins of the integrated line: five hashes, Build ID, contract pins and the verification record. It is the only file that holds these values. |
-| `tests/` | 189 unit tests. |
+| `tests/` | 193 unit tests. |
 
 ## How the pipeline uses this directory
 

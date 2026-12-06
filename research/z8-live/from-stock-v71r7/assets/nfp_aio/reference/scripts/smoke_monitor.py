@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-#!/usr/bin/env python3
 """z8-qemu boot smoke monitor: poll /state, collect frames, clean /stop.
 
 Runs beside tools/run_native.py.  Collects display frames (the boot banner

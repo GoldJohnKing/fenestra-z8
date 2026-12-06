@@ -50,8 +50,8 @@ def main() -> int:
     except ValueError:
         pass
     record = {
-        'command': 'python3 -B -m unittest discover -s '
-                   'research/z8-live/from-stock-v71r7/assets/nfp_aio/tests',
+        'command': 'python3 -B research/z8-live/from-stock-v71r7/'
+                   'assets/nfp_aio/reference/scripts/run_unit_tests.py',
         'collected': collected,
         'run': result.testsRun - len(skipped),
         'skipped': len(skipped),

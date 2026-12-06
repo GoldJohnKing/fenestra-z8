@@ -214,6 +214,7 @@
         {
           "row": "0x40980000",
           "purpose": "shared bank and refresh code",
+          "writer": "shared bank and refresh code",
           "bytes": 122,
           "first": "0x40980009",
           "integrated_qword": "0xb940018c5800080c",
@@ -222,6 +223,7 @@
         {
           "row": "0x44d53a80",
           "purpose": "shared video refresh dispatcher",
+          "writer": "shared video refresh dispatcher",
           "bytes": 1,
           "first": "0x44d53a80",
           "integrated_qword": "0x409800b0",
@@ -263,13 +265,13 @@
       "contract_and_audit_reports_identical": true
     },
     "unit_tests": {
-      "command": "python3 -B -m unittest discover -s research/z8-live/from-stock-v71r7/assets/nfp_aio/tests",
-      "collected": 189,
-      "run": 189,
+      "command": "python3 -B research/z8-live/from-stock-v71r7/assets/nfp_aio/reference/scripts/run_unit_tests.py",
+      "collected": 193,
+      "run": 193,
       "skipped": 0,
       "failed": 0,
       "skipped_names": [],
-      "build_dir": "out-aio-f1"
+      "build_dir": "out-aio-f3"
     },
     "z8_qemu_smoke": {
       "record": "reference/qemu-smoke.md",

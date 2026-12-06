@@ -391,12 +391,17 @@ class RealBaseStashTests(unittest.TestCase):
                          {'chains': 3, 'literals': 1})
 
     def test_census_counts_the_fork_alias_chains_and_flags_none(self):
-        # The fork's write ranges carry 309 MOVZ/MOVK chain words and
-        # 253 literals in the RAM band at the vendored commit (the final
-        # review's own count was 24 chains under a narrower chain
-        # definition); before the fix three of the chains (the Q3
-        # generator chains) landed in cjk_ext_1.  The census must see
-        # every constant and flag none.
+        # The fork's write ranges carry 309 MOVZ/MOVK chains and 253
+        # literals in the RAM band at the vendored commit.  The final
+        # review's own number (24 chains) was not reproducible; the
+        # census's validity rests on three facts instead: it flags
+        # nothing on this image, the same census flags exactly the
+        # three C-1 chains on the pre-fix image (the redirect rule
+        # removed, test_the_untouched_fork_stash_chains_fail_the_census
+        # below), and the chain model is the vendored generator's own
+        # materialization form (movz plus movk, the form quality.py
+        # mov_x64 emits).  The census must see every constant and flag
+        # none.
         img = bytearray(self.base)
         report = apply_mod.apply(img)
         self.assertEqual(report.ram_alias_chains, 309)

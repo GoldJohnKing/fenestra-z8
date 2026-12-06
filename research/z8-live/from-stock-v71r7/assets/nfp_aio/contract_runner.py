@@ -1029,9 +1029,9 @@ def fork_write_ranges(ctx: SimpleNamespace) -> tuple[list, dict]:
     """The MAIN-relative ranges apply() wrote for the fork layer (the
     edit payloads and the relocated unit placements) and the plan they
     come from: apply.write_plan() over the mapped edits, the frozen
-    RULES and the windows.json units.  apply() iterates the same plan
-    and stops when its writes differ from it, so the ranges are the
-    build's actual fork writes."""
+    RULES and the windows.json units.  apply() iterates the same plan,
+    so the ranges are the build's actual fork writes (diff_audit.py's
+    apply_replay is the independent comparison)."""
     import apply as apply_mod
     plan = apply_mod.write_plan(ctx.edits, apply_mod.RULES,
                                 ctx.windows['units'])
@@ -1074,8 +1074,9 @@ def q3_stash_fact(new: bytes, ctx: SimpleNamespace) -> dict:
     value: its image alias 0x40952000 is a zero hole, while the fork's
     own 0xA0FF50000 aliases 0x40950000 inside the fenestra cjk_ext_1
     font window (fix wave 1, finding C-1).  The four sites must be the
-    ones the redirect rule names, and with a vanilla reference the
-    vanilla image must carry the same four."""
+    ones the stash's own redirect rule names (a redirect rule for
+    another value is none of this fact's business), and with a vanilla
+    reference the vanilla image must carry the same four."""
     import apply as apply_mod
     hits = apply_mod.ram_constants(new, BASE, band=apply_mod.STASH_PAGE)
     value = apply_mod.STASH_VALUE
@@ -1093,12 +1094,21 @@ def q3_stash_fact(new: bytes, ctx: SimpleNamespace) -> dict:
          f'{apply_mod.STASH_EXPECTED["literals"]} literal (three '
          'generator chains and the opengate unit literal)')
     sites = [[h['kind'], f"{h['va']:#x}"] for h in hits]
-    redirect = [rule for rule in ctx.redirect_rules]
+    # Fix wave 2 (A4): only the redirect rule that rewrites the fork
+    # stash word names stash materialization sites.  A redirect rule
+    # for another value (a second rule added later) keeps its own
+    # sites out of this expectation instead of extending it.
+    fork_word = apply_mod.STASH_PAGE[0] & 0xFFFFFFFF
+    stash_word = apply_mod.STASH_VALUE & 0xFFFFFFFF
+    stash_rules = [rule for rule in ctx.redirect_rules
+                   if rule.get('values', {}).get(fork_word) == stash_word]
+    need(len(stash_rules) == 1,
+         f'{len(stash_rules)} redirect rules rewrite the fork stash word '
+         f'{fork_word:#x} to {stash_word:#x} -- exactly one rule must')
     expected = []
-    for rule in redirect:
-        for lo, hi in rule['sites']:
-            expected.append(['chain' if hi - lo == 4 else 'literal',
-                             f"{lo + (8 if hi - lo == 4 else 0):#x}"])
+    for lo, hi in stash_rules[0]['sites']:
+        expected.append(['chain' if hi - lo == 4 else 'literal',
+                         f"{lo + (8 if hi - lo == 4 else 0):#x}"])
     need(sites == sorted(expected),
          'the Q3 stash materializations sit at ' + str(sites)
          + '; the redirect rule names ' + str(sorted(expected)))

@@ -183,8 +183,10 @@ def main() -> int:
             'outside': len(report['outside']),
             'revert_residual': report['revert_residual'],
             'revert_window_differences': [
-                {key: group[key] for key in ('row', 'purpose', 'bytes', 'first',
-                                             'integrated_qword', 'vanilla_qword')}
+                {key: group[key] for key in ('row', 'purpose', 'writer',
+                                             'bytes', 'first',
+                                             'integrated_qword',
+                                             'vanilla_qword')}
                 for group in report['revert_window_differences']],
             'apply_replay': None if replay is None else {
                 'base_sha256': replay['base_sha256'],

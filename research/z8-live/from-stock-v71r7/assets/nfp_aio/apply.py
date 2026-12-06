@@ -385,9 +385,11 @@ class ApplyReport:
     unit_write_ranges the relocated unit placements,
     revert_write_ranges the v0.4 revert rows, write_ranges their union
     (everything apply() wrote) and write_plan_ranges what write_plan()
-    predicted for the edits and units; apply() stops when the last two
-    disagree.  diff_audit.py attributes the integrated-versus-vanilla
-    difference with these ranges, never with the rule regions.
+    predicted for the edits and units: apply() iterates that plan, so
+    the two agree by construction (diff_audit.py's apply_replay is the
+    check that compares them on the real base).  diff_audit.py
+    attributes the integrated-versus-vanilla difference with these
+    ranges, never with the rule regions.
     """
     schema: str = 'nfp-aio.apply/v2'
     reverted_windows: int = 0
@@ -944,11 +946,12 @@ def apply(img: bytearray, *,
     report.written_bytes = sum(hi - lo for lo, hi in report.write_ranges)
     plan_ranges = _merge(plan['edit_ranges'] + plan['unit_ranges'])
     report.write_plan_ranges = plan_ranges
-    if merged != plan_ranges:
-        raise ValueError(
-            'apply: the bytes written differ from write_plan(): the plan '
-            f'covers {len(plan_ranges)} ranges, the run wrote '
-            f'{len(merged)} -- the plan and the edit loop disagree')
+    # Fix wave 2 (C): no write-ranges-equal-plan assertion here.  apply()
+    # iterates plan['stream'] itself, so the equality holds by
+    # construction and the check could never fire.  The real defense
+    # against a drift between the plan and the image is diff_audit.py's
+    # apply_replay(), which re-runs apply() on the apply-point base and
+    # compares the writes it read off the final image with the plan.
 
     # ---- redirect completeness --------------------------------------------
     unrewritten = sorted(
@@ -1040,7 +1043,15 @@ def apply(img: bytearray, *,
 def _touches(merged: list[tuple[int, int]], lo: int, hi: int) -> bool:
     """[lo, hi) intersects a sorted merged interval list."""
     pos = bisect.bisect_right(merged, (lo, 1 << 62)) - 1
-    return pos >= 0 and merged[pos][0] < hi and lo < merged[pos][1]
+    if pos >= 0 and merged[pos][0] < hi and lo < merged[pos][1]:
+        return True
+    # pos names the last interval that starts at or before lo.  When it
+    # ends at or before lo (a gap), or when no interval starts at or
+    # before lo, the query can still reach into merged[pos + 1] (fix
+    # wave 2, review finding A1: the guards and the revert-rows count
+    # missed every intersection that sat across a gap).
+    pos += 1
+    return pos < len(merged) and merged[pos][0] < hi and lo < merged[pos][1]
 
 
 # ------------------------------------------------ the RAM constant scanner
