@@ -1,6 +1,6 @@
 # 方案：z8-qemu 固定按键序列（Task 10 交互部分，待用户确认后执行）
 
-日期：2026-12-06。适用对象：整合线 04.16.p0（`z8-qemu/.local/firmware/MAIN_0416p0.bi`）。载荷的 SHA-256 以 `integration.json` 的 `hashes.main` 为准。下文命令里的哈希参数写的是该字段在修复波次 1 之后的值，方便直接抄用；固件换过以后，先核对 `integration.json`，再改命令里的值。
+日期：2026-12-08。适用对象：整合线 04.16.p0（`z8-qemu/.local/firmware/MAIN_0416p0.bi`）。载荷的 SHA-256 以 `integration.json` 的 `hashes.main` 为准。下文命令里的哈希参数写的是该字段在 rows96 行标签修复之后的值，方便直接抄用；固件换过以后，先核对 `integration.json`，再改命令里的值。
 
 按主仓 AGENTS.md 的交互规则：下面每一条都是固定序列，执行前需用户逐条确认；确认后代理按序发送，判定只看日志、状态与卡产物，不看截图。按键名取自 z8-qemu `tools/control.py` 的 BUTTONS 表：`menu`、`up`、`down`、`left`、`right`、`ok`、`half`、`i`、`play`、`disp`、`protect`、`delete`。每条之间用 `/state` 确认 `submitted_inputs` 增长与画面无卡死（`display_frames` 持续增长）。
 
@@ -25,7 +25,7 @@ cd /home/gjk/git-repos/Nikon_Z8_RE/z8-qemu && source .local/env.sh
   --raw .local/liveview.raw \
   --output .local/runs/aio-0NN \
   --port 879N --native-controls --seconds 600 \
-  --experimental-main-sha256 77918a573dac9c3df4f5c890e19b0fb8ec4c75e4df6c357b2438c760c14442c6 \
+  --experimental-main-sha256 5fcbaa7e2249870bfcae3310f626dbacc992c8007be7f0d8017ec413818af15a \
   --card .local/aio-card-0NN.raw
 ```
 
@@ -44,7 +44,7 @@ menu,down,down,down,down,down,down,down,down,down,down,ok,up,ok,menu,menu
 ```sh
 .local/venv/bin/python .local/run_patched_capture.py \
   --main .local/firmware/MAIN_0416p0.bi \
-  --main-sha256 77918a573dac9c3df4f5c890e19b0fb8ec4c75e4df6c357b2438c760c14442c6 \
+  --main-sha256 5fcbaa7e2249870bfcae3310f626dbacc992c8007be7f0d8017ec413818af15a \
   --identity 04.16.p0 --output .local/runs/aio-cap-001
 ```
 
@@ -60,7 +60,7 @@ menu,down,down,down,down,down,down,down,down,down,down,ok,up,ok,menu,menu
 cp .local/blank-card.raw .local/aio-movie-card-001.raw
 .local/venv/bin/python .local/run_patched_movie.py \
   --main .local/firmware/MAIN_0416p0.bi \
-  --main-sha256 77918a573dac9c3df4f5c890e19b0fb8ec4c75e4df6c357b2438c760c14442c6 \
+  --main-sha256 5fcbaa7e2249870bfcae3310f626dbacc992c8007be7f0d8017ec413818af15a \
   --identity 04.16.p0 \
   --mcu .local/firmware/EX.bi \
   --qemu .local/build/qemu-system-aarch64 \

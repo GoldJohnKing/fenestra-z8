@@ -33,7 +33,7 @@ research/z8-live/nfp-builder/NOTICE.md for identities and provenance.
 The research/z8-live/from-stock-v71r7/assets/nfp_aio/vendor/ tree is the
 compose closure of NikonFirmwarePatch at the fork
 GoldJohnKing/NikonFirmwarePatch, branch feature/aio-six, commit
-2eba932967c576ab84b1dc5d346626a59c8e2959, a fork of
+06fa01a8e7122a6b950453830a8df15747960732, a fork of
 XinmiaoZhao/NikonFirmwarePatch. It carries the six-group generation mode
 (the seven groups minus video-orientation). vendor.lock.json pins every
 file. The relocated patch units this tree produces

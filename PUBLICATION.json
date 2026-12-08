@@ -45,7 +45,7 @@
     {
       "name": "NikonFirmwarePatch all-in-one, GoldJohnKing fork (V71.7-r31 integration base)",
       "versions": [
-        "six-group generation mode at commit 2eba932967c576ab84b1dc5d346626a59c8e2959 (branch feature/aio-six)"
+        "six-group generation mode at commit 06fa01a8e7122a6b950453830a8df15747960732 (branch feature/aio-six)"
       ],
       "license": "GPL-3.0-only",
       "location": "research/z8-live/from-stock-v71r7/assets/nfp_aio/vendor/ (lock: vendor.lock.json; relocated units: units_relocated/)",

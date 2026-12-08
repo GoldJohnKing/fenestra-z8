@@ -21,7 +21,7 @@ The fork is the GitHub repository `GoldJohnKing/NikonFirmwarePatch`, a fork of `
 
 | Path | Content |
 |---|---|
-| `vendor/` | The fork compose closure at commit `2eba932967c576ab84b1dc5d346626a59c8e2959` (`feature/aio-six`). GPL-3.0-only. |
+| `vendor/` | The fork compose closure at commit `06fa01a8e7122a6b950453830a8df15747960732` (`feature/aio-six`). GPL-3.0-only. |
 | `vendor.lock.json` | Path, size and SHA-256 of every file of `vendor/`. |
 | `vendor_snapshot.py` | Copies the closure from a fork worktree, writes and verifies the lock. |
 | `bundle.py` | Runs the vendored compose, computes D, and holds `CHAIN` and `apply_final()`. |
@@ -31,7 +31,7 @@ The fork is the GitHub repository `GoldJohnKing/NikonFirmwarePatch`, a fork of `
 | `units_relocated/` | The frozen bytes of the 17 moved units. `apply()` places 14 of them from this directory. |
 | `revert_manifest.json` | The 451 windows that restore the base from NFP v0.4.0-rc.2 to stock. |
 | `gen_revert.py` | Cross-checks the revert manifest against the rc2 toolkit. |
-| `reference/` | `extract.py` and `facts.json`: the pinned facts of the fenestra reference image. Also the Task 10 verification records: `ds-record-scan.md` (the DS record family writer table), `qemu-smoke.md` (the z8-qemu boot smoke), the three plans `plan-qemu-button-sequences.md`, `plan-manual-checklist.md`, `plan-device-stages.md`, and the record of the sp-af title id fix, `fix-spafid.md`. |
+| `reference/` | `extract.py` and `facts.json`: the pinned facts of the fenestra reference image. Also the Task 10 verification records: `ds-record-scan.md` (the DS record family writer table), `qemu-smoke.md` (the z8-qemu boot smoke), the three plans `plan-qemu-button-sequences.md`, `plan-manual-checklist.md`, `plan-device-stages.md`, and the records of the two sp-af id fixes, `fix-spafid.md` and `fix-rows96.md`. |
 | `reference/scripts/` | The tools behind the records: `ds_scan.py`, `run_unit_tests.py`, `update_integration_pins.py`, `cut_main_payload.py`, `make_smoke_wav.py`, `make_smoke_card.py` and `smoke_monitor.py`. Each docstring gives the usage. |
 | `contract_runner.py` | Re-runs the vendored fork contract on the integrated image. `--derive` prints the contract pins of a build. |
 | `diff_audit.py` | Compares the integrated image with the vanilla r31 image. Every differing byte is attributed to the writer that put it there. |
@@ -239,9 +239,10 @@ The status of the integrated line has three statements. The same three statement
 
 `integration.json` holds the values of each wave. This section names the waves and copies no value.
 
-- First freeze (2026-12-06, plan Task 9): the first integrated build. Fields `freeze.previous.previous` of `integration.json`.
-- Fix wave 1 (2026-12-06): the re-freeze for review findings C-1, I-2 and I-3. Fix wave 2 changed tools and records only. Its build `out-aio-f3` reproduced the five hashes of fix wave 1. Device stage 1 on this build found the sp-af title id defect. Fields `freeze.previous`.
-- Fix spaf title id (2026-12-06): the current pins. The sp-af page title rode message id `0xC41`. That number is decimal 3137, the first string id of opengate-nraw, so the spaf segment of the `0x4032E130` chain answered that id first. The fork moved the title id to `0xCB3`. This wave re-vendored the fork at commit `2eba932967c576ab84b1dc5d346626a59c8e2959`, recompiled the relocated `spaf-core` and `spaf-text` units and updated the pins. The image differs from the previous wave in 27 bytes (field `freeze.image_delta`). `reference/fix-spafid.md` holds the record. Fields `freeze`, `hashes` and `build_id`.
+- First freeze (2026-12-06, plan Task 9): the first integrated build. Fields `freeze.previous.previous.previous` of `integration.json`.
+- Fix wave 1 (2026-12-06): the re-freeze for review findings C-1, I-2 and I-3. Fix wave 2 changed tools and records only. Its build `out-aio-f3` reproduced the five hashes of fix wave 1. Device stage 1 on this build found the sp-af title id defect. Fields `freeze.previous.previous`.
+- Fix spaf title id (2026-12-06): the re-freeze for the sp-af page title riding message id `0xC41`. That number is decimal 3137, the first string id of opengate-nraw, so the spaf segment of the `0x4032E130` chain answered that id first. The fork moved the title id to `0xCB3`. This wave re-vendored the fork at commit `2eba932967c576ab84b1dc5d346626a59c8e2959`, recompiled the relocated `spaf-core` and `spaf-text` units and updated the pins. The image differs from the previous wave in 27 bytes (field `freeze.image_delta`). `reference/fix-spafid.md` holds the record. Fields `freeze.previous`, with the runs of fix wave 1 and the first freeze below it.
+- Fix rows96 label ids (2026-12-08): the current pins. Four label words of the carried 96-row table kept the old title id `0xC41` after the title id move, so rows 17 and 95 of the sp-af menu asked for string 3137 and showed the resolution text. The fork moved the four words to `0xCB3` (commits `bed4d86` and `06fa01a`). This wave re-vendored the fork at commit `06fa01a8e7122a6b950453830a8df15747960732`, reran `relocation.py` (the 17 relocated units and `windows.json` stayed byte-identical) and updated the pins. The image differs from the previous wave in 8 bytes (field `freeze.image_delta`). `reference/fix-rows96.md` holds the record. Fields `freeze`, `hashes` and `build_id`.
 
 The runs of the current wave are in `verification.reproducibility`. Each superseded wave keeps its runs in the `reproducibility` field of its `freeze` node.
 
