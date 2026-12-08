@@ -5684,7 +5684,7 @@
       "bytes": 4224,
       "purpose": "sp-af: custom 96-row table: 4,224 B of carried bytes (rows96.bin)",
       "old_sha256": "28cf8134e801212edf1fb7db95d42528dfb74642ea4fac26d051d63d513313a4",
-      "new_sha256": "dfe01d931d727eca9540a14fdbb0b97f109fadfc743d34c51819c66b9757cc0b"
+      "new_sha256": "94dc7a45aceb60c36945543ebdc2cea43ec6e6065f4021c0109e2123fceed72a"
     },
     {
       "offset": "0x393ae58",

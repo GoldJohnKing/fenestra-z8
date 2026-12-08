@@ -50,7 +50,7 @@
     },
     "resources/combinations.json": {
       "bytes": 499723,
-      "sha256": "c4476ac27c8a8b554884435bc0b13ecdf72fdcfb7bdb6fdd72fbc8626c038da4"
+      "sha256": "8317b6d8fb55d0e570ca0c1a226bf8d3a487b762b6209f495f3c4b47b4513ec2"
     },
     "resources/compiled.json": {
       "bytes": 109548,
@@ -938,7 +938,7 @@
     },
     "z8spaf/data/rows96.bin": {
       "bytes": 4224,
-      "sha256": "dfe01d931d727eca9540a14fdbb0b97f109fadfc743d34c51819c66b9757cc0b"
+      "sha256": "94dc7a45aceb60c36945543ebdc2cea43ec6e6065f4021c0109e2123fceed72a"
     },
     "z8spaf/data/z9-slice.bin": {
       "bytes": 6224,
@@ -1001,6 +1001,6 @@
   "repository": "https://github.com/GoldJohnKing/NikonFirmwarePatch.git",
   "schema": "fenestra.nfp-aio-vendor/v1",
   "source_branch": "feature/aio-six",
-  "source_commit": "2eba932967c576ab84b1dc5d346626a59c8e2959",
+  "source_commit": "06fa01a8e7122a6b950453830a8df15747960732",
   "upstream": "https://github.com/XinmiaoZhao/NikonFirmwarePatch.git"
 }
